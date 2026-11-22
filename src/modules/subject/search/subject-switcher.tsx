@@ -9,6 +9,8 @@ import {
 
 import { normalizeSubjectQuery } from "@/modules/subject/api/subject-suggestions";
 import type { SubjectSuggestion } from "@/modules/subject/api/subject-suggestions";
+import { IconSearch } from "@/shared/components/common/icons";
+import { SearchTrigger } from "@/shared/components/layout";
 import { useComboboxNavigation } from "@/shared/hooks/use-combobox-navigation";
 
 import { SuggestionRow } from "./subject-suggestion-row";
@@ -26,26 +28,6 @@ const isTextInputTarget = (target: EventTarget | null): boolean =>
 
 const nativeSearchUrl = (query: string): string =>
   `https://search.douban.com/movie/subject_search?search_text=${encodeURIComponent(query)}`;
-
-const SearchIcon = () => (
-  <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
-    <circle
-      cx="6.5"
-      cy="6.5"
-      fill="none"
-      r="5"
-      stroke="currentColor"
-      stroke-width="1.5"
-    />
-    <path
-      d="M10.5 10.5 15 15"
-      fill="none"
-      stroke="currentColor"
-      stroke-linecap="round"
-      stroke-width="1.5"
-    />
-  </svg>
-);
 
 const SubjectSwitcher = ({ onOpenChange }: SubjectSwitcherProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -202,15 +184,10 @@ const SubjectSwitcher = ({ onOpenChange }: SubjectSwitcherProps) => {
       ref={rootRef}
     >
       {/* ---- Trigger (always in DOM, faded when open) ---- */}
-      <button
-        aria-label="搜索作品"
-        class="atv-subject-switcher-trigger"
+      <SearchTrigger
+        label="搜索作品"
         onClick={(event) => openSwitcher(event.detail > 0)}
-        type="button"
-      >
-        <SearchIcon />
-        <span>搜索作品</span>
-      </button>
+      />
 
       {/* ---- Expanded search bar (always in DOM, revealed when open) ---- */}
       <div class="atv-subject-switcher-expanded">
@@ -222,7 +199,7 @@ const SubjectSwitcher = ({ onOpenChange }: SubjectSwitcherProps) => {
             搜索电影、剧集
           </label>
           <span class="atv-subject-switcher-search-icon" aria-hidden="true">
-            <SearchIcon />
+            <IconSearch />
           </span>
           <input
             role="combobox"

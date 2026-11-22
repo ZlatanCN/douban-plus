@@ -198,6 +198,8 @@ describe(useStickyNavigation, () => {
   it("updates the fragment and transfers focus to the jump destination", () => {
     stubIntersectionObserver();
     root = document.createElement("div");
+    const existingHistoryState = { atvMovieHomePage: 3, retained: true };
+    window.history.replaceState(existingHistoryState, "", window.location.href);
     const target = document.createElement("section");
     target.id = "atv-photos";
     const scrollIntoView = vi
@@ -213,6 +215,7 @@ describe(useStickyNavigation, () => {
     root.querySelector("button")?.click();
 
     expect(document.defaultView?.location.hash).toBe("#atv-photos");
+    expect(window.history.state).toStrictEqual(existingHistoryState);
     expect(target.getAttribute("tabindex")).toBe("-1");
     expect(scrollIntoView).toHaveBeenCalledOnce();
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });

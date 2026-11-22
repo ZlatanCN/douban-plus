@@ -133,12 +133,6 @@
   transform: scale(0.97);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .atv-timeline-card:hover {
-    transform: translateY(-3px);
-  }
-}
-
 .atv-timeline-card:focus-visible {
   border-radius: var(--atv-radius-sm);
   outline: 2px solid var(--atv-accent-bright);

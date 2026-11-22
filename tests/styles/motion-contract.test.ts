@@ -10,6 +10,7 @@ const subjectStyle = (name: string) =>
   readStyle(`src/modules/subject/styles/${name}`);
 
 const motionCss = subjectStyle("motion.css");
+const posterHoverCss = readStyle("src/shared/styles/poster-hover.css");
 const heroActionsCss = subjectStyle("hero-actions.css");
 const heroCss = subjectStyle("hero.css");
 const detailsCss = subjectStyle("details.css");
@@ -43,16 +44,25 @@ describe("motion style contract", () => {
     expect(mediaPlaybackCss).not.toContain(".atv-trailer-tile:hover {");
   });
 
-  it("uses one interaction contract for every trigger that opens an image preview", () => {
+  it("keeps image-preview triggers separate from poster frames", () => {
     expect(motionCss).toContain(".atv-image-preview-trigger:focus-visible");
     expect(motionCss).toContain(
-      ".atv-image-preview-trigger:hover {\n    box-shadow: 0 24px 64px rgb(0 0 0 / 56%);\n    transform: translateY(-3px);"
+      ".atv-image-preview-trigger:not(.atv-poster-frame):hover {\n    box-shadow: 0 24px 64px rgb(0 0 0 / 56%);\n    transform: translateY(-3px);"
     );
     expect(motionCss).toContain(
       ".atv-image-preview-trigger:active {\n  transform: scale(0.97);"
     );
     expect(heroCss).not.toContain(".atv-poster-card:hover");
     expect(personageCss).not.toContain(".atv-personage-portrait-trigger:hover");
+  });
+
+  it("uses a shared fine-pointer hover treatment for poster frames", () => {
+    expect(posterHoverCss).toContain(".atv-poster-frame:hover img {");
+    expect(posterHoverCss).toContain("transform: scale(1.025);");
+    expect(posterHoverCss).toContain(
+      "@media (hover: hover) and (pointer: fine)"
+    );
+    expect(posterHoverCss).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
   it("uses shared fast movement values for review read-more and the hero chevron", () => {

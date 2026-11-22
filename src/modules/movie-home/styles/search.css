@@ -6,64 +6,64 @@
 .atv-movie-home-search-suggestions {
   position: absolute;
   z-index: 20;
-  top: calc(100% + 6px);
+  top: calc(100% + 10px);
   right: 0;
   left: 0;
   overflow: hidden auto;
   max-height: min(60vh, 420px);
-  padding: 5px;
   border: 1px solid var(--atv-border-medium);
   border-radius: var(--atv-radius-md);
   margin: 0;
-  background: var(--atv-bg-nav-solid);
-  box-shadow:
-    0 18px 50px rgb(0 0 0 / 48%),
-    inset 0 1px 0 var(--atv-border-subtle);
+  background: var(--atv-bg-card);
+  box-shadow: 0 24px 56px rgb(0 0 0 / 48%);
   overscroll-behavior: contain;
-  transform-origin: top center;
+  transform-origin: top right;
 }
 
 .atv-movie-home-search-option {
-  display: grid;
+  position: relative;
+  display: flex;
   width: 100%;
   min-width: 0;
+  min-height: 70px;
   align-items: center;
-  padding: 9px 10px 9px 8px;
+  padding: 8px 18px 8px 9px;
   border: 0;
-  border-radius: var(--atv-radius-sm);
   background: transparent;
   color: var(--atv-text-primary);
   cursor: pointer;
   font: inherit;
-  gap: 11px;
-  grid-template-columns: 42px minmax(0, 1fr) 3px;
   text-align: left;
-  transition:
-    background var(--atv-duration-feedback) ease,
-    transform var(--atv-duration-press) var(--atv-ease-out);
+  transition: background var(--atv-duration-hover) ease;
 }
 
 .atv-movie-home-search-option + .atv-movie-home-search-option {
-  margin-top: 2px;
+  border-top: 1px solid var(--atv-border-subtle);
 }
 
-.atv-movie-home-search-option.is-active,
+.atv-movie-home-search-option.is-active {
+  background: var(--atv-bg-elevated);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-movie-home-search-option:hover {
+    background: var(--atv-bg-elevated);
+  }
+}
+
 .atv-movie-home-search-option:focus-visible {
-  background: var(--atv-accent-hover);
-  outline: 0;
-}
-
-.atv-movie-home-search-option:active {
-  transform: scale(0.99);
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: -2px;
 }
 
 .atv-movie-home-search-thumbnail {
+  position: relative;
   overflow: hidden;
-  width: 42px;
-  border-radius: 6px;
-  aspect-ratio: 2 / 3;
+  width: 36px;
+  height: 54px;
+  flex: 0 0 auto;
+  border-radius: 4px;
   background: var(--atv-bg-tertiary);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
 }
 
 .atv-movie-home-search-thumbnail img {
@@ -73,26 +73,24 @@
 }
 
 .atv-movie-home-search-copy {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
+  margin-left: 12px;
   gap: 4px;
 }
 
 .atv-movie-home-search-title,
 .atv-movie-home-search-original {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .atv-movie-home-search-title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
   color: var(--atv-text-primary);
   font-size: var(--atv-type-body-sm);
   font-weight: var(--atv-font-weight-semibold);
-  -webkit-line-clamp: 2;
-  line-height: 1.35;
+  letter-spacing: 0.01em;
 }
 
 .atv-movie-home-search-identity {
@@ -109,22 +107,42 @@
   color: var(--atv-text-secondary);
 }
 
+.atv-movie-home-search-year,
+.atv-movie-home-search-episode {
+  flex: none;
+}
+
 .atv-movie-home-search-original {
-  overflow: hidden;
   min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .atv-movie-home-search-marker {
-  width: 3px;
-  height: 28px;
-  border-radius: 999px;
-  background: transparent;
+  position: absolute;
+  top: 11px;
+  bottom: 11px;
+  left: 52px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--atv-accent-bright);
+  box-shadow: 0 0 12px var(--atv-accent-glow);
+  opacity: 0;
+  transform: scaleY(0.3);
+  transform-origin: center;
+  transition:
+    opacity var(--atv-duration-hover) ease,
+    transform var(--atv-duration-hover) var(--atv-ease-out);
 }
 
 .atv-movie-home-search-option.is-active .atv-movie-home-search-marker {
-  background: var(--atv-accent-bright);
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.atv-movie-home-search-suggestions.is-keyboard-navigating
+  .atv-movie-home-search-option,
+.atv-movie-home-search-suggestions.is-keyboard-navigating
+  .atv-movie-home-search-marker {
+  transition: none;
 }
 
 .atv-movie-home-search-status {
@@ -134,14 +152,8 @@
   line-height: 1.5;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .atv-movie-home-search-option:hover {
-    background: var(--atv-bg-hover-strong);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .atv-movie-home-search-option {
+  .atv-movie-home-search-marker {
     transition: none;
   }
 }

@@ -21,6 +21,7 @@
   /* ---------- Interaction accents ---------- */
   --atv-accent: #41be5d;
   --atv-accent-bright: #4cd97a;
+  --atv-accent-heading: #072;
   --atv-text-on-accent: #062811;
   --atv-accent-glow: rgb(65 190 93 / 35%);
   --atv-accent-hover: rgb(65 190 93 / 6%);

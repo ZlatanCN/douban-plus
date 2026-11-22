@@ -40,7 +40,7 @@ describe("movie homepage interactions", () => {
     expect({
       count: doc.querySelector(".atv-movie-home-page-count")?.textContent,
       movieCount: movieTitles(doc).length,
-    }).toStrictEqual({ count: "1 / 2", movieCount: 4 });
+    }).toStrictEqual({ count: "1 / 2", movieCount: 5 });
 
     next?.focus();
     next?.click();
@@ -65,10 +65,7 @@ describe("movie homepage interactions", () => {
       historyUrl: currentUrl,
       historyWrites: 1,
       pushedEntries: 0,
-      movies: [
-        "一个很长很长很长很长很长很长很长很长很长很长的片名",
-        "末组作品",
-      ],
+      movies: ["末组作品"],
     });
 
     cleanup();
@@ -82,13 +79,36 @@ describe("movie homepage interactions", () => {
       movies: movieTitles(remounted.doc),
     }).toStrictEqual({
       count: "2 / 2",
-      movies: [
-        "一个很长很长很长很长很长很长很长很长很长很长的片名",
-        "末组作品",
-      ],
+      movies: ["末组作品"],
     });
 
     remounted.cleanup();
+  });
+
+  it("keeps hot movies in one poster grid and preserves native order", () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+
+    movieHomePage.mount(doc);
+
+    expect({
+      movies: movieTitles(doc),
+      posterCards: doc.querySelectorAll(
+        ".atv-movie-home-grid > .atv-movie-home-movie"
+      ).length,
+      nestedBackdrop: doc.querySelector(".atv-movie-home-movie-backdrop"),
+    }).toStrictEqual({
+      movies: [
+        "饥饿游戏：收获日出 The Hunger Games: Sunrise on the Reaping",
+        "珠穆朗玛：云中彼岸 Everest: The Other Side",
+        "试探",
+        "没有海报的作品",
+        "一个很长很长很长很长很长很长很长很长很长很长的片名",
+      ],
+      posterCards: 5,
+      nestedBackdrop: null,
+    });
+
+    cleanup();
   });
 
   it("preserves structured history state that is not a plain object", async () => {
@@ -164,10 +184,7 @@ describe("movie homepage interactions", () => {
     }).toStrictEqual({
       count: "2 / 2",
       historyState: { atvMovieHomePage: 2, retained: true },
-      movies: [
-        "一个很长很长很长很长很长很长很长很长很长很长的片名",
-        "末组作品",
-      ],
+      movies: ["末组作品"],
     });
 
     cleanup();
@@ -196,6 +213,7 @@ describe("movie homepage interactions", () => {
         "珠穆朗玛：云中彼岸 Everest: The Other Side",
         "试探",
         "没有海报的作品",
+        "一个很长很长很长很长很长很长很长很长很长很长的片名",
       ],
     });
 

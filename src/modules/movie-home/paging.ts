@@ -1,4 +1,4 @@
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 5;
 
 type MovieHomePaging = {
   clampPage: (page: number) => number;

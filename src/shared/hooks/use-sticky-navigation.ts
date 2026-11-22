@@ -180,7 +180,7 @@ const useStickyNavigation = (
       const prefersReducedMotion = view.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      view.history.pushState(null, "", `#${sectionId}`);
+      view.history.pushState(view.history.state, "", `#${sectionId}`);
       target.tabIndex = -1;
       target.scrollIntoView({
         behavior: prefersReducedMotion ? "auto" : "smooth",

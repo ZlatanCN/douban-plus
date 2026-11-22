@@ -5,6 +5,7 @@ import { createMovieHomePaging } from "@/modules/movie-home/paging";
 import { Section } from "@/shared/components/layout/section";
 
 import { MovieGrid } from "./movie-grid";
+import { MovieHomePagination } from "./movie-home-pagination";
 
 type HotMoviesProps = {
   data: MovieHomeData["hotMovies"];
@@ -29,37 +30,22 @@ const HotMovies = ({ data, initialPage, onPageChange }: HotMoviesProps) => {
   return (
     <Section
       actions={
-        <fieldset aria-label="热映分页" class="atv-movie-home-pagination">
-          <button
-            aria-disabled={page === 1}
-            class="atv-movie-home-previous"
-            onClick={() => changePage(page - 1)}
-            type="button"
-          >
-            上一组
-          </button>
-          <span
-            aria-live="polite"
-            class="atv-movie-home-page-count"
-          >{`${page} / ${paging.pageCount}`}</span>
-          <button
-            aria-disabled={page === paging.pageCount}
-            class="atv-movie-home-next"
-            onClick={() => changePage(page + 1)}
-            type="button"
-          >
-            下一组
-          </button>
-        </fieldset>
+        <nav aria-label="热映作品入口" class="atv-movie-home-hot-links">
+          <a href={data.nowPlaying.href}>{data.nowPlaying.label}</a>
+          <a href={data.upcoming.href}>{data.upcoming.label}</a>
+        </nav>
       }
       id="atv-movie-home-now-playing"
       title="正在热映"
     >
-      <div class="atv-movie-home-hot-links">
-        <a href={data.nowPlaying.href}>{data.nowPlaying.label}</a>
-        <a href={data.upcoming.href}>{data.upcoming.label}</a>
-      </div>
       <MovieGrid movies={visibleMovies} />
+      <MovieHomePagination
+        className="atv-movie-home-hot-pagination"
+        label="热映分页"
+        onPageChange={changePage}
+        page={page}
+        pageCount={paging.pageCount}
+      />
     </Section>
   );
 };

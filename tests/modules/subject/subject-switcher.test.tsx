@@ -61,7 +61,7 @@ describe(SubjectSwitcher, () => {
   it("opens without motion for keyboard-triggered activation", async () => {
     const root = renderSwitcher();
     root
-      .querySelector<HTMLButtonElement>(".atv-subject-switcher-trigger")
+      .querySelector<HTMLButtonElement>(".atv-search-trigger")
       ?.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
     await Promise.resolve();
 

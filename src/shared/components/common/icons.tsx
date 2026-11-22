@@ -52,6 +52,46 @@ const IconPlay = (props: IconProps) => (
   </svg>
 );
 
+const IconSearch = (props: IconProps) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" {...props}>
+    <circle
+      cx="6.5"
+      cy="6.5"
+      fill="none"
+      r="5"
+      stroke="currentColor"
+      stroke-width="1.5"
+    />
+    <path
+      d="M10.5 10.5 15 15"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-width="1.5"
+    />
+  </svg>
+);
+
+const IconTicket = (props: IconProps) => (
+  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" {...props}>
+    <path
+      d="M4.25 4.75h11.5a1.5 1.5 0 0 1 1.5 1.5V7.6a2.4 2.4 0 0 0 0 4.8v1.35a1.5 1.5 0 0 1-1.5 1.5h-11.5a1.5 1.5 0 0 1-1.5-1.5V12.4a2.4 2.4 0 0 0 0-4.8V6.25a1.5 1.5 0 0 1 1.5-1.5Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M11 5.5v1.4m0 1.6v1.4m0 1.6v1.4"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      stroke-dasharray="0.5 0.8"
+    />
+  </svg>
+);
+
 const IconCheck = (props: IconProps) => (
   <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" {...props}>
     <path
@@ -230,6 +270,8 @@ export {
   IconExpand,
   IconFilmPlaceholder,
   IconPlay,
+  IconSearch,
+  IconTicket,
   IconStarEmpty,
   IconStarFull,
   IconStarHalf,

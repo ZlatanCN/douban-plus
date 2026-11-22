@@ -17,7 +17,7 @@ const RecommendationsSection = ({
         {recommendations.map((item) => {
           const content = (
             <>
-              <div class="atv-rec-poster">
+              <div class="atv-rec-poster atv-poster-frame">
                 <PosterImage alt={item.title} poster={item.poster} />
               </div>
               <div class="atv-rec-title">{item.title}</div>

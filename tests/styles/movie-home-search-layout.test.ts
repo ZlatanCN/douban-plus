@@ -43,34 +43,45 @@ describe("movie homepage search layout", () => {
       }
     );
     expect(declarationsFor(".atv-movie-home-search-option")).toMatchObject({
-      "grid-template-columns": "42px minmax(0, 1fr) 3px",
+      display: "flex",
       "min-width": "0",
       width: "100%",
     });
   });
 
-  it("distinguishes focus, active, press, hover-capable, and reduced-motion states", () => {
+  it("distinguishes focus, selection, pointer hover, keyboard, and reduced-motion states", () => {
     expect(
       declarationsFor(".atv-movie-home-search-option.is-active")
-    ).toMatchObject({ background: "var(--atv-accent-hover)" });
+    ).toMatchObject({ background: "var(--atv-bg-elevated)" });
     expect(
-      declarationsFor(".atv-movie-home-search-option:active")
-    ).toMatchObject({ transform: "scale(0.99)" });
+      declarationsFor(
+        ".atv-movie-home-search-option.is-active .atv-movie-home-search-marker"
+      )
+    ).toMatchObject({ opacity: "1", transform: "scaleY(1)" });
 
     const source = stylesheet.toString();
     expect(source).toMatch(
       /@media \(hover: hover\) and \(pointer: fine\)\s*\{[^}]*\.atv-movie-home-search-option:hover/su
     );
+    expect(source).toContain(
+      ".atv-movie-home-search-suggestions.is-keyboard-navigating"
+    );
     expect(source).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.atv-movie-home-search-option/su
+      /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.atv-movie-home-search-marker/su
     );
   });
 
-  it("uses a stable thumbnail frame with a native inset outline", () => {
+  it("uses a compact portrait thumbnail frame", () => {
     expect(declarationsFor(".atv-movie-home-search-thumbnail")).toMatchObject({
-      "aspect-ratio": "2 / 3",
-      "box-shadow": "inset 0 0 0 1px rgb(255 255 255 / 14%)",
-      width: "42px",
+      "border-radius": "4px",
+      height: "54px",
+      overflow: "hidden",
+      width: "36px",
+    });
+    expect(
+      declarationsFor(".atv-movie-home-search-thumbnail img")
+    ).toMatchObject({
+      "object-fit": "cover",
     });
   });
 });

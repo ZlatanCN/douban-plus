@@ -14,11 +14,11 @@ describe("movie homepage paging", () => {
       pageCount: paging.pageCount,
       pageSize: paging.pageSize,
     }).toStrictEqual({
-      first: ["one", "two", "three", "four"],
+      first: ["one", "two", "three", "four", "five"],
       initialPage: 1,
-      last: ["five", "six"],
+      last: ["six"],
       pageCount: 2,
-      pageSize: 4,
+      pageSize: 5,
     });
   });
 

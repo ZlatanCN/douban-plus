@@ -135,13 +135,18 @@ const extractReviews = (
         item.querySelector(".review-content a:last-of-type"),
         "movie-review"
       );
+      const id = fullTextHref
+        ? new URL(fullTextHref).pathname.match(
+            /^\/review\/(?<reviewId>\d+)\/?$/u
+          )?.groups?.reviewId
+        : null;
       const summary =
         item
           .querySelector(".review-content")
           ?.childNodes[0]?.textContent?.trim() ?? "";
       const poster = imageOf(item.querySelector(".review-hd") ?? item);
-      return href && title && author && subject && fullTextHref && summary
-        ? { author, fullTextHref, href, poster, subject, summary, title }
+      return href && title && author && subject && fullTextHref && id && summary
+        ? { author, fullTextHref, href, id, poster, subject, summary, title }
         : null;
     }
   );

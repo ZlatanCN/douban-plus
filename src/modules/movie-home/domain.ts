@@ -30,10 +30,35 @@ type MovieHomeRecommendation = {
   title: string;
 };
 
+type MovieHomeRecentHotTag = {
+  category: string;
+  label: string;
+  type: string;
+};
+
+type MovieHomeRecentHotItem = {
+  episodesInfo: string | null;
+  href: string;
+  isNew: boolean;
+  poster: string | null;
+  rating: string | null;
+  title: string;
+};
+
+type MovieHomeRecentHotSection = {
+  initialTag: string;
+  items: MovieHomeRecentHotItem[];
+  kind: "movie" | "tv";
+  more: WebLink;
+  tags: [MovieHomeRecentHotTag, ...MovieHomeRecentHotTag[]];
+  title: string;
+};
+
 type MovieHomeReview = {
   author: WebLink;
   fullTextHref: string;
   href: string;
+  id: string;
   poster: string | null;
   subject: WebLink;
   summary: string;
@@ -69,6 +94,10 @@ type MovieHomeData = {
   recommendations: {
     items: MovieHomeRecommendation[];
   } | null;
+  recentHot: {
+    movies: MovieHomeRecentHotSection | null;
+    tv: MovieHomeRecentHotSection | null;
+  };
   reviews: {
     items: MovieHomeReview[];
     latest: WebLink;
@@ -87,6 +116,9 @@ export type {
   MovieHomeListItem,
   MovieHomeMovie,
   MovieHomeRank,
+  MovieHomeRecentHotItem,
+  MovieHomeRecentHotSection,
+  MovieHomeRecentHotTag,
   MovieHomeRecommendation,
   MovieHomeReview,
   MovieHomeSearchSuggestion,

@@ -29,7 +29,7 @@ const SearchSuggestions = ({
   return (
     <div
       aria-busy={status === "loading"}
-      class="atv-movie-home-search-suggestions"
+      class={`atv-movie-home-search-suggestions${activeIndex >= 0 ? " is-keyboard-navigating" : ""}`}
       id={listId}
       role={suggestions.length ? "listbox" : "status"}
     >

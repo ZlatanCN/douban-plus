@@ -214,19 +214,12 @@
   border-radius: var(--atv-radius-sm);
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
-  transition: transform var(--atv-duration-hover) var(--atv-ease-out);
 }
 
 .atv-rec-poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .atv-series-card:hover .atv-series-title {
-    color: var(--atv-accent-bright);
-  }
 }
 
 .atv-rec-title {

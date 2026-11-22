@@ -12,6 +12,7 @@ import {
   linkOf,
   textOf,
 } from "./native";
+import { extractRecentHot } from "./recent-hot";
 
 const extractHeader = (
   doc: Document
@@ -92,6 +93,55 @@ const hasMovieEntry = (item: HTMLElement): boolean =>
     item.querySelector(".title a, .poster a, .ticket_btn a")
   );
 
+const uniqueHotMovies = (movies: MovieHomeMovie[]): MovieHomeMovie[] => {
+  const seenSubjects = new Set<string>();
+  return movies.filter((movie) => {
+    const subjectPath = new URL(movie.subjectHref).pathname;
+    if (seenSubjects.has(subjectPath)) {
+      return false;
+    }
+    seenSubjects.add(subjectPath);
+    return true;
+  });
+};
+
+type GroupedHotMovie = {
+  group: number;
+  movie: MovieHomeMovie;
+  order: number;
+};
+
+const groupNumberOf = (item: HTMLElement): number | null => {
+  const groupId =
+    item.dataset.dstatAreaid?.match(/_(?<group>\d+)$/u)?.groups?.group;
+  const group = Number(groupId);
+  return Number.isInteger(group) && group > 0 ? group : null;
+};
+
+const extractOrderedHotMovies = (content: Element | null): MovieHomeMovie[] => {
+  let currentGroup = 1;
+  const groupedMovies: (GroupedHotMovie | null)[] = [];
+  for (const [order, node] of [...(content?.children ?? [])].entries()) {
+    if (!(node instanceof HTMLElement) || !node.matches(".ui-slide-item")) {
+      continue;
+    }
+
+    currentGroup = groupNumberOf(node) ?? currentGroup;
+    if (hasMovieEntry(node)) {
+      const movie = extractHotMovie(node);
+      groupedMovies.push(movie ? { group: currentGroup, movie, order } : null);
+    }
+  }
+
+  const orderedMovies = completeItems(
+    groupedMovies,
+    "热映作品条目缺失"
+  ).toSorted(
+    (left, right) => left.group - right.group || left.order - right.order
+  );
+  return uniqueHotMovies(orderedMovies.map((entry) => entry.movie));
+};
+
 const extractHotMovies = (doc: Document): MovieHomeData["hotMovies"] | null => {
   const section = doc.querySelector("#screening");
   const content = section?.querySelector(".screening-bd .ui-slide-content");
@@ -104,17 +154,7 @@ const extractHotMovies = (doc: Document): MovieHomeData["hotMovies"] | null => {
     headingLinks.find((link) => textOf(link).includes("即将上映")) ?? null,
     "movie"
   );
-  const movies = completeItems(
-    [...(content?.children ?? [])]
-      .filter(
-        (item): item is HTMLElement =>
-          item instanceof HTMLElement &&
-          item.matches(".ui-slide-item") &&
-          hasMovieEntry(item)
-      )
-      .map(extractHotMovie),
-    "热映作品条目缺失"
-  );
+  const movies = extractOrderedHotMovies(content ?? null);
 
   if (!content || !nowPlaying || !upcoming || movies.length === 0) {
     return null;
@@ -141,6 +181,7 @@ const extractMovieHome = (doc: Document): MovieHomeData | null => {
       ...header,
       hotMovies,
       ...editorial,
+      recentHot: extractRecentHot(doc),
     };
   } catch (error) {
     console.warn("[ATV-Douban] 电影首页数据提取不完整", error);

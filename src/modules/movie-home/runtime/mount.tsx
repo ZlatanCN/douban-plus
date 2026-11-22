@@ -2,10 +2,10 @@ import { render } from "preact";
 
 import { extractMovieHome } from "@/modules/movie-home/extract/page";
 import { createMovieHomePaging } from "@/modules/movie-home/paging";
-import { MovieHomePage } from "@/modules/movie-home/presentation/page";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
 
+import { MovieHomePageRuntime } from "./page-runtime";
 import { getMovieHomePage, storeMovieHomePage } from "./paging-history";
 
 const isMovieHome = (location: PageLocation): boolean =>
@@ -26,8 +26,9 @@ const mountMovieHome = (doc: Document = document): void => {
   const history = doc.defaultView?.history ?? window.history;
   const installed = installEnhancedRoot(doc, (root) =>
     render(
-      <MovieHomePage
+      <MovieHomePageRuntime
         data={data}
+        doc={doc}
         initialPage={getMovieHomePage(history, paging.clampPage)}
         onHotMoviePageChange={(page) => storeMovieHomePage(history, page)}
       />,

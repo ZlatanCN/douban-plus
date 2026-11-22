@@ -64,9 +64,15 @@ describe("movie homepage responsive sections", () => {
   it("stacks section headers only on the movie homepage", () => {
     const selectors = movieHomeSectionHeaderSelectors();
 
-    expect(selectors).toStrictEqual([".atv-movie-home .atv-section-h-row"]);
+    expect(selectors).toHaveLength(2);
+    expect(selectors).toContain(".atv-movie-home .atv-section-h-row");
     expect(
-      selectors.every((selector) => selector.startsWith(".atv-movie-home "))
+      selectors.map((selector) => selector.replaceAll(/\s+/gu, " "))
+    ).toContain(
+      "#atv-douban-root .atv-movie-home .atv-section-h-row:has(.atv-movie-home-hot-links) .atv-section-h-actions"
+    );
+    expect(
+      selectors.every((selector) => selector.includes(".atv-movie-home"))
     ).toBeTruthy();
     expect(declarationsFor(".atv-movie-home .atv-section-h-row")).toMatchObject(
       {

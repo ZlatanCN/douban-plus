@@ -7,6 +7,7 @@ import type {
   MovieHomeData,
   MovieHomeSearchSuggestion,
 } from "@/modules/movie-home/domain";
+import { IconSearch } from "@/shared/components/common/icons";
 import { useComboboxNavigation } from "@/shared/hooks/use-combobox-navigation";
 
 import { SearchSuggestions } from "./search-suggestions";
@@ -43,6 +44,9 @@ const SearchForm = ({ search }: SearchFormProps) => {
   };
 
   const submitNativeSearch = (): void => {
+    if (!normalizedQuery) {
+      return;
+    }
     formRef.current?.requestSubmit();
   };
 
@@ -112,6 +116,11 @@ const SearchForm = ({ search }: SearchFormProps) => {
         action={search.action}
         class="atv-movie-home-search"
         method="get"
+        onSubmit={(event) => {
+          if (!normalizedQuery) {
+            event.preventDefault();
+          }
+        }}
         ref={formRef}
       >
         <label
@@ -121,6 +130,9 @@ const SearchForm = ({ search }: SearchFormProps) => {
           搜索豆瓣电影
         </label>
         <div class="atv-movie-home-search-field">
+          <span aria-hidden="true" class="atv-movie-home-search-icon">
+            <IconSearch />
+          </span>
           <input
             role="combobox"
             aria-activedescendant={
@@ -155,7 +167,13 @@ const SearchForm = ({ search }: SearchFormProps) => {
             type="hidden"
             value={search.categoryValue}
           />
-          <button type="submit">搜索</button>
+          <button
+            class="atv-search-trigger atv-movie-home-search-submit"
+            disabled={!normalizedQuery}
+            type="submit"
+          >
+            搜索
+          </button>
         </div>
         {panelVisible ? (
           <SearchSuggestions

@@ -19,19 +19,21 @@ const Ranking = ({ ranking }: RankingProps) => {
       }}
       title="一周口碑榜"
     >
-      <ol class="atv-movie-home-ranking">
-        {ranking.items.map((item) => (
-          <li key={item.href}>
-            <span>{item.rank}</span>
-            <a href={item.href}>{item.title}</a>
-          </li>
-        ))}
-      </ol>
-      {ranking.explanation ? (
-        <a class="atv-movie-home-explanation" href={ranking.explanation.href}>
-          {ranking.explanation.label}
-        </a>
-      ) : null}
+      <div class="atv-movie-home-ranking-stage">
+        <ol class="atv-movie-home-ranking">
+          {ranking.items.map((item) => (
+            <li key={item.href}>
+              <span>{item.rank}</span>
+              <a href={item.href}>{item.title}</a>
+            </li>
+          ))}
+        </ol>
+        {ranking.explanation ? (
+          <a class="atv-movie-home-explanation" href={ranking.explanation.href}>
+            {ranking.explanation.label}
+          </a>
+        ) : null}
+      </div>
     </Section>
   );
 };

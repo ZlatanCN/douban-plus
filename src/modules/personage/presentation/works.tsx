@@ -36,7 +36,7 @@ const PersonageWorkRail = ({ id, rail, title }: PersonageWorkRailProps) => {
             rel="noopener"
             target="_blank"
           >
-            <div class="atv-personage-work-poster">
+            <div class="atv-personage-work-poster atv-poster-frame">
               <span class="atv-work-index">{index + 1}</span>
               {work.rating ? (
                 <span class="atv-work-rating">{work.rating}</span>

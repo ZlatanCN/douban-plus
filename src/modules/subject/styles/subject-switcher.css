@@ -5,7 +5,6 @@
   margin-left: auto;
 }
 
-.atv-subject-switcher-trigger,
 .atv-subject-switcher-close,
 .atv-subject-search-fallback,
 .atv-subject-suggestion {
@@ -14,44 +13,6 @@
   color: inherit;
   cursor: pointer;
   font: inherit;
-}
-
-.atv-subject-switcher-trigger {
-  display: inline-flex;
-  height: 34px;
-  flex: 0 0 auto;
-  align-items: center;
-  padding: 0 13px;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 999px;
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-semibold);
-  gap: 7px;
-  letter-spacing: 0.01em;
-  transition:
-    background var(--atv-duration-hover) ease,
-    border-color var(--atv-duration-hover) ease,
-    color var(--atv-duration-hover) ease,
-    opacity 120ms var(--atv-ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .atv-subject-switcher-trigger:hover {
-    border-color: var(--atv-border-strong);
-    background: var(--atv-bg-hover-strong);
-    color: var(--atv-text-primary);
-    outline: none;
-  }
-}
-
-.atv-subject-switcher-trigger:focus-visible {
-  border-color: var(--atv-border-strong);
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
-  outline: 2px solid var(--atv-accent-bright);
-  outline-offset: 2px;
 }
 
 .atv-subject-switcher {
@@ -92,7 +53,7 @@
   transition: clip-path 160ms var(--atv-ease-out);
 }
 
-.atv-subject-switcher[data-state="open"] .atv-subject-switcher-trigger {
+.atv-subject-switcher[data-state="open"] .atv-search-trigger {
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms var(--atv-ease-out);
@@ -119,7 +80,7 @@
 }
 
 .atv-subject-switcher[data-animation="none"][data-state="open"]
-  .atv-subject-switcher-trigger {
+  .atv-search-trigger {
   transition: none;
 }
 
@@ -203,7 +164,7 @@
     visibility: visible;
   }
 
-  .atv-subject-switcher[data-state="open"] .atv-subject-switcher-trigger {
+  .atv-subject-switcher[data-state="open"] .atv-search-trigger {
     transition: opacity 100ms var(--atv-ease-out);
   }
 
@@ -218,7 +179,7 @@
 .atv-subject-switcher[data-animation="none"] .atv-subject-switcher-expanded,
 .atv-subject-switcher[data-animation="none"] .atv-subject-switcher-search-icon,
 .atv-subject-switcher[data-animation="none"] .atv-subject-switcher-input,
-.atv-subject-switcher[data-animation="none"] .atv-subject-switcher-trigger {
+.atv-subject-switcher[data-animation="none"] .atv-search-trigger {
   transition: none;
 }
 

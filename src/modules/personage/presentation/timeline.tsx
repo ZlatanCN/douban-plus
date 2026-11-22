@@ -41,7 +41,7 @@ const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => (
     style={{ "--stagger-index": String(index) } as Record<string, string>}
     target="_blank"
   >
-    <div class="atv-timeline-card-poster">
+    <div class="atv-timeline-card-poster atv-poster-frame">
       <PosterImage alt={work.title} poster={work.poster} />
       {work.rating ? (
         <span class="atv-timeline-card-rating">{work.rating}</span>

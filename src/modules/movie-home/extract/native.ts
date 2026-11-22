@@ -150,6 +150,7 @@ export {
   hrefOf,
   hrefValueOf,
   imageOf,
+  imageValueOf,
   linkOf,
   textOf,
   throwExtractionFailure,

@@ -58,6 +58,9 @@
   transition:
     transform var(--atv-duration-hover) var(--atv-ease-out),
     box-shadow var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-image-preview-trigger:not(.atv-poster-frame) {
   will-change: transform;
 }
 
@@ -67,7 +70,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-image-preview-trigger:hover {
+  .atv-image-preview-trigger:not(.atv-poster-frame):hover {
     box-shadow: 0 24px 64px rgb(0 0 0 / 56%);
     transform: translateY(-3px);
   }
@@ -122,7 +125,6 @@
   .atv-discussion-row:active,
   .atv-series-card:hover,
   .atv-cast-card:hover,
-  .atv-rec-card:hover .atv-rec-poster,
   .atv-trailer-tile:hover,
   .atv-hero-more.is-open svg {
     transform: none;

@@ -34,7 +34,9 @@ describe(movieHomePage.mount, () => {
         .querySelector("#atv-douban-root")
         ?.textContent?.includes("合作联系"),
       enhanced: doc.body.classList.contains("atv-enhanced"),
-      firstRating: doc.querySelector(".atv-movie-home-rating")?.textContent,
+      noRatingPlaceholder: doc
+        .querySelector(".atv-movie-home-movie")
+        ?.textContent?.includes("暂无评分"),
       movieCount: doc.querySelectorAll(".atv-movie-home-movie").length,
       posterFallback: Boolean(
         doc.querySelector(".atv-movie-home-poster-fallback")
@@ -43,8 +45,8 @@ describe(movieHomePage.mount, () => {
     }).toStrictEqual({
       contactRemoved: true,
       enhanced: true,
-      firstRating: "暂无评分",
-      movieCount: 4,
+      noRatingPlaceholder: false,
+      movieCount: 5,
       posterFallback: true,
       sectionTitles: [
         "正在热映",
@@ -126,7 +128,7 @@ describe(movieHomePage.mount, () => {
     expect({
       enhanced: doc.body.classList.contains("atv-enhanced"),
       movieCount: doc.querySelectorAll(".atv-movie-home-movie").length,
-    }).toStrictEqual({ enhanced: true, movieCount: 4 });
+    }).toStrictEqual({ enhanced: true, movieCount: 5 });
 
     cleanup();
   });
@@ -344,17 +346,16 @@ describe(movieHomePage.mount, () => {
         author: review
           ?.querySelector<HTMLAnchorElement>(".atv-movie-home-review-meta a")
           ?.getAttribute("href"),
-        fullText: review
-          ?.querySelector<HTMLAnchorElement>(
-            ".atv-movie-home-review > div > p:last-child a"
-          )
-          ?.getAttribute("href"),
+        fullText: review?.querySelector<HTMLButtonElement>(
+          ".atv-movie-home-review-open"
+        )?.textContent,
         subject: review
           ?.querySelectorAll<HTMLAnchorElement>(
             ".atv-movie-home-review-meta a"
           )[1]
           ?.getAttribute("href"),
-        title: review?.querySelector("h3 a")?.textContent,
+        title: review?.querySelector(".atv-movie-home-review-title")
+          ?.textContent,
       },
     }).toStrictEqual({
       hotLinks: [
@@ -375,13 +376,15 @@ describe(movieHomePage.mount, () => {
       },
       review: {
         author: "https://www.douban.com/people/aiyuhaoduoyu/",
-        fullText: "https://movie.douban.com/review/17914142/",
+        fullText: "阅读全文",
         subject: "https://movie.douban.com/subject/36847425/?from=reviews",
         title: "关于电影，关于我们",
       },
     });
 
-    const posterImage = firstMovie?.querySelector<HTMLImageElement>("img");
+    const posterImage = firstMovie?.querySelector<HTMLImageElement>(
+      ".atv-movie-home-poster > img"
+    );
     posterImage?.dispatchEvent(new Event("error"));
     await vi.waitFor(() =>
       expect(

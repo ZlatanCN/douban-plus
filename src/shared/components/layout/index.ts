@@ -1,4 +1,5 @@
 import { handleLayoutNavigationClick } from "./navigation-click";
+import { SearchTrigger } from "./search-trigger";
 import { StickyNav } from "./sticky-nav";
 
-export { StickyNav, handleLayoutNavigationClick };
+export { SearchTrigger, StickyNav, handleLayoutNavigationClick };

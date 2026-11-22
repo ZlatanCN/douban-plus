@@ -53,7 +53,7 @@ const inputQuery = async (
 
 const openSwitcher = async (root: HTMLElement): Promise<void> => {
   root
-    .querySelector<HTMLButtonElement>(".atv-subject-switcher-trigger")
+    .querySelector<HTMLButtonElement>(".atv-search-trigger")
     ?.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
   await Promise.resolve();
 };

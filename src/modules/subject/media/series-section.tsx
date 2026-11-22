@@ -22,7 +22,7 @@ const SeriesSection = ({ items, moreLink }: SeriesSectionProps) =>
           const key = item.link || item.title;
           const content = (
             <>
-              <div class="atv-series-poster">
+              <div class="atv-series-poster atv-poster-frame">
                 <PosterImage alt={item.title} poster={item.poster} />
                 {item.rating ? (
                   <span class="atv-series-badge">{item.rating}</span>

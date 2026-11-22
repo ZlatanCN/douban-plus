@@ -20,6 +20,7 @@
 @import "./modules/movie-home/styles/layout.css";
 @import "./modules/movie-home/styles/search.css";
 @import "./modules/movie-home/styles/content.css";
+@import "./modules/movie-home/styles/recent-hot.css";
 @import "./modules/movie-home/styles/editorial.css";
 @import "./modules/movie-home/styles/responsive.css";
 @import "./modules/subject-celebrities/styles/page.css";
@@ -46,3 +47,4 @@
 @import "./modules/subject/styles/review-content.css";
 @import "./modules/subject/styles/responsive.css";
 @import "./modules/subject/styles/motion.css";
+@import "./shared/styles/poster-hover.css";

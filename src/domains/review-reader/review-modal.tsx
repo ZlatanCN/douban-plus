@@ -29,6 +29,7 @@ type ReviewModalProps = {
     options?: VotePersistOptions
   ) => void;
   review: Review;
+  showVotes?: boolean;
   voteState?: ReviewVoteState;
 };
 const ReviewModalContent = ({
@@ -38,6 +39,7 @@ const ReviewModalContent = ({
   onVote,
   onVoteStateChange,
   review,
+  showVotes = true,
   voteState,
 }: Omit<ReviewModalProps, "onClose">) => {
   const close = useModalClose();
@@ -115,23 +117,25 @@ const ReviewModalContent = ({
         </HtmlContent>
       </div>
       <div class="atv-review-modal-footer">
-        <div class="atv-review-modal-votes">
-          <div class="atv-review-actions">
-            <ReviewVoteButtons
-              {...(canVote ? { canVote } : {})}
-              {...(onAuthenticationRequired
-                ? { onAuthenticationRequired }
-                : {})}
-              {...(onVote ? { onVote } : {})}
-              {...(onVoteStateChange
-                ? { onStateChange: onVoteStateChange }
-                : {})}
-              review={review}
-              size="large"
-              {...(voteState ? { state: voteState } : {})}
-            />
+        {showVotes ? (
+          <div class="atv-review-modal-votes">
+            <div class="atv-review-actions">
+              <ReviewVoteButtons
+                {...(canVote ? { canVote } : {})}
+                {...(onAuthenticationRequired
+                  ? { onAuthenticationRequired }
+                  : {})}
+                {...(onVote ? { onVote } : {})}
+                {...(onVoteStateChange
+                  ? { onStateChange: onVoteStateChange }
+                  : {})}
+                review={review}
+                size="large"
+                {...(voteState ? { state: voteState } : {})}
+              />
+            </div>
           </div>
-        </div>
+        ) : null}
         <a
           class="atv-review-modal-link-a"
           href={`https://movie.douban.com/review/${reviewNumericId(review.id)}/`}
