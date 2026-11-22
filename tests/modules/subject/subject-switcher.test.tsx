@@ -212,11 +212,10 @@ describe(SubjectSwitcher, () => {
     const root = renderSwitcher();
 
     await openSwitcher(root);
-    root
-      .querySelector<HTMLInputElement>(".atv-subject-switcher-input")
-      ?.dispatchEvent(
-        new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })
-      );
+    const input = await inputQuery(root, "无间道");
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })
+    );
     await Promise.resolve();
 
     expect(
@@ -226,6 +225,7 @@ describe(SubjectSwitcher, () => {
       root.querySelector<HTMLElement>(".atv-subject-switcher")?.dataset
         .animation
     ).toBe("none");
+    expect(input.value).toBe("");
   });
 
   it("does not open from a slash typed within contenteditable text", async () => {

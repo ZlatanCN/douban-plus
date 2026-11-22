@@ -1,25 +1,19 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
-type UseSwitcherNavOptions<T> = {
+type ComboboxNavigationOptions<T> = {
   items: readonly T[];
+  onClose: () => void;
   onSelect: (item: T) => void;
   onSubmit: () => void;
-  onClose: () => void;
 };
 
-/**
- * Owns combobox keyboard navigation: activeIndex state, ArrowUp/Down
- * wrap-around, Enter (select active or submit), and Escape (close). The active
- * index resets automatically when the item list empties (e.g. on close or
- * query change), so callers never clear it by hand.
- */
-const useSwitcherNav = <T>({
+const useComboboxNavigation = <T>({
   items,
+  onClose,
   onSelect,
   onSubmit,
-  onClose,
-}: UseSwitcherNavOptions<T>) => {
+}: ComboboxNavigationOptions<T>) => {
   const [activeIndex, setActiveIndex] = useState(-1);
   const activeItem = items[activeIndex] ?? null;
 
@@ -62,6 +56,7 @@ const useSwitcherNav = <T>({
     }
     if (event.key === "Escape") {
       event.preventDefault();
+      setActiveIndex(-1);
       onClose();
     }
   };
@@ -69,4 +64,4 @@ const useSwitcherNav = <T>({
   return { activeIndex, activeItem, handleKeyDown, handleReset };
 };
 
-export { useSwitcherNav };
+export { useComboboxNavigation };

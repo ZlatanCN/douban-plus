@@ -40,6 +40,17 @@ type MovieHomeReview = {
   title: string;
 };
 
+type MovieHomeSearchSuggestion = {
+  destinationUrl: string;
+  episode: string | null;
+  id: string;
+  imageUrl: string | null;
+  kind: "celebrity" | "subject";
+  originalTitle: string | null;
+  title: string;
+  year: string | null;
+};
+
 type MovieHomeData = {
   hotMovies: {
     nowPlaying: WebLink;
@@ -78,5 +89,6 @@ export type {
   MovieHomeRank,
   MovieHomeRecommendation,
   MovieHomeReview,
+  MovieHomeSearchSuggestion,
   WebLink,
 };

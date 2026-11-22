@@ -9,10 +9,10 @@ import {
 
 import { normalizeSubjectQuery } from "@/modules/subject/api/subject-suggestions";
 import type { SubjectSuggestion } from "@/modules/subject/api/subject-suggestions";
+import { useComboboxNavigation } from "@/shared/hooks/use-combobox-navigation";
 
 import { SuggestionRow } from "./subject-suggestion-row";
 import { useSubjectSuggestionRequest } from "./use-subject-suggestion-request";
-import { useSwitcherNav } from "./use-switcher-nav";
 
 const suggestionListId = "atv-subject-suggestion-list";
 
@@ -185,7 +185,7 @@ const SubjectSwitcher = ({ onOpenChange }: SubjectSwitcherProps) => {
     }
   }, [normalizedQuery, openInNewTab]);
 
-  const nav = useSwitcherNav({
+  const nav = useComboboxNavigation({
     items: suggestions,
     onClose: () => closeSwitcher(false),
     onSelect: openSuggestion,
