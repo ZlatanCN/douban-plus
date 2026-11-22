@@ -69,6 +69,24 @@ const suggestionResponse = [
   },
 ] as const;
 
+const sameTitleSuggestionResponse = [
+  {
+    id: "26967871",
+    sub_title: "Same Title",
+    title: "同名候选",
+    type: "movie",
+    url: "https://movie.douban.com/subject/26967871/",
+    year: "2025",
+  },
+  {
+    id: "1115918",
+    sub_title: "Performer Name",
+    title: "同名候选",
+    type: "celebrity",
+    url: "https://movie.douban.com/celebrity/1115918/",
+  },
+] as const;
+
 describe("movie homepage search", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -148,6 +166,66 @@ describe("movie homepage search", () => {
       `/j/subject_suggest?q=${encodeURIComponent("梁朝伟")}`,
       { signal: expect.any(AbortSignal) }
     );
+    cleanup();
+  });
+
+  it("distinguishes same-title subjects and people and opens each destination", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(Response.json(sameTitleSuggestionResponse))
+    );
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    movieHomePage.mount(doc);
+    const view = doc.defaultView;
+    if (!view) {
+      throw new Error("Expected a browser view.");
+    }
+    const assign = vi.spyOn(view.location, "assign").mockReturnValue();
+
+    await typeQuery(queryInput(doc), "同名候选");
+    await finishDebounce();
+
+    const options = [
+      ...doc.querySelectorAll<HTMLButtonElement>(
+        ".atv-movie-home-search-option"
+      ),
+    ];
+    expect(
+      options.map((option) => ({
+        id: option.id,
+        original: option.querySelector(".atv-movie-home-search-original")
+          ?.textContent,
+        title: option.querySelector(".atv-movie-home-search-title")
+          ?.textContent,
+        type: option.querySelector(".atv-movie-home-search-kind")?.textContent,
+        year: option.querySelector(".atv-movie-home-search-year")?.textContent,
+      }))
+    ).toStrictEqual([
+      {
+        id: "atv-movie-home-suggestion-subject-26967871",
+        original: "Same Title",
+        title: "同名候选",
+        type: "影视",
+        year: "2025",
+      },
+      {
+        id: "atv-movie-home-suggestion-celebrity-1115918",
+        original: "Performer Name",
+        title: "同名候选",
+        type: "影人",
+        year: undefined,
+      },
+    ]);
+
+    options[0]?.click();
+    options[1]?.click();
+
+    expect(assign.mock.calls).toStrictEqual([
+      ["https://movie.douban.com/subject/26967871/"],
+      ["https://movie.douban.com/celebrity/1115918/"],
+    ]);
     cleanup();
   });
 
