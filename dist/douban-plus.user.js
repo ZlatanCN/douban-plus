@@ -1851,19 +1851,32 @@ var installEnhancedRoot = (doc, renderRoot) => {
 	return true;
 };
 var movieHomePageStateKey = "atvMovieHomePage";
+var originalHistoryStateKey = "__atvMovieHomeOriginalHistoryState";
 var isHistoryStateRecord = (state) => typeof state === "object" && state !== null && !Array.isArray(state);
+var isPlainHistoryStateRecord = (state) => {
+	if (!isHistoryStateRecord(state)) return false;
+	const prototype = Object.getPrototypeOf(state);
+	return prototype === null || Object.getPrototypeOf(prototype) === null;
+};
+var originalHistoryStateOf = (state) => {
+	if (!isPlainHistoryStateRecord(state)) return state;
+	const preserved = state[originalHistoryStateKey];
+	return isPlainHistoryStateRecord(preserved) && preserved.version === "movie-home-history-state" && Object.hasOwn(preserved, "value") ? preserved.value : state;
+};
 var getMovieHomePage = (history, clampPage) => {
 	const state = history.state;
 	const page = isHistoryStateRecord(state) ? state[movieHomePageStateKey] : void 0;
 	return clampPage(typeof page === "number" ? page : 1);
 };
 var storeMovieHomePage = (history, page) => {
-	const state = history.state;
-	const existingState = isHistoryStateRecord(state) ? state : {};
-	history.replaceState({
-		...existingState,
-		[movieHomePageStateKey]: page
-	}, "");
+	const originalState = originalHistoryStateOf(history.state);
+	const nextState = isPlainHistoryStateRecord(originalState) ? { ...originalState } : {};
+	nextState[movieHomePageStateKey] = page;
+	if (originalState !== null && !isPlainHistoryStateRecord(originalState)) nextState[originalHistoryStateKey] = {
+		value: originalState,
+		version: "movie-home-history-state"
+	};
+	history.replaceState(nextState, "");
 };
 var isMovieHome = (location) => location.hostname === "movie.douban.com" && location.pathname === "/";
 var mountMovieHome = (doc = document) => {
@@ -11453,7 +11466,7 @@ var resumeReviewVote = async (review, direction, onVote, owner) => {
 	}, direction);
 };
 var postReviewVote = async (subjectId, rid, type) => {
-	const { postReviewVote: post } = await module.import('./review-vote-BAcyDsb1-DQdqxyTW.js');
+	const { postReviewVote: post } = await module.import('./review-vote-ZMVPduKy-DQdqxyTW.js');
 	return post(subjectId, rid, type);
 };
 var StarRatingInput = ({ disabled = false, onChange, rating }) => /* @__PURE__ */ a("fieldset", {
@@ -23795,7 +23808,7 @@ var mountPageWhenReady = async () => {
 };
 if (isDoubanLoginFrame()) installLoginFrameTheme();
 else mountPageWhenReady();})}}));
-System.register("./review-vote-BAcyDsb1-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
+System.register("./review-vote-ZMVPduKy-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
 	const ck = getCk();
 	if (!ck) return { ok: false };
 	try {

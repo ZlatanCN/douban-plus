@@ -91,6 +91,35 @@ describe("movie homepage interactions", () => {
     remounted.cleanup();
   });
 
+  it("preserves structured history state that is not a plain object", async () => {
+    const originalState = new Map([["source", "douban"]]);
+    window.history.replaceState(originalState, "");
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+
+    movieHomePage.mount(doc);
+    doc.querySelector<HTMLButtonElement>(".atv-movie-home-next")?.click();
+
+    await vi.waitFor(() => {
+      expect(doc.querySelector(".atv-movie-home-page-count")?.textContent).toBe(
+        "2 / 2"
+      );
+    });
+
+    const historyState = window.history.state as Record<string, unknown>;
+    const preservedState = historyState.__atvMovieHomeOriginalHistoryState as {
+      value: unknown;
+      version: string;
+    };
+    expect(historyState.atvMovieHomePage).toBe(2);
+    expect(preservedState.version).toBe("movie-home-history-state");
+    expect(preservedState.value).toBeInstanceOf(Map);
+    expect((preservedState.value as Map<string, string>).get("source")).toBe(
+      "douban"
+    );
+
+    cleanup();
+  });
+
   it("clamps a restored page to the last page when the hot-movie list shrinks", () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     window.history.replaceState(
