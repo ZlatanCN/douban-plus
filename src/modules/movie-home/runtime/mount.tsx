@@ -6,6 +6,8 @@ import { MovieHomePage } from "@/modules/movie-home/presentation/page";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
 
+import { getMovieHomePage, storeMovieHomePage } from "./paging-history";
+
 const isMovieHome = (location: PageLocation): boolean =>
   location.hostname === "movie.douban.com" && location.pathname === "/";
 
@@ -21,8 +23,16 @@ const mountMovieHome = (doc: Document = document): void => {
   }
 
   const paging = createMovieHomePaging(data.hotMovies.movies.length);
+  const history = doc.defaultView?.history ?? window.history;
   const installed = installEnhancedRoot(doc, (root) =>
-    render(<MovieHomePage data={data} initialPage={paging.initialPage} />, root)
+    render(
+      <MovieHomePage
+        data={data}
+        initialPage={getMovieHomePage(history, paging.clampPage)}
+        onHotMoviePageChange={(page) => storeMovieHomePage(history, page)}
+      />,
+      root
+    )
   );
   if (!installed) {
     console.warn("[ATV-Douban] 电影首页挂载失败，保留原生页面");

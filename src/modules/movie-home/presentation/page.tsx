@@ -10,9 +10,14 @@ import { SearchForm } from "./search-form";
 type MovieHomePageProps = {
   data: MovieHomeData;
   initialPage: number;
+  onHotMoviePageChange: (page: number) => void;
 };
 
-const MovieHomePage = ({ data, initialPage }: MovieHomePageProps) => (
+const MovieHomePage = ({
+  data,
+  initialPage,
+  onHotMoviePageChange,
+}: MovieHomePageProps) => (
   <div class="atv-movie-home">
     <header class="atv-movie-home-header">
       <a class="atv-movie-home-brand" href="https://movie.douban.com/">
@@ -31,7 +36,11 @@ const MovieHomePage = ({ data, initialPage }: MovieHomePageProps) => (
     </header>
 
     <main>
-      <HotMovies data={data.hotMovies} initialPage={initialPage} />
+      <HotMovies
+        data={data.hotMovies}
+        initialPage={initialPage}
+        onPageChange={onHotMoviePageChange}
+      />
       {data.ranking ? <Ranking ranking={data.ranking} /> : null}
       {data.lists ? <Lists lists={data.lists} /> : null}
       {data.recommendations ? (

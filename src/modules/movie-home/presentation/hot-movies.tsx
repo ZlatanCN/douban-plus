@@ -9,9 +9,10 @@ import { MovieGrid } from "./movie-grid";
 type HotMoviesProps = {
   data: MovieHomeData["hotMovies"];
   initialPage: number;
+  onPageChange: (page: number) => void;
 };
 
-const HotMovies = ({ data, initialPage }: HotMoviesProps) => {
+const HotMovies = ({ data, initialPage, onPageChange }: HotMoviesProps) => {
   const paging = createMovieHomePaging(data.movies.length);
   const [page, setPage] = useState(paging.clampPage(initialPage));
   const visibleMovies = paging.moviesOnPage(data.movies, page);
@@ -22,6 +23,7 @@ const HotMovies = ({ data, initialPage }: HotMoviesProps) => {
       return;
     }
     setPage(visiblePage);
+    onPageChange(visiblePage);
   };
 
   return (

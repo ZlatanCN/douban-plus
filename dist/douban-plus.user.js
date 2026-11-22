@@ -1276,7 +1276,7 @@ var MovieGrid = ({ movies }) => /* @__PURE__ */ a("div", {
 	class: "atv-movie-home-grid",
 	children: movies.map((movie) => /* @__PURE__ */ a(MovieCard, { movie }, movie.subjectHref))
 });
-var HotMovies = ({ data, initialPage }) => {
+var HotMovies = ({ data, initialPage, onPageChange }) => {
 	const paging = createMovieHomePaging(data.movies.length);
 	const [page, setPage] = d(paging.clampPage(initialPage));
 	const visibleMovies = paging.moviesOnPage(data.movies, page);
@@ -1284,6 +1284,7 @@ var HotMovies = ({ data, initialPage }) => {
 		const visiblePage = paging.clampPage(nextPage);
 		if (visiblePage === page || nextPage < 1 || nextPage > paging.pageCount) return;
 		setPage(visiblePage);
+		onPageChange(visiblePage);
 	};
 	return /* @__PURE__ */ a(Section, {
 		actions: /* @__PURE__ */ a("fieldset", {
@@ -1802,7 +1803,7 @@ var SearchForm = ({ search }) => {
 		]
 	}) });
 };
-var MovieHomePage = ({ data, initialPage }) => /* @__PURE__ */ a("div", {
+var MovieHomePage = ({ data, initialPage, onHotMoviePageChange }) => /* @__PURE__ */ a("div", {
 	class: "atv-movie-home",
 	children: [/* @__PURE__ */ a("header", {
 		class: "atv-movie-home-header",
@@ -1825,7 +1826,8 @@ var MovieHomePage = ({ data, initialPage }) => /* @__PURE__ */ a("div", {
 	}), /* @__PURE__ */ a("main", { children: [
 		/* @__PURE__ */ a(HotMovies, {
 			data: data.hotMovies,
-			initialPage
+			initialPage,
+			onPageChange: onHotMoviePageChange
 		}),
 		data.ranking ? /* @__PURE__ */ a(Ranking, { ranking: data.ranking }) : null,
 		data.lists ? /* @__PURE__ */ a(Lists, { lists: data.lists }) : null,
@@ -1848,6 +1850,21 @@ var installEnhancedRoot = (doc, renderRoot) => {
 	doc.body.classList.add("atv-enhanced");
 	return true;
 };
+var movieHomePageStateKey = "atvMovieHomePage";
+var isHistoryStateRecord = (state) => typeof state === "object" && state !== null && !Array.isArray(state);
+var getMovieHomePage = (history, clampPage) => {
+	const state = history.state;
+	const page = isHistoryStateRecord(state) ? state[movieHomePageStateKey] : void 0;
+	return clampPage(typeof page === "number" ? page : 1);
+};
+var storeMovieHomePage = (history, page) => {
+	const state = history.state;
+	const existingState = isHistoryStateRecord(state) ? state : {};
+	history.replaceState({
+		...existingState,
+		[movieHomePageStateKey]: page
+	}, "");
+};
 var isMovieHome = (location) => location.hostname === "movie.douban.com" && location.pathname === "/";
 var mountMovieHome = (doc = document) => {
 	if (doc.querySelector("#atv-douban-root")) return;
@@ -1857,9 +1874,11 @@ var mountMovieHome = (doc = document) => {
 		return;
 	}
 	const paging = createMovieHomePaging(data.hotMovies.movies.length);
+	const history = doc.defaultView?.history ?? window.history;
 	if (!installEnhancedRoot(doc, (root) => Q(/* @__PURE__ */ a(MovieHomePage, {
 		data,
-		initialPage: paging.initialPage
+		initialPage: getMovieHomePage(history, paging.clampPage),
+		onHotMoviePageChange: (page) => storeMovieHomePage(history, page)
 	}), root))) console.warn("[ATV-Douban] 电影首页挂载失败，保留原生页面");
 };
 var movieHomePage = {
@@ -11434,7 +11453,7 @@ var resumeReviewVote = async (review, direction, onVote, owner) => {
 	}, direction);
 };
 var postReviewVote = async (subjectId, rid, type) => {
-	const { postReviewVote: post } = await module.import('./review-vote-B5jqtK4X-DQdqxyTW.js');
+	const { postReviewVote: post } = await module.import('./review-vote-BAcyDsb1-DQdqxyTW.js');
 	return post(subjectId, rid, type);
 };
 var StarRatingInput = ({ disabled = false, onChange, rating }) => /* @__PURE__ */ a("fieldset", {
@@ -23776,7 +23795,7 @@ var mountPageWhenReady = async () => {
 };
 if (isDoubanLoginFrame()) installLoginFrameTheme();
 else mountPageWhenReady();})}}));
-System.register("./review-vote-B5jqtK4X-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
+System.register("./review-vote-BAcyDsb1-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
 	const ck = getCk();
 	if (!ck) return { ok: false };
 	try {

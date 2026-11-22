@@ -26,10 +26,13 @@ describe("movie homepage interactions", () => {
     document.body.innerHTML = "";
   });
 
-  it("pages through every hot movie in groups of four without writing page state to history", async () => {
+  it("stores the selected page in the current entry and restores it after remount", async () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
-    window.history.replaceState({ atvMovieHomePage: 8, retained: true }, "");
+    window.history.replaceState({ atvMovieHomePage: 1, retained: true }, "");
+    const currentUrl = window.location.href;
+    const historyLength = window.history.length;
     const replaceState = vi.spyOn(window.history, "replaceState");
+    const pushState = vi.spyOn(window.history, "pushState");
 
     movieHomePage.mount(doc);
 
@@ -50,12 +53,88 @@ describe("movie homepage interactions", () => {
     expect({
       activeIsNext: doc.activeElement === next,
       historyState: window.history.state,
+      historyLength: window.history.length,
+      historyUrl: window.location.href,
       historyWrites: replaceState.mock.calls.length,
+      pushedEntries: pushState.mock.calls.length,
       movies: movieTitles(doc),
     }).toStrictEqual({
       activeIsNext: true,
-      historyState: { atvMovieHomePage: 8, retained: true },
-      historyWrites: 0,
+      historyState: { atvMovieHomePage: 2, retained: true },
+      historyLength,
+      historyUrl: currentUrl,
+      historyWrites: 1,
+      pushedEntries: 0,
+      movies: [
+        "一个很长很长很长很长很长很长很长很长很长很长的片名",
+        "末组作品",
+      ],
+    });
+
+    cleanup();
+
+    const remounted = createTestDoc(movieHomeFixture, "/");
+    movieHomePage.mount(remounted.doc);
+
+    expect({
+      count: remounted.doc.querySelector(".atv-movie-home-page-count")
+        ?.textContent,
+      movies: movieTitles(remounted.doc),
+    }).toStrictEqual({
+      count: "2 / 2",
+      movies: [
+        "一个很长很长很长很长很长很长很长很长很长很长的片名",
+        "末组作品",
+      ],
+    });
+
+    remounted.cleanup();
+  });
+
+  it("clamps a restored page to the last page when the hot-movie list shrinks", () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    window.history.replaceState(
+      { atvMovieHomePage: 2, retained: "preserved" },
+      ""
+    );
+    const movies = [
+      ...doc.querySelectorAll<HTMLElement>(".screening-bd .ui-slide-item"),
+    ];
+    for (const movie of movies.slice(4)) {
+      movie.remove();
+    }
+
+    movieHomePage.mount(doc);
+
+    expect({
+      count: doc.querySelector(".atv-movie-home-page-count")?.textContent,
+      movies: movieTitles(doc),
+    }).toStrictEqual({
+      count: "1 / 1",
+      movies: [
+        "饥饿游戏：收获日出 The Hunger Games: Sunrise on the Reaping",
+        "珠穆朗玛：云中彼岸 Everest: The Other Side",
+        "试探",
+        "没有海报的作品",
+      ],
+    });
+
+    cleanup();
+  });
+
+  it("restores the seeded page when the homepage mounts", () => {
+    window.history.replaceState({ atvMovieHomePage: 2, retained: true }, "");
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+
+    movieHomePage.mount(doc);
+
+    expect({
+      count: doc.querySelector(".atv-movie-home-page-count")?.textContent,
+      historyState: window.history.state,
+      movies: movieTitles(doc),
+    }).toStrictEqual({
+      count: "2 / 2",
+      historyState: { atvMovieHomePage: 2, retained: true },
       movies: [
         "一个很长很长很长很长很长很长很长很长很长很长的片名",
         "末组作品",
@@ -65,21 +144,31 @@ describe("movie homepage interactions", () => {
     cleanup();
   });
 
-  it("starts a newly mounted page at group one regardless of existing history state", () => {
+  it("starts a fresh homepage history entry at page one", () => {
+    window.history.replaceState({ atvMovieHomePage: 2 }, "");
+    window.history.pushState(
+      { retained: "fresh entry" },
+      "",
+      window.location.href
+    );
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
-    window.history.replaceState({ atvMovieHomePage: 8 }, "");
 
     movieHomePage.mount(doc);
 
-    expect(doc.querySelector(".atv-movie-home-page-count")?.textContent).toBe(
-      "1 / 2"
-    );
-    expect(movieTitles(doc)).toStrictEqual([
-      "饥饿游戏：收获日出 The Hunger Games: Sunrise on the Reaping",
-      "珠穆朗玛：云中彼岸 Everest: The Other Side",
-      "试探",
-      "没有海报的作品",
-    ]);
+    expect({
+      count: doc.querySelector(".atv-movie-home-page-count")?.textContent,
+      historyState: window.history.state,
+      movies: movieTitles(doc),
+    }).toStrictEqual({
+      count: "1 / 2",
+      historyState: { retained: "fresh entry" },
+      movies: [
+        "饥饿游戏：收获日出 The Hunger Games: Sunrise on the Reaping",
+        "珠穆朗玛：云中彼岸 Everest: The Other Side",
+        "试探",
+        "没有海报的作品",
+      ],
+    });
 
     cleanup();
   });
