@@ -143,6 +143,7 @@ type Recommendation = {
   title: string;
   poster: string;
   link: string;
+  rating: string | null;
 };
 
 /** A native Douban group topic associated with the current subject. */

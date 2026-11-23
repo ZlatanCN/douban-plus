@@ -15,7 +15,7 @@ const recentWorks: PersonageWorkRailData = {
     {
       href: "https://movie.douban.com/subject/10001/",
       poster: "https://img.example.com/recent.jpg",
-      rating: "8.2",
+      rating: "8",
       title: "近期作品",
       year: "2011",
     },
@@ -35,6 +35,7 @@ describe(PersonageWorkRail, () => {
 
     expect(root.querySelector("h2")?.textContent).toBe("近期作品");
     expect(root.querySelector(".atv-personage-work-rail")).not.toBeNull();
+    expect(root.querySelector(".atv-work-rating")?.textContent).toBe("8.0");
     expect([exit?.href, exit?.target, exit?.rel]).toStrictEqual([
       "https://www.douban.com/personage/27260187/creations?sortby=time&type=filmmaker",
       "_blank",

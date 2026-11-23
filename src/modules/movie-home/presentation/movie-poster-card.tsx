@@ -1,5 +1,6 @@
 import { IconTicket } from "@/shared/components/common/icons";
 import { PosterImage } from "@/shared/components/common/poster-image";
+import { formatDoubanRating } from "@/shared/utils/format-douban-rating";
 
 type MoviePosterCardProps = {
   episodesInfo?: string | null;
@@ -60,12 +61,13 @@ const MoviePosterCard = ({
   title,
 }: MoviePosterCardProps) => {
   const titleParts = splitMovieTitle(title);
+  const displayRating = formatDoubanRating(rating);
 
   return (
     <article class="atv-movie-home-movie">
       <div class="atv-movie-home-poster-frame atv-poster-frame">
         <a
-          aria-label={`查看《${title}》详情${rating ? `，评分 ${rating}` : ""}`}
+          aria-label={`查看《${title}》详情${displayRating ? `，评分 ${displayRating}` : ""}`}
           class="atv-movie-home-poster"
           href={href}
         >
@@ -77,9 +79,9 @@ const MoviePosterCard = ({
             </div>
           )}
         </a>
-        {rating ? (
+        {displayRating ? (
           <span aria-hidden="true" class="atv-movie-home-rating-badge">
-            {rating}
+            {displayRating}
           </span>
         ) : null}
         {isNew ? <span class="atv-movie-home-new-badge">新</span> : null}

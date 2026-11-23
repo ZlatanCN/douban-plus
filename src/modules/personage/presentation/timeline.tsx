@@ -1,5 +1,6 @@
 import { PosterImage } from "@/shared/components/common/poster-image";
 import { Section } from "@/shared/components/layout/section";
+import { formatDoubanRating } from "@/shared/utils/format-douban-rating";
 
 import type { PersonageWork, PersonageWorkRail } from "../domain";
 
@@ -33,23 +34,25 @@ const groupByYear = (works: PersonageWork[]): [string, PersonageWork[]][] => {
   });
 };
 
-const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => (
-  <a
-    class="atv-timeline-card"
-    href={work.href}
-    rel="noopener"
-    style={{ "--stagger-index": String(index) } as Record<string, string>}
-    target="_blank"
-  >
-    <div class="atv-timeline-card-poster atv-poster-frame">
-      <PosterImage alt={work.title} poster={work.poster} />
-      {work.rating ? (
-        <span class="atv-timeline-card-rating">{work.rating}</span>
-      ) : null}
-    </div>
-    <span class="atv-timeline-card-title">{work.title}</span>
-  </a>
-);
+const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => {
+  const rating = formatDoubanRating(work.rating);
+
+  return (
+    <a
+      class="atv-timeline-card"
+      href={work.href}
+      rel="noopener"
+      style={{ "--stagger-index": String(index) } as Record<string, string>}
+      target="_blank"
+    >
+      <div class="atv-timeline-card-poster atv-poster-frame">
+        <PosterImage alt={work.title} poster={work.poster} />
+        {rating ? <span class="atv-timeline-card-rating">{rating}</span> : null}
+      </div>
+      <span class="atv-timeline-card-title">{work.title}</span>
+    </a>
+  );
+};
 
 const PersonageTimeline = ({ id, rail, title }: PersonageTimelineProps) => {
   if (!rail?.works.length) {

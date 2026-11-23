@@ -67,6 +67,14 @@ describe(SeriesSection, () => {
     expect(card?.querySelector(".atv-series-badge")?.textContent).toBe("9.5");
   });
 
+  it("formats integer scores with one decimal place", () => {
+    const root = renderIntoRoot(
+      <SeriesSection items={[makeItem({ rating: "9" })]} />
+    );
+
+    expect(root.querySelector(".atv-series-badge")?.textContent).toBe("9.0");
+  });
+
   it("marks the runtime-resolved current series without reading location", () => {
     const root = renderIntoRoot(
       <SeriesSection

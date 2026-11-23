@@ -1,6 +1,7 @@
 import type { ResolvedSeriesItem } from "@/modules/subject/runtime/types";
 import { PosterImage } from "@/shared/components/common/poster-image";
 import { Section } from "@/shared/components/layout/section";
+import { formatDoubanRating } from "@/shared/utils/format-douban-rating";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
 
@@ -18,15 +19,14 @@ const SeriesSection = ({ items, moreLink }: SeriesSectionProps) =>
     >
       <div class="atv-carousel atv-series-carousel">
         {items.map((item) => {
+          const rating = formatDoubanRating(item.rating);
           const className = `atv-series-card${item.isCurrent ? " is-active" : ""}`;
           const key = item.link || item.title;
           const content = (
             <>
               <div class="atv-series-poster atv-poster-frame">
                 <PosterImage alt={item.title} poster={item.poster} />
-                {item.rating ? (
-                  <span class="atv-series-badge">{item.rating}</span>
-                ) : null}
+                {rating ? <span class="atv-series-badge">{rating}</span> : null}
               </div>
               <div class="atv-series-info">
                 <span class="atv-series-title">{item.title}</span>

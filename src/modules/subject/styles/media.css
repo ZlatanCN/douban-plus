@@ -49,7 +49,8 @@
 }
 
 /* ── Rating badge (overlay on poster top-right) ── */
-.atv-series-badge {
+.atv-series-badge,
+.atv-rec-rating-badge {
   position: absolute;
   z-index: 1;
   top: 8px;
@@ -209,6 +210,7 @@
 }
 
 .atv-rec-poster {
+  position: relative;
   overflow: hidden;
   width: 100%;
   border-radius: var(--atv-radius-sm);

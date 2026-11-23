@@ -93,7 +93,9 @@ const makeDoubanData = (overrides?: Partial<DoubanData>): DoubanData => ({
   poster: null,
   rankLabel: null,
   rating: { count: 2_345_678, score: 9.7 },
-  recommendations: [{ link: "", poster: "", title: "The Godfather" }],
+  recommendations: [
+    { link: "", poster: "", rating: null, title: "The Godfather" },
+  ],
   reviews: [],
   series: [],
   streaming: [{ href: "https://netflix.com", name: "Netflix" }],

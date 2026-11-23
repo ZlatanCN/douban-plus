@@ -18,12 +18,14 @@ const extractRecommendations = (doc: Document): Recommendation[] =>
       const linkEl = $<HTMLAnchorElement>("dt a", dl);
       const imgEl = $<HTMLImageElement>("dt a img", dl);
       const titleEl = $<HTMLAnchorElement>("dd a", dl);
+      const ratingEl = $<HTMLElement>(".subject-rate", dl);
       const rawPoster = imgEl
         ? (imgEl as HTMLImageElement).src || imgEl.dataset.src || ""
         : "";
       return {
         link: linkEl ? linkEl.href : "",
         poster: upgradePoster(rawPoster) || "",
+        rating: safeText(ratingEl) || null,
         title: safeText(titleEl),
       };
     })
