@@ -23,7 +23,7 @@ describe(PersonageTimeline, () => {
       <PersonageTimeline id="atv-personage-timeline" rail={rail} title="作品" />
     );
 
-    expect(root.querySelector(".atv-timeline-card-rating")?.textContent).toBe(
+    expect(root.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
       "7.0"
     );
   });

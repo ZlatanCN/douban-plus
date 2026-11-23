@@ -15,9 +15,9 @@ describe(MoviePosterCard, () => {
       />
     );
 
-    expect(
-      root.querySelector(".atv-movie-home-rating-badge")?.textContent
-    ).toBe("8.0");
+    expect(root.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
+      "8.0"
+    );
     expect(
       root.querySelector(".atv-movie-home-poster")?.getAttribute("aria-label")
     ).toContain("评分 8.0");

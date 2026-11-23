@@ -64,7 +64,9 @@ describe(SeriesSection, () => {
     expect(card?.querySelector(".atv-series-title")?.textContent).toBe(
       "第一季"
     );
-    expect(card?.querySelector(".atv-series-badge")?.textContent).toBe("9.5");
+    expect(card?.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
+      "9.5"
+    );
   });
 
   it("formats integer scores with one decimal place", () => {
@@ -72,7 +74,9 @@ describe(SeriesSection, () => {
       <SeriesSection items={[makeItem({ rating: "9" })]} />
     );
 
-    expect(root.querySelector(".atv-series-badge")?.textContent).toBe("9.0");
+    expect(root.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
+      "9.0"
+    );
   });
 
   it("marks the runtime-resolved current series without reading location", () => {
@@ -104,6 +108,6 @@ describe(SeriesSection, () => {
       <SeriesSection items={[makeItem({ poster: "", rating: "" })]} />
     );
     expect(root.querySelector(".atv-poster-placeholder")).not.toBeNull();
-    expect(root.querySelector(".atv-series-badge")).toBeNull();
+    expect(root.querySelector(".atv-poster-rating-badge")).toBeNull();
   });
 });

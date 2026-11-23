@@ -74,7 +74,7 @@ describe("native login frame", () => {
     document.body.innerHTML = `
       <a class="a_show_login" href="https://example.com/login">登录</a>
       <div class="dui-dialog-msk"></div>
-      <iframe src="about:blank"></iframe>
+      <iframe src="about:blank" srcdoc="host login frame"></iframe>
     `;
     const host = document.createElement("div");
     const observer = createStateObserver();

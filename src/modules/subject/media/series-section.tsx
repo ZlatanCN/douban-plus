@@ -26,7 +26,9 @@ const SeriesSection = ({ items, moreLink }: SeriesSectionProps) =>
             <>
               <div class="atv-series-poster atv-poster-frame">
                 <PosterImage alt={item.title} poster={item.poster} />
-                {rating ? <span class="atv-series-badge">{rating}</span> : null}
+                {rating ? (
+                  <span class="atv-poster-rating-badge">{rating}</span>
+                ) : null}
               </div>
               <div class="atv-series-info">
                 <span class="atv-series-title">{item.title}</span>

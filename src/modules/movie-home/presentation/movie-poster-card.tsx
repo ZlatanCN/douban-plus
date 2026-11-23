@@ -80,7 +80,7 @@ const MoviePosterCard = ({
           )}
         </a>
         {displayRating ? (
-          <span aria-hidden="true" class="atv-movie-home-rating-badge">
+          <span aria-hidden="true" class="atv-poster-rating-badge">
             {displayRating}
           </span>
         ) : null}

@@ -36,6 +36,10 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **片库检索轨**: 作品切换器展开时出现的候选作品列表。每一行以 2:3 海报、中文标题与年份（剧集另加集数）、可选原文名消除同名歧义；当前键盘选中行以海报与文字之间的绿色定位线标示。_Avoid_: 作品卡片网格、通用自动补全下拉菜单
 
+### 影视剧海报
+
+**海报评分徽标**: 电影首页、详情页相关推荐与系列、人物页作品选与时间线上的豆瓣评分标记。所有模块沿用人物页「作品选」的右上角胶囊样式，以白色数字显示一位小数；无有效评分时不显示徽标。_Avoid_: 模块各自决定位置或颜色、金色海报评分、缺失评分占位文案
+
 ### 豆瓣电影首页
 
 **豆瓣电影首页**: 豆瓣 `movie.douban.com/` 上汇集热映、榜单、片单和影评的影视浏览入口，也提供影视作品和影人的搜索。 _Avoid_: 豆瓣站点首页、作品详情页、选电影页、选剧集页、排行榜页
@@ -290,7 +294,7 @@ src/
     components/        — reusable leaf UI, layout, canonical modal primitives, and the cross-subject interest-form/login-modal experiences
     hooks/             — reusable Preact hooks
     runtime/           — page-agnostic enhanced-root, PageMount, and native-navigation primitives
-    styles/            — tokens, base, layout, and modal styles
+    styles/            — tokens, base, layout, modal, and shared poster styles
     utils/             — generic cache, DOM, request, spring, and image helpers
     voting/            — reusable vote state machine and lifecycle (cross-page)
   styles.css           — single stylesheet manifest imported by main.ts
@@ -426,7 +430,7 @@ The 21 scenarios are designed to isolate different performance dimensions: slow 
 
 - **Preact TSX modules**: UI components are functions returning TSX. Filenames are kebab-case; component identifiers stay PascalCase.
 - **Deep subject seam**: Runtime calls `SubjectPageRuntime({ data, doc })`, which calls `SubjectPage({ data, runtime })`; Subject page internals own layout, local UI state, modals, voting affordances, and rating panels without touching the Douban document or network.
-- **Style ownership boundary**: CSS follows page ownership under `src/modules/<page>/styles/`, while page-agnostic token, base, layout, and modal styles live in `src/shared/styles/`; the cross-subject `interest-form` and `login-modal` own their complete component styles there, while subject Hero's interest panel remains subject-owned. `src/styles.css` is the only manifest. Do not import CSS from TSX modules, do not use CSS Modules for ATV selectors, and do not wrap ATV styles in cascade layers because unlayered Douban author CSS would outrank layered userscript styles. Experience files keep page-specific selectors and states.
+- **Style ownership boundary**: CSS follows page ownership under `src/modules/<page>/styles/`, while page-agnostic token, base, layout, modal, and shared poster-rating styles live in `src/shared/styles/`; the cross-subject `interest-form` and `login-modal` own their complete component styles there, while subject Hero's interest panel remains subject-owned. `src/styles.css` is the only manifest. Do not import CSS from TSX modules, do not use CSS Modules for ATV selectors, and do not wrap ATV styles in cascade layers because unlayered Douban author CSS would outrank layered userscript styles. Experience files keep page-specific selectors and states.
 - **Scrapers are async**: Each external source gets its own resolver/scraper module. Remote work happens at explicit seams, not inside extractors.
 - **No config/layout coupling**: Every rating panel has its own state and display rules. No shared visibility model.
 - **250-LOC ceiling**: All modules stay under 250 LOC to avoid AI-slop-style oversized files.

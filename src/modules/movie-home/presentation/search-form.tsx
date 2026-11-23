@@ -1,6 +1,6 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles -- The search input exposes combobox state to assistive technology. */
 import type { TargetedInputEvent } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 
 import { normalizeMovieHomeQuery } from "@/modules/movie-home/api/search-suggestions";
 import type {
@@ -91,7 +91,7 @@ const SearchForm = ({ search }: SearchFormProps) => {
     return () => view.removeEventListener("keydown", onShortcut);
   }, [normalizedQuery]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const doc = formRef.current?.ownerDocument;
     if (!doc || !panelVisible) {
       return;

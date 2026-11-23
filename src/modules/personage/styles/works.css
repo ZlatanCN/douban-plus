@@ -70,29 +70,6 @@
   line-height: 1;
 }
 
-/* Rating badge — pill badge on the card poster */
-.atv-work-rating {
-  position: absolute;
-  z-index: 1;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  min-width: 28px;
-  height: 22px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 7px;
-  border-radius: 20px;
-  backdrop-filter: blur(4px);
-  background: rgb(0 0 0 / 65%);
-  color: var(--atv-text-primary);
-  font-family: var(--atv-font-display);
-  font-size: var(--atv-type-micro);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
 .atv-personage-work-title {
   display: block;
   overflow: hidden;

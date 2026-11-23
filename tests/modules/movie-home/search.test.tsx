@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -26,8 +25,17 @@ const typeQuery = async (input: HTMLInputElement, value: string) => {
   await Promise.resolve();
 };
 
-const finishDebounce = async (): Promise<void> => {
-  await delay(250);
+const finishSuggestions = async (doc: Document): Promise<void> => {
+  await vi.waitFor(
+    () => {
+      const panel = doc.querySelector<HTMLElement>(
+        ".atv-movie-home-search-suggestions"
+      );
+      expect(panel).not.toBeNull();
+      expect(panel?.getAttribute("aria-busy")).not.toBe("true");
+    },
+    { timeout: 3000 }
+  );
 };
 
 const pressKey = async (
@@ -129,7 +137,7 @@ describe("movie homepage search", () => {
     movieHomePage.mount(doc);
 
     await typeQuery(queryInput(doc), "梁朝伟");
-    await finishDebounce();
+    await finishSuggestions(doc);
 
     const options = [
       ...doc.querySelectorAll<HTMLElement>(".atv-movie-home-search-option"),
@@ -185,7 +193,7 @@ describe("movie homepage search", () => {
     const assign = vi.spyOn(view.location, "assign").mockReturnValue();
 
     await typeQuery(queryInput(doc), "同名候选");
-    await finishDebounce();
+    await finishSuggestions(doc);
 
     const options = [
       ...doc.querySelectorAll<HTMLButtonElement>(
@@ -238,13 +246,15 @@ describe("movie homepage search", () => {
     movieHomePage.mount(doc);
 
     await typeQuery(queryInput(doc), "梁朝伟");
-    await finishDebounce();
+    await finishSuggestions(doc);
     const firstOption = doc.querySelector<HTMLElement>(
       ".atv-movie-home-search-option"
     );
     firstOption?.querySelector("img")?.dispatchEvent(new Event("error"));
-    await Promise.resolve();
-    await Promise.resolve();
+    await vi.waitFor(
+      () => expect(firstOption?.querySelector("img")).toBeNull(),
+      { timeout: 3000 }
+    );
 
     expect({
       image: firstOption?.querySelector("img"),
@@ -276,16 +286,27 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "梁朝伟");
-    await finishDebounce();
+    await vi.waitFor(
+      () =>
+        expect(
+          doc.querySelectorAll(".atv-movie-home-search-option")
+        ).toHaveLength(2),
+      { timeout: 3000 }
+    );
     await pressKey(input, "ArrowDown");
 
-    expect({
-      activeOption: doc.querySelector('[aria-selected="true"]')?.textContent,
-      activeDescendant: input.getAttribute("aria-activedescendant"),
-    }).toStrictEqual({
-      activeOption: expect.stringContaining("寂静的朋友"),
-      activeDescendant: "atv-movie-home-suggestion-subject-26967871",
-    });
+    await vi.waitFor(
+      () =>
+        expect({
+          activeOption: doc.querySelector('[aria-selected="true"]')
+            ?.textContent,
+          activeDescendant: input.getAttribute("aria-activedescendant"),
+        }).toStrictEqual({
+          activeOption: expect.stringContaining("寂静的朋友"),
+          activeDescendant: "atv-movie-home-suggestion-subject-26967871",
+        }),
+      { timeout: 3000 }
+    );
 
     await pressKey(input, "Enter");
 
@@ -315,7 +336,7 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "梁朝伟");
-    await finishDebounce();
+    await finishSuggestions(doc);
     await pressKey(input, "ArrowDown", { isComposing: true });
 
     expect(doc.querySelector('[aria-selected="true"]')).toBeNull();
@@ -342,10 +363,13 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "无间道");
-    await finishDebounce();
-    expect(
-      doc.querySelector(".atv-movie-home-search-status")?.textContent
-    ).toContain("没有找到可直达条目");
+    await vi.waitFor(
+      () =>
+        expect(
+          doc.querySelector(".atv-movie-home-search-status")?.textContent
+        ).toContain("没有找到可直达条目"),
+      { timeout: 3000 }
+    );
 
     await pressKey(input, "Enter");
 
@@ -379,7 +403,7 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "沙丘");
-    await finishDebounce();
+    await finishSuggestions(doc);
 
     expect(
       doc.querySelector(".atv-movie-home-search-status")?.textContent
@@ -432,10 +456,12 @@ describe("movie homepage search", () => {
     movieHomePage.mount(doc);
 
     await typeQuery(queryInput(doc), "候选");
-    await finishDebounce();
-
-    expect(doc.querySelectorAll(".atv-movie-home-search-option")).toHaveLength(
-      5
+    await vi.waitFor(
+      () =>
+        expect(
+          doc.querySelectorAll(".atv-movie-home-search-option")
+        ).toHaveLength(5),
+      { timeout: 3000 }
     );
     cleanup();
   });
@@ -469,11 +495,12 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "旧查询");
-    await finishDebounce();
-    expect(fetchMock).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce(), {
+      timeout: 3000,
+    });
 
     await typeQuery(input, "新查询");
-    await finishDebounce();
+    await finishSuggestions(doc);
     await vi.waitFor(() => {
       expect(doc.body.textContent).toContain("沙丘2");
     });
@@ -506,7 +533,7 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "梁朝伟");
-    await finishDebounce();
+    await finishSuggestions(doc);
     input.focus();
     await pressKey(input, "Escape");
 
@@ -521,13 +548,13 @@ describe("movie homepage search", () => {
     });
 
     await typeQuery(input, "梁朝伟");
-    await finishDebounce();
+    await finishSuggestions(doc);
     doc
       .querySelector(".atv-movie-home-brand")
       ?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    await Promise.resolve();
-
-    expect(doc.querySelector(".atv-movie-home-search-suggestions")).toBeNull();
+    await vi.waitFor(() =>
+      expect(doc.querySelector(".atv-movie-home-search-suggestions")).toBeNull()
+    );
     expect(input.value).toBe("梁朝伟");
     cleanup();
   });

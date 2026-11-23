@@ -32,7 +32,7 @@ describe(RecommendationsSection, () => {
     );
 
     expect(
-      [...root.querySelectorAll(".atv-rec-rating-badge")].map(
+      [...root.querySelectorAll(".atv-poster-rating-badge")].map(
         (badge) => badge.textContent
       )
     ).toStrictEqual(["7.4", "8.0"]);

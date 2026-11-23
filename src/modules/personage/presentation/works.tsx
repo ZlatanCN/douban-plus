@@ -41,7 +41,9 @@ const PersonageWorkRail = ({ id, rail, title }: PersonageWorkRailProps) => {
             >
               <div class="atv-personage-work-poster atv-poster-frame">
                 <span class="atv-work-index">{index + 1}</span>
-                {rating ? <span class="atv-work-rating">{rating}</span> : null}
+                {rating ? (
+                  <span class="atv-poster-rating-badge">{rating}</span>
+                ) : null}
                 <PosterImage alt={work.title} poster={work.poster} />
               </div>
               <span class="atv-personage-work-title">{work.title}</span>

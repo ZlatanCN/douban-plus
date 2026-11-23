@@ -47,7 +47,7 @@ const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => {
     >
       <div class="atv-timeline-card-poster atv-poster-frame">
         <PosterImage alt={work.title} poster={work.poster} />
-        {rating ? <span class="atv-timeline-card-rating">{rating}</span> : null}
+        {rating ? <span class="atv-poster-rating-badge">{rating}</span> : null}
       </div>
       <span class="atv-timeline-card-title">{work.title}</span>
     </a>

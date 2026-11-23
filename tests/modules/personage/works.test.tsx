@@ -35,7 +35,9 @@ describe(PersonageWorkRail, () => {
 
     expect(root.querySelector("h2")?.textContent).toBe("近期作品");
     expect(root.querySelector(".atv-personage-work-rail")).not.toBeNull();
-    expect(root.querySelector(".atv-work-rating")?.textContent).toBe("8.0");
+    expect(root.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
+      "8.0"
+    );
     expect([exit?.href, exit?.target, exit?.rel]).toStrictEqual([
       "https://www.douban.com/personage/27260187/creations?sortby=time&type=filmmaker",
       "_blank",

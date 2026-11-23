@@ -163,12 +163,6 @@
     backdrop-filter: none;
   }
 
-  .atv-series-badge {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--atv-scrim-overlay);
-  }
-
   .atv-trailer-label {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -221,10 +215,6 @@
   .atv-btn-secondary {
     border-color: var(--atv-border-emphasis);
     background: var(--atv-bg-hover-strong);
-  }
-
-  .atv-series-badge {
-    background: rgb(0 0 0 / 85%);
   }
 
   .atv-trailer-label {
