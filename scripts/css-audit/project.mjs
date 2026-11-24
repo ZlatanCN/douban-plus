@@ -81,4 +81,10 @@ const listRuntimeSources = (rootPath) => {
   return sources;
 };
 
-export { listRuntimeSources, loadCssSources };
+const loadHtmlSources = (directoryPath) =>
+  fs
+    .readdirSync(directoryPath, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && path.extname(entry.name) === ".html")
+    .map((entry) => readSource(path.join(directoryPath, entry.name)));
+
+export { listRuntimeSources, loadCssSources, loadHtmlSources };

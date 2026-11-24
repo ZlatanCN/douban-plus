@@ -74,7 +74,7 @@ describe("native login frame", () => {
     document.body.innerHTML = `
       <a class="a_show_login" href="https://example.com/login">登录</a>
       <div class="dui-dialog-msk"></div>
-      <iframe src="about:blank" srcdoc="host login frame"></iframe>
+      <iframe srcdoc="host login frame"></iframe>
     `;
     const host = document.createElement("div");
     const observer = createStateObserver();
@@ -84,8 +84,10 @@ describe("native login frame", () => {
     expect(document.querySelector(".a_show_login")).not.toBeNull();
     expect(document.querySelector(".dui-dialog-msk")).not.toBeNull();
     expect(
-      document.querySelector<HTMLIFrameElement>("body > iframe")?.src
-    ).toBe("about:blank");
+      document
+        .querySelector<HTMLIFrameElement>("body > iframe")
+        ?.getAttribute("src")
+    ).toBeNull();
     expect(host.querySelector<HTMLIFrameElement>("iframe")?.src).toBe(
       trustedLoginSource
     );

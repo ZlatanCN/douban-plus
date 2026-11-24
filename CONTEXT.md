@@ -206,19 +206,19 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 ### 架构概念
 
-**死 CSS**: 在项目静态证据中没有任何可能匹配目标节点的项目拥有 CSS 规则，且不受动态 CSS 边界或宿主页面依赖影响；它不是“当前某一次页面访问没有显示”的同义词。 _Avoid_: 未验证 CSS、失效声明、暂时隐藏的样式
+**死 CSS**: 在已声明的源码与宿主 DOM 证据中没有可匹配目标节点的项目拥有 CSS 规则；它不是“当前某一次页面访问没有显示”的同义词。 _Avoid_: 未验证 CSS、失效声明、暂时隐藏的样式
 
-**死 CSS 候选**: 缺少静态使用证据且不受动态 CSS 边界或宿主页面依赖影响的 CSS 规则；它需要先报告再删除。 _Avoid_: 自动删除样式、确定无用变量
+**死 CSS 候选**: 缺少静态使用证据且不受未解析动态 CSS 或宿主页面依赖影响的 CSS 规则；它需要先报告再删除。 _Avoid_: 自动删除样式、确定无用变量
 
 **死 CSS 规则**: 一条完整 CSS rule 的所有 selector 分支都没有静态使用证据的死 CSS 候选。 _Avoid_: 死声明、未覆盖规则
 
 **死 selector 分支**: 一条仍有使用证据的 CSS rule 中，单独没有使用证据的 selector 分支；移除它不能改变其他分支的样式语义。 _Avoid_: 死 CSS 规则、无效 selector
 
-**动态 CSS 边界**: class、selector、style 或 CSS 文本无法由静态分析枚举的运行时表达式；边界内的 CSS 不得被判定为死 CSS。 _Avoid_: 动态样式、运行时 CSS
+**CSS 运行时表达式**: class、DOM selector 或 attribute 等无法直接由静态分析枚举的源码表达式；审计器单独记录这些位置，只有当 CSS selector 无法由其他源码或 DOM 证据确认时才形成 `unverified`。 _Avoid_: 把任意动态表达式直接扩散成整片 CSS 未验证
 
-**未验证 CSS**: 因动态 CSS 边界、未执行的页面状态或缺失宿主 DOM 而无法证明生死的样式；它不是死 CSS。 _Avoid_: 未覆盖即无用、低覆盖率 CSS
+**未验证 CSS**: CSS selector 分支既没有项目源码证据，也没有目标宿主 DOM 证据；`pnpm check:css` 会失败，必须补充受支持状态的 DOM 夹具或删除不再使用的 selector。它不是死 CSS。 _Avoid_: 未覆盖即无用、低覆盖率 CSS
 
-**宿主选择器**: 项目样式用于匹配豆瓣原生文档节点的 selector；它的使用证据来自目标页面的宿主 DOM，而不要求在项目 TSX 中再次出现同名 class。 _Avoid_: 第三方样式、外部 CSS
+**宿主选择器**: 项目样式用于匹配豆瓣原生文档节点的 selector；它的使用证据来自 `tests/fixtures/` 中注明来源与状态的宿主 DOM 夹具，而不要求在项目 TSX 中再次出现同名 class。登录主题目前覆盖短信、密码与二维码三个状态。 _Avoid_: 第三方样式、外部 CSS
 
 **Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban's existing document and browser platform APIs. _Avoid_: imperative UI, DOM-builder
 

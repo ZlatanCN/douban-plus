@@ -2,24 +2,33 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { parseCssSources } from "./css-source.mjs";
+import { matchesHostDom, parseHostHtmlSources } from "./host-dom.mjs";
 import { createAuditState } from "./model.mjs";
-import { listRuntimeSources, loadCssSources } from "./project.mjs";
+import {
+  listRuntimeSources,
+  loadCssSources,
+  loadHtmlSources,
+} from "./project.mjs";
 import { parseRuntimeSources } from "./runtime-source.mjs";
 
 const branchStatus = (branch, state) => {
+  const hasStaticToken =
+    branch.classes.some((name) => state.staticClasses.has(name)) ||
+    branch.ids.some((name) => state.staticIds.has(name)) ||
+    branch.tags.some((name) => state.staticTags.has(name));
   if (!branch.owned) {
-    return "unverified";
+    if (matchesHostDom(branch.selector, state) || hasStaticToken) {
+      return "live";
+    }
+    return state.hostDocuments.length > 0 ? "dead" : "unverified";
+  }
+  if (hasStaticToken) {
+    return "live";
   }
   const hasDynamicToken = branch.classes.some((name) =>
     [...state.dynamicClassPrefixes].some((prefix) => name.startsWith(prefix))
   );
-  if (hasDynamicToken) {
-    return "unverified";
-  }
-  const hasStaticToken =
-    branch.classes.some((name) => state.staticClasses.has(name)) ||
-    branch.ids.some((name) => state.staticIds.has(name));
-  return hasStaticToken ? "live" : "dead";
+  return hasDynamicToken ? "unverified" : "dead";
 };
 
 const ruleStatuses = (state) => {
@@ -80,10 +89,15 @@ const locationFor = (finding, state) => {
   return declaration ?? state.customRootLocations.get(finding.name) ?? finding;
 };
 
-const analyzeSources = ({ cssSources, runtimeSources = [] }) => {
+const analyzeSources = ({
+  cssSources,
+  hostHtmlSources = [],
+  runtimeSources = [],
+}) => {
   const state = createAuditState();
   parseCssSources(cssSources, state);
   parseRuntimeSources(runtimeSources, state);
+  parseHostHtmlSources(hostHtmlSources, state);
 
   const statuses = ruleStatuses(state);
   const findings = [];
@@ -97,10 +111,7 @@ const analyzeSources = ({ cssSources, runtimeSources = [] }) => {
           line: branch.line,
           selector: branch.selector,
         });
-      } else if (
-        status === "unverified" &&
-        (branch.classes.length > 0 || branch.ids.length > 0)
-      ) {
+      } else if (status === "unverified") {
         state.unverified.push({
           file: branch.file,
           kind: "host-dependent",
@@ -146,7 +157,16 @@ const analyzeSources = ({ cssSources, runtimeSources = [] }) => {
     }
   }
 
-  return { errors: state.errors, findings, unverified: state.unverified };
+  const result = {
+    errors: state.errors,
+    findings,
+    runtimeExpressions: state.runtimeExpressions,
+    unverified: state.unverified,
+  };
+  for (const window of state.hostWindows) {
+    window.close();
+  }
+  return result;
 };
 
 const printLocation = (finding) => {
@@ -171,6 +191,9 @@ const main = () => {
   const root = path.resolve("src");
   const result = analyzeSources({
     cssSources: loadCssSources(path.join(root, "styles.css")),
+    hostHtmlSources: loadHtmlSources(
+      path.resolve("tests/fixtures/login-frame")
+    ),
     runtimeSources: listRuntimeSources(root),
   });
   if (process.argv.includes("--json")) {
@@ -195,7 +218,11 @@ const main = () => {
     }
   }
   process.exitCode =
-    result.errors.length > 0 || result.findings.length > 0 ? 1 : 0;
+    result.errors.length > 0 ||
+    result.findings.length > 0 ||
+    result.unverified.length > 0
+      ? 1
+      : 0;
 };
 
 export { analyzeSources };

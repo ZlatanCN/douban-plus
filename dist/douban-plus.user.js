@@ -9226,7 +9226,7 @@ var resumeReviewVote = async (review, direction, onVote, owner) => {
 	}, direction);
 };
 var postReviewVote$1 = async (subjectId, rid, type) => {
-	const { postReviewVote: post } = await module.import('./review-vote-9cjGe3yK-DQdqxyTW.js');
+	const { postReviewVote: post } = await module.import('./review-vote-10TsM6b6-DQdqxyTW.js');
 	return post(subjectId, rid, type);
 };
 var useModalRequest = () => {
@@ -12834,31 +12834,23 @@ body {
 }
 
 body,
-button,
-input,
-select,
-textarea {
+input {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Inter, system-ui, sans-serif !important;
 }
 
-a,
-a:link,
-a:visited {
+a {
   color: var(--atv-login-accent) !important;
   text-decoration: none !important;
   background: transparent !important;
 }
 
-a:hover,
-a:active {
+a:hover {
   color: var(--atv-login-accent-bright) !important;
   background: transparent !important;
 }
 
 a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-[tabindex]:focus-visible {
+input:focus-visible {
   outline: 2px solid var(--atv-login-accent) !important;
   outline-offset: 2px !important;
 }
@@ -12866,8 +12858,7 @@ input:focus-visible,
 .account-body,
 .account-main,
 .account-form,
-.login-wrap,
-.login-box {
+.login-wrap {
   box-sizing: border-box !important;
   max-width: 100% !important;
   color: var(--atv-login-text) !important;
@@ -12894,14 +12885,11 @@ input:focus-visible,
 }
 
 .account-body-tabs ul,
-.account-tab,
 .tab-start,
 .tab-quick {
   border-color: var(--atv-login-border) !important;
 }
 
-.account-tab a,
-.account-tab span,
 .account-tab-phone,
 .account-tab-account,
 .account-tab-scan {
@@ -12912,12 +12900,9 @@ input:focus-visible,
     border-color 180ms ease !important;
 }
 
-.account-tab a.on,
-.account-tab span.on,
 .account-tab-phone.on,
 .account-tab-account.on,
-.account-tab-scan.on,
-.account-tab .active {
+.account-tab-scan.on {
   color: var(--atv-login-text) !important;
   border-color: var(--atv-login-accent) !important;
 }
@@ -12930,12 +12915,7 @@ input:focus-visible,
 }
 
 .account-form-tips,
-.account-form-error,
-.account-form-err,
-.account-error,
-.error,
-.tips,
-.tip {
+.account-form-error {
   line-height: 1.5 !important;
 }
 
@@ -12943,10 +12923,7 @@ input:focus-visible,
   color: var(--atv-login-text-muted) !important;
 }
 
-.account-form-error,
-.account-form-err,
-.account-error,
-.error {
+.account-form-error {
   color: var(--atv-login-danger) !important;
 }
 
@@ -12981,12 +12958,10 @@ input:focus-visible,
 
 .account-form-field input,
 .account-form-field-phone input,
-.account-form-field-code input,
 .account-form-field-password input,
 .global-phone-input-input input,
 input[type="text"],
 input[type="password"],
-input[type="tel"],
 input[type="phone"] {
   min-height: 42px !important;
   color: var(--atv-login-text) !important;
@@ -12998,16 +12973,12 @@ input[type="phone"] {
 
 .account-form-field input::placeholder,
 .account-form-field-phone input::placeholder,
-.account-form-field-code input::placeholder,
 .account-form-field-password input::placeholder,
 input::placeholder {
   color: var(--atv-login-text-faint) !important;
 }
 
-.account-form-field-area-code,
-.account-form-field-label,
 .account-form-raw,
-.account-form-tip,
 .account-form-tips,
 .account-form-ft,
 .account-form-3rd,
@@ -13016,19 +12987,14 @@ input::placeholder {
   color: var(--atv-login-text-muted) !important;
 }
 
-.account-form-field-area-code,
 .global-phone-input-area,
 .account-form-field-code {
   border-color: var(--atv-login-border) !important;
 }
 
 .account-form-field-submit .btn,
-.account-form-field-submit button,
-.account-form-field-submit input[type="submit"],
 .btn,
 .btn-phone,
-.btn-account,
-.btn-submit,
 .btn-account {
   color: #062811 !important;
   background: var(--atv-login-accent) !important;
@@ -13038,12 +13004,8 @@ input::placeholder {
 }
 
 .account-form-field-submit .btn:hover,
-.account-form-field-submit button:hover,
-.account-form-field-submit input[type="submit"]:hover,
 .btn:hover,
 .btn-phone:hover,
-.btn-account:hover,
-.btn-submit:hover,
 .btn-account:hover {
   color: #062811 !important;
   background: var(--atv-login-accent-bright) !important;
@@ -13056,7 +13018,6 @@ input::placeholder {
 }
 
 .account-form-3rd a,
-.account-form-3rd .link-3rd,
 .link-3rd-wx,
 .link-3rd-wb,
 .link-3rd-qq {
@@ -13066,19 +13027,14 @@ input::placeholder {
 }
 
 .account-quick,
-.account-quick .qrcode,
-.account-quick .qr-code,
 .account-quick img,
-.qrcode,
-.qr-code {
+.account-qr-code {
   color: var(--atv-login-text-muted) !important;
   background-color: transparent !important;
   border-color: var(--atv-login-border) !important;
 }
 
-.account-quick img,
-.qrcode img,
-.qr-code img {
+.account-quick img {
   border-radius: 12px !important;
 }
 
@@ -24394,7 +24350,7 @@ var mountPageWhenReady = async () => {
 };
 if (isDoubanLoginFrame()) installLoginFrameTheme();
 else mountPageWhenReady();})}}));
-System.register("./review-vote-9cjGe3yK-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
+System.register("./review-vote-10TsM6b6-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
 	const ck = getCk();
 	if (!ck) return { ok: false };
 	try {

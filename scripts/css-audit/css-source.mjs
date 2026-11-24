@@ -49,6 +49,16 @@ const parseCssSource = (source, state) => {
 
   const ruleIds = new WeakMap();
   root.walkRules((rule) => {
+    let ancestor = rule.parent;
+    while (ancestor && ancestor !== root) {
+      if (
+        ancestor.type === "atrule" &&
+        /^(?:-\w+-)?keyframes$/iu.test(ancestor.name)
+      ) {
+        return;
+      }
+      ancestor = ancestor.parent;
+    }
     const id = `${source.path}:${state.cssRules.length}`;
     ruleIds.set(rule, id);
     let branches;
