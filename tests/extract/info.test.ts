@@ -124,6 +124,44 @@ describe(extractInfo, () => {
     expect(result.imdb).toBe("tt0111161");
   });
 
+  it("extracts a title id from supported IMDb title URL variants", () => {
+    const doc = buildDoc(`<!DOCTYPE html>
+<html><body>
+<div id="info">
+  <span class="pl">IMDb:</span>
+  <a href="//m.imdb.com/title/tt12345678/?ref_=tt_ov">IMDb</a><br/>
+</div>
+</body></html>`);
+
+    expect(extractInfo(doc).imdb).toBe("tt12345678");
+  });
+
+  it("does not choose the first IMDb id when the native field is ambiguous", () => {
+    const doc = buildDoc(`<!DOCTYPE html>
+<html><body>
+<div id="info">
+  <span class="pl">IMDb:</span>
+  <a href="https://www.imdb.com/title/tt1234567/">tt1234567</a> /
+  <a href="https://www.imdb.com/title/tt7654321/">tt7654321</a><br/>
+</div>
+</body></html>`);
+
+    expect(extractInfo(doc).imdb).toBe("");
+  });
+
+  it("ignores IMDb person ids and title-looking ids from other hosts", () => {
+    const doc = buildDoc(`<!DOCTYPE html>
+<html><body>
+<div id="info">
+  <span class="pl">IMDb:</span>
+  <a href="https://www.imdb.com/name/nm0000123/">nm0000123</a> /
+  <a href="https://example.com/title/tt1234567/">tt1234567</a><br/>
+</div>
+</body></html>`);
+
+    expect(extractInfo(doc).imdb).toBe("");
+  });
+
   it("extracts TV info with seasons and episodes", () => {
     const doc = buildDoc(`<!DOCTYPE html>
 <html><body>

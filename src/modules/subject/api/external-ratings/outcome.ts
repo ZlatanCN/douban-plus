@@ -9,6 +9,7 @@ type ExternalRatingReason =
 
 type ExternalRatingStage =
   | "cache"
+  | "fallback"
   | "identity"
   | "mapping"
   | "parse"

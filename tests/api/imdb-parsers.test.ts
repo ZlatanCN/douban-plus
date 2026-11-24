@@ -84,6 +84,7 @@ describe(extractTitleFields, () => {
     expect(result).toStrictEqual({
       aggregateRating: 8.5,
       seriesInfo: null,
+      titleId: "tt0",
       titleText: "Test Title",
       titleTypeId: "movie",
       voteCount: 1000,
@@ -141,6 +142,7 @@ describe(parseResponse, () => {
     expect(result).toStrictEqual({
       aggregateRating: 9.3,
       seriesInfo: null,
+      titleId: "tt0",
       titleText: "Test Title",
       titleTypeId: null,
       voteCount: 1_200_000,
@@ -158,15 +160,45 @@ describe(parseResponse, () => {
     expect(parseResponse("not-json-at-all")).toStrictEqual({ error: true });
   });
 
-  it("returns a null-filled ParsedResponse when the title data is missing", () => {
+  it("returns an error when the title payload is missing", () => {
     const result = parseResponse(JSON.stringify({ data: {} }));
-    expect(result).toStrictEqual({
+    expect(result).toStrictEqual({ error: true });
+  });
+
+  it("distinguishes an explicit no-rating response from a missing GraphQL field", () => {
+    const result = parseResponse(
+      JSON.stringify({
+        data: {
+          title: {
+            id: "tt1234567",
+            ratingsSummary: null,
+            titleText: { text: "Unrated title" },
+          },
+        },
+      })
+    );
+
+    expect(result).toMatchObject({
       aggregateRating: undefined,
-      seriesInfo: null,
-      titleText: null,
-      titleTypeId: null,
+      titleText: "Unrated title",
       voteCount: undefined,
     });
+    expect(result).not.toMatchObject({ error: true });
+  });
+
+  it("returns an error when an upstream response omits ratingsSummary", () => {
+    expect(
+      parseResponse(
+        JSON.stringify({
+          data: {
+            title: {
+              id: "tt1234567",
+              titleText: { text: "Title with unexpected shape" },
+            },
+          },
+        })
+      )
+    ).toStrictEqual({ error: true });
   });
 });
 

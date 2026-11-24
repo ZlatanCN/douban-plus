@@ -14,6 +14,33 @@ const sourceUrlOf = (
   rating: { sourceUrl?: string | null } | null | undefined
 ): string | null => rating?.sourceUrl ?? null;
 
+const renderIdentifiedImdb = (
+  imdb: RatingResultMap["imdb"] | undefined,
+  imdbId: string | null
+) => {
+  if (imdbId) {
+    return (
+      <ExternalRating
+        rating={imdb?.rating?.rating ?? null}
+        resolved={imdb?.status === "resolved"}
+        sourceUrl={sourceUrlOf(imdb?.rating)}
+        source="imdb"
+      />
+    );
+  }
+  if (!imdb?.rating?.fallback) {
+    return null;
+  }
+  return (
+    <ExternalRating
+      rating={imdb.rating.rating}
+      resolved={imdb.status === "resolved"}
+      sourceUrl={sourceUrlOf(imdb.rating)}
+      source="imdb"
+    />
+  );
+};
+
 const renderIdentifiedRatings = (
   externalRatings: RatingResultMap | null,
   imdbId: string | null
@@ -22,14 +49,7 @@ const renderIdentifiedRatings = (
   const metacritic = externalRatings?.mc;
   return (
     <>
-      {imdbId ? (
-        <ExternalRating
-          rating={imdb?.rating?.rating ?? null}
-          resolved={imdb?.status === "resolved"}
-          sourceUrl={sourceUrlOf(imdb?.rating)}
-          source="imdb"
-        />
-      ) : null}
+      {renderIdentifiedImdb(imdb, imdbId)}
       <ExternalRating
         rating={metacritic?.rating ?? null}
         resolved={metacritic?.status === "resolved"}
@@ -46,6 +66,7 @@ const RatingPanel = ({ douban, externalRatings, imdbId }: RatingPanelProps) => {
   if (
     !douban &&
     !imdbId &&
+    !externalRatings?.imdb?.rating?.fallback &&
     rt?.status === "resolved" &&
     !rt.rating &&
     metacritic?.status === "resolved" &&

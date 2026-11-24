@@ -4,7 +4,6 @@
 
 import {
   RE_COLON_WS,
-  RE_IMDB_ID,
   RE_SLASH_SEP,
   RE_WS_GLOBAL,
 } from "@/modules/subject/constants";
@@ -81,6 +80,54 @@ const collectLinksAfter = (root: HTMLElement, label: string): Person[] => {
       return text ? [{ href: anchor.href || "", text }] : [];
     });
   });
+};
+
+const imdbTitleIdsInText = (value: string): string[] =>
+  [...value.matchAll(/\btt\d{7,}\b/gu)].map(([id]) => id);
+
+const imdbTitleIdFromHref = (href: string): string | null => {
+  try {
+    const url = new URL(href, "https://www.imdb.com");
+    if (url.hostname !== "imdb.com" && !url.hostname.endsWith(".imdb.com")) {
+      return null;
+    }
+    return (
+      url.pathname.match(/(?:^|\/)title\/(?<id>tt\d{7,})(?:\/|$)/u)?.groups
+        ?.id ?? null
+    );
+  } catch {
+    return null;
+  }
+};
+
+const imdbTitleIdsAfter = (label: HTMLElement): string[] => {
+  const ids: string[] = [];
+  for (const sibling of adjacentSiblings(label)) {
+    if (sibling.nodeType === 3) {
+      ids.push(...imdbTitleIdsInText(sibling.nodeValue ?? ""));
+      continue;
+    }
+    if (sibling.nodeType !== 1) {
+      continue;
+    }
+    const element = sibling as HTMLElement;
+    const anchors: HTMLAnchorElement[] =
+      element.tagName === "A"
+        ? [element as HTMLAnchorElement]
+        : $$<HTMLAnchorElement>("a", element);
+    if (anchors.length === 0) {
+      ids.push(...imdbTitleIdsInText(element.textContent ?? ""));
+      continue;
+    }
+    for (const anchor of anchors) {
+      const hrefId = imdbTitleIdFromHref(anchor.getAttribute("href") ?? "");
+      if (!hrefId) {
+        continue;
+      }
+      ids.push(hrefId, ...imdbTitleIdsInText(anchor.textContent ?? ""));
+    }
+  }
+  return [...new Set(ids)];
 };
 
 /**
@@ -183,9 +230,8 @@ const extractInfo = (doc: Document): InfoBlock => {
   /* ---- IMDb ---- */
   const imdbL = findLabel(info, "IMDb");
   if (imdbL) {
-    const raw = collectInfoTextAfter(info, "IMDb");
-    const m = raw.match(RE_IMDB_ID);
-    out.imdb = m?.[1] ?? raw;
+    const ids = imdbTitleIdsAfter(imdbL);
+    out.imdb = ids.length === 1 ? (ids[0] ?? "") : "";
   }
 
   return out;

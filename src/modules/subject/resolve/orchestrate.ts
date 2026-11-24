@@ -47,15 +47,19 @@ const resolveAll = (
   onUpdate: OnRatingUpdate
 ): void => {
   if (
-    context.imdbId &&
+    context.subjectId &&
     !context.seasonConflict &&
     !context.unsupportedEpisode
   ) {
     let imdbOutcome: ExternalRatingDiagnostic | null = null;
     void settle(
       fetchImdbRating(
-        context.imdbId,
-        context.season ?? undefined,
+        {
+          imdbId: context.imdbId,
+          kind: context.kind,
+          season: context.season,
+          subjectId: context.subjectId,
+        },
         signal,
         (diagnostic) => {
           imdbOutcome = diagnostic;

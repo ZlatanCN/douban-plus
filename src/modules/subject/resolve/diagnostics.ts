@@ -24,6 +24,17 @@ const imdbDiagnostic = (
   result: FetchImdbResult | null,
   context: ResolutionContext
 ): ExternalRatingDiagnostic => {
+  if (result?.rating) {
+    return result.fallback
+      ? makeDiagnostic(
+          "rating",
+          "fallback",
+          result.fallback.entityId,
+          null,
+          "wikidata-imdb-fallback"
+        )
+      : makeDiagnostic("rating", "rating", context.imdbId);
+  }
   if (!context.imdbId) {
     return makeDiagnostic(
       "mapping-missing",
@@ -32,9 +43,6 @@ const imdbDiagnostic = (
       null,
       "no-imdb-id"
     );
-  }
-  if (result?.rating) {
-    return makeDiagnostic("rating", "rating", context.imdbId);
   }
   return result?.sourceUrl
     ? makeDiagnostic("source-no-rating", "rating", context.imdbId)

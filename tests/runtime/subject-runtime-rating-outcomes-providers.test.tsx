@@ -162,7 +162,7 @@ describe("SubjectPageRuntime rating outcomes", () => {
     expect(
       report.records.find(({ source }) => source === "imdb")
     ).toMatchObject({
-      errorCode: "invalid-json",
+      errorCode: "invalid-json;wikidata-missing",
       reason: "parse-error",
       source: "imdb",
       stage: "parse",

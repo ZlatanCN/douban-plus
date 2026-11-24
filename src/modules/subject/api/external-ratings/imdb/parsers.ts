@@ -1,6 +1,7 @@
 import type { ImdbRating } from "@/modules/subject/domain";
 
 type ParsedResponse = {
+  titleId: string;
   titleText: string | null;
   aggregateRating: number | undefined;
   voteCount: number | undefined;
@@ -19,7 +20,10 @@ type ParsedRaw = {
       id: string;
       titleText?: { text: string };
       titleType?: { id?: string };
-      ratingsSummary?: { aggregateRating: number; voteCount: number };
+      ratingsSummary?: {
+        aggregateRating?: number | null;
+        voteCount?: number | null;
+      } | null;
       series?: {
         series?: {
           id: string;
@@ -32,6 +36,18 @@ type ParsedRaw = {
 };
 
 type RawTitle = NonNullable<NonNullable<ParsedRaw["data"]>["title"]>;
+
+const hasValidRatingsSummary = (
+  title: RawTitle | undefined
+): title is RawTitle =>
+  Boolean(
+    title?.id &&
+    Object.hasOwn(title, "ratingsSummary") &&
+    (title.ratingsSummary === null ||
+      title.ratingsSummary === undefined ||
+      (Object.hasOwn(title.ratingsSummary, "aggregateRating") &&
+        Object.hasOwn(title.ratingsSummary, "voteCount")))
+  );
 
 const readSeriesInfo = (
   title: RawTitle | undefined
@@ -51,13 +67,23 @@ const extractTitleFields = (parsed: ParsedRaw): ParsedResponse | null => {
     return null;
   }
   const title = parsed.data?.title;
+  if (!hasValidRatingsSummary(title)) {
+    return null;
+  }
   const ratingsSummary = title?.ratingsSummary;
   return {
-    aggregateRating: ratingsSummary?.aggregateRating,
+    aggregateRating:
+      typeof ratingsSummary?.aggregateRating === "number"
+        ? ratingsSummary.aggregateRating
+        : undefined,
     seriesInfo: readSeriesInfo(title),
+    titleId: title.id,
     titleText: title?.titleText?.text ?? null,
     titleTypeId: title?.titleType?.id ?? null,
-    voteCount: ratingsSummary?.voteCount,
+    voteCount:
+      typeof ratingsSummary?.voteCount === "number"
+        ? ratingsSummary.voteCount
+        : undefined,
   };
 };
 
@@ -71,7 +97,54 @@ const parseResponse = (json: string): ParsedResponse | { error: true } => {
   }
 };
 
-/** Parse the season-episodes response and compute a vote-weighted average rating. */
+/** Compute a vote-weighted average from a complete list of season episodes. */
+const parseSeasonEpisodes = (
+  edges: unknown[]
+): { rating: NonNullable<ImdbRating> } | null => {
+  let totalWeighted = 0;
+  let totalVotes = 0;
+  for (const edge of edges) {
+    if (!edge || typeof edge !== "object") {
+      continue;
+    }
+    const node = Reflect.get(edge, "node");
+    if (!node || typeof node !== "object") {
+      continue;
+    }
+    const ratingsSummary = Reflect.get(node, "ratingsSummary");
+    if (!ratingsSummary || typeof ratingsSummary !== "object") {
+      continue;
+    }
+    const aggregateRating = Reflect.get(ratingsSummary, "aggregateRating");
+    const voteCount = Reflect.get(ratingsSummary, "voteCount");
+    if (
+      typeof aggregateRating === "number" &&
+      Number.isFinite(aggregateRating) &&
+      aggregateRating >= 0 &&
+      aggregateRating <= 10 &&
+      aggregateRating >= 0 &&
+      aggregateRating <= 10 &&
+      typeof voteCount === "number" &&
+      Number.isSafeInteger(voteCount) &&
+      voteCount > 0
+    ) {
+      totalWeighted += aggregateRating * voteCount;
+      totalVotes += voteCount;
+    }
+  }
+
+  if (totalVotes === 0) {
+    return null;
+  }
+  return {
+    rating: {
+      count: totalVotes,
+      score: Math.round((totalWeighted / totalVotes) * 10) / 10,
+    },
+  };
+};
+
+/** Parse a single legacy season response shape for parser-level callers. */
 const parseSeasonRating = (
   json: string
 ): { rating: NonNullable<ImdbRating> } | null => {
@@ -79,56 +152,21 @@ const parseSeasonRating = (
     const parsed = JSON.parse(json) as {
       data?: {
         title?: {
-          episodes?: {
-            episodes?: {
-              edges?: {
-                node?: {
-                  ratingsSummary?: {
-                    aggregateRating: number | null;
-                    voteCount: number | null;
-                  };
-                };
-              }[];
-            };
-          };
+          episodes?: { episodes?: { edges?: unknown[] } };
         };
       };
     };
-
-    const edges = parsed?.data?.title?.episodes?.episodes?.edges;
-    if (!edges || edges.length === 0) {
-      return null;
-    }
-
-    let totalWeighted = 0;
-    let totalVotes = 0;
-    for (const edge of edges) {
-      const rs = edge?.node?.ratingsSummary;
-      if (
-        rs &&
-        typeof rs.aggregateRating === "number" &&
-        typeof rs.voteCount === "number" &&
-        rs.voteCount > 0
-      ) {
-        totalWeighted += rs.aggregateRating * rs.voteCount;
-        totalVotes += rs.voteCount;
-      }
-    }
-
-    if (totalVotes === 0) {
-      return null;
-    }
-
-    return {
-      rating: {
-        count: totalVotes,
-        score: Math.round((totalWeighted / totalVotes) * 10) / 10,
-      },
-    };
+    const edges = parsed.data?.title?.episodes?.episodes?.edges;
+    return Array.isArray(edges) ? parseSeasonEpisodes(edges) : null;
   } catch {
     return null;
   }
 };
 
-export { extractTitleFields, parseResponse, parseSeasonRating };
+export {
+  extractTitleFields,
+  parseResponse,
+  parseSeasonEpisodes,
+  parseSeasonRating,
+};
 export type { ParsedRaw, ParsedResponse };
