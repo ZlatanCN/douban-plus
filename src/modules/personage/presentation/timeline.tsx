@@ -39,7 +39,7 @@ const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => {
 
   return (
     <a
-      class="atv-timeline-card"
+      class="atv-timeline-card atv-poster-title-card"
       href={work.href}
       rel="noopener"
       style={{ "--stagger-index": String(index) } as Record<string, string>}
@@ -49,7 +49,9 @@ const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => {
         <PosterImage alt={work.title} poster={work.poster} />
         {rating ? <span class="atv-poster-rating-badge">{rating}</span> : null}
       </div>
-      <span class="atv-timeline-card-title">{work.title}</span>
+      <span class="atv-timeline-card-title atv-poster-title atv-poster-title-interactive">
+        {work.title}
+      </span>
     </a>
   );
 };

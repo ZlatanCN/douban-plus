@@ -54,14 +54,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .atv-movie-home-movie-title-primary {
-    font-size: var(--atv-type-body-sm);
-  }
-
-  .atv-movie-home-movie-title-original {
-    font-size: var(--atv-type-caption-sm);
-  }
-
   .atv-movie-home-ranking,
   .atv-movie-home-lists,
   .atv-movie-home-reviews {

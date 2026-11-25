@@ -172,10 +172,6 @@ const ExternalRating = (props: ExternalRatingProps) => {
   }
 
   const logo = <RatingLogo name={props.source} />;
-  const staleLabel =
-    props.source === "metacritic" && props.rating?.stale ? (
-      <span class="atv-mc-stale">旧评分</span>
-    ) : null;
   const sourceLogo = sourceUrl ? (
     <a
       aria-label={SOURCE_LINK_LABEL[props.source]}
@@ -191,23 +187,6 @@ const ExternalRating = (props: ExternalRatingProps) => {
   ) : (
     logo
   );
-  let logoGroup: JSX.Element = sourceLogo;
-  if (props.source === "rt") {
-    logoGroup = (
-      <span class="atv-rt-logo-group">
-        {sourceLogo}
-        {props.rating?.stale ? <span class="atv-rt-stale">旧评分</span> : null}
-      </span>
-    );
-  } else if (props.source === "metacritic") {
-    logoGroup = (
-      <span class="atv-mc-logo-group">
-        {sourceLogo}
-        {staleLabel}
-      </span>
-    );
-  }
-
   return (
     <div
       ref={setRef}
@@ -216,7 +195,7 @@ const ExternalRating = (props: ExternalRatingProps) => {
         props.resolved
       )}`}
     >
-      {logoGroup}
+      {sourceLogo}
       {renderExternalRatingContent(props)}
     </div>
   );

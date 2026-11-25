@@ -63,8 +63,9 @@ describe("subject runtime rt snapshot identity", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%")
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%");
   });
 
@@ -107,8 +108,9 @@ describe("subject runtime rt snapshot identity", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%")
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     rtResponse.resolve({
       body: '<link rel="canonical" href="https://www.rottentomatoes.com/m/different_movie"><script type="application/ld+json">{"@type":"Movie"}</script><script type="application/json" data-json="mediaScorecard">{"criticsScore":{"scorePercent":"90%"}}</script>',
     });

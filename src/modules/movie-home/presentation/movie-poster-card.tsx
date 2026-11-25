@@ -101,18 +101,20 @@ const MoviePosterCard = ({
       </div>
       <div class="atv-movie-home-movie-body">
         <h3 class="atv-movie-home-movie-title">
-          <a href={href}>
-            <span class="atv-movie-home-movie-title-primary">
+          <a class="atv-poster-title-card" href={href}>
+            <span class="atv-poster-title atv-poster-title-interactive">
               {titleParts.title}
             </span>
             {titleParts.originalTitle ? (
-              <span
-                class="atv-movie-home-movie-title-original"
-                dir="auto"
-                title={titleParts.originalTitle}
-              >
-                {` ${titleParts.originalTitle}`}
-              </span>
+              <>
+                {" "}
+                <span
+                  class="atv-poster-title atv-poster-title-original atv-poster-title-interactive"
+                  dir="auto"
+                >
+                  {titleParts.originalTitle}
+                </span>
+              </>
             ) : null}
           </a>
         </h3>

@@ -1,9 +1,8 @@
 import type { ImdbRating } from "@/modules/subject/domain";
-import { gmGetResponse } from "@/shared/utils/request";
+
+import { fetchImdbHtml } from "./page-request";
 
 const IMDB_ORIGIN = "https://www.imdb.com";
-const IMDB_REFERER = `${IMDB_ORIGIN}/`;
-const REQUEST_TIMEOUT_MS = 12_000;
 const SERIES_TYPES = new Set(["tvSeries", "tvMiniSeries"]);
 
 type SeasonPageEpisode = {
@@ -75,12 +74,6 @@ type SeasonPageResult =
         | "parse-error"
         | "request-error"
         | "source-no-rating";
-      status: "unavailable";
-    };
-type ImdbHtmlResult =
-  | { html: string; status: "loaded" }
-  | {
-      reason: "cancelled" | "request-error";
       status: "unavailable";
     };
 type EpisodeParentResult =
@@ -309,27 +302,6 @@ const parseSeasonPageRating = (
     },
     status: "matched",
   };
-};
-
-const fetchImdbHtml = async (
-  url: string,
-  signal: AbortSignal
-): Promise<ImdbHtmlResult> => {
-  try {
-    const response = await gmGetResponse(url, IMDB_REFERER, {
-      signal,
-      timeoutMs: REQUEST_TIMEOUT_MS,
-    });
-    return { html: response.responseText, status: "loaded" };
-  } catch (error) {
-    const cancelled =
-      signal.aborted ||
-      (error instanceof DOMException && error.name === "AbortError");
-    return {
-      reason: cancelled ? "cancelled" : "request-error",
-      status: "unavailable",
-    };
-  }
 };
 
 const seriesIdFromEpisodePage = (

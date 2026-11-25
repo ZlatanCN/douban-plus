@@ -71,12 +71,12 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
   setupSubjectRuntimeHooks();
 
   it.each([
-    { age: 6 * 24 * 60 * 60 * 1000, staleLabel: undefined },
-    { age: 7 * 24 * 60 * 60 * 1000, staleLabel: "旧评分" },
-    { age: 30 * 24 * 60 * 60 * 1000, staleLabel: "旧评分" },
+    { age: 6 * 24 * 60 * 60 * 1000 },
+    { age: 7 * 24 * 60 * 60 * 1000 },
+    { age: 30 * 24 * 60 * 60 * 1000 },
   ])(
-    "shows a verified score through day 30 (age=$age)",
-    async ({ age, staleLabel }) => {
+    "shows a verified score without a stale label through day 30 (age=$age)",
+    async ({ age }) => {
       const now = Date.UTC(2026, 10, 16);
       vi.spyOn(Date, "now").mockReturnValue(now);
       saveSnapshot(now, age);
@@ -91,7 +91,7 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
             ?.textContent
         ).toBe("87")
       );
-      expect(root.querySelector(".atv-mc-stale")?.textContent).toBe(staleLabel);
+      expect(root.querySelector(".atv-mc-stale")).toBeNull();
       render(null, root);
     }
   );
@@ -159,7 +159,10 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-mc-stale")?.textContent).toBe("旧评分")
+      expect(
+        root.querySelector(".atv-rating-panel-mc .atv-rating-panel-score")
+          ?.textContent
+      ).toBe("87")
     );
     expect(
       root.querySelector(".atv-rating-panel-mc .atv-rating-panel-score")

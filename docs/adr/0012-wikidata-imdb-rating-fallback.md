@@ -4,7 +4,7 @@ status: accepted
 
 # IMDb 页面与 Wikidata 评分 fallback
 
-IMDb 官方 title/season 页面是当前评分的首选来源，用户脚本按页面内嵌的结构化数据读取；`graphql.imdb.com` 作为页面不可用或结构无法解析时的后备。它是网页侧 GraphQL 接入，而 IMDb 当前文档化的 GraphQL 产品通过 AWS Data Exchange 提供订阅和访问密钥，不能作为公开免费用户脚本的无凭证替换端点。[IMDb GraphQL API](https://developer.imdb.com/documentation/api-documentation/)
+IMDb 官方 title/season 页面是当前评分的首选来源，用户脚本按页面内嵌的结构化数据读取。title 页、季页和单集父剧确认页遇到网络错误、超时、408、425 或 5xx 时重试一次；取消和明确的客户端错误（如 404）不重试。`graphql.imdb.com` 作为页面不可用或结构无法解析时的后备。它是网页侧 GraphQL 接入，而 IMDb 当前文档化的 GraphQL 产品通过 AWS Data Exchange 提供订阅和访问密钥，不能作为公开免费用户脚本的无凭证替换端点。[IMDb GraphQL API](https://developer.imdb.com/documentation/api-documentation/)
 
 IMDb title/season 页面不可用、解析失败或身份数据不足时，才尝试从 Wikidata 读取 IMDb 评分声明。只接受唯一且类型匹配的作品映射、`P444` 评分、`P447=IMDb`、明确的用户评分人数 `P7887`、带日期的来源引用；评分卡不额外展示 Wikidata 名称或日期。P345 与豆瓣 P4529 冲突、候选不唯一、声明来源不明确、评分格式或人数单位无法解析时都不显示 Wikidata fallback。[P444](https://www.wikidata.org/wiki/Property:P444) · [P447](https://www.wikidata.org/wiki/Property:P447) · [P7887](https://www.wikidata.org/wiki/Property:P7887)
 

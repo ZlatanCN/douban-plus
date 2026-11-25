@@ -20,7 +20,8 @@ const SeriesSection = ({ items, moreLink }: SeriesSectionProps) =>
       <div class="atv-carousel atv-series-carousel">
         {items.map((item) => {
           const rating = formatDoubanRating(item.rating);
-          const className = `atv-series-card${item.isCurrent ? " is-active" : ""}`;
+          const className = `atv-series-card${item.isCurrent ? " is-active" : ""}${item.link ? " atv-poster-title-card" : ""}`;
+          const titleClassName = `atv-poster-title${item.link ? " atv-poster-title-interactive" : ""}`;
           const key = item.link || item.title;
           const content = (
             <>
@@ -31,7 +32,7 @@ const SeriesSection = ({ items, moreLink }: SeriesSectionProps) =>
                 ) : null}
               </div>
               <div class="atv-series-info">
-                <span class="atv-series-title">{item.title}</span>
+                <span class={titleClassName}>{item.title}</span>
               </div>
             </>
           );

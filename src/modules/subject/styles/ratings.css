@@ -198,18 +198,6 @@
   }
 }
 
-.atv-rt-logo-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.atv-mc-logo-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .atv-rating-source {
   display: inline-flex;
   color: inherit;
@@ -218,14 +206,6 @@
 
 .atv-rating-source:hover {
   color: var(--atv-text-primary);
-}
-
-.atv-rt-stale {
-  color: var(--atv-text-secondary);
-}
-
-.atv-mc-stale {
-  color: var(--atv-text-secondary);
 }
 
 @media (width <= 768px) {

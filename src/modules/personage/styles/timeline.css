@@ -118,7 +118,6 @@
   cursor: pointer;
   text-decoration: none;
   transition: transform var(--atv-duration-hover) var(--atv-ease-out);
-  will-change: transform;
 }
 
 .atv-section-reveal.is-revealed .atv-timeline-card {
@@ -131,12 +130,6 @@
 
 .atv-timeline-card:active {
   transform: scale(0.97);
-}
-
-.atv-timeline-card:focus-visible {
-  border-radius: var(--atv-radius-sm);
-  outline: 2px solid var(--atv-accent-bright);
-  outline-offset: 4px;
 }
 
 .atv-timeline-card-poster {
@@ -156,14 +149,5 @@
 }
 
 .atv-timeline-card-title {
-  display: block;
-  overflow: hidden;
   margin-top: 10px;
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-body-sm);
-  font-weight: var(--atv-font-weight-semibold);
-  letter-spacing: 0.01em;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

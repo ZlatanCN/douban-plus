@@ -17,6 +17,7 @@ const RecommendationsSection = ({
       <div class="atv-recs">
         {recommendations.map((item) => {
           const rating = formatDoubanRating(item.rating);
+          const titleClassName = `atv-rec-title atv-poster-title${item.link ? " atv-poster-title-interactive" : ""}`;
           const content = (
             <>
               <div class="atv-rec-poster atv-poster-frame">
@@ -25,13 +26,13 @@ const RecommendationsSection = ({
                   <span class="atv-poster-rating-badge">{rating}</span>
                 ) : null}
               </div>
-              <div class="atv-rec-title">{item.title}</div>
+              <div class={titleClassName}>{item.title}</div>
             </>
           );
 
           return item.link ? (
             <a
-              class="atv-rec-card"
+              class="atv-rec-card atv-poster-title-card"
               href={item.link}
               key={item.link}
               rel="noopener"

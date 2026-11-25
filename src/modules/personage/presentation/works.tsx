@@ -33,7 +33,7 @@ const PersonageWorkRail = ({ id, rail, title }: PersonageWorkRailProps) => {
           const rating = formatDoubanRating(work.rating);
           return (
             <a
-              class="atv-personage-work-card"
+              class="atv-personage-work-card atv-poster-title-card"
               href={work.href}
               key={work.href}
               rel="noopener"
@@ -46,7 +46,9 @@ const PersonageWorkRail = ({ id, rail, title }: PersonageWorkRailProps) => {
                 ) : null}
                 <PosterImage alt={work.title} poster={work.poster} />
               </div>
-              <span class="atv-personage-work-title">{work.title}</span>
+              <span class="atv-personage-work-title atv-poster-title atv-poster-title-interactive">
+                {work.title}
+              </span>
               {work.year ? (
                 <span class="atv-personage-work-year">{work.year}</span>
               ) : null}

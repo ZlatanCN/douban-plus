@@ -123,8 +123,9 @@ describe("subject runtime RT alias verification failure", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelectorAll(".atv-rt-score-value")).toHaveLength(2)
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     expect(
       [...root.querySelectorAll(".atv-rt-score-value")].map((node) =>
         node.textContent?.trim()

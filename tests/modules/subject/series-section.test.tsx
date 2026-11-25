@@ -61,7 +61,7 @@ describe(SeriesSection, () => {
   it("renders card with title and rating text", () => {
     const root = renderIntoRoot(<SeriesSection items={[makeItem()]} />);
     const card = root.querySelector<HTMLAnchorElement>(".atv-series-card");
-    expect(card?.querySelector(".atv-series-title")?.textContent).toBe(
+    expect(card?.querySelector(".atv-poster-title")?.textContent).toBe(
       "第一季"
     );
     expect(card?.querySelector(".atv-poster-rating-badge")?.textContent).toBe(

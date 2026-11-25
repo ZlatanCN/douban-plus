@@ -1,9 +1,8 @@
 import type { ImdbRating, RtObjectKind } from "@/modules/subject/domain";
-import { gmGetResponse } from "@/shared/utils/request";
+
+import { fetchImdbHtml } from "./page-request";
 
 const IMDB_ORIGIN = "https://www.imdb.com";
-const IMDB_REFERER = `${IMDB_ORIGIN}/`;
-const REQUEST_TIMEOUT_MS = 12_000;
 const SERIES_TYPES = new Set(["tvSeries", "tvMiniSeries"]);
 const MOVIE_TYPES = new Set([
   "movie",
@@ -88,24 +87,15 @@ const readPage = async (
   titleId: string,
   signal: AbortSignal
 ): Promise<PageReadResult> => {
-  try {
-    const response = await gmGetResponse(titleUrl(titleId), IMDB_REFERER, {
-      signal,
-      timeoutMs: REQUEST_TIMEOUT_MS,
-    });
-    const data = pageDataFromHtml(response.responseText);
-    return data
-      ? { data, status: "loaded" }
-      : { reason: "parse-error", status: "failed" };
-  } catch (error) {
-    const cancelled =
-      signal.aborted ||
-      (error instanceof DOMException && error.name === "AbortError");
-    return {
-      reason: cancelled ? "cancelled" : "request-error",
-      status: "failed",
-    };
+  const response = await fetchImdbHtml(titleUrl(titleId), signal);
+  if (response.status !== "loaded") {
+    return { reason: response.reason, status: "failed" };
   }
+
+  const data = pageDataFromHtml(response.html);
+  return data
+    ? { data, status: "loaded" }
+    : { reason: "parse-error", status: "failed" };
 };
 
 const readTitleTarget = (

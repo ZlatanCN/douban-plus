@@ -40,8 +40,9 @@ describe("subject runtime rt snapshot refresh", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%")
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%");
     expect(requests.every((url) => url.includes("wikidata.org"))).toBeTruthy();
     const snapshots = JSON.parse(
@@ -149,8 +150,9 @@ describe("subject runtime rt snapshot refresh", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%")
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%");
     expect(
       requests.some((url) =>
