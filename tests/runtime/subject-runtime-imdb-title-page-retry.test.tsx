@@ -19,6 +19,59 @@ vi.hoisted(() => {
 describe("SubjectPageRuntime IMDb title page retry", () => {
   setupSubjectRuntimeHooks();
 
+  it("uses IMDb's web GraphQL endpoint before the blocked title page", async () => {
+    const imdbId = "tt12345678";
+    const requests: string[] = [];
+    mockNetwork((url, method) => {
+      requests.push(`${method} ${url}`);
+      if (url === "https://graphql.imdb.com/") {
+        return {
+          body: JSON.stringify({
+            data: {
+              title: {
+                id: imdbId,
+                ratingsSummary: {
+                  aggregateRating: 7.1,
+                  voteCount: 67_837,
+                },
+                titleText: { text: "Heart of the Beast" },
+                titleType: { id: "movie" },
+              },
+            },
+          }),
+        };
+      }
+      if (url === `https://www.imdb.com/title/${imdbId}/`) {
+        return { body: "403 Forbidden", status: 403 };
+      }
+      return { body: "", status: 404 };
+    });
+    const data = makeData({
+      info: { ...makeData().info, imdb: imdbId },
+      subjectId: "36828393",
+      title: {
+        full: "野兽之心 Heart of the Beast",
+        original: "Heart of the Beast",
+        primary: "野兽之心",
+        seasonLabel: "",
+      },
+      year: "2026",
+    });
+    const root = renderIntoRoot(
+      <SubjectPageRuntime data={data} doc={document} />
+    );
+
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector(".atv-rating-panel-imdb .atv-rating-panel-score")
+          ?.textContent
+      ).toBe("7.1")
+    );
+    expect(requests[0]).toBe("POST https://graphql.imdb.com/");
+    expect(requests).not.toContain(`GET https://www.imdb.com/title/${imdbId}/`);
+    render(null, root);
+  });
+
   it("recovers The Housemaid's IMDb score after a transient title-page timeout", async () => {
     const imdbId = "tt27543632";
     const imdbUrl = `https://www.imdb.com/title/${imdbId}/`;

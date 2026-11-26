@@ -1,4 +1,8 @@
 :root {
+  /* ---------- Shared page frame ---------- */
+  --atv-page-frame-width: 1280px;
+  --atv-page-frame-gutter: clamp(16px, 5vw, 64px);
+
   /* ---------- Surfaces: page → card → modal → raised ---------- */
   --atv-bg-primary: #0c0a09;
   --atv-bg-card: #121214;

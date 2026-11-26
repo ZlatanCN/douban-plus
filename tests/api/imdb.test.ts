@@ -9,7 +9,14 @@ import type {
 } from "../../src/modules/subject/api/external-ratings/imdb/wikidata-fallback";
 
 const mockGmPost = vi.hoisted(() =>
-  vi.fn<(url: string, body: string, referer?: string) => Promise<string>>()
+  vi.fn<
+    (
+      url: string,
+      body: string,
+      referer?: string,
+      headers?: Record<string, string>
+    ) => Promise<string>
+  >()
 );
 const mockWikidataFallback = vi.hoisted(() =>
   vi.fn<
@@ -124,7 +131,7 @@ describe("fetchImdbRating", () => {
     expect(result.sourceUrl).toBe("https://www.imdb.com/title/tt0111161/");
   });
 
-  it("sends correct GraphQL request URL and headers (t2a)", async () => {
+  it("sends the web client header with the GraphQL request (t2a)", async () => {
     mockGmPost.mockResolvedValue(
       makeGraphQLSuccess(
         8.5,
@@ -139,9 +146,13 @@ describe("fetchImdbRating", () => {
     await fetchImdbRating(imdbContext("tt0120737"));
 
     expect(mockGmPost).toHaveBeenCalledOnce();
-    const [[url, _body, referer]] = mockGmPost.mock.calls;
+    const [[url, _body, referer, headers]] = mockGmPost.mock.calls;
     expect(url).toBe("https://graphql.imdb.com/");
     expect(referer).toBe("https://www.imdb.com/");
+    expect(headers).toStrictEqual({
+      "Content-Type": "application/json",
+      "x-imdb-client-name": "imdb-web-next",
+    });
   });
 
   it("sends correct GraphQL query content and variables (t2b)", async () => {
@@ -399,6 +410,7 @@ describe("fetchImdbRating", () => {
     const seasonRequest = mockGmPost.mock.calls[1]?.[1];
     const parsedSeasonRequest = JSON.parse(seasonRequest ?? "{}");
     expect(parsedSeasonRequest.query).toContain("GetSeasonEpisodes");
+    expect(parsedSeasonRequest.query).toContain("$after: ID");
     expect(parsedSeasonRequest.variables).toStrictEqual({
       after: null,
       id: "tt-series",

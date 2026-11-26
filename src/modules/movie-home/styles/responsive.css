@@ -23,12 +23,12 @@
   }
 
   .atv-movie-home-header {
-    padding: 22px 20px 16px;
+    padding: 22px var(--atv-page-frame-gutter) 16px;
     gap: 12px;
   }
 
   .atv-movie-home .atv-section {
-    padding: 36px 20px;
+    padding: 36px var(--atv-page-frame-gutter);
   }
 
   .atv-movie-home .atv-section + .atv-section {
@@ -84,12 +84,6 @@
 }
 
 @media (width <= 380px) {
-  .atv-movie-home-header,
-  .atv-movie-home .atv-section {
-    padding-right: 16px;
-    padding-left: 16px;
-  }
-
   .atv-movie-home-search-field button {
     min-width: 58px;
   }

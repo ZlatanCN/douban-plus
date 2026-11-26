@@ -1,8 +1,7 @@
 .atv-personage .atv-section {
   /* Inter-group 56px (bottom) vs intra-group 28px (header margin) = 2:1.
-     Horizontal inset matches the hero's max(28px, 7vw) so section content
-     aligns with the identity column. */
-  padding: 36px max(28px, 7vw) 56px;
+     The shared page-frame gutter aligns sections with the personage hero. */
+  padding: 36px var(--atv-page-frame-gutter) 56px;
 }
 
 .atv-personage .atv-section + .atv-section {

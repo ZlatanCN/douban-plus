@@ -19,7 +19,7 @@ const GRAPHQL_QUERY = `query GetRating($id: ID!) {
   }
 }`;
 
-const SEASON_EPISODES_QUERY = `query GetSeasonEpisodes($id: ID!, $season: String!, $after: String) {
+const SEASON_EPISODES_QUERY = `query GetSeasonEpisodes($id: ID!, $season: String!, $after: ID) {
   title(id: $id) {
     id
     titleType { id }
@@ -89,7 +89,10 @@ type CompleteSeasonConnection = {
 
 const IMDB_GRAPHQL_URL = "https://graphql.imdb.com/";
 const IMDB_REFERER = "https://www.imdb.com/";
-const IMDB_HEADERS = { "Content-Type": "application/json" };
+const IMDB_HEADERS = {
+  "Content-Type": "application/json",
+  "x-imdb-client-name": "imdb-web-next",
+};
 const SERIES_TITLE_TYPES = new Set(["tvSeries", "tvMiniSeries"]);
 const MAX_SEASON_PAGES = 100;
 

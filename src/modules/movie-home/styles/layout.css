@@ -40,10 +40,10 @@ body.atv-enhanced:has(.atv-movie-home) {
 
 .atv-movie-home-header {
   display: grid;
-  max-width: 1280px;
+  max-width: var(--atv-page-frame-width);
   align-items: center;
   justify-content: space-between;
-  padding: 28px max(28px, 5vw) 18px;
+  padding: 28px var(--atv-page-frame-gutter) 18px;
   border-bottom: 1px solid var(--atv-border-subtle);
   margin: 0 auto;
   gap: 14px 28px;

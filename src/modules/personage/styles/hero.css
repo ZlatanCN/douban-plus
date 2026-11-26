@@ -2,14 +2,15 @@
 .atv-personage-hero {
   position: relative;
   min-height: 70vh;
-  padding: clamp(96px, 13vw, 152px) max(28px, 7vw) 80px;
+  padding: clamp(96px, 13vw, 152px) 0 80px;
 }
 
 .atv-personage-hero::after {
   position: absolute;
-  right: max(28px, 7vw);
+  right: 0;
   bottom: 0;
-  left: max(28px, 7vw);
+  left: 0;
+  width: min(100%, var(--atv-page-frame-width));
   height: 1px;
   background: linear-gradient(
     to right,
@@ -19,16 +20,19 @@
     transparent
   );
   content: "";
+  margin-inline: auto;
   pointer-events: none;
 }
 
 .atv-personage-hero-inner {
   display: grid;
-  width: min(100%, 1120px);
+  width: 100%;
+  max-width: var(--atv-page-frame-width);
   align-items: start;
   margin: 0 auto;
   gap: 36px clamp(32px, 5vw, 72px);
   grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  padding-inline: var(--atv-page-frame-gutter);
 }
 
 .atv-personage-portrait {

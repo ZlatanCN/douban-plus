@@ -654,16 +654,6 @@ const fetchImdbRating = async (
     return { rating: null, sourceUrl: null, title: null };
   }
 
-  const pageRating = await resolveImdbPageRating(
-    context,
-    cacheKey,
-    signal ?? new AbortController().signal,
-    onOutcome
-  );
-  if (pageRating.status !== "continue") {
-    return pageRating.result;
-  }
-
   const primary = await fetchPrimaryRating(
     context,
     cacheKey,
@@ -673,15 +663,26 @@ const fetchImdbRating = async (
   if (primary.result.rating || primary.outcome?.reason === "cancelled") {
     return primary.result;
   }
-  if (primary.outcome?.reason === "source-no-rating") {
-    return primary.result;
-  }
   if (signal?.aborted) {
     onOutcome?.(
       makeDiagnostic("cancelled", "request", target, null, "aborted")
     );
     return primary.result;
   }
+
+  const pageRating = await resolveImdbPageRating(
+    context,
+    cacheKey,
+    signal ?? new AbortController().signal,
+    onOutcome
+  );
+  if (pageRating.status !== "continue") {
+    return pageRating.result;
+  }
+  if (primary.outcome?.reason === "source-no-rating") {
+    return primary.result;
+  }
+
   return resolveWikidataFallback(
     context,
     cacheKey,

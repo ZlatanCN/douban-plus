@@ -51,8 +51,8 @@
 }
 
 .atv-section {
-  max-width: 1280px;
-  padding: 52px max(28px, 5vw);
+  max-width: var(--atv-page-frame-width);
+  padding: 52px var(--atv-page-frame-gutter);
   margin: 0 auto;
   contain-intrinsic-size: auto 400px;
   content-visibility: auto;

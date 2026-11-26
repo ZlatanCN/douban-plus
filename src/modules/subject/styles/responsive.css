@@ -2,7 +2,7 @@
 @media (width <= 1024px) {
   .atv-hero {
     min-height: 64vh;
-    padding: 104px 24px 48px;
+    padding: 104px 0 48px;
   }
 
   .atv-hero-inner {
@@ -16,7 +16,7 @@
   }
 
   .atv-section {
-    padding: 44px 24px;
+    padding: 44px var(--atv-page-frame-gutter);
   }
 
   /* Tablet two-column info grid — bounded to 769–1024px so the phone
@@ -33,7 +33,7 @@
 @media (width <= 768px) {
   .atv-hero {
     min-height: 56vh;
-    padding: 88px 20px 40px;
+    padding: 88px 0 40px;
   }
 
   .atv-poster-card {
@@ -41,7 +41,7 @@
   }
 
   .atv-section {
-    padding: 36px 20px;
+    padding: 36px var(--atv-page-frame-gutter);
   }
 
   .atv-recs {
