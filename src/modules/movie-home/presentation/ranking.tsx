@@ -15,7 +15,7 @@ const Ranking = ({ ranking }: RankingProps) => {
       id="atv-movie-home-ranking"
       moreLink={{
         href: ranking.more.href,
-        text: ranking.more.label,
+        text: "更多榜单 →",
       }}
       title="一周口碑榜"
     >
@@ -28,11 +28,6 @@ const Ranking = ({ ranking }: RankingProps) => {
             </li>
           ))}
         </ol>
-        {ranking.explanation ? (
-          <a class="atv-movie-home-explanation" href={ranking.explanation.href}>
-            {ranking.explanation.label}
-          </a>
-        ) : null}
       </div>
     </Section>
   );

@@ -35,20 +35,6 @@
     padding-top: 0;
   }
 
-  .atv-movie-home .atv-section-h-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  #atv-douban-root
-    .atv-movie-home
-    .atv-section-h-row:has(.atv-movie-home-hot-links)
-    .atv-section-h-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
   .atv-movie-home-grid {
     gap: 24px 16px;
     grid-template-columns: repeat(2, minmax(0, 1fr));

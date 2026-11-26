@@ -21,16 +21,12 @@ body.atv-enhanced:has(.atv-movie-home) {
   order: 2;
 }
 
-#atv-douban-root .atv-movie-home a {
+#atv-douban-root .atv-movie-home a:not(.atv-section-more) {
   color: var(--atv-text-primary);
 }
 
 #atv-douban-root .atv-movie-home .atv-movie-home-nav a,
-#atv-douban-root .atv-movie-home .atv-movie-home-hot-links a,
-#atv-douban-root .atv-movie-home .atv-movie-home-review-links a,
-#atv-douban-root .atv-movie-home .atv-movie-home-review-meta a,
-#atv-douban-root .atv-movie-home .atv-movie-home-explanation,
-#atv-douban-root .atv-movie-home .atv-section-more {
+#atv-douban-root .atv-movie-home .atv-movie-home-review-meta a {
   color: var(--atv-text-secondary);
 }
 

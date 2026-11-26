@@ -35,11 +35,30 @@ const Reviews = ({ reviews }: ReviewsProps) => {
 
   return (
     <>
-      <Section id="atv-movie-home-reviews" title="最受欢迎的影评">
-        <div class="atv-movie-home-review-links">
-          <a href={reviews.more.href}>{reviews.more.label}</a>
-          <a href={reviews.latest.href}>{reviews.latest.label}</a>
-        </div>
+      <Section
+        actions={
+          <>
+            <a
+              class="atv-section-more"
+              href={reviews.more.href}
+              rel="noopener"
+              target="_blank"
+            >
+              更多热门影评 →
+            </a>
+            <a
+              class="atv-section-more"
+              href={reviews.latest.href}
+              rel="noopener"
+              target="_blank"
+            >
+              新片影评 →
+            </a>
+          </>
+        }
+        id="atv-movie-home-reviews"
+        title="最受欢迎的影评"
+      >
         <div class="atv-movie-home-reviews">
           {reviews.items.map((review) => {
             const readerData = readerReview(review);

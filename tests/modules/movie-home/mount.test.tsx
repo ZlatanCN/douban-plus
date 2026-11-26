@@ -359,8 +359,8 @@ describe(movieHomePage.mount, () => {
       },
     }).toStrictEqual({
       hotLinks: [
-        ["全部正在热映»", "https://movie.douban.com/cinema/nowplaying/"],
-        ["即将上映»", "https://movie.douban.com/later/"],
+        ["全部正在热映 →", "https://movie.douban.com/cinema/nowplaying/"],
+        ["即将上映 →", "https://movie.douban.com/later/"],
       ],
       list: ["我爱欧洲古装剧25推荐", "世界电影史（考研①号片单）73推荐"],
       movie: {
@@ -381,6 +381,7 @@ describe(movieHomePage.mount, () => {
         title: "关于电影，关于我们",
       },
     });
+    expect(doc.querySelector(".atv-movie-home-explanation")).toBeNull();
 
     const posterImage = firstMovie?.querySelector<HTMLImageElement>(
       ".atv-movie-home-poster > img"

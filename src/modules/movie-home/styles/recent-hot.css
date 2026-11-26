@@ -34,22 +34,13 @@
 
 #atv-douban-root
   .atv-movie-home
-  .atv-section-h-row:has(.atv-movie-home-recent-hot-controls)
-  .atv-section-h-actions {
-  min-width: 0;
-  flex: 1 1 0;
-}
-
-#atv-douban-root
-  .atv-movie-home
-  .atv-section-h-row:has(.atv-movie-home-recent-hot-controls) {
-  align-items: center;
+  .atv-section-h-row:has(+ .atv-movie-home-recent-hot-controls) {
+  margin-bottom: 16px;
 }
 
 .atv-movie-home-recent-hot-controls {
-  width: 100%;
   min-width: 0;
-  flex: 1 1 auto;
+  margin-bottom: 20px;
 }
 
 .atv-movie-home-recent-hot-tabs {
@@ -175,24 +166,6 @@
 }
 
 @media (width <= 700px) {
-  #atv-douban-root
-    .atv-movie-home
-    .atv-section-h-row:has(.atv-movie-home-recent-hot-controls)
-    .atv-section-h-actions {
-    flex-wrap: wrap;
-    row-gap: 10px;
-  }
-
-  .atv-movie-home-recent-hot-controls {
-    flex-basis: 100%;
-  }
-
-  #atv-douban-root
-    .atv-movie-home
-    .atv-section-h-row:has(.atv-movie-home-recent-hot-controls) {
-    align-items: flex-start;
-  }
-
   .atv-movie-home-recent-hot-grid {
     gap: 24px 14px;
     grid-template-columns: repeat(2, minmax(0, 1fr));

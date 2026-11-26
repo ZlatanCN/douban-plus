@@ -101,7 +101,7 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
     setRequestTag(tag);
   };
 
-  const actions = (
+  const controls = (
     <div class="atv-movie-home-recent-hot-controls">
       <fieldset
         aria-label={`${section.title}分类`}
@@ -126,14 +126,14 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
 
   return (
     <Section
-      actions={actions}
       id={`atv-movie-home-recent-hot-${section.kind}`}
       moreLink={{
         href: exploreHref(section, activeTag),
-        text: section.more.label,
+        text: "更多 →",
       }}
       title={section.title}
     >
+      {controls}
       <div
         aria-busy={loading}
         class={`atv-movie-home-recent-hot-panel${loading ? " is-loading" : ""}`}

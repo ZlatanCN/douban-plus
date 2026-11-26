@@ -31,8 +31,12 @@ const HotMovies = ({ data, initialPage, onPageChange }: HotMoviesProps) => {
     <Section
       actions={
         <nav aria-label="热映作品入口" class="atv-movie-home-hot-links">
-          <a href={data.nowPlaying.href}>{data.nowPlaying.label}</a>
-          <a href={data.upcoming.href}>{data.upcoming.label}</a>
+          <a class="atv-section-more" href={data.nowPlaying.href}>
+            全部正在热映 →
+          </a>
+          <a class="atv-section-more" href={data.upcoming.href}>
+            即将上映 →
+          </a>
         </nav>
       }
       id="atv-movie-home-now-playing"

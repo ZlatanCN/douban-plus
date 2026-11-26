@@ -38,13 +38,6 @@
   white-space: nowrap;
 }
 
-.atv-movie-home-explanation {
-  display: inline-block;
-  margin-top: 16px;
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption);
-}
-
 .atv-movie-home-lists {
   display: grid;
   max-width: none;
@@ -207,7 +200,7 @@
   border: 0;
   appearance: none;
   background: transparent;
-  color: var(--atv-accent-bright);
+  color: var(--atv-accent);
   cursor: pointer;
   font: inherit;
   font-size: var(--atv-type-caption);
@@ -215,9 +208,14 @@
   text-underline-offset: 3px;
 }
 
-.atv-movie-home-hot-links a:focus-visible,
-.atv-movie-home-review-links a:focus-visible,
-.atv-movie-home-explanation:focus-visible,
+.atv-movie-home-review:has(
+  .atv-movie-home-review-title:focus-visible,
+  .atv-movie-home-review-open:focus-visible,
+  .atv-movie-home-review-meta a:focus-visible
+) {
+  background: var(--atv-bg-hover);
+}
+
 .atv-movie-home-ranking a:focus-visible,
 .atv-movie-home-lists a:focus-visible,
 .atv-movie-home-recommendations a:focus-visible,
@@ -229,15 +227,48 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .atv-movie-home-review {
+    transition: background var(--atv-duration-hover) ease;
+  }
+
+  .atv-movie-home-review-title,
+  .atv-movie-home-review-meta a,
+  .atv-movie-home-review-open {
+    transition: color var(--atv-duration-feedback) ease;
+  }
+
   #atv-douban-root .atv-movie-home .atv-movie-home-ranking a:hover,
   #atv-douban-root .atv-movie-home .atv-movie-home-lists a:hover,
   .atv-movie-home-recommendations a:hover strong,
   .atv-movie-home-review-title:hover,
-  .atv-movie-home-review-open:hover,
-  #atv-douban-root .atv-movie-home .atv-movie-home-review-links a:hover,
-  #atv-douban-root .atv-movie-home .atv-movie-home-explanation:hover,
-  #atv-douban-root .atv-movie-home .atv-section-more:hover {
+  .atv-movie-home-review-open:hover {
     color: var(--atv-accent-bright);
+  }
+
+  #atv-douban-root .atv-movie-home .atv-movie-home-review-meta a:hover {
+    color: var(--atv-accent);
+  }
+
+  .atv-movie-home-review:has(
+    .atv-movie-home-review-title:hover,
+    .atv-movie-home-review-open:hover
+  ) {
+    background: var(--atv-bg-hover);
+  }
+
+  .atv-movie-home-review:has(
+      .atv-movie-home-review-title:hover,
+      .atv-movie-home-review-open:hover
+    )
+    .atv-movie-home-review-open,
+  .atv-movie-home-review:has(
+      .atv-movie-home-review-title:focus-visible,
+      .atv-movie-home-review-open:focus-visible,
+      .atv-movie-home-review-meta a:focus-visible
+    )
+    .atv-movie-home-review-open {
+    color: var(--atv-accent-bright);
+    transform: translateX(2px);
   }
 
   .atv-movie-home-recommendations > a:hover img {
@@ -246,6 +277,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .atv-movie-home-review,
+  .atv-movie-home-review-title,
+  .atv-movie-home-review-meta a,
+  .atv-movie-home-review-open {
+    transition: none;
+  }
+
+  .atv-movie-home-review-open {
+    transform: none;
+  }
+
   .atv-movie-home-recommendations img {
     transition: none;
   }

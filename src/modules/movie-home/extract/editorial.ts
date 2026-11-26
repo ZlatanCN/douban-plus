@@ -43,14 +43,7 @@ const extractRanking = (
     return throwExtractionFailure("口碑榜入口缺失");
   }
 
-  const explanationElement = doc.querySelector(".rating_answer a");
-  const explanation = linkOf(explanationElement, "douban");
-  if (explanationElement && !explanation) {
-    return throwExtractionFailure("评分说明入口无效");
-  }
-
   return {
-    explanation,
     items: completeItems(items, "口碑榜单条目的名次或链接缺失"),
     more,
   };

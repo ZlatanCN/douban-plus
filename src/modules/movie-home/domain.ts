@@ -87,7 +87,6 @@ type MovieHomeData = {
   } | null;
   navigation: WebLink[];
   ranking: {
-    explanation: WebLink | null;
     items: MovieHomeRank[];
     more: WebLink;
   } | null;

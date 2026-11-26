@@ -1,25 +1,9 @@
 .atv-movie-home-hot-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
-.atv-movie-home-review-links {
-  display: flex;
-  margin: -8px 0 20px;
-  gap: 18px;
-}
-
-.atv-movie-home-hot-links a,
-.atv-movie-home-review-links a,
-.atv-movie-home-explanation {
-  font-size: var(--atv-type-body-sm);
-  font-weight: var(--atv-font-weight-medium);
-}
-
-.atv-movie-home-hot-links a:focus-visible,
-.atv-movie-home-review-links a:focus-visible,
-.atv-movie-home-explanation:focus-visible,
 .atv-movie-home-ticket:focus-visible,
 .atv-movie-home-ranking a:focus-visible,
 .atv-movie-home-lists a:focus-visible,
@@ -116,10 +100,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #atv-douban-root .atv-movie-home .atv-movie-home-hot-links a:hover {
-    color: var(--atv-accent-bright);
-  }
-
   #atv-douban-root .atv-movie-home .atv-movie-home-ticket:hover {
     border-color: var(--atv-accent-border-strong);
     background: rgb(12 10 9 / 88%);
@@ -132,7 +112,7 @@
   transform: scale(0.96);
 }
 
-.atv-movie-home a:active {
+.atv-movie-home a:not(.atv-section-more):active {
   opacity: 0.72;
 }
 
@@ -141,7 +121,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .atv-movie-home a {
+  .atv-movie-home a:not(.atv-section-more) {
     transition: opacity var(--atv-duration-press) var(--atv-ease-out);
   }
 

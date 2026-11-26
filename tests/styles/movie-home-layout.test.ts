@@ -1,42 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { parse } from "postcss";
-import selectorParser from "postcss-selector-parser";
 import { describe, expect, it } from "vitest";
-
-const responsiveStylesheet = parse(
-  readFileSync(
-    path.resolve(process.cwd(), "src/modules/movie-home/styles/responsive.css"),
-    "utf-8"
-  )
-);
-
-const selectorTargetsClass = (selector: string, className: string): boolean => {
-  let targetsClass = false;
-
-  selectorParser((root) => {
-    root.walkClasses((node) => {
-      if (node.value === className) {
-        targetsClass = true;
-      }
-    });
-  }).processSync(selector);
-
-  return targetsClass;
-};
-
-const movieHomeSectionHeaderSelectors = (): string[] => {
-  const selectors: string[] = [];
-  responsiveStylesheet.walkRules((rule) => {
-    selectors.push(
-      ...rule.selectors.filter((selector) =>
-        selectorTargetsClass(selector, "atv-section-h-row")
-      )
-    );
-  });
-  return selectors;
-};
 
 const readMovieHomeStyle = (name: string): string =>
   readFileSync(
@@ -44,56 +9,31 @@ const readMovieHomeStyle = (name: string): string =>
     "utf-8"
   );
 
-const declarationsFor = (selector: string): Record<string, string> => {
-  const declarations = new Map<string, string>();
-  responsiveStylesheet.walkRules((rule) => {
-    if (!rule.selectors.includes(selector)) {
-      return;
-    }
-    rule.walkDecls((declaration) => {
-      declarations.set(
-        declaration.prop,
-        declaration.value.trim().replaceAll(/\s+/gu, " ")
-      );
-    });
-  });
-  return Object.fromEntries(declarations);
-};
-
 describe("movie homepage responsive sections", () => {
-  it("stacks section headers only on the movie homepage", () => {
-    const selectors = movieHomeSectionHeaderSelectors();
-
-    expect(selectors).toHaveLength(2);
-    expect(selectors).toContain(".atv-movie-home .atv-section-h-row");
-    expect(
-      selectors.map((selector) => selector.replaceAll(/\s+/gu, " "))
-    ).toContain(
-      "#atv-douban-root .atv-movie-home .atv-section-h-row:has(.atv-movie-home-hot-links) .atv-section-h-actions"
+  it("uses the shared section header layout from subject pages", () => {
+    expect(readMovieHomeStyle("responsive.css")).not.toContain(
+      "atv-section-h-row"
     );
-    expect(
-      selectors.every((selector) => selector.includes(".atv-movie-home"))
-    ).toBeTruthy();
-    expect(declarationsFor(".atv-movie-home .atv-section-h-row")).toMatchObject(
-      {
-        "align-items": "flex-start",
-        "flex-direction": "column",
-        gap: "12px",
-      }
+    const recentHotCss = readMovieHomeStyle("recent-hot.css");
+    expect(recentHotCss).toMatch(
+      /\.atv-section-h-row:has\(\+\s*\.atv-movie-home-recent-hot-controls\)\s*\{\s*margin-bottom:\s*16px;\s*\}/su
+    );
+    expect(recentHotCss).not.toMatch(
+      /\.atv-section-h-row[^{}]*\{[^}]*\b(?:display|flex-direction|align-items|justify-content|flex-wrap):/su
     );
   });
 });
 
 describe("movie homepage interaction feedback", () => {
-  it("gives every homepage link composited pressed feedback with reduced-motion handling", () => {
+  it("keeps shared section actions out of homepage press feedback", () => {
     const layoutCss = readMovieHomeStyle("layout.css");
     const contentCss = readMovieHomeStyle("content.css");
     const editorialCss = readMovieHomeStyle("editorial.css");
     const allCss = `${layoutCss}\n${contentCss}\n${editorialCss}`;
 
-    expect(allCss).toContain(".atv-movie-home a:active");
+    expect(allCss).toContain(".atv-movie-home a:not(.atv-section-more):active");
     expect(allCss).toMatch(
-      /\.atv-movie-home a:active\s*\{[^}]*opacity:\s*0\.72;/su
+      /\.atv-movie-home a:not\(\.atv-section-more\):active\s*\{[^}]*opacity:\s*0\.72;/su
     );
     expect(allCss).toMatch(
       /@media \(prefers-reduced-motion: no-preference\)\s*\{/u
