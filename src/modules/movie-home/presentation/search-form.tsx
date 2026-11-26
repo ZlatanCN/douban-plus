@@ -129,7 +129,9 @@ const SearchForm = ({ search }: SearchFormProps) => {
     }
 
     const updateMaxWidth = (): void => {
-      const navGap = Number(view.getComputedStyle(nav).columnGap);
+      // Computed CSS lengths keep their `px` suffix, so parse the numeric part.
+      // oxlint-disable-next-line unicorn/prefer-number-coercion
+      const navGap = Number.parseFloat(view.getComputedStyle(nav).columnGap);
       const preferredWidth = Math.min(
         view.innerWidth * (view.innerWidth <= 768 ? 0.78 : 0.44),
         520

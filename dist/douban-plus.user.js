@@ -9221,7 +9221,7 @@ var resumeReviewVote = async (review, direction, onVote, owner) => {
 	}, direction);
 };
 var postReviewVote$1 = async (subjectId, rid, type) => {
-	const { postReviewVote: post } = await module.import('./review-vote-HpduO0tF-DQdqxyTW.js');
+	const { postReviewVote: post } = await module.import('./review-vote-CwjzKsCC-DQdqxyTW.js');
 	return post(subjectId, rid, type);
 };
 var useModalRequest = () => {
@@ -9647,7 +9647,7 @@ var SearchForm = ({ search }) => {
 		const view = wrapper?.ownerDocument.defaultView;
 		if (!(wrapper && switcher && nav && title && expanded && view)) return;
 		const updateMaxWidth = () => {
-			const navGap = Number(view.getComputedStyle(nav).columnGap);
+			const navGap = Number.parseFloat(view.getComputedStyle(nav).columnGap);
 			const preferredWidth = Math.min(view.innerWidth * (view.innerWidth <= 768 ? .78 : .44), 520);
 			const availableWidth = Math.max(0, switcher.getBoundingClientRect().right - title.getBoundingClientRect().right - (Number.isFinite(navGap) ? navGap : 0));
 			expanded.style.maxWidth = `${Math.min(preferredWidth, availableWidth)}px`;
@@ -25468,7 +25468,7 @@ var mountPageWhenReady = async () => {
 };
 if (isDoubanLoginFrame()) installLoginFrameTheme();
 else mountPageWhenReady();})}}));
-System.register("./review-vote-HpduO0tF-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
+System.register("./review-vote-CwjzKsCC-DQdqxyTW.js", ['./___monkey.entry.js'],(function(exports){'use strict';var getCk,gmPost;return{setters:[function(module){getCk=module.g;gmPost=module.a;}],execute:(function(){var postReviewVote = exports("postReviewVote",async (subjectId, rid, type) => {
 	const ck = getCk();
 	if (!ck) return { ok: false };
 	try {

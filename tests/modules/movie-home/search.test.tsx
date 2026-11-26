@@ -147,6 +147,37 @@ describe("movie homepage search", () => {
     cleanup();
   });
 
+  it("preserves the subject navigation gap when expanding search", async () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    movieHomePage.mount(doc);
+
+    const stickyNav = doc.querySelector<HTMLElement>(
+      ".atv-movie-home-sticky-nav"
+    );
+    const title = stickyNav?.querySelector<HTMLElement>(".atv-stickynav-title");
+    const switcher = stickyNav?.querySelector<HTMLElement>(
+      ".atv-subject-switcher"
+    );
+    const expanded = stickyNav?.querySelector<HTMLElement>(
+      ".atv-subject-switcher-expanded"
+    );
+    if (!(stickyNav && title && switcher && expanded)) {
+      throw new Error("Expected the sticky search controls.");
+    }
+
+    stickyNav.style.columnGap = "24px";
+    vi.spyOn(title, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 160, 34)
+    );
+    vi.spyOn(switcher, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 600, 34)
+    );
+    stickyNav.querySelector<HTMLButtonElement>(".atv-search-trigger")?.click();
+
+    await vi.waitFor(() => expect(expanded.style.maxWidth).toBe("416px"));
+    cleanup();
+  });
+
   it("renders verified subject and person candidates with distinguishing identity", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
