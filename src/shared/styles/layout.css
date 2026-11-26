@@ -24,6 +24,11 @@
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
+#atv-douban-root .atv-search-trigger > span {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 .atv-search-trigger:active {
   transform: scale(0.97);
 }

@@ -7,6 +7,10 @@ const stickyNavCss = readFileSync(
   path.resolve(process.cwd(), "src/modules/subject/styles/sticky-nav.css"),
   "utf-8"
 );
+const sharedLayoutCss = readFileSync(
+  path.resolve(process.cwd(), "src/shared/styles/layout.css"),
+  "utf-8"
+);
 
 describe("sticky navigation styles", () => {
   it("gives active link text enough specificity to override the root link reset", () => {
@@ -32,6 +36,12 @@ describe("sticky navigation styles", () => {
     expect(stickyNavCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(stickyNavCss).toContain(
       ".atv-stickynav-marker {\n    transition: none;"
+    );
+  });
+
+  it("keeps search-trigger labels on the shared trigger typography", () => {
+    expect(sharedLayoutCss).toMatch(
+      /#atv-douban-root \.atv-search-trigger > span \{\s*font: inherit;\s*letter-spacing: inherit;\s*\}/u
     );
   });
 });

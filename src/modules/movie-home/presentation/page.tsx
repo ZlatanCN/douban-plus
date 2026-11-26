@@ -1,5 +1,5 @@
 import type { MovieHomeData } from "@/modules/movie-home/domain";
-import { SearchTrigger, StickyNav } from "@/shared/components/layout";
+import { StickyNav } from "@/shared/components/layout";
 import type { StickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 
 import { HotMovies } from "./hot-movies";
@@ -14,7 +14,6 @@ type MovieHomePageProps = {
   data: MovieHomeData;
   initialPage: number;
   navigation: StickyNavigation;
-  onFocusSearch: () => void;
   onHotMoviePageChange: (page: number) => void;
 };
 
@@ -22,13 +21,12 @@ const MovieHomePage = ({
   data,
   initialPage,
   navigation,
-  onFocusSearch,
   onHotMoviePageChange,
 }: MovieHomePageProps) => (
   <div class="atv-movie-home">
     <StickyNav
       {...navigation}
-      accessory={<SearchTrigger label="搜索" onClick={onFocusSearch} />}
+      accessory={<SearchForm search={data.search} />}
       className="atv-movie-home-sticky-nav"
       title="豆瓣电影"
     />
@@ -36,7 +34,6 @@ const MovieHomePage = ({
       <a class="atv-movie-home-brand" href="https://movie.douban.com/">
         豆瓣电影
       </a>
-      <SearchForm search={data.search} />
       <nav aria-label="豆瓣电影导航" class="atv-movie-home-nav">
         <ul>
           {data.navigation.map((link) => (

@@ -12,15 +12,6 @@ body.atv-enhanced:has(.atv-movie-home) {
   padding-bottom: 72px;
 }
 
-#atv-douban-root .atv-movie-home-sticky-nav .atv-stickynav-jumps {
-  order: 1;
-  margin-left: auto;
-}
-
-#atv-douban-root .atv-movie-home-sticky-nav .atv-search-trigger {
-  order: 2;
-}
-
 #atv-douban-root .atv-movie-home a:not(.atv-section-more) {
   color: var(--atv-text-primary);
 }
@@ -43,10 +34,8 @@ body.atv-enhanced:has(.atv-movie-home) {
   border-bottom: 1px solid var(--atv-border-subtle);
   margin: 0 auto;
   gap: 14px 28px;
-  grid-template-areas:
-    "brand search"
-    "nav nav";
-  grid-template-columns: auto minmax(320px, 430px);
+  grid-template-areas: "brand nav";
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .atv-movie-home-brand {
@@ -55,102 +44,6 @@ body.atv-enhanced:has(.atv-movie-home) {
   font-weight: var(--atv-font-weight-bold);
   grid-area: brand;
   letter-spacing: -0.03em;
-}
-
-.atv-movie-home-header > search {
-  display: block;
-  min-width: 0;
-  grid-area: search;
-}
-
-.atv-movie-home-search {
-  width: 100%;
-}
-
-.atv-movie-home-search-label {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  margin: -1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.atv-movie-home-search-field {
-  display: flex;
-  height: 40px;
-  align-items: center;
-  padding: 3px 4px 3px 12px;
-  border: 1px solid var(--atv-border-strong);
-  border-radius: 999px;
-  background: var(--atv-bg-elevated);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
-  gap: 8px;
-  transition:
-    border-color var(--atv-duration-hover) ease,
-    box-shadow var(--atv-duration-hover) ease;
-}
-
-.atv-movie-home-search-field:focus-within {
-  border-color: var(--atv-accent-border-strong);
-  box-shadow:
-    0 0 0 3px var(--atv-accent-hover),
-    0 12px 32px rgb(0 0 0 / 28%);
-}
-
-.atv-movie-home-search-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  color: var(--atv-text-tertiary);
-}
-
-.atv-movie-home-search-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.atv-movie-home-search-field input[type="search"] {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: var(--atv-text-primary);
-  font: inherit;
-  font-size: var(--atv-type-body-sm);
-  outline: 0;
-}
-
-.atv-movie-home-search-field input[type="search"]::placeholder {
-  color: var(--atv-text-tertiary);
-}
-
-.atv-movie-home-search-submit {
-  min-width: 64px;
-  justify-content: center;
-  padding: 0 12px;
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-secondary);
-}
-
-#atv-douban-root .atv-movie-home .atv-movie-home-search-submit:disabled,
-#atv-douban-root .atv-movie-home .atv-movie-home-search-submit:disabled:hover {
-  border-color: var(--atv-border-subtle);
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-tertiary);
-  cursor: not-allowed;
-  opacity: 0.48;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .atv-movie-home-search-field {
-    transition: none;
-  }
 }
 
 .atv-movie-home-nav {

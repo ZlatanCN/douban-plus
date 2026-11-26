@@ -61,16 +61,12 @@ const MovieHomePageRuntime = ({
     data.reviews,
   ]);
   const navigation = useStickyNavigation(doc, sections);
-  const focusSearch = (): void => {
-    doc.querySelector<HTMLInputElement>("#atv-movie-home-query")?.focus();
-  };
 
   return (
     <MovieHomePage
       data={data}
       initialPage={initialPage}
       navigation={navigation}
-      onFocusSearch={focusSearch}
       onHotMoviePageChange={onHotMoviePageChange}
     />
   );

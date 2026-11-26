@@ -20,6 +20,13 @@ const queryInput = (doc: Document): HTMLInputElement => {
 };
 
 const typeQuery = async (input: HTMLInputElement, value: string) => {
+  const stickyNav = input.closest<HTMLElement>(".atv-stickynav");
+  stickyNav?.removeAttribute("inert");
+  stickyNav?.classList.add("is-visible");
+  const switcher = input.closest<HTMLElement>(".atv-subject-switcher");
+  if (switcher?.dataset.state !== "open") {
+    stickyNav?.querySelector<HTMLButtonElement>(".atv-search-trigger")?.click();
+  }
   input.value = value;
   input.dispatchEvent(new InputEvent("input", { bubbles: true }));
   await Promise.resolve();
@@ -102,7 +109,7 @@ describe("movie homepage search", () => {
     document.body.innerHTML = "";
   });
 
-  it("keeps search visible and focuses it with slash outside editable controls", async () => {
+  it("places search in sticky navigation and focuses it with slash", async () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal("fetch", fetchMock);
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
@@ -113,7 +120,19 @@ describe("movie homepage search", () => {
       throw new Error("Expected a browser view.");
     }
 
-    expect(queryInput(doc).isConnected).toBeTruthy();
+    const stickyNav = doc.querySelector(".atv-movie-home-sticky-nav");
+    const search = stickyNav?.querySelector(".atv-movie-home-sticky-search");
+    const sectionLinks = stickyNav?.querySelector(".atv-stickynav-jumps");
+
+    expect({
+      inputInStickyNav: stickyNav?.contains(queryInput(doc)),
+      searchBeforeSectionLinks: search?.nextElementSibling === sectionLinks,
+    }).toStrictEqual({
+      inputInStickyNav: true,
+      searchBeforeSectionLinks: true,
+    });
+    stickyNav?.removeAttribute("inert");
+    stickyNav?.classList.add("is-visible");
     await vi.waitFor(() => {
       view.dispatchEvent(new KeyboardEvent("keydown", { key: "/" }));
       expect(doc.activeElement).toBe(queryInput(doc));

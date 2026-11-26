@@ -2,14 +2,8 @@
   .atv-movie-home-header {
     grid-template-areas:
       "brand brand"
-      "search search"
       "nav nav";
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .atv-movie-home-search {
-    width: 100%;
-    max-width: none;
   }
 
   .atv-movie-home-recommendations {
@@ -70,15 +64,6 @@
 }
 
 @media (width <= 380px) {
-  .atv-movie-home-search-field button {
-    min-width: 58px;
-  }
-
-  .atv-movie-home-search-submit {
-    min-width: 58px;
-    padding: 0 10px;
-  }
-
   .atv-movie-home-grid {
     gap: 14px;
   }
@@ -93,7 +78,6 @@
   .atv-movie-home-poster img,
   .atv-movie-home-poster,
   .atv-movie-home-ticket,
-  .atv-movie-home-search-field button,
   .atv-movie-home-pagination button,
   .atv-movie-home-nav a {
     transition: none;
