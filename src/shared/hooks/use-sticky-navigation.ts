@@ -4,6 +4,7 @@ import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 import {
   animateWithReducedMotion,
   springConfigs,
+  stopMotionAnimation,
 } from "@/shared/utils/springs";
 
 type StickyNavigationSection = {
@@ -99,13 +100,14 @@ const useStickyNavigation = (
       return;
     }
 
-    animateWithReducedMotion(nav, {
+    const animation = animateWithReducedMotion(nav, {
       properties: visible
         ? { opacity: 1, transform: "translateY(0)" }
         : { opacity: 0, transform: "translateY(-100%)" },
       reducedMotionProperties: { opacity: visible ? 1 : 0 },
       springConfig: springConfigs.stickyNav,
     });
+    return () => stopMotionAnimation(animation);
   }, [visible]);
 
   /* ── Section intersection tracking ──────────────────── */

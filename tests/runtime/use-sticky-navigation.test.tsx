@@ -1,5 +1,6 @@
 import { render } from "preact";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act } from "preact/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
@@ -56,8 +57,18 @@ const stubIntersectionObserver = () => {
   );
 };
 
+const animationControl = (stop: () => void) =>
+  ({
+    finished: Promise.resolve(),
+    stop,
+  }) as ReturnType<typeof animateWithReducedMotion>;
+
 describe(useStickyNavigation, () => {
   let root: HTMLElement;
+
+  beforeEach(() => {
+    motion.animate.mockReturnValue(animationControl(vi.fn<() => void>()));
+  });
 
   afterEach(async () => {
     render(null, root);
@@ -113,6 +124,29 @@ describe(useStickyNavigation, () => {
         })
       );
     });
+  });
+
+  it("stops the visibility animation on reversal and unmount", async () => {
+    const stopHiding = vi.fn<() => void>();
+    const stopShowing = vi.fn<() => void>();
+    motion.animate
+      .mockReturnValueOnce(animationControl(stopHiding))
+      .mockReturnValueOnce(animationControl(stopShowing));
+    const scroll = vi.spyOn(window, "scrollY", "get").mockReturnValue(0);
+    stubIntersectionObserver();
+    root = document.createElement("div");
+    render(<NavHarness />, root);
+    await vi.waitFor(() => expect(motion.animate).toHaveBeenCalledOnce());
+
+    scroll.mockReturnValue(301);
+    window.dispatchEvent(new Event("scroll"));
+    await vi.waitFor(() => expect(motion.animate).toHaveBeenCalledTimes(2));
+    expect(stopHiding).toHaveBeenCalledOnce();
+
+    act(() => {
+      render(null, root);
+    });
+    await vi.waitFor(() => expect(stopShowing).toHaveBeenCalledOnce());
   });
 
   it("moves focus out before hiding a focused navigation", async () => {
