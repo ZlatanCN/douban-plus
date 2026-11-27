@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import path from "node:path";
 
 import { chromium } from "playwright";
@@ -17,14 +16,6 @@ const UPDATE_BASELINES = process.argv.includes("--update");
 const PIXEL_RATIO_THRESHOLD = 0.01;
 const STATIC_IMAGE =
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-const projectRequire = createRequire(import.meta.url);
-const monkeyRequire = createRequire(
-  projectRequire.resolve("vite-plugin-monkey/package.json")
-);
-const SYSTEMJS_PATHS = [
-  monkeyRequire.resolve("systemjs/dist/system.min.js"),
-  monkeyRequire.resolve("systemjs/dist/extras/named-register.min.js"),
-] as const;
 
 const VIEWPORTS = [
   { name: "desktop-1024", width: 1024, height: 1200 },
@@ -151,11 +142,8 @@ const runViewport = async (
 };
 
 const run = async (): Promise<void> => {
-  const [fixture, ...systemSources] = await Promise.all([
-    readFile(FIXTURE_PATH, "utf-8"),
-    ...SYSTEMJS_PATHS.map((systemPath) => readFile(systemPath, "utf-8")),
-  ]);
-  const injectedScript = `${systemSources.join("\n")}\n${gmShim}\n${injectAfterLoad}`;
+  const fixture = await readFile(FIXTURE_PATH, "utf-8");
+  const injectedScript = `${gmShim}\n${injectAfterLoad}`;
   await mkdir(BASELINE_DIR, { recursive: true });
   await mkdir(OUTPUT_DIR, { recursive: true });
 

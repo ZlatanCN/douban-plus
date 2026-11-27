@@ -61,10 +61,26 @@ describe("sticky nav visibility preference", () => {
     await expect(preference.initialize()).resolves.toBe("always");
 
     expect(getValue).toHaveBeenCalledWith(expect.any(String), "auto");
-    expect(commands.map(({ caption }) => caption)).toStrictEqual([
-      "顶部导航：自动显示",
+    await vi.waitFor(() => {
+      expect(commands.map(({ caption }) => caption)).toStrictEqual([
+        "顶部导航：自动显示",
+        "顶部导航：始终显示（当前）",
+      ]);
+    });
+  });
+
+  it("reads the stored mode even if the script manager leaves registration pending", async () => {
+    const { api, registerMenuCommand } = makeApi("always");
+    const menu = Promise.withResolvers<string>();
+    registerMenuCommand.mockReturnValue(menu.promise);
+    const preference = createStickyNavPreference(api);
+
+    await expect(preference.initialize()).resolves.toBe("always");
+    expect(registerMenuCommand).toHaveBeenCalledWith(
       "顶部导航：始终显示（当前）",
-    ]);
+      expect.any(Function)
+    );
+    menu.resolve("menu");
   });
 
   it("falls back to auto when the stored mode is invalid or unavailable", async () => {

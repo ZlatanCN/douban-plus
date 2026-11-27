@@ -144,9 +144,7 @@ const createStickyNavPreference = (
         } catch {
           mode = DEFAULT_MODE;
         }
-        await registerMenuCommands((option) => {
-          setMode(option);
-        });
+        void registerMenuCommands(setMode);
       }
       notify();
       return mode;

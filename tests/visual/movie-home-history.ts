@@ -1,5 +1,4 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import path from "node:path";
 
 import { chromium } from "playwright";
@@ -19,21 +18,18 @@ import {
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FIXTURE_PATH = path.join(ROOT, "tests/fixtures/movie-home.html");
 const EVIDENCE_DIR = "/private/tmp/douban-plus-issue102-evidence";
-const projectRequire = createRequire(import.meta.url);
-const monkeyRequire = createRequire(
-  projectRequire.resolve("vite-plugin-monkey/package.json")
-);
-const SYSTEMJS_PATHS = [
-  monkeyRequire.resolve("systemjs/dist/system.min.js"),
-  monkeyRequire.resolve("systemjs/dist/extras/named-register.min.js"),
-] as const;
 
 const run = async (): Promise<void> => {
-  const [fixture, ...systemSources] = await Promise.all([
-    readFile(FIXTURE_PATH, "utf-8"),
-    ...SYSTEMJS_PATHS.map((systemPath) => readFile(systemPath, "utf-8")),
-  ]);
-  const userscript = [...systemSources, gmShim, injectAfterLoad].join("\n");
+  const fixture = await readFile(FIXTURE_PATH, "utf-8");
+  const stickyNavMenuShim = `
+    window.GM = {
+      getValue: async () => "always",
+      registerMenuCommand: () => 1,
+      setValue: async () => {},
+      unregisterMenuCommand: () => {},
+    };
+  `;
+  const userscript = `${gmShim}\n${stickyNavMenuShim}\n${injectAfterLoad}`;
   const observations: Record<string, unknown>[] = [];
   let homeDocumentRequests = 0;
   await mkdir(EVIDENCE_DIR, { recursive: true });
@@ -46,6 +42,21 @@ const run = async (): Promise<void> => {
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    if (
+      url.origin === "https://m.douban.com" &&
+      /^\/rexxar\/api\/v2\/subject\/recent_hot\/(?:movie|tv)$/u.test(
+        url.pathname
+      )
+    ) {
+      await route.fulfill({
+        headers: {
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": new URL(HOME_URL).origin,
+        },
+        json: { items: [] },
+      });
+      return;
+    }
     if (request.resourceType() === "image") {
       await route.fulfill({
         body: Buffer.from(STATIC_IMAGE, "base64"),
@@ -111,11 +122,12 @@ const run = async (): Promise<void> => {
   });
 
   const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") {
-      pageErrors.push(message.text());
+      pageErrors.push(`${message.location().url} ${message.text()}`);
     }
   });
 
@@ -204,8 +216,12 @@ const run = async (): Promise<void> => {
       path: path.join(EVIDENCE_DIR, "history-detail-back-page-3.png"),
     });
 
-    await page.locator("#atv-movie-home-query").fill("梁朝伟");
-    await page.locator(".atv-movie-home-search button[type='submit']").click();
+    await page.keyboard.press("/");
+    const search = page.getByRole("combobox", {
+      name: "搜索电影、电视剧、综艺或影人",
+    });
+    await search.fill("梁朝伟");
+    await search.press("Enter");
     await page.waitForURL(
       (url) =>
         url.origin === SEARCH_ORIGIN && url.pathname === "/movie/subject_search"
