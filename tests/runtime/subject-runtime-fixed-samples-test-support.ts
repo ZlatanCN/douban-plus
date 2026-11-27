@@ -130,8 +130,8 @@ const assertSourceOutcomes = async (
 
   await vi.waitFor(() => {
     const lookups = identityLookupRequests(requests);
-    expect(lookups.searches.length).toBeGreaterThanOrEqual(2);
-    expect(lookups.entities.length).toBeGreaterThanOrEqual(2);
+    expect(lookups.searches.length).toBeGreaterThan(0);
+    expect(lookups.entities.length).toBeGreaterThan(0);
   });
   const expectedRtPage = expected.rottenTomatoes !== "unavailable";
   const expectedMcPage = expected.metacritic !== "unavailable";

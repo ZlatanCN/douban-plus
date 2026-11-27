@@ -1,3 +1,6 @@
+// @vitest-environment-options {"settings":{"fetch":{"disableSameOriginPolicy":true}}}
+// This file uses credential-free fetch to emulate GM requests to the rating sources.
+
 import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 

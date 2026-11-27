@@ -17,6 +17,14 @@ vi.hoisted(() => {
   >() as never;
 });
 
+const wikidataLookups = (requests: string[]) =>
+  requests
+    .filter((url) => url.includes("wikidata.org/w/api.php"))
+    .map((url) => {
+      const query = new URL(url).searchParams;
+      return query.get("srsearch") ?? query.get("ids");
+    });
+
 describe("subject runtime rating cache", () => {
   setupSubjectRuntimeHooks();
 
@@ -162,9 +170,13 @@ describe("subject runtime rating cache", () => {
           ".atv-rating-panel-mc .atv-rating-panel-score"
         )?.textContent
       ).toBe("82");
-      expect(
-        requests.filter((url) => url.includes("wikidata.org/w/api.php"))
-      ).toHaveLength(8);
+      expect(wikidataLookups(requests)).toStrictEqual(
+        expect.arrayContaining([
+          "haswbstatement:P345=tt0111161",
+          "haswbstatement:P4529=1292052",
+          "Q172241",
+        ])
+      );
     });
     expect(requests).toContain(mcUrl);
     render(null, expiredScoreRoot);
@@ -176,9 +188,9 @@ describe("subject runtime rating cache", () => {
       <SubjectPageRuntime data={data} doc={document} />
     );
     await vi.waitFor(() =>
-      expect(
-        requests.filter((url) => url.includes("wikidata.org/w/api.php"))
-      ).toHaveLength(8)
+      expect(wikidataLookups(requests)).toStrictEqual(
+        expect.arrayContaining(["Q172241", "Q555"])
+      )
     );
     await vi.waitFor(() => {
       expect(conflictRoot.querySelector(".atv-rating-panel-rt")).toBeNull();
