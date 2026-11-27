@@ -60,7 +60,11 @@
   padding: 7px 10px;
   border-color: var(--atv-border-medium);
   border-radius: 999px;
+  appearance: none;
+  background: transparent;
   color: var(--atv-text-primary);
+  cursor: pointer;
+  font: inherit;
 }
 
 .atv-photo-archive-intro {

@@ -21,9 +21,16 @@ describe(SubjectAllPhotosPage, () => {
 
     expect(root.querySelector("h1")?.textContent).toBe("权力的游戏 第一季");
     expect(root.textContent).toContain("2,610 张");
-    expect(
-      root.querySelector<HTMLAnchorElement>(".atv-photo-archive-upload")?.href
-    ).toBe(pageData.uploadHref);
+    const uploadButton = root.querySelector<HTMLButtonElement>(
+      ".atv-photo-archive-upload"
+    );
+    expect({
+      label: uploadButton?.textContent,
+      type: uploadButton?.type,
+    }).toStrictEqual({
+      label: expect.stringContaining("上传图片"),
+      type: "button",
+    });
     expect(
       root.querySelector<HTMLAnchorElement>(".atv-photo-archive-all")?.href
     ).toBe(pageData.groups[0]?.allHref);

@@ -26,6 +26,8 @@
 @import "./modules/subject-celebrities/styles/page.css";
 @import "./modules/subject-all-photos/styles/archive.css";
 @import "./modules/subject-all-photos/styles/groups.css";
+@import "./modules/subject-all-photos/styles/photo-comments-modal.css";
+@import "./modules/subject-all-photos/styles/upload-modal.css";
 @import "./modules/subject-comments/styles/page.css";
 @import "./modules/subject-reviews/styles/page.css";
 @import "./shared/styles/safe-image.css";

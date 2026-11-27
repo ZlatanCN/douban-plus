@@ -1,3 +1,5 @@
+import { setSharedDoubanFavicon } from "./douban-favicon";
+
 const installEnhancedRoot = (
   doc: Document,
   renderRoot: (root: HTMLElement) => void
@@ -16,6 +18,7 @@ const installEnhancedRoot = (
   }
 
   doc.body.classList.add("atv-enhanced");
+  setSharedDoubanFavicon(doc);
   return true;
 };
 

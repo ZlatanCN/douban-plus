@@ -1,16 +1,22 @@
-import { useMemo } from "preact/hooks";
+import { useCallback, useMemo, useState } from "preact/hooks";
 
 import {
   handleLayoutNavigationClick,
   StickyNav,
 } from "@/shared/components/layout";
+import { LoginModal } from "@/shared/components/login-modal";
+import { ModalSession } from "@/shared/components/modal";
+import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 
 import type {
   ResolvedSubjectAllPhotosPageData,
   ResolvedSubjectPhotoGroup,
+  ResolvedSubjectPhotoPreview,
 } from "../domain";
 import { archivePhotoSource } from "../domain/photo-source";
+import { PhotoCommentsModal } from "./photo-comments-modal";
+import { PhotoUploadModal } from "./photo-upload-modal";
 
 type SubjectAllPhotosPageProps = {
   data: ResolvedSubjectAllPhotosPageData;
@@ -24,10 +30,12 @@ const photoGroupId = (index: number): string =>
 const PhotoGroup = ({
   group,
   index,
+  onOpenPhoto,
   title,
 }: {
   group: ResolvedSubjectPhotoGroup;
   index: number;
+  onOpenPhoto: (photo: ResolvedSubjectPhotoPreview, category: string) => void;
   title: string;
 }) => {
   const headingId = `atv-photo-archive-group-${index + 1}`;
@@ -62,6 +70,19 @@ const PhotoGroup = ({
               aria-label={`查看《${title}》${group.label}第 ${photoIndex + 1} 张`}
               class="atv-photo-archive-tile"
               href={photo.href}
+              onClick={(event) => {
+                if (
+                  event.button !== 0 ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey
+                ) {
+                  return;
+                }
+                event.preventDefault();
+                onOpenPhoto(photo, group.label);
+              }}
             >
               <img alt="" loading="lazy" {...archivePhotoSource(photo.src)} />
             </a>
@@ -73,6 +94,21 @@ const PhotoGroup = ({
 };
 
 const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
+  const activePhoto = useModalRequest<{
+    category: string;
+    photo: ResolvedSubjectPhotoPreview;
+  }>();
+  const activeUpload = useModalRequest<string>();
+  const {
+    active: activeLogin,
+    handleClose: closeLogin,
+    handleOpen: openLogin,
+  } = useModalRequest<string>();
+  const [authRevision, setAuthRevision] = useState(0);
+  const handleLoginAuthenticated = useCallback((): void => {
+    closeLogin();
+    setAuthRevision((revision) => revision + 1);
+  }, [closeLogin]);
   const sections = useMemo(
     () =>
       data.groups.map((group, index) => ({
@@ -97,9 +133,13 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
               <span aria-hidden="true">←</span> 返回作品
             </a>
             {data.uploadHref ? (
-              <a class="atv-photo-archive-upload" href={data.uploadHref}>
+              <button
+                class="atv-photo-archive-upload"
+                onClick={() => activeUpload.handleOpen(data.uploadHref ?? "")}
+                type="button"
+              >
                 上传图片 <span aria-hidden="true">↗</span>
-              </a>
+              </button>
             ) : null}
           </div>
           <div class="atv-photo-archive-intro">
@@ -135,11 +175,48 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
               group={group}
               index={index}
               key={group.allHref}
+              onOpenPhoto={(photo, category) =>
+                activePhoto.handleOpen({ category, photo })
+              }
               title={data.title}
             />
           ))}
         </div>
       </main>
+      {activePhoto.active ? (
+        <ModalSession request={activePhoto.active}>
+          <PhotoCommentsModal
+            authRevision={authRevision}
+            category={activePhoto.active.value.category}
+            doc={doc}
+            key={activePhoto.active.value.photo.href}
+            onLoginRequired={openLogin}
+            onClose={activePhoto.handleClose}
+            photo={activePhoto.active.value.photo}
+            title={data.title}
+          />
+        </ModalSession>
+      ) : null}
+      {activeUpload.active ? (
+        <ModalSession request={activeUpload.active}>
+          <PhotoUploadModal
+            doc={doc}
+            href={activeUpload.active.value}
+            key={activeUpload.active.value}
+            onClose={activeUpload.handleClose}
+            title={data.title}
+          />
+        </ModalSession>
+      ) : null}
+      {activeLogin ? (
+        <ModalSession request={activeLogin}>
+          <LoginModal
+            action={activeLogin.value}
+            onAuthenticated={handleLoginAuthenticated}
+            onClose={closeLogin}
+          />
+        </ModalSession>
+      ) : null}
     </>
   );
 };
