@@ -80,6 +80,7 @@ jobs:
         run: |
           test -s dist/douban-plus.user.js
           test -s dist/douban-plus.meta.js
+          git diff --exit-code --stat -- dist/douban-plus.user.js dist/douban-plus.meta.js
 
       - name: Publish GitHub Release
         if: steps.version.outputs.release == 'true'
