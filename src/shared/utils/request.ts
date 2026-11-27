@@ -2,12 +2,6 @@ import { GM_xmlhttpRequest } from "$";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
-const delay = (ms: number): Promise<void> =>
-  // oxlint-disable-next-line promise/avoid-new
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-
 const getXhr = () => {
   const g = GM_xmlhttpRequest;
   if (!g) {
@@ -15,6 +9,11 @@ const getXhr = () => {
   }
   return g;
 };
+
+// The script manager did not return a response that confirms whether a write ran.
+class GmResponseUnavailableError extends Error {
+  override readonly name = "GmResponseUnavailableError";
+}
 
 type GmResponse = {
   responseText: string;
@@ -43,15 +42,23 @@ const gmRequest = (
   // oxlint-disable-next-line promise/avoid-new
   return new Promise((resolve, reject) => {
     let settled = false;
+    let abortRequested = false;
     let request: { abort?: () => void } | undefined;
+
+    const cancelTransport = (): void => {
+      try {
+        request?.abort?.();
+      } catch {
+        // The local promise is already cancelled even if the manager throws.
+      }
+    };
     const abort = (): void => {
       if (settled) {
         return;
       }
-      settled = true;
-      signal?.removeEventListener("abort", abort);
-      request?.abort?.();
-      reject(new DOMException("Request aborted", "AbortError"));
+      abortRequested = true;
+      rejectOnce(new DOMException("Request aborted", "AbortError"));
+      cancelTransport();
     };
 
     const resolveOnce = (response: GmResponse): void => {
@@ -84,8 +91,21 @@ const gmRequest = (
         method,
         onabort: () =>
           rejectOnce(new DOMException("Request aborted", "AbortError")),
-        onerror: () => rejectOnce(new Error("GM_xmlhttpRequest failed")),
+        onerror: () =>
+          rejectOnce(
+            new GmResponseUnavailableError("GM_xmlhttpRequest failed")
+          ),
         onload: (response) => {
+          if (
+            response.status === 0 ||
+            response.status === 408 ||
+            response.status >= 500
+          ) {
+            rejectOnce(
+              new GmResponseUnavailableError(`HTTP ${response.status}`)
+            );
+            return;
+          }
           if (response.status < 200 || response.status >= 400) {
             rejectOnce(new Error(`HTTP ${response.status}`));
             return;
@@ -96,12 +116,13 @@ const gmRequest = (
             status: response.status,
           });
         },
-        ontimeout: () => rejectOnce(new Error("GM request timed out")),
+        ontimeout: () =>
+          rejectOnce(new GmResponseUnavailableError("GM request timed out")),
         timeout: timeoutMs,
         url,
       }) as { abort?: () => void };
-      if (signal?.aborted) {
-        abort();
+      if (abortRequested) {
+        cancelTransport();
       }
     } catch (error) {
       rejectOnce(
@@ -111,43 +132,23 @@ const gmRequest = (
   });
 };
 
-const RETRY_DELAYS = [300, 800, 2000];
-
-const postAttempt = async (
-  url: string,
-  body: string,
-  referer: string | undefined,
-  extraHeaders: Record<string, string> | undefined,
-  attempt: number,
-  options?: GmRequestOptions
-): Promise<string> => {
-  try {
-    const response = await gmRequest(
-      "POST",
-      url,
-      referer,
-      extraHeaders,
-      body,
-      options
-    );
-    return response.responseText;
-  } catch (error) {
-    const retryDelay = RETRY_DELAYS[attempt];
-    if (retryDelay === undefined) {
-      throw error;
-    }
-    await delay(retryDelay);
-    return postAttempt(url, body, referer, extraHeaders, attempt + 1, options);
-  }
-};
-
-const gmPost = (
+const gmPost = async (
   url: string,
   body: string,
   referer?: string,
   extraHeaders?: Record<string, string>,
   options?: GmRequestOptions
-): Promise<string> => postAttempt(url, body, referer, extraHeaders, 0, options);
+): Promise<string> => {
+  const response = await gmRequest(
+    "POST",
+    url,
+    referer,
+    extraHeaders,
+    body,
+    options
+  );
+  return response.responseText;
+};
 
 const gmGet = async (url: string, referer?: string): Promise<string> => {
   const response = await gmRequest("GET", url, referer);
@@ -164,4 +165,4 @@ const gmGetResponse = (
 const getCk = (): string =>
   (document.cookie.match(/\bck=(?<ck>[^;]+)/u) || [])[1] || "";
 
-export { getCk, gmGet, gmGetResponse, gmPost };
+export { getCk, gmGet, gmGetResponse, gmPost, GmResponseUnavailableError };

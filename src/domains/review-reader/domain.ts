@@ -1,3 +1,5 @@
+import type { VoteOutcome } from "@/shared/voting/vote-state";
+
 type Review = {
   avatar: string;
   content: string;
@@ -16,7 +18,7 @@ type Review = {
 type ReviewVoteCallback = (
   rid: string,
   type: "useful" | "useless"
-) => Promise<{ ok: boolean; usefulCount?: number; uselessCount?: number }>;
+) => Promise<VoteOutcome & { usefulCount?: number; uselessCount?: number }>;
 
 type AccountActionGuard = () => boolean;
 

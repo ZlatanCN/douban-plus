@@ -1,16 +1,20 @@
-import { getCk, gmPost } from "@/shared/utils/request";
+import {
+  getCk,
+  gmPost,
+  GmResponseUnavailableError,
+} from "@/shared/utils/request";
+import type { VoteOutcome } from "@/shared/voting/vote-state";
 
 const API_VOTE = "https://movie.douban.com/j/comment/vote";
 
-type VoteResult = {
-  ok: boolean;
+type CommentVoteResult = VoteOutcome & {
   count?: number;
 };
 
 const postVote = async (
   cid: string,
   subjectId?: string
-): Promise<VoteResult> => {
+): Promise<CommentVoteResult> => {
   const ck = getCk();
   if (!ck) {
     return { ok: false };
@@ -22,15 +26,24 @@ const postVote = async (
       `id=${cid}&ck=${ck}`,
       subjectId ? `https://movie.douban.com/subject/${subjectId}/` : undefined
     );
-    const data: { count: number; r: number } = JSON.parse(text);
-    if (data.r === 0) {
-      return { count: data.count, ok: true };
+    const data = JSON.parse(text) as { count?: unknown; r?: unknown } | null;
+    if (data?.r === 0) {
+      return {
+        ...(typeof data.count === "number" ? { count: data.count } : {}),
+        ok: true,
+      };
     }
-    return { ok: false };
+    return typeof data?.r === "number"
+      ? { ok: false }
+      : { ok: false, unconfirmed: true };
   } catch (error) {
     console.warn("[ATV-Douban] postVote error:", error);
-    return { ok: false };
+    return error instanceof GmResponseUnavailableError ||
+      error instanceof SyntaxError
+      ? { ok: false, unconfirmed: true }
+      : { ok: false };
   }
 };
 
 export { postVote };
+export type { CommentVoteResult };

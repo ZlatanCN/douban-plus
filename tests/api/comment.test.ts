@@ -10,7 +10,8 @@ const mockGmPost = vi.hoisted(() =>
 );
 const mockGetCk = vi.hoisted(() => vi.fn<() => string>());
 
-vi.mock(import("../../src/shared/utils/request"), () => ({
+vi.mock(import("../../src/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
   getCk: mockGetCk,
   gmPost: mockGmPost,
 }));
@@ -115,14 +116,14 @@ describe(postVote, () => {
     warnSpy.mockRestore();
   });
 
-  it("returns { ok: false } when gmPost returns invalid JSON", async () => {
+  it("returns an unconfirmed result when gmPost returns invalid JSON", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue("not-json");
 
     const result = await postVote("123");
 
-    expect(result).toStrictEqual({ ok: false });
+    expect(result).toStrictEqual({ ok: false, unconfirmed: true });
     expect(warnSpy).toHaveBeenCalledOnce();
     warnSpy.mockRestore();
   });

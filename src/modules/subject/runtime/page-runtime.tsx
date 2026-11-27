@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "preact/hooks";
 
+import { postReviewVote } from "@/domains/review-reader";
 import { postVote } from "@/modules/subject/api/comment";
-import { postReviewVote } from "@/modules/subject/api/review";
 import type { DoubanData } from "@/modules/subject/domain";
 import { computeNavSections } from "@/modules/subject/navigation/sections";
 import type { OnRatingUpdate } from "@/modules/subject/resolve/orchestrate";
@@ -60,7 +60,7 @@ const SubjectPageRuntime = ({
     actions: {
       handleCommentVote: (cid) => postVote(cid, data.subjectId),
       handleReviewVote: (rid, type) =>
-        postReviewVote(rid, type, data.subjectId),
+        postReviewVote(data.subjectId, rid, type),
       interestMarking: doubanInterestActions,
     },
     externalRatings,

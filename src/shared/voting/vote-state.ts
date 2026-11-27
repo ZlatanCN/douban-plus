@@ -1,5 +1,7 @@
 import type { Cache } from "@/shared/utils/cache";
 
+export type VoteOutcome = { ok: boolean; unconfirmed?: true };
+
 /**
  * Pure, DOM-free vote-state machine produced by {@link createVoteState}.
  * Every transition is a pure function so it can be unit-tested without a DOM.

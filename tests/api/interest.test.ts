@@ -10,6 +10,7 @@ import {
   readInterestState,
   removeInterest,
 } from "@/shared/components/interest-form/douban-interest";
+import { GmResponseUnavailableError } from "@/shared/utils/request";
 
 const mockGmPost = vi.hoisted(() =>
   vi.fn<(url: string, body: string, referer?: string) => Promise<string>>()
@@ -17,13 +18,36 @@ const mockGmPost = vi.hoisted(() =>
 const mockGmGet = vi.hoisted(() =>
   vi.fn<(url: string, referer?: string) => Promise<string>>()
 );
+const mockGmGetResponse = vi.hoisted(() =>
+  vi.fn<
+    (
+      url: string,
+      referer?: string
+    ) => Promise<{ finalUrl: string; responseText: string; status: number }>
+  >()
+);
 const mockGetCk = vi.hoisted(() => vi.fn<() => string>());
 
-vi.mock(import("../../src/shared/utils/request"), () => ({
+vi.mock(import("../../src/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
   getCk: mockGetCk,
   gmGet: mockGmGet,
+  gmGetResponse: mockGmGetResponse,
   gmPost: mockGmPost,
 }));
+
+const mockInterestResponse = (
+  responseText: string,
+  finalUrl?: string
+): void => {
+  mockGmGetResponse.mockImplementation((url) =>
+    Promise.resolve({
+      finalUrl: finalUrl ?? url,
+      responseText,
+      status: 200,
+    })
+  );
+};
 
 // ----------------------------------------------------------------
 // fetchInterestSnapshot
@@ -35,7 +59,7 @@ describe(fetchInterestSnapshot, () => {
 
   it("reads the current mark, tag suggestions, and private state from Douban", async () => {
     mockGetCk.mockReturnValue("ck123");
-    mockGmGet.mockResolvedValue(
+    mockInterestResponse(
       JSON.stringify({
         html: '<input id="n_rating" name="rating" value="5"><input id="inp-private" name="private" type="checkbox" checked><input id="share-shuo" type="checkbox" checked>',
         interest_status: "collect",
@@ -54,7 +78,7 @@ describe(fetchInterestSnapshot, () => {
       status: "collect",
       tags: ["人生", "温情"],
     });
-    expect(mockGmGet).toHaveBeenCalledWith(
+    expect(mockGmGetResponse).toHaveBeenCalledWith(
       "https://movie.douban.com/j/subject/2373195/interest",
       "https://movie.douban.com/subject/2373195/"
     );
@@ -64,12 +88,12 @@ describe(fetchInterestSnapshot, () => {
     mockGetCk.mockReturnValue("");
 
     await expect(fetchInterestSnapshot("2373195")).rejects.toThrow("未登录");
-    expect(mockGmGet).not.toHaveBeenCalled();
+    expect(mockGmGetResponse).not.toHaveBeenCalled();
   });
 
   it("keeps an unmarked response distinct from a selected new status", async () => {
     mockGetCk.mockReturnValue("ck123");
-    mockGmGet.mockResolvedValue(
+    mockInterestResponse(
       JSON.stringify({
         interest_status: "",
         my_tags: [],
@@ -243,6 +267,21 @@ describe(postInterest, () => {
     warnSpy.mockRestore();
   });
 
+  it("does not infer a saved mark or broadcast after an ambiguous response", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mockGetCk.mockReturnValue("ck123");
+    mockGmPost.mockRejectedValue(new GmResponseUnavailableError("Timed out"));
+
+    await expect(
+      postInterest("1292052", "wish", { shareToBroadcast: true })
+    ).resolves.toMatchObject({
+      ok: false,
+      unconfirmed: true,
+    });
+    expect(mockGmPost).toHaveBeenCalledOnce();
+    warnSpy.mockRestore();
+  });
+
   it("sends empty rating, comment, tags when no options given", async () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue('{"r":0}');
@@ -336,6 +375,7 @@ describe(postInterest, () => {
 describe(removeInterest, () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mockInterestResponse('{"interest_status":""}');
   });
 
   it("returns ok=true immediately when currentStatus is none (gmPost not called)", async () => {
@@ -345,13 +385,60 @@ describe(removeInterest, () => {
     expect(mockGmPost).not.toHaveBeenCalled();
   });
 
-  it("returns ok=true when gmPost resolves", async () => {
+  it("returns ok=true when a read confirms removal", async () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue("OK");
 
     const result = await removeInterest("1292052", "wish");
 
     expect(result).toStrictEqual({ ok: true });
+    expect(mockGmGetResponse).toHaveBeenCalledOnce();
+  });
+
+  it("reads once and does not replay removal if the POST response is lost", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mockGetCk.mockReturnValue("ck123");
+    mockGmPost.mockRejectedValue(new GmResponseUnavailableError("Timed out"));
+
+    await expect(removeInterest("1292052", "wish")).resolves.toStrictEqual({
+      ok: true,
+    });
+    expect(mockGmPost).toHaveBeenCalledOnce();
+    expect(mockGmGetResponse).toHaveBeenCalledOnce();
+    warnSpy.mockRestore();
+  });
+
+  it.each(['{"interest_status":"wish"}', "{}"])(
+    "reports removal as unconfirmed if the read returns %s",
+    async (body) => {
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+      mockGetCk.mockReturnValue("ck123");
+      mockGmPost.mockResolvedValue("OK");
+      mockInterestResponse(body);
+
+      await expect(removeInterest("1292052", "wish")).resolves.toMatchObject({
+        ok: false,
+        unconfirmed: true,
+      });
+      expect(mockGmGetResponse).toHaveBeenCalledOnce();
+      warnSpy.mockRestore();
+    }
+  );
+
+  it("does not confirm removal when the read belongs to another subject", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mockGetCk.mockReturnValue("ck123");
+    mockGmPost.mockResolvedValue("OK");
+    mockInterestResponse(
+      '{"interest_status":""}',
+      "https://movie.douban.com/j/subject/123/interest"
+    );
+
+    await expect(removeInterest("1292052", "wish")).resolves.toMatchObject({
+      ok: false,
+      unconfirmed: true,
+    });
+    warnSpy.mockRestore();
   });
 
   it("returns ok=false with 未登录 and skips gmPost when getCk returns empty", async () => {

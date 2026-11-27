@@ -1,4 +1,8 @@
-import { getCk, gmPost } from "@/shared/utils/request";
+import {
+  getCk,
+  gmPost,
+  GmResponseUnavailableError,
+} from "@/shared/utils/request";
 
 import type { ReviewVoteCallback } from "./domain";
 
@@ -19,10 +23,13 @@ const postReviewVote: (
       { "x-csrf-token": `${ck} ck` }
     );
     const data = JSON.parse(text) as {
-      r: number;
-      useful_count?: number;
-      useless_count?: number;
-    };
+      r?: unknown;
+      useful_count?: unknown;
+      useless_count?: unknown;
+    } | null;
+    if (typeof data?.r !== "number") {
+      return { ok: false, unconfirmed: true };
+    }
     return data.r === 0
       ? {
           ok: true,
@@ -34,8 +41,11 @@ const postReviewVote: (
             : {}),
         }
       : { ok: false };
-  } catch {
-    return { ok: false };
+  } catch (error) {
+    return error instanceof GmResponseUnavailableError ||
+      error instanceof SyntaxError
+      ? { ok: false, unconfirmed: true }
+      : { ok: false };
   }
 };
 export { postReviewVote };

@@ -3,6 +3,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+import { GmResponseUnavailableError } from "@/shared/utils/request";
+
 import type {
   ImdbFallbackContext,
   ImdbFallbackResult,
@@ -27,7 +29,8 @@ const mockWikidataFallback = vi.hoisted(() =>
   >()
 );
 
-vi.mock(import("../../src/shared/utils/request"), () => ({
+vi.mock(import("../../src/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
   gmPost: mockGmPost,
 }));
 vi.mock(
@@ -129,6 +132,17 @@ describe("fetchImdbRating", () => {
     expect(result.rating).toStrictEqual({ count: 1_200_000, score: 9.3 });
     expect(result.title).toBe("The Shawshank Redemption");
     expect(result.sourceUrl).toBe("https://www.imdb.com/title/tt0111161/");
+  });
+
+  it("retries a read-only GraphQL query once after a lost response", async () => {
+    mockGmPost
+      .mockRejectedValueOnce(new GmResponseUnavailableError("Timed out"))
+      .mockResolvedValueOnce(makeGraphQLSuccess(9.3, 1_200_000));
+
+    const result = await fetchImdbRating(imdbContext("tt0111161"));
+
+    expect(result.rating).toStrictEqual({ count: 1_200_000, score: 9.3 });
+    expect(mockGmPost).toHaveBeenCalledTimes(2);
   });
 
   it("sends the web client header with the GraphQL request (t2a)", async () => {

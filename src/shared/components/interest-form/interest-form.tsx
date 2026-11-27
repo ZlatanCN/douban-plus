@@ -61,8 +61,12 @@ const InterestFormContent = ({
   const [loading, setLoading] = useState(false);
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
   const [error, setError] = useState("");
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const disabled =
-    loading || source.kind !== "ready" || snapshot !== loadedSnapshot;
+    loading ||
+    unconfirmed ||
+    source.kind !== "ready" ||
+    snapshot !== loadedSnapshot;
   const isExistingMark = snapshot ? snapshot.status !== "none" : state.marked;
 
   useEffect(() => {
@@ -95,6 +99,7 @@ const InterestFormContent = ({
       return;
     }
     setError(result.error || "保存失败");
+    setUnconfirmed(result.unconfirmed === true);
     setLoading(false);
   };
   const remove = async (): Promise<void> => {
@@ -109,6 +114,7 @@ const InterestFormContent = ({
       return;
     }
     setError(result.error || "取消标记失败");
+    setUnconfirmed(result.unconfirmed === true);
     setLoading(false);
   };
 

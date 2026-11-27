@@ -1,5 +1,5 @@
 import type { ImdbRating } from "@/modules/subject/domain";
-import { gmPost } from "@/shared/utils/request";
+import { gmPost, GmResponseUnavailableError } from "@/shared/utils/request";
 
 import { parseResponse, parseSeasonEpisodes } from "./parsers";
 import type { ParsedResponse } from "./parsers";
@@ -108,18 +108,30 @@ const failureReason = (
   return "request-error";
 };
 
-const postGraphQL = (
+const postGraphQL = async (
   query: string,
   variables: Record<string, unknown>,
   signal?: AbortSignal
-): Promise<string> =>
-  gmPost(
-    IMDB_GRAPHQL_URL,
-    JSON.stringify({ query, variables }),
-    IMDB_REFERER,
-    IMDB_HEADERS,
-    signal ? { signal } : undefined
-  );
+): Promise<string> => {
+  const body = JSON.stringify({ query, variables });
+  const request = (): Promise<string> =>
+    gmPost(
+      IMDB_GRAPHQL_URL,
+      body,
+      IMDB_REFERER,
+      IMDB_HEADERS,
+      signal ? { signal } : undefined
+    );
+  try {
+    return await request();
+  } catch (error) {
+    // These GraphQL operations are reads and can be sent once more after a transient failure.
+    if (!signal?.aborted && error instanceof GmResponseUnavailableError) {
+      return request();
+    }
+    throw error;
+  }
+};
 
 const parsedResponseFailure = (
   json: string

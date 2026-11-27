@@ -6,6 +6,7 @@ import { reviewNumericId } from "./review-identity";
 
 type ReviewVoteDirection = "useful" | "useless";
 type ReviewVoteState = {
+  unconfirmed?: true;
   usefulCount: number;
   uselessCount: number;
   voted: ReviewVoteDirection | null;

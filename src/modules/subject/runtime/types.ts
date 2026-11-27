@@ -1,3 +1,4 @@
+import type { CommentVoteResult } from "@/modules/subject/api/comment";
 import type {
   InterestMarkingActions,
   Comment,
@@ -8,9 +9,7 @@ import type {
 import type { RatingResultMap } from "@/modules/subject/resolve/types";
 import type { StickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 
-type CommentVoteCallback = (
-  cid: string
-) => Promise<{ ok: boolean; count?: number }>;
+type CommentVoteCallback = (cid: string) => Promise<CommentVoteResult>;
 
 type SubjectPageNavigation = StickyNavigation;
 

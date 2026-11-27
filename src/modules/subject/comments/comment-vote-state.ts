@@ -1,13 +1,13 @@
+import type { CommentVoteResult } from "@/modules/subject/api/comment";
 import type { Comment } from "@/modules/subject/domain";
 import { createCache } from "@/shared/utils/cache";
 import { createVoteState } from "@/shared/voting/vote-state";
 
 type CommentVoteState = {
   count: number;
+  unconfirmed?: true;
   voted: boolean;
 };
-
-type CommentVoteResult = { ok: boolean; count?: number };
 
 type StoredCommentVote = { type: "up"; count: number };
 
