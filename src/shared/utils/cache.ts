@@ -42,7 +42,7 @@ const createCache = <T>(
       if (!entry) {
         return undefined;
       }
-      if (Date.now() > entry.expiresAt) {
+      if (!Number.isFinite(entry.expiresAt) || Date.now() > entry.expiresAt) {
         entries.delete(key);
         persist(entries);
         return undefined;

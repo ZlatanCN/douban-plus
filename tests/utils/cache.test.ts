@@ -63,6 +63,24 @@ describe(createCache, () => {
     expect(cache.get("any")).toBeUndefined();
   });
 
+  it.each([{ expiresAt: "invalid" }, {}])(
+    "discards entries without a finite expiry (%j)",
+    (expiry) => {
+      localStorage.setItem(
+        "dp:test-cache",
+        JSON.stringify([
+          ["invalid", { ...expiry, value: "stale" }],
+          ["valid", { expiresAt: Date.now() + 60_000, value: "current" }],
+        ])
+      );
+      const cache = createCache<string>("dp:test-cache");
+
+      expect(cache.get("invalid")).toBeUndefined();
+      expect(cache.get("valid")).toBe("current");
+      expect(localStorage.getItem("dp:test-cache")).not.toContain("stale");
+    }
+  );
+
   /* ── Overwrite ──────────────────────────────────── */
 
   it("overwrites existing key with new value (t6)", () => {
