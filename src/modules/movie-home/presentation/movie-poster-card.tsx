@@ -35,7 +35,10 @@ const hasCjkAlias = (title: string, alias: string): boolean => {
 };
 
 const splitMovieTitle = (value: string): MovieTitleParts => {
-  const normalized = value.trim().replaceAll(/\s+/gu, " ");
+  const normalized = value
+    .trim()
+    .replaceAll(/\s+/gu, " ")
+    .replace(/^电影\s+/u, "");
   const match = normalized.match(/^(?<title>.+?)\s+(?<originalTitle>.+)$/u);
   const title = match?.groups?.title;
   const originalTitle = match?.groups?.originalTitle;
@@ -43,9 +46,9 @@ const splitMovieTitle = (value: string): MovieTitleParts => {
     return { originalTitle: null, title: normalized };
   }
 
-  const hasOriginalScript = /[\p{Script=Latin}\p{Script=Arabic}]/u.test(
-    originalTitle
-  );
+  const hasOriginalScript =
+    /[\p{Script=Latin}\p{Script=Arabic}]/u.test(originalTitle) &&
+    !/\p{Script=Han}/u.test(originalTitle);
   return hasOriginalScript || hasCjkAlias(title, originalTitle)
     ? { originalTitle, title }
     : { originalTitle: null, title: normalized };
