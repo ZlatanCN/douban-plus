@@ -47,6 +47,6 @@ const mountPageWhenReady = async (): Promise<void> => {
 
 if (isDoubanLoginFrame()) {
   installLoginFrameTheme();
-} else {
+} else if (window.self === window.top) {
   mountPageWhenReady();
 }

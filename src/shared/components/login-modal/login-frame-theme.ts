@@ -1,3 +1,5 @@
+import { trustedLoginOrigin, trustedLoginPath } from "./native-login-frame";
+
 const LOGIN_FRAME_STYLE_ID = "atv-login-frame-theme";
 
 const LOGIN_FRAME_CSS = `
@@ -251,13 +253,15 @@ input::placeholder {
 }
 `;
 
-type LoginFrameLocation = Pick<Location, "hostname" | "pathname">;
+type LoginFrameLocation = Pick<Location, "origin" | "pathname">;
 
 const isDoubanLoginFrame = (
-  loc: LoginFrameLocation = window.location
+  loc: LoginFrameLocation = window.location,
+  inFrame = window.self !== window.top
 ): boolean =>
-  loc.hostname === "accounts.douban.com" &&
-  loc.pathname.startsWith("/passport/login");
+  loc.origin === trustedLoginOrigin &&
+  (loc.pathname === trustedLoginPath ||
+    (!inFrame && loc.pathname === "/passport/login"));
 
 const installLoginFrameTheme = (doc: Document = document): void => {
   if (doc.querySelector(`#${LOGIN_FRAME_STYLE_ID}`)) {

@@ -6,23 +6,26 @@ import {
 } from "@/shared/components/login-modal/login-frame-theme";
 
 describe("login frame theme", () => {
-  it("recognizes only Douban passport login pages", () => {
-    expect(
-      isDoubanLoginFrame(
-        new URL("https://accounts.douban.com/passport/login_popup")
-      )
-    ).toBeTruthy();
-    expect(
-      isDoubanLoginFrame(new URL("https://accounts.douban.com/passport/login"))
-    ).toBeTruthy();
-    expect(
-      isDoubanLoginFrame(
-        new URL("https://accounts.douban.com/passport/register")
-      )
-    ).toBeFalsy();
-    expect(
-      isDoubanLoginFrame(new URL("https://movie.douban.com/subject/1292052/"))
-    ).toBeFalsy();
+  it.each([
+    [
+      "https://accounts.douban.com/passport/login_popup?source=movie",
+      true,
+      true,
+    ],
+    [
+      "https://accounts.douban.com/passport/login_popup?source=movie",
+      false,
+      true,
+    ],
+    ["https://accounts.douban.com/passport/login", false, true],
+    ["https://accounts.douban.com/passport/login", true, false],
+    ["http://accounts.douban.com/passport/login_popup", true, false],
+    ["https://accounts.douban.com:444/passport/login_popup", true, false],
+    ["https://accounts.douban.com/passport/login_popup_extra", true, false],
+    ["https://accounts.douban.com/passport/register", true, false],
+    ["https://movie.douban.com/subject/1292052/", true, false],
+  ])("matches %s with embedded=%s as %s", (url, inFrame, expected) => {
+    expect(isDoubanLoginFrame(new URL(url), inFrame)).toBe(expected);
   });
 
   it("installs one scoped ATV login style tag", () => {

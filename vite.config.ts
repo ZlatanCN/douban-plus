@@ -58,11 +58,10 @@ export default defineConfig({
         match: [
           "*://movie.douban.com/*",
           "*://www.douban.com/personage/*",
-          "*://accounts.douban.com/passport/login*",
+          "https://accounts.douban.com/passport/login*",
         ],
         name: "Douban Plus",
         namespace: "https://github.com/ZlatanCN/douban-plus",
-        noframes: true,
         "run-at": "document-start",
         supportURL: "https://github.com/ZlatanCN/douban-plus/issues",
         tag: [

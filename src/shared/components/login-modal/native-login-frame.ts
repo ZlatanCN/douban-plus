@@ -144,5 +144,5 @@ const mountNativeLoginFrame = (
   };
 };
 
-export { mountNativeLoginFrame };
+export { mountNativeLoginFrame, trustedLoginOrigin, trustedLoginPath };
 export type { NativeLoginAdoptionState };
