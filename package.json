@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "tsx tests/qa.ts",
+    "test:html-browser": "tsx tests/visual/html-content.ts",
     "test:visual": "tsx tests/visual/movie-home.ts",
     "test:visual:history": "tsx tests/visual/movie-home-history.ts",
     "test:visual:update": "tsx tests/visual/movie-home.ts --update",
@@ -32,6 +33,7 @@
     "ci": "pnpm lint && tsc && tsc -p tests/tsconfig.json && vitest run && vite build && tsx tests/qa.ts"
   },
   "dependencies": {
+    "dompurify": "3.5.0",
     "motion": "^14.14.0",
     "preact": "^11.2.0"
   },

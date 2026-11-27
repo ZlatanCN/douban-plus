@@ -6,6 +6,9 @@ export default defineConfig({
   build: {
     cssMinify: false,
     minify: false,
+    rolldownOptions: {
+      output: { comments: { annotation: false, jsdoc: false, legal: true } },
+    },
   },
   plugins: [
     preactPreset(),

@@ -1,7 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
 
-import { sanitizeHtml } from "@/shared/components/common/html-content";
-
 import { reviewNumericId } from "./review-identity";
 
 type ReviewContentState =
@@ -13,7 +11,7 @@ const nativeContent = (rid: string): string | null => {
   const content = document.querySelector<HTMLElement>(
     `[id="${rid}"] #review_${numericId}_full .review-content`
   );
-  return content?.textContent?.trim() ? sanitizeHtml(content.innerHTML) : null;
+  return content?.textContent?.trim() ? content.innerHTML : null;
 };
 const readReviewContent = async (rid: string): Promise<string | null> => {
   const response = await fetch(
@@ -28,7 +26,7 @@ const readReviewContent = async (rid: string): Promise<string | null> => {
     "text/html"
   );
   const content = doc.querySelector<HTMLElement>(".review-content");
-  return content ? sanitizeHtml(content.innerHTML) : null;
+  return content?.innerHTML ?? null;
 };
 const useReviewContent = (rid: string): ReviewContentState => {
   const [state, setState] = useState<ReviewContentState>(() => {

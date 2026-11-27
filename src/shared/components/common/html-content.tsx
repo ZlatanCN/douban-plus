@@ -8,9 +8,10 @@
  * rich HTML is sanitized before controlled Preact HTML rendering).
  */
 
+import createDOMPurify from "dompurify";
 import type { ComponentChildren, HTMLAttributes, Ref } from "preact";
 
-const allowedTags = new Set([
+const allowedTags = [
   "a",
   "b",
   "blockquote",
@@ -48,63 +49,101 @@ const allowedTags = new Set([
   "tr",
   "u",
   "ul",
-]);
+];
 
-const dangerousTags = new Set([
-  "embed",
-  "iframe",
-  "link",
-  "meta",
-  "object",
-  "script",
-  "style",
+// Formatting classes recognized by the Douban review renderer.
+const reviewClasses = new Set([
+  "image-caption",
+  "image-caption-wrapper",
+  "image-container",
+  "image-float-left",
+  "image-float-right",
+  "image-wrapper",
+  "rating-score",
+  "rating-star0",
+  "rating-star1",
+  "rating-star2",
+  "spoiler-tip",
+  "subject-caption",
+  "subject-caption-wrapper",
+  "subject-container",
+  "subject-cover",
+  "subject-info",
+  "subject-rating",
+  "subject-summary",
+  "subject-title",
+  "subject-wrapper",
+  "title-tail",
 ]);
 
 const allowedImgAttrs = new Set(["src", "alt", "width", "height"]);
-
 const allowedTableCellAttrs = new Set(["colspan", "rowspan", "scope"]);
+const doubanMovieOrigin = "https://movie.douban.com";
+const webUrlPrefix = /^(?:https?:\/\/|\/)/iu;
 
-/**
- * Sanitize untrusted HTML into a known-safe subset using an allow-list.
- * Anything not explicitly allowed is unwrapped (tag removed, children kept)
- * or dropped (dangerous tags and every non-allowed attribute). The result is
- * safe to inject via `dangerouslySetInnerHTML` because it contains no scripts,
- * no event-handler attributes, and no `javascript:`-style navigation.
- */
-const sanitizeHtml = (html: string): string => {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  for (const element of doc.body.querySelectorAll("*")) {
-    if (dangerousTags.has(element.tagName.toLowerCase())) {
-      element.remove();
-      continue;
-    }
-    if (!allowedTags.has(element.tagName.toLowerCase())) {
-      element.replaceWith(...element.childNodes);
-      continue;
-    }
-    for (const attribute of element.attributes) {
-      const tagName = element.tagName.toLowerCase();
-      const allowedHref = tagName === "a" && attribute.name === "href";
-      const safeHref =
-        allowedHref && /^(?:https?:|\/|#)/iu.test(attribute.value.trim());
-      const allowedImgAttr =
-        tagName === "img" && allowedImgAttrs.has(attribute.name);
-      const allowedTableCellAttr =
-        (tagName === "th" || tagName === "td") &&
-        allowedTableCellAttrs.has(attribute.name);
-      const allowedClass = attribute.name === "class";
-      if (
-        !safeHref &&
-        !allowedImgAttr &&
-        !allowedTableCellAttr &&
-        !allowedClass
-      ) {
-        element.removeAttribute(attribute.name);
-      }
-    }
+const isReviewImageUrl = (value: string): boolean => {
+  if (!webUrlPrefix.test(value)) {
+    return false;
   }
-  return doc.body.innerHTML;
+  try {
+    const url = new URL(value, doubanMovieOrigin);
+    return (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      (url.origin === doubanMovieOrigin ||
+        url.hostname.endsWith(".doubanio.com") ||
+        /^img\d*\.douban\.com$/u.test(url.hostname))
+    );
+  } catch {
+    return false;
+  }
 };
+
+const purifier = createDOMPurify(window);
+purifier.addHook("uponSanitizeAttribute", (node, attribute) => {
+  const { attrName, attrValue } = attribute;
+  const tag = node.localName;
+  if (attrName === "class") {
+    const classes = attrValue
+      .split(/\s+/u)
+      .filter((name) => reviewClasses.has(name));
+    attribute.attrValue = classes.join(" ");
+    attribute.keepAttr = classes.length > 0;
+  } else if (tag === "a" && attrName === "href") {
+    attribute.keepAttr =
+      webUrlPrefix.test(attrValue) || attrValue.startsWith("#");
+  } else if (tag === "img" && allowedImgAttrs.has(attrName)) {
+    attribute.keepAttr = attrName !== "src" || isReviewImageUrl(attrValue);
+  } else {
+    attribute.keepAttr =
+      (tag === "td" || tag === "th") && allowedTableCellAttrs.has(attrName);
+  }
+});
+
+const sanitizeHtml = (html: string) =>
+  purifier.isSupported
+    ? purifier.sanitize(html, {
+        ADD_FORBID_CONTENTS: [
+          "embed",
+          "iframe",
+          "link",
+          "meta",
+          "object",
+          "script",
+          "style",
+        ],
+        ALLOWED_ATTR: [
+          "class",
+          "href",
+          ...allowedImgAttrs,
+          ...allowedTableCellAttrs,
+        ],
+        ALLOWED_NAMESPACES: ["http://www.w3.org/1999/xhtml"],
+        ALLOWED_TAGS: allowedTags,
+        ALLOW_ARIA_ATTR: false,
+        ALLOW_DATA_ATTR: false,
+        RETURN_TRUSTED_TYPE: true,
+      })
+    : "";
 
 /**
  * Render boundary for external rich HTML. The `html` prop is always sanitized
@@ -130,9 +169,11 @@ const HtmlContent = ({
   <div
     class={className}
     {...(contentRef ? { ref: contentRef } : {})}
-    // eslint-disable-next-line react/no-danger -- html is sanitized by sanitizeHtml before it reaches this controlled render boundary.
+    // Preact passes this value directly to innerHTML, which accepts TrustedHTML
+    // even though Preact types the prop as a string.
+    // oxlint-disable-next-line react/no-danger
     {...(html
-      ? { dangerouslySetInnerHTML: { __html: sanitizeHtml(html) } }
+      ? { dangerouslySetInnerHTML: { __html: sanitizeHtml(html) as string } }
       : {})}
     {...rest}
   >
@@ -140,4 +181,4 @@ const HtmlContent = ({
   </div>
 );
 
-export { HtmlContent, sanitizeHtml };
+export { HtmlContent };
