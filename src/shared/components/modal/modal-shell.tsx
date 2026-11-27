@@ -146,12 +146,11 @@ const ModalShell = ({
   }, [animateModal]);
 
   useEffect(() => {
+    const animationId = animationIdRef.current;
     const frame = requestAnimationFrame(() => {
-      const overlay = overlayRef.current;
-      if (!overlay) {
-        return;
+      if (animationId === animationIdRef.current) {
+        animateModal("open");
       }
-      animateModal("open");
     });
 
     return () => {

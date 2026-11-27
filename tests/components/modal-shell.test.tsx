@@ -1,5 +1,6 @@
 import { render } from "preact";
 import type { ComponentChild } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalSession, ModalShell } from "@/shared/components/modal";
@@ -147,6 +148,31 @@ describe(ModalShell, () => {
 
     motion.animations[3]?.resolve();
     await flushAnimationSettlement();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("honors Escape before the first animation frame", async () => {
+    const frames: FrameRequestCallback[] = [];
+    /* eslint-disable promise/prefer-await-to-callbacks -- requestAnimationFrame is callback-based. */
+    vi.mocked(window.requestAnimationFrame).mockImplementation((callback) =>
+      frames.push(callback)
+    );
+    /* eslint-enable promise/prefer-await-to-callbacks */
+    const onClose = vi.fn<() => void>();
+    act(() => {
+      trackedRenderModal(onClose);
+    });
+    expect(motion.animate).not.toHaveBeenCalled();
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(motion.animate).toHaveBeenCalledTimes(2);
+    for (const frame of frames.splice(0)) {
+      frame(0);
+    }
+    motion.animations[0]?.resolve();
+    motion.animations[1]?.resolve();
+    await flushAnimationSettlement();
+
     expect(onClose).toHaveBeenCalledOnce();
   });
 
