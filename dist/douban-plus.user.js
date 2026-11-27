@@ -23367,11 +23367,35 @@ body.atv-photo-upload-frame-theme #content textarea {
 		const activePhoto = useModalRequest();
 		const activeUpload = useModalRequest();
 		const { active: activeLogin, handleClose: closeLogin, handleOpen: openLogin } = useModalRequest();
+		const uploadAfterLoginRef = T(null);
 		const [authRevision, setAuthRevision] = d(0);
+		const handleLoginClose = b(() => {
+			uploadAfterLoginRef.current = null;
+			closeLogin();
+		}, [closeLogin]);
 		const handleLoginAuthenticated = b(() => {
+			const uploadHref = uploadAfterLoginRef.current;
+			uploadAfterLoginRef.current = null;
 			closeLogin();
 			setAuthRevision((revision) => revision + 1);
-		}, [closeLogin]);
+			if (uploadHref) activeUpload.handleOpen(uploadHref);
+		}, [activeUpload.handleOpen, closeLogin]);
+		const handlePhotoLoginRequired = b((action) => {
+			uploadAfterLoginRef.current = null;
+			openLogin(action);
+		}, [openLogin]);
+		const handleUploadClick = b((href) => {
+			if (extractInterestState(doc).loggedIn) {
+				activeUpload.handleOpen(href);
+				return;
+			}
+			uploadAfterLoginRef.current = href;
+			openLogin("上传图片");
+		}, [
+			activeUpload.handleOpen,
+			doc,
+			openLogin
+		]);
 		const navigation = useStickyNavigation(doc, w(() => data.groups.map((group, index) => ({
 			id: photoGroupId(index),
 			label: group.label
@@ -23397,7 +23421,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 							}), " 返回作品"]
 						}), data.uploadHref ? a("button", {
 							class: "atv-photo-archive-upload",
-							onClick: () => activeUpload.handleOpen(data.uploadHref ?? ""),
+							onClick: () => handleUploadClick(data.uploadHref ?? ""),
 							type: "button",
 							children: ["上传图片 ", a("span", {
 								"aria-hidden": "true",
@@ -23445,7 +23469,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 					authRevision,
 					category: activePhoto.active.value.category,
 					doc,
-					onLoginRequired: openLogin,
+					onLoginRequired: handlePhotoLoginRequired,
 					onClose: activePhoto.handleClose,
 					photo: activePhoto.active.value.photo,
 					title: data.title
@@ -23465,7 +23489,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 				children: a(LoginModal, {
 					action: activeLogin.value,
 					onAuthenticated: handleLoginAuthenticated,
-					onClose: closeLogin
+					onClose: handleLoginClose
 				})
 			}) : null
 		] });

@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from "preact/hooks";
+import { useCallback, useMemo, useRef, useState } from "preact/hooks";
 
+import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
 import {
   handleLayoutNavigationClick,
   StickyNav,
@@ -99,16 +100,45 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
     photo: ResolvedSubjectPhotoPreview;
   }>();
   const activeUpload = useModalRequest<string>();
+  const { handleOpen: openUpload } = activeUpload;
   const {
     active: activeLogin,
     handleClose: closeLogin,
     handleOpen: openLogin,
   } = useModalRequest<string>();
+  const uploadAfterLoginRef = useRef<string | null>(null);
   const [authRevision, setAuthRevision] = useState(0);
+  const handleLoginClose = useCallback((): void => {
+    uploadAfterLoginRef.current = null;
+    closeLogin();
+  }, [closeLogin]);
   const handleLoginAuthenticated = useCallback((): void => {
+    const uploadHref = uploadAfterLoginRef.current;
+    uploadAfterLoginRef.current = null;
     closeLogin();
     setAuthRevision((revision) => revision + 1);
-  }, [closeLogin]);
+    if (uploadHref) {
+      openUpload(uploadHref);
+    }
+  }, [closeLogin, openUpload]);
+  const handlePhotoLoginRequired = useCallback(
+    (action: string): void => {
+      uploadAfterLoginRef.current = null;
+      openLogin(action);
+    },
+    [openLogin]
+  );
+  const handleUploadClick = useCallback(
+    (href: string): void => {
+      if (extractInterestState(doc).loggedIn) {
+        openUpload(href);
+        return;
+      }
+      uploadAfterLoginRef.current = href;
+      openLogin("上传图片");
+    },
+    [doc, openLogin, openUpload]
+  );
   const sections = useMemo(
     () =>
       data.groups.map((group, index) => ({
@@ -135,7 +165,7 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
             {data.uploadHref ? (
               <button
                 class="atv-photo-archive-upload"
-                onClick={() => activeUpload.handleOpen(data.uploadHref ?? "")}
+                onClick={() => handleUploadClick(data.uploadHref ?? "")}
                 type="button"
               >
                 上传图片 <span aria-hidden="true">↗</span>
@@ -190,7 +220,7 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
             category={activePhoto.active.value.category}
             doc={doc}
             key={activePhoto.active.value.photo.href}
-            onLoginRequired={openLogin}
+            onLoginRequired={handlePhotoLoginRequired}
             onClose={activePhoto.handleClose}
             photo={activePhoto.active.value.photo}
             title={data.title}
@@ -213,7 +243,7 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
           <LoginModal
             action={activeLogin.value}
             onAuthenticated={handleLoginAuthenticated}
-            onClose={closeLogin}
+            onClose={handleLoginClose}
           />
         </ModalSession>
       ) : null}
