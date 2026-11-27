@@ -27,8 +27,24 @@ const extractProfileAvatar = (html: string): string => {
   return "";
 };
 
+const isDoubanProfileUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      (url.hostname === "douban.com" || url.hostname.endsWith(".douban.com")) &&
+      !url.port &&
+      !url.username &&
+      !url.password &&
+      /^\/people\/[^/]+\/?$/u.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+};
+
 const profileLinks = (comments: Comment[]): string[] => [
-  ...new Set(comments.flatMap(({ link }) => (link ? [link] : []))),
+  ...new Set(comments.map(({ link }) => link).filter(isDoubanProfileUrl)),
 ];
 
 const fetchAvatarUrls = async (
