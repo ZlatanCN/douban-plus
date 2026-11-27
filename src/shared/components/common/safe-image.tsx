@@ -51,7 +51,7 @@ const formatAspectRatio = (ratio: number): string => {
   return String(ratio);
 };
 
-const SafeImage = ({
+const ImageWithFallback = ({
   src,
   alt,
   className,
@@ -116,5 +116,9 @@ const SafeImage = ({
   // --- Plain image, no wrapper needed ---
   return img;
 };
+
+const SafeImage = (props: SafeImageProps) => (
+  <ImageWithFallback key={props.src ?? ""} {...props} />
+);
 
 export { SafeImage };
