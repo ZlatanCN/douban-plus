@@ -84,6 +84,7 @@ const fetchNativePage = async <Data>({
 
   const response = await fetch(requestedUrl.href, {
     credentials: "include",
+    mode: "same-origin",
     signal,
   });
   if (!response.ok) {
@@ -92,7 +93,11 @@ const fetchNativePage = async <Data>({
 
   const responseHref = response.url || requestedUrl.href;
   const responseUrl = new URL(responseHref, origin);
-  if (!isValidUrl(responseUrl)) {
+  if (
+    !isValidUrl(responseUrl) ||
+    responseUrl.pathname.replace(/\/$/u, "") !==
+      requestedUrl.pathname.replace(/\/$/u, "")
+  ) {
     throw new Error(invalidResponseMessage);
   }
 
@@ -116,6 +121,8 @@ const replaceNativeContent = (
   if (!currentContent) {
     throw new Error("当前原生页面缺少内容容器");
   }
+  // Douban's own controls, including native comment voting, need this DOM.
+  // Only reconnect content loaded from the verified same-origin route.
   currentContent.replaceWith(doc.importNode(sourceContent, true));
 };
 

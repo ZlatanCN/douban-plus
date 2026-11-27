@@ -42,4 +42,20 @@ describe(fetchSubjectCommentsPage, () => {
     );
     expect(result.nativeContent.id).toBe("content");
   });
+
+  it("rejects a redirect to another work on the same host", async () => {
+    const response = new Response(remotePage);
+    Object.defineProperty(response, "url", {
+      value: "https://movie.douban.com/subject/1292052/comments",
+    });
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(response);
+    vi.stubGlobal("fetch", fetch);
+
+    await expect(
+      fetchSubjectCommentsPage(
+        "https://movie.douban.com/subject/3016187/comments",
+        new AbortController().signal
+      )
+    ).rejects.toThrow("短评页面响应无效");
+  });
 });
