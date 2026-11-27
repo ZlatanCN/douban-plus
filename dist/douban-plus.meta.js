@@ -14,12 +14,9 @@
 // @updateURL    https://raw.githubusercontent.com/ZlatanCN/douban-plus/master/dist/douban-plus.meta.js
 // @match        *://movie.douban.com/*
 // @match        *://www.douban.com/personage/*
-// @match        *://accounts.douban.com/passport/login*
+// @match        https://accounts.douban.com/passport/login*
 // @exclude      *://movie.douban.com/subject/*/photos*
 // @exclude      *://movie.douban.com/subject/*/photos[?]*
-// @require      https://cdn.jsdelivr.net/npm/systemjs@6.15.1/dist/system.min.js
-// @require      https://cdn.jsdelivr.net/npm/systemjs@6.15.1/dist/extras/named-register.min.js
-// @require      data:application/javascript,%3B(typeof%20System!%3D'undefined')%26%26(System%3Dnew%20System.constructor())%3B
 // @tag          douban
 // @tag          豆瓣
 // @tag          movie
@@ -52,5 +49,4 @@
 // @grant        GM_setClipboard
 // @grant        GM_xmlhttpRequest
 // @run-at       document-start
-// @noframes
 // ==/UserScript==
