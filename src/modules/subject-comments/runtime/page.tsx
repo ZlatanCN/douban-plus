@@ -1,3 +1,7 @@
+import { useCallback } from "preact/hooks";
+
+import { postCommentVote } from "@/shared/voting/post-comment-vote";
+
 import type { SubjectCommentsPageData } from "../domain";
 import { SubjectCommentsPage } from "../presentation/page";
 import { useSubjectCommentsNavigation } from "./navigation";
@@ -12,7 +16,13 @@ const SubjectCommentsRuntimePage = ({
   doc,
 }: SubjectCommentsRuntimePageProps) => {
   const navigation = useSubjectCommentsNavigation(doc, initialData);
-  return <SubjectCommentsPage doc={doc} navigation={navigation} />;
+  const onVote = useCallback(
+    (commentId: string) => postCommentVote(commentId, initialData.subjectId),
+    [initialData.subjectId]
+  );
+  return (
+    <SubjectCommentsPage doc={doc} navigation={navigation} onVote={onVote} />
+  );
 };
 
 export { SubjectCommentsRuntimePage };

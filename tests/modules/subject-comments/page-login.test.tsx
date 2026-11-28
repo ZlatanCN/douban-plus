@@ -7,6 +7,8 @@ import { SubjectCommentsPage } from "@/modules/subject-comments/presentation/pag
 import { createTestDoc, mockCookie } from "../../helpers/doc";
 import { loggedOutNativePage, nativePage } from "./page-test-data";
 
+const noVote = () => Promise.resolve({ ok: false });
+
 vi.hoisted(() => {
   globalThis.GM_xmlhttpRequest = vi.fn<
     NonNullable<typeof globalThis.GM_xmlhttpRequest>
@@ -35,7 +37,7 @@ describe(SubjectCommentsPage, () => {
       throw new Error("test fixture extraction failed");
     }
 
-    render(<SubjectCommentsPage data={data} doc={doc} />, root);
+    render(<SubjectCommentsPage data={data} doc={doc} onVote={noVote} />, root);
 
     const vote = root.querySelector<HTMLButtonElement>(
       ".atv-subject-comments-vote"
@@ -69,7 +71,7 @@ describe(SubjectCommentsPage, () => {
       throw new Error("test fixture extraction failed");
     }
 
-    render(<SubjectCommentsPage data={data} doc={doc} />, root);
+    render(<SubjectCommentsPage data={data} doc={doc} onVote={noVote} />, root);
     root
       .querySelector<HTMLButtonElement>(".atv-subject-comments-vote")
       ?.click();
@@ -103,6 +105,7 @@ describe(SubjectCommentsPage, () => {
     render(
       <SubjectCommentsPage
         doc={doc}
+        onVote={noVote}
         navigation={{
           data,
           dismissFailure: vi.fn<() => void>(),
@@ -153,6 +156,7 @@ describe(SubjectCommentsPage, () => {
     render(
       <SubjectCommentsPage
         doc={doc}
+        onVote={noVote}
         navigation={{
           data,
           dismissFailure: vi.fn<() => void>(),

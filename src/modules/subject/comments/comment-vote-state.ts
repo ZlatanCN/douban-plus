@@ -1,6 +1,6 @@
-import type { CommentVoteResult } from "@/modules/subject/api/comment";
 import type { Comment } from "@/modules/subject/domain";
 import { createCache } from "@/shared/utils/cache";
+import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 import { createVoteState } from "@/shared/voting/vote-state";
 
 type CommentVoteState = {

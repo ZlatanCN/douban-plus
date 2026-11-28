@@ -425,6 +425,14 @@
   place-self: end end;
 }
 
+.atv-subject-comments-vote-status {
+  max-width: 200px;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  line-height: 1.4;
+  text-align: right;
+}
+
 .atv-subject-comments-pagination {
   display: flex;
   flex-wrap: wrap;

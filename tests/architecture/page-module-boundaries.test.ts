@@ -86,11 +86,11 @@ describe("page module boundaries", () => {
   it("resolves aliased and relative module specifiers before enforcing boundaries", () => {
     const sharedFile = path.join(sourceRoot, "shared", "boundary-test.ts");
     expect(
-      sourceRelativeSpecifier(sharedFile, "@/modules/subject/api/comment")
-    ).toBe("modules/subject/api/comment");
+      sourceRelativeSpecifier(sharedFile, "@/shared/voting/post-comment-vote")
+    ).toBe("shared/voting/post-comment-vote");
     expect(
-      sourceRelativeSpecifier(sharedFile, "../modules/subject/api/comment")
-    ).toBe("modules/subject/api/comment");
+      sourceRelativeSpecifier(sharedFile, "./voting/post-comment-vote")
+    ).toBe("shared/voting/post-comment-vote");
   });
 
   it("exposes only the agreed public API for each page module", async () => {

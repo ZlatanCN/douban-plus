@@ -7,6 +7,8 @@ import type { SubjectCommentsNavigationState } from "@/modules/subject-comments/
 import { createTestDoc, mockCookie } from "../../helpers/doc";
 import { nativePage, pageData } from "./page-test-data";
 
+const noVote = () => Promise.resolve({ ok: false });
+
 vi.hoisted(() => {
   globalThis.GM_xmlhttpRequest = vi.fn<
     NonNullable<typeof globalThis.GM_xmlhttpRequest>
@@ -21,7 +23,10 @@ describe(SubjectCommentsPage, () => {
   });
 
   it("renders all three browsing axes, full comment text, and native exits", () => {
-    render(<SubjectCommentsPage data={pageData} doc={document} />, root);
+    render(
+      <SubjectCommentsPage data={pageData} doc={document} onVote={noVote} />,
+      root
+    );
 
     expect({
       content: root.querySelector(".atv-subject-comments-content")?.textContent,
@@ -62,7 +67,11 @@ describe(SubjectCommentsPage, () => {
 
     for (const statuses of variants) {
       render(
-        <SubjectCommentsPage data={{ ...pageData, statuses }} doc={document} />,
+        <SubjectCommentsPage
+          data={{ ...pageData, statuses }}
+          doc={document}
+          onVote={noVote}
+        />,
         root
       );
 
@@ -109,7 +118,11 @@ describe(SubjectCommentsPage, () => {
       version: 0,
     };
     render(
-      <SubjectCommentsPage doc={document} navigation={navigation} />,
+      <SubjectCommentsPage
+        doc={document}
+        navigation={navigation}
+        onVote={noVote}
+      />,
       root
     );
 
@@ -125,6 +138,7 @@ describe(SubjectCommentsPage, () => {
     render(
       <SubjectCommentsPage
         doc={document}
+        onVote={noVote}
         navigation={{
           ...navigation,
           pending: {
@@ -149,41 +163,56 @@ describe(SubjectCommentsPage, () => {
     ).toContain("is-active");
   });
 
-  it("delegates native interactions and reconciles a completed vote", async () => {
+  it("submits a vote through the page action and reconciles the server count", async () => {
     const { cleanup, doc } = createTestDoc(
       nativePage,
       "/subject/3016187/comments"
     );
-    const vote = doc.querySelector<HTMLAnchorElement>(".vote-comment");
-    const onVote = vi.fn<(event: Event) => void>();
-    vote?.addEventListener("click", () => {
-      const count = doc.querySelector(".vote-count");
-      if (count) {
-        count.textContent = "43";
-      }
-      vote?.replaceWith(doc.createTextNode("已投票"));
-    });
-    vote?.addEventListener("click", onVote);
+    const restoreCookie = mockCookie(doc, "ck=token");
+    const voteRequest = Promise.withResolvers<{
+      count: number;
+      ok: true;
+    }>();
+    const onVote = vi
+      .fn<(commentId: string) => Promise<{ count: number; ok: true }>>()
+      .mockReturnValue(voteRequest.promise);
 
-    render(<SubjectCommentsPage data={pageData} doc={doc} />, root);
-    root
-      .querySelector<HTMLButtonElement>(".atv-subject-comments-write")
-      ?.click();
+    render(
+      <SubjectCommentsPage data={pageData} doc={doc} onVote={onVote} />,
+      root
+    );
     root
       .querySelector<HTMLButtonElement>(".atv-subject-comments-vote")
       ?.click();
 
-    await Promise.resolve();
-
-    expect(root.querySelector("#atv-login-modal")).not.toBeNull();
-    expect(onVote).toHaveBeenCalledOnce();
+    await vi.waitFor(() =>
+      expect(onVote).toHaveBeenCalledExactlyOnceWith(pageData.comments[0]?.id)
+    );
     expect(
-      root.querySelector(".atv-subject-comments-consensus")?.textContent
-    ).toContain("43");
+      root.querySelector(".atv-subject-comments-vote .atv-vote-count")
+        ?.textContent
+    ).toBe("43");
+    expect(
+      root
+        .querySelector<HTMLButtonElement>(".atv-subject-comments-vote")
+        ?.getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(root.textContent).not.toContain("正在点赞");
+
+    voteRequest.resolve({ count: 43, ok: true });
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector(".atv-subject-comments-vote .atv-vote-count")
+          ?.textContent
+      ).toBe("43")
+    );
+
+    expect(onVote).toHaveBeenCalledExactlyOnceWith(pageData.comments[0]?.id);
     expect(
       root.querySelector<HTMLButtonElement>(".atv-subject-comments-vote")
         ?.disabled
     ).toBeTruthy();
+    restoreCookie();
     cleanup();
   });
 
@@ -197,7 +226,10 @@ describe(SubjectCommentsPage, () => {
     const onWrite = vi.fn<(event: Event) => void>();
     write?.addEventListener("click", onWrite);
 
-    render(<SubjectCommentsPage data={pageData} doc={doc} />, root);
+    render(
+      <SubjectCommentsPage data={pageData} doc={doc} onVote={noVote} />,
+      root
+    );
     root
       .querySelector<HTMLButtonElement>(".atv-subject-comments-write")
       ?.click();

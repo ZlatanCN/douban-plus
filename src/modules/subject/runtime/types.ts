@@ -1,4 +1,3 @@
-import type { CommentVoteResult } from "@/modules/subject/api/comment";
 import type {
   InterestMarkingActions,
   Comment,
@@ -8,6 +7,7 @@ import type {
 } from "@/modules/subject/domain";
 import type { RatingResultMap } from "@/modules/subject/resolve/types";
 import type { StickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 
 type CommentVoteCallback = (cid: string) => Promise<CommentVoteResult>;
 

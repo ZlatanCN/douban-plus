@@ -30,7 +30,7 @@ const extractTitle = (doc: Document): TitleInfo => {
   const titleBeforePoster =
     posterOriginalStart > 0 ? rawFull.slice(0, posterOriginalStart) : "";
   const posterOriginalIsTitleSuffix =
-    Boolean(posterOriginal) &&
+    posterOriginal !== undefined &&
     posterOriginalStart > 0 &&
     rawFull.endsWith(posterOriginal) &&
     /\s$/u.test(titleBeforePoster) &&

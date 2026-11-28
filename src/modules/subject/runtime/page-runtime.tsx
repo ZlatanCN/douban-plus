@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from "preact/hooks";
 
 import { postReviewVote } from "@/domains/review-reader";
-import { postVote } from "@/modules/subject/api/comment";
 import type { DoubanData } from "@/modules/subject/domain";
 import { computeNavSections } from "@/modules/subject/navigation/sections";
 import type { OnRatingUpdate } from "@/modules/subject/resolve/orchestrate";
 import type { SubjectPageRuntime as SubjectPageRuntimeState } from "@/modules/subject/runtime/types";
 import { doubanInterestActions } from "@/shared/components/interest-form/douban-interest";
 import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import { postCommentVote } from "@/shared/voting/post-comment-vote";
 
 import { readSubjectData } from "./read-subject-data";
 import { SubjectPage } from "./subject-page";
@@ -58,7 +58,7 @@ const SubjectPageRuntime = ({
 
   const runtime: SubjectPageRuntimeState = {
     actions: {
-      handleCommentVote: (cid) => postVote(cid, data.subjectId),
+      handleCommentVote: (cid) => postCommentVote(cid, data.subjectId),
       handleReviewVote: (rid, type) =>
         postReviewVote(data.subjectId, rid, type),
       interestMarking: doubanInterestActions,

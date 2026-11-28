@@ -15,6 +15,7 @@ import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 
 import type {
   SubjectCommentsBrowseOption,
@@ -30,6 +31,7 @@ type SubjectCommentsPageProps = {
   data?: SubjectCommentsPageData;
   doc: Document;
   navigation?: SubjectCommentsNavigationState;
+  onVote: (commentId: string) => Promise<CommentVoteResult>;
 };
 
 type LoginRequest = {
@@ -41,6 +43,7 @@ const SubjectCommentsPage = ({
   data: initialData,
   doc,
   navigation: commentsNavigation,
+  onVote,
 }: SubjectCommentsPageProps) => {
   const data = commentsNavigation?.data ?? initialData;
   if (!data) {
@@ -212,6 +215,7 @@ const SubjectCommentsPage = ({
                   doc={doc}
                   key={comment.id}
                   onLoginRequired={() => requestLogin("给短评投票")}
+                  onVote={onVote}
                 />
               ))}
               <CommentsPagination

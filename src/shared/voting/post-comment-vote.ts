@@ -3,7 +3,8 @@ import {
   gmPost,
   GmResponseUnavailableError,
 } from "@/shared/utils/request";
-import type { VoteOutcome } from "@/shared/voting/vote-state";
+
+import type { VoteOutcome } from "./vote-state";
 
 const API_VOTE = "https://movie.douban.com/j/comment/vote";
 
@@ -11,7 +12,7 @@ type CommentVoteResult = VoteOutcome & {
   count?: number;
 };
 
-const postVote = async (
+const postCommentVote = async (
   cid: string,
   subjectId?: string
 ): Promise<CommentVoteResult> => {
@@ -37,7 +38,7 @@ const postVote = async (
       ? { ok: false }
       : { ok: false, unconfirmed: true };
   } catch (error) {
-    console.warn("[ATV-Douban] postVote error:", error);
+    console.warn("[ATV-Douban] postCommentVote error:", error);
     return error instanceof GmResponseUnavailableError ||
       error instanceof SyntaxError
       ? { ok: false, unconfirmed: true }
@@ -45,5 +46,5 @@ const postVote = async (
   }
 };
 
-export { postVote };
+export { postCommentVote };
 export type { CommentVoteResult };
