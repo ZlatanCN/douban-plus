@@ -1,27 +1,31 @@
 import { useEffect, useRef } from "preact/hooks";
 
 import { HtmlContent } from "@/shared/components/common/html-content";
-import { Stars } from "@/shared/components/common/stars";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 import { playEntrance, springConfigs } from "@/shared/utils/springs";
 import type { VotePersistOptions } from "@/shared/voting/vote-state";
 
 import type { AccountActionGuard, Review, ReviewVoteCallback } from "./domain";
-import { reviewDisplayName, reviewNumericId } from "./review-identity";
+import { ReviewComments } from "./review-comments";
+import { reviewNumericId } from "./review-identity";
+import { ReviewModalHeader } from "./review-modal-header";
 import { ReviewVoteButtons } from "./review-vote-buttons";
 import type { ReviewVoteDirection, ReviewVoteState } from "./review-vote-state";
-import { SpoilerNote } from "./spoiler-note";
+import type { ReviewCommentsController } from "./use-review-comments";
 import type { ReviewContentState } from "./use-review-content";
 
 type ReviewModalProps = {
   canVote?: AccountActionGuard;
+  comments?: ReviewCommentsController | null;
   content: ReviewContentState;
+  isAuthenticated?: boolean;
   onAuthenticationRequired?: (
     review: Review,
     direction: ReviewVoteDirection
   ) => void;
   onClose: () => void;
+  onCommentLoginRequired?: (action: string) => void;
   onVote?: ReviewVoteCallback;
   onVoteStateChange?: (
     review: Review,
@@ -32,68 +36,36 @@ type ReviewModalProps = {
   showVotes?: boolean;
   voteState?: ReviewVoteState;
 };
-const ReviewModalContent = ({
+
+type ReviewModalBodyProps = Omit<
+  ReviewModalProps,
+  "comments" | "isAuthenticated" | "onClose" | "onCommentLoginRequired"
+> & {
+  showHeader?: boolean;
+};
+
+const ReviewModalBody = ({
   canVote,
   content,
   onAuthenticationRequired,
   onVote,
   onVoteStateChange,
   review,
+  showHeader = true,
   showVotes = true,
   voteState,
-}: Omit<ReviewModalProps, "onClose">) => {
-  const close = useModalClose();
+}: ReviewModalBodyProps) => {
   const body = useRef<HTMLDivElement>(null);
-  const name = reviewDisplayName(review.name);
+
   useEffect(() => {
     if (content.status !== "loading" && body.current) {
       playEntrance(body.current, springConfigs.reviewBodyEntrance);
     }
   }, [content.status]);
+
   return (
     <>
-      <ModalCloseButton ariaLabel="关闭影评" onClick={close} />
-      <div class="atv-review-modal-header">
-        <div class="atv-review-modal-header-primary">
-          <div
-            class="atv-review-modal-title"
-            id="atv-review-modal-title"
-            tabindex={-1}
-          >
-            {review.title}
-          </div>
-          {review.stars > 0 ? (
-            <Stars
-              className="atv-review-modal-stars"
-              outOfFive
-              score={review.stars}
-            />
-          ) : null}
-        </div>
-        <div class="atv-review-modal-header-meta">
-          <div class="atv-review-modal-byline">
-            <div
-              class="atv-review-modal-avatar"
-              style={
-                review.avatar
-                  ? { backgroundImage: `url("${review.avatar}")` }
-                  : undefined
-              }
-            >
-              {review.avatar ? null : name.slice(0, 1).toUpperCase()}
-            </div>
-            <div class="atv-review-modal-byline-text">
-              <span class="atv-review-modal-byline-name">{name}</span>
-              {review.time ? (
-                <span class="atv-review-modal-byline-time">
-                  · {review.time}
-                </span>
-              ) : null}
-            </div>
-          </div>
-          {review.spoiler ? <SpoilerNote compact /> : null}
-        </div>
-      </div>
+      {showHeader ? <ReviewModalHeader review={review} /> : null}
       <div ref={body}>
         <HtmlContent
           aria-busy={content.status === "loading" ? "true" : "false"}
@@ -148,16 +120,77 @@ const ReviewModalContent = ({
     </>
   );
 };
-const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => (
-  <ModalShell
-    ariaLabelledBy="atv-review-modal-title"
-    className="atv-review-modal"
-    id="atv-review-modal"
-    onClose={onClose}
-    surfaceClassName="atv-review-modal-scroll"
-  >
-    <ReviewModalContent {...props} />
-  </ModalShell>
-);
+
+const ReviewModalContent = ({
+  comments,
+  isAuthenticated = false,
+  onCommentLoginRequired,
+  ...bodyProps
+}: Omit<ReviewModalProps, "onClose">) => {
+  const close = useModalClose();
+  const body = comments ? (
+    <ReviewModalBody {...bodyProps} showHeader={false} showVotes={false} />
+  ) : (
+    <ReviewModalBody {...bodyProps} />
+  );
+
+  if (comments) {
+    return (
+      <section class="atv-photo-comments-layout atv-review-comments-layout">
+        <main class="atv-review-modal-review-pane">{body}</main>
+        <ReviewComments
+          {...(bodyProps.canVote ? { canVote: bodyProps.canVote } : {})}
+          comments={comments}
+          isAuthenticated={isAuthenticated}
+          {...(onCommentLoginRequired
+            ? { onLoginRequired: onCommentLoginRequired }
+            : {})}
+          {...(bodyProps.onVote ? { onVote: bodyProps.onVote } : {})}
+          {...(bodyProps.onAuthenticationRequired
+            ? {
+                onVoteAuthenticationRequired:
+                  bodyProps.onAuthenticationRequired,
+              }
+            : {})}
+          {...(bodyProps.onVoteStateChange
+            ? { onVoteStateChange: bodyProps.onVoteStateChange }
+            : {})}
+          review={bodyProps.review}
+          showVotes={bodyProps.showVotes ?? true}
+          {...(bodyProps.voteState ? { voteState: bodyProps.voteState } : {})}
+        />
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <ModalCloseButton ariaLabel="关闭影评" onClick={close} />
+      {body}
+    </>
+  );
+};
+
+const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
+  const hasComments = Boolean(props.comments);
+  return (
+    <ModalShell
+      ariaLabelledBy="atv-review-modal-title"
+      className={
+        hasComments
+          ? "atv-modal-overlay atv-photo-comments-overlay"
+          : "atv-review-modal"
+      }
+      id="atv-review-modal"
+      onClose={onClose}
+      surfaceClassName={
+        hasComments ? "atv-photo-comments-surface" : "atv-review-modal-scroll"
+      }
+    >
+      <ReviewModalContent {...props} />
+    </ModalShell>
+  );
+};
+
 export { ReviewModal };
 export type { ReviewModalProps };

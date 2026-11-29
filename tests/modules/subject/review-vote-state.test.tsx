@@ -175,7 +175,7 @@ describe("review vote state across cards and modals", () => {
     const modal = await openReviewModal(root);
 
     const modalUp = modal.querySelector<HTMLButtonElement>(
-      ".atv-review-modal-votes .atv-vote-btn.up"
+      ".atv-review-comment-votes .atv-vote-btn.up"
     );
     expect(modalUp?.classList.contains("is-voted")).toBeTruthy();
     expect(modalUp?.textContent).toContain("12");
@@ -192,7 +192,7 @@ describe("review vote state across cards and modals", () => {
 
     modal
       .querySelector<HTMLButtonElement>(
-        ".atv-review-modal-votes .atv-vote-btn.down"
+        ".atv-review-comment-votes .atv-vote-btn.down"
       )
       ?.click();
     await Promise.resolve();

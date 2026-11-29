@@ -253,6 +253,9 @@ const SubjectPage = ({ data, onAuthenticated, runtime }: SubjectPageProps) => {
         <ModalSession request={activeReview.active}>
           <ReviewContentModal
             canVote={canReviewVote}
+            isAuthenticated={interest.loggedIn}
+            onCommentLoginRequired={requestLogin}
+            showComments
             onClose={activeReview.handleClose}
             onAuthenticationRequired={requestReviewVoteAuthentication}
             onVoteStateChange={handleReviewVoteStateChange}
