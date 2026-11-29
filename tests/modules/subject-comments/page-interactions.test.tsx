@@ -1,8 +1,10 @@
 import { render } from "preact";
+import { useState } from "preact/hooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SubjectCommentsPage } from "@/modules/subject-comments/presentation/page";
 import type { SubjectCommentsNavigationState } from "@/modules/subject-comments/runtime/navigation";
+import { doubanInterestActions } from "@/shared/components/interest-form/douban-interest";
 
 import { createTestDoc, mockCookie } from "../../helpers/doc";
 import { nativePage, pageData } from "./page-test-data";
@@ -241,5 +243,97 @@ describe(SubjectCommentsPage, () => {
 
     restoreCookie();
     cleanup();
+  });
+
+  it("synchronizes the current list after saving a short comment", async () => {
+    const { cleanup, doc } = createTestDoc(
+      nativePage,
+      "/subject/3016187/comments"
+    );
+    const restoreCookie = mockCookie(doc, "ck=token");
+    const post = vi
+      .spyOn(doubanInterestActions, "post")
+      .mockResolvedValue({ ok: true });
+    vi.spyOn(doubanInterestActions, "fetch").mockResolvedValue({
+      isPrivate: false,
+      myTags: [],
+      popularTags: [],
+      shareToBroadcast: false,
+      status: "none",
+      tags: [],
+    });
+    vi.spyOn(doubanInterestActions, "read").mockRejectedValue(
+      new Error("Read unavailable")
+    );
+    const content = "刚刚发布的短评";
+
+    const CommentsHarness = () => {
+      const [data, setData] = useState(pageData);
+      const navigation: SubjectCommentsNavigationState = {
+        data,
+        dismissFailure: () => {},
+        failure: null,
+        navigate: () => {},
+        pending: null,
+        refresh: () => {
+          setData({
+            ...pageData,
+            comments: pageData.comments.map((comment) => ({
+              ...comment,
+              content,
+            })),
+          });
+          return Promise.resolve(true);
+        },
+        retry: () => {},
+        version: 0,
+      };
+      return (
+        <SubjectCommentsPage
+          doc={doc}
+          navigation={navigation}
+          onVote={noVote}
+        />
+      );
+    };
+
+    try {
+      render(<CommentsHarness />, root);
+      root
+        .querySelector<HTMLButtonElement>(".atv-subject-comments-write")
+        ?.click();
+      const submit = () =>
+        root.querySelector<HTMLButtonElement>(".atv-interest-modal-submit");
+      await vi.waitFor(() => {
+        expect(submit()).not.toBeNull();
+        expect(submit()?.disabled).toBeFalsy();
+      });
+      const draft = root.querySelector<HTMLTextAreaElement>(
+        "#atv-interest-modal-comment"
+      );
+      if (!draft) {
+        throw new Error("Missing short comment field");
+      }
+      draft.value = content;
+      draft.dispatchEvent(new Event("input", { bubbles: true }));
+      await Promise.resolve();
+      submit()?.click();
+
+      await vi.waitFor(() => {
+        expect(post).toHaveBeenCalledExactlyOnceWith(
+          pageData.subjectId,
+          "collect",
+          expect.objectContaining({ comment: content })
+        );
+        expect(
+          root.querySelector(".atv-subject-comments-content")?.textContent
+        ).toBe(content);
+        expect(root.querySelector("#atv-interest-modal")).toBeNull();
+      });
+    } finally {
+      vi.restoreAllMocks();
+      restoreCookie();
+      cleanup();
+    }
   });
 });

@@ -207,19 +207,24 @@ describe("review vote state across cards and modals", () => {
     expect(cardDown?.textContent).toContain("7");
   });
 
-  it("restores previous vote state after a page refresh", () => {
+  it("restores the vote direction but uses fresh review counts", () => {
     storeReviewVote("1", {
       type: "useful",
       usefulCount: 12,
       uselessCount: 1,
     });
 
-    const root = renderPage();
+    const root = renderPage(
+      makeData({ reviews: [makeReview({ usefulCount: 25, uselessCount: 3 })] })
+    );
     const up = root.querySelector<HTMLButtonElement>(
       ".atv-review-card .atv-vote-btn.up"
     );
 
     expect(up?.classList.contains("is-voted")).toBeTruthy();
-    expect(up?.textContent).toContain("12");
+    expect(up?.textContent).toContain("25");
+    expect(root.querySelector(".atv-review-card .down")?.textContent).toContain(
+      "3"
+    );
   });
 });

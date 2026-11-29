@@ -13,8 +13,6 @@ type ReviewVoteState = {
 };
 type StoredReviewVote = {
   type: ReviewVoteDirection | "up" | "down";
-  usefulCount?: number;
-  uselessCount?: number;
 };
 type ReviewVoteResult = Awaited<ReturnType<ReviewVoteCallback>>;
 
@@ -59,20 +57,8 @@ const reviewVoteApi = createVoteState<
   }),
   persistence: {
     cache: reviewVoteCache,
-    hydrate: (stored) => ({
-      voted: voteDirection(stored),
-      ...(typeof stored.usefulCount === "number"
-        ? { usefulCount: stored.usefulCount }
-        : {}),
-      ...(typeof stored.uselessCount === "number"
-        ? { uselessCount: stored.uselessCount }
-        : {}),
-    }),
-    serialize: (state) => ({
-      type: state.voted ?? "useful",
-      usefulCount: state.usefulCount,
-      uselessCount: state.uselessCount,
-    }),
+    hydrate: (stored) => ({ voted: voteDirection(stored) }),
+    serialize: (state) => ({ type: state.voted ?? "useful" }),
   },
   toItem: (review, state) => ({
     ...review,

@@ -615,6 +615,17 @@ const PhotoCommentsModal = ({
     setIsRecommending(true);
     setRecommendationMessage("");
     setSocialMessage("");
+    setDetail((current) =>
+      current
+        ? {
+            ...current,
+            recommendationForm: {
+              ...recommendationForm,
+              count: recommendationForm.count + 1,
+            },
+          }
+        : current
+    );
     try {
       await recommendPhoto(
         doc,
@@ -628,31 +639,18 @@ const PhotoCommentsModal = ({
 
       try {
         const refreshed = await fetchPhotoCommentsPage(doc, detail.pageHref);
-        setDetail({
-          ...refreshed,
-          commentForm: detail.commentForm,
-          loginHref: refreshed.loginHref || detail.loginHref,
-          pagination: {
-            ...refreshed.pagination,
-            totalComments:
-              refreshed.pagination.totalComments ??
-              detail.pagination.totalComments,
-          },
-        });
-      } catch {
         setDetail((current) =>
-          current?.recommendationForm
-            ? {
-                ...current,
-                recommendationForm: {
-                  ...current.recommendationForm,
-                  count: current.recommendationForm.count + 1,
-                },
-              }
+          current
+            ? { ...current, recommendationForm: refreshed.recommendationForm }
             : current
         );
+      } catch {
+        // The recommendation was confirmed, so keep its optimistic count.
       }
     } catch (error) {
+      setDetail((current) =>
+        current ? { ...current, recommendationForm } : current
+      );
       if (error instanceof PhotoActionLoginRequiredError) {
         setRecommendationMessage("请先登录豆瓣，再推荐这张照片");
         onLoginRequired("推荐这张照片");
@@ -684,7 +682,17 @@ const PhotoCommentsModal = ({
         shouldSyncToBroadcast,
         target
       );
-      setDetail(updated);
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              commentForm: updated.commentForm,
+              comments: updated.comments,
+              loginHref: updated.loginHref,
+              pagination: updated.pagination,
+            }
+          : current
+      );
       setDraft("");
       setReplyTarget(null);
       setCommentComposerOpen(false);

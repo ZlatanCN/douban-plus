@@ -25,32 +25,56 @@ const countFromHeading = (heading: string): number | null => {
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
 };
 
-const photoPreviewsFromGroup = (group: Element): SubjectPhotoPreview[] =>
+const absoluteUrl = (value: string | null, pageHref: string): string => {
+  if (!value) {
+    return "";
+  }
+  try {
+    return new URL(value, pageHref).href;
+  } catch {
+    return "";
+  }
+};
+
+const photoPreviewsFromGroup = (
+  group: Element,
+  pageHref: string
+): SubjectPhotoPreview[] =>
   $$<HTMLAnchorElement>(
     "ul.pic-col5 > li:not(.more-pics) > a[href]",
     group
   ).flatMap((link) => {
     const image = link.querySelector<HTMLImageElement>("img[src]");
-    const src = image?.currentSrc || image?.src;
-    return src ? [{ href: link.href, src }] : [];
+    const href = absoluteUrl(link.getAttribute("href"), pageHref);
+    const src = absoluteUrl(
+      image?.currentSrc || image?.getAttribute("src") || null,
+      pageHref
+    );
+    return href && src ? [{ href, src }] : [];
   });
 
-const extractGroup = (group: Element): SubjectPhotoGroup | null => {
+const extractGroup = (
+  group: Element,
+  pageHref: string
+): SubjectPhotoGroup | null => {
   const heading = group.querySelector("h2");
-  const allLink = heading?.querySelector<HTMLAnchorElement>("a[href]");
-  if (!heading || !allLink) {
+  const allHref = absoluteUrl(
+    heading?.querySelector("a[href]")?.getAttribute("href") ?? null,
+    pageHref
+  );
+  if (!heading || !allHref) {
     return null;
   }
 
   const headingText = safeText(heading);
   const label = labelFromHeading(headingText);
   const count = countFromHeading(headingText);
-  const photos = photoPreviewsFromGroup(group);
+  const photos = photoPreviewsFromGroup(group, pageHref);
   if (!label || count === null || photos.length === 0) {
     return null;
   }
 
-  return { allHref: allLink.href, count, label, photos };
+  return { allHref, count, label, photos };
 };
 
 const isSubjectHomeHref = (href: string): boolean => {
@@ -62,17 +86,23 @@ const isSubjectHomeHref = (href: string): boolean => {
 };
 
 const extractSubjectAllPhotosPage = (
-  doc: Document
+  doc: Document,
+  pageHref = doc.baseURI
 ): SubjectAllPhotosPageData | null => {
   const title = titleFromHeading(safeText(doc.querySelector("#content h1")));
-  const subjectHref = $$<HTMLAnchorElement>(".aside a[href]", doc).find(
-    (link) => isSubjectHomeHref(link.href)
-  )?.href;
-  const uploadHref = $$<HTMLAnchorElement>(".aside a[href]", doc).find((link) =>
+  const asideLinks = $$<HTMLAnchorElement>(".aside a[href]", doc);
+  const subjectHref = asideLinks
+    .map((link) => absoluteUrl(link.getAttribute("href"), pageHref))
+    .find(isSubjectHomeHref);
+  const uploadLink = asideLinks.find((link) =>
     /上传(?:剧照|海报|壁纸)/u.test(safeText(link))
-  )?.href;
+  );
+  const uploadHref = absoluteUrl(
+    uploadLink?.getAttribute("href") ?? null,
+    pageHref
+  );
   const groups = $$<HTMLElement>(".article > .mod", doc).flatMap((group) => {
-    const extracted = extractGroup(group);
+    const extracted = extractGroup(group, pageHref);
     return extracted ? [extracted] : [];
   });
 
@@ -80,7 +110,7 @@ const extractSubjectAllPhotosPage = (
     return null;
   }
 
-  return { groups, subjectHref, title, uploadHref: uploadHref ?? null };
+  return { groups, subjectHref, title, uploadHref: uploadHref || null };
 };
 
 export { extractSubjectAllPhotosPage };

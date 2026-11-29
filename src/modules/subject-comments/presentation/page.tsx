@@ -71,10 +71,14 @@ const SubjectCommentsPage = ({
     },
     [handleOpenLogin]
   );
+  const refreshComments = commentsNavigation?.refresh;
   const interestMarking = useInterestMarking({
     adapters: doubanInterestActions,
     loggedIn: interest.loggedIn,
     onInterestChange: setInterest,
+    onInterestWritten: () => {
+      void refreshComments?.();
+    },
     onLoginRequired: requestLogin,
     subjectId: data.subjectId,
     subjectTitle: data.title,
@@ -84,7 +88,6 @@ const SubjectCommentsPage = ({
   const isBrowseSelected = (option: SubjectCommentsBrowseOption): boolean =>
     pending ? pending.href === option.href : option.active;
   const navigationVersion = commentsNavigation?.version ?? 0;
-  const refreshComments = commentsNavigation?.refresh;
   const handleRetry = commentsNavigation?.retry;
   const handleDismissNavigationFailure = commentsNavigation?.dismissFailure;
   const handleLoginAuthenticated = useCallback(async (): Promise<void> => {

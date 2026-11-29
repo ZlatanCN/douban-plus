@@ -1,11 +1,12 @@
 import type { JSX } from "preact";
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import { InterestForm } from "./interest-form";
 import type {
+  InterestActionResult,
   InterestFormCallbacks,
   InterestFormSource,
   InterestFormState,
@@ -22,6 +23,7 @@ type UseInterestMarkingOptions = {
     onAuthenticated: (interest: InterestState) => void
   ) => void;
   onInterestChange: (interest: InterestState) => void;
+  onInterestWritten?: () => void;
   subjectId: string;
   subjectTitle: string;
 };
@@ -48,21 +50,23 @@ const saveOptionsFromForm = (
   tags: form.tags,
 });
 
-/**
- * Projects a confirmed form submission into the state rendered in Hero.
- * Visibility changes do not alter the current user's own collection data.
- */
+const doubanDate = new Intl.DateTimeFormat("sv-SE", {
+  dateStyle: "short",
+  timeZone: "Asia/Shanghai",
+});
+
 const interestFromSavedForm = (
   interest: InterestState,
   form: InterestFormState
 ): InterestState => ({
   ...interest,
   comment: form.comment,
+  date: interest.date || (interest.marked ? "" : doubanDate.format()),
   marked: true,
   rating: form.status === "collect" ? form.rating : 0,
   status: form.status,
   tags: form.tags,
-  usefulCount: "",
+  usefulCount: interest.comment === form.comment ? interest.usefulCount : "",
 });
 
 const interestAfterRemoval = (interest: InterestState): InterestState => ({
@@ -81,11 +85,17 @@ const useInterestMarking = ({
   loggedIn,
   onLoginRequired,
   onInterestChange,
+  onInterestWritten,
   subjectId,
   subjectTitle,
 }: UseInterestMarkingOptions): InterestMarking => {
-  const activeInterest = useModalRequest<InterestState>();
-  const { fetch, post, remove } = adapters;
+  const activeInterest = useModalRequest<{
+    initialStatus?: InterestFormState["status"];
+    state: InterestState;
+  }>();
+  const { fetch, post, read, remove } = adapters;
+  const writingRef = useRef(false);
+  const writeSequence = useRef(0);
   const [source, setSource] = useState<InterestFormSource>({
     kind: "loading",
   });
@@ -123,12 +133,16 @@ const useInterestMarking = ({
       state: InterestState,
       options: { action?: string; status?: InterestFormState["status"] }
     ): void => {
+      if (writingRef.current) {
+        return;
+      }
       setSource({ kind: "loading" });
-      activeInterest.handleOpen(
-        !state.marked && options.status
-          ? { ...state, status: options.status }
-          : state
-      );
+      activeInterest.handleOpen({
+        ...(!state.marked && options.status
+          ? { initialStatus: options.status }
+          : {}),
+        state,
+      });
     },
     [activeInterest]
   );
@@ -149,39 +163,98 @@ const useInterestMarking = ({
     setRetrySequence((current) => current + 1);
   };
 
+  const synchronizeMark = async (
+    next: InterestState,
+    sequence: number
+  ): Promise<void> => {
+    try {
+      const saved = await read(subjectId);
+      if (
+        sequence === writeSequence.current &&
+        saved.marked &&
+        saved.status === next.status
+      ) {
+        const date = saved.date || next.date;
+        const usefulCount =
+          saved.comment === next.comment ? saved.usefulCount : next.usefulCount;
+        if (date !== next.date || usefulCount !== next.usefulCount) {
+          onInterestChange({ ...next, date, usefulCount });
+        }
+      }
+    } catch {
+      // Keep the confirmed submission visible when the follow-up read fails.
+    }
+  };
+
+  const writeInterest = async (
+    previous: InterestState,
+    next: InterestState,
+    perform: () => Promise<InterestActionResult>
+  ): Promise<InterestActionResult> => {
+    if (writingRef.current) {
+      return { error: "正在提交作品标记", ok: false };
+    }
+    writingRef.current = true;
+    const sequence = writeSequence.current + 1;
+    // eslint-disable-next-line react/immutability -- Sequence writes from the modal event handler.
+    writeSequence.current = sequence;
+    onInterestChange(next);
+    let result: InterestActionResult;
+    try {
+      result = await perform();
+    } catch {
+      result = { error: "提交作品标记失败", ok: false };
+    }
+    writingRef.current = false;
+    if (result.ok) {
+      if (next.marked) {
+        void synchronizeMark(next, sequence);
+      }
+      onInterestWritten?.();
+    } else {
+      onInterestChange(previous);
+    }
+    return result;
+  };
+
+  const request = activeInterest.active;
   const formCallbacks: InterestFormCallbacks = {
-    onRemove: async (status) => {
-      const result = await remove(subjectId, status);
-      if (result.ok && activeInterest.active) {
-        onInterestChange(interestAfterRemoval(activeInterest.active.value));
+    onRemove: (status) => {
+      if (!request) {
+        return Promise.resolve({ ok: false });
       }
-      return result;
-    },
-    onSave: async (form) => {
-      const result = await post(
-        subjectId,
-        form.status,
-        saveOptionsFromForm(form)
+      return writeInterest(
+        request.value.state,
+        interestAfterRemoval(request.value.state),
+        () => remove(subjectId, status)
       );
-      if (result.ok && activeInterest.active) {
-        onInterestChange(
-          interestFromSavedForm(activeInterest.active.value, form)
-        );
+    },
+    onSave: (form) => {
+      if (!request) {
+        return Promise.resolve({ ok: false });
       }
-      return result;
+      return writeInterest(
+        request.value.state,
+        interestFromSavedForm(request.value.state, form),
+        () => post(subjectId, form.status, saveOptionsFromForm(form))
+      );
     },
   };
 
   return {
     callbacks,
-    form: activeInterest.active ? (
-      <ModalSession request={activeInterest.active}>
+    form: request ? (
+      <ModalSession request={request}>
         <InterestForm
           callbacks={formCallbacks}
           onClose={activeInterest.handleClose}
           onRetry={retry}
           source={source}
-          state={activeInterest.active.value}
+          state={
+            request.value.initialStatus
+              ? { ...request.value.state, status: request.value.initialStatus }
+              : request.value.state
+          }
           subjectTitle={subjectTitle}
         />
       </ModalSession>
@@ -189,4 +262,4 @@ const useInterestMarking = ({
   };
 };
 
-export { interestAfterRemoval, interestFromSavedForm, useInterestMarking };
+export { useInterestMarking };

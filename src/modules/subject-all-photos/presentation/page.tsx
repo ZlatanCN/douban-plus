@@ -22,6 +22,7 @@ import { PhotoUploadModal } from "./photo-upload-modal";
 type SubjectAllPhotosPageProps = {
   data: ResolvedSubjectAllPhotosPageData;
   doc: Document;
+  reloadArchive?: () => Promise<ResolvedSubjectAllPhotosPageData>;
 };
 
 const numberFormatter = new Intl.NumberFormat("zh-CN");
@@ -94,7 +95,33 @@ const PhotoGroup = ({
   );
 };
 
-const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
+const SubjectAllPhotosPage = ({
+  data: initialData,
+  doc,
+  reloadArchive,
+}: SubjectAllPhotosPageProps) => {
+  const [data, setData] = useState(initialData);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const refreshSequence = useRef(0);
+  const refreshArchive = async (): Promise<void> => {
+    if (!reloadArchive) {
+      return;
+    }
+    const sequence = refreshSequence.current + 1;
+    // eslint-disable-next-line react/immutability -- Discard older archive loads after a new refresh.
+    refreshSequence.current = sequence;
+    setRefreshFailed(false);
+    try {
+      const updated = await reloadArchive();
+      if (sequence === refreshSequence.current) {
+        setData(updated);
+      }
+    } catch {
+      if (sequence === refreshSequence.current) {
+        setRefreshFailed(true);
+      }
+    }
+  };
   const activePhoto = useModalRequest<{
     category: string;
     photo: ResolvedSubjectPhotoPreview;
@@ -172,6 +199,14 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
               </button>
             ) : null}
           </div>
+          {refreshFailed ? (
+            <output>
+              图集暂未更新。
+              <button onClick={refreshArchive} type="button">
+                重试
+              </button>
+            </output>
+          ) : null}
           <div class="atv-photo-archive-intro">
             <p>影像档案</p>
             <h1>{data.title}</h1>
@@ -233,7 +268,12 @@ const SubjectAllPhotosPage = ({ data, doc }: SubjectAllPhotosPageProps) => {
             doc={doc}
             href={activeUpload.active.value}
             key={activeUpload.active.value}
-            onClose={activeUpload.handleClose}
+            onClose={(metadataSubmitted) => {
+              activeUpload.handleClose();
+              if (metadataSubmitted) {
+                void refreshArchive();
+              }
+            }}
             title={data.title}
           />
         </ModalSession>

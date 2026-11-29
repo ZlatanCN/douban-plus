@@ -9,7 +9,7 @@ type CommentVoteState = {
   voted: boolean;
 };
 
-type StoredCommentVote = { type: "up"; count: number };
+type StoredCommentVote = { type: "up" };
 
 const commentVoteCache = createCache<StoredCommentVote>(
   "atv:comment:vote",
@@ -50,14 +50,8 @@ const commentVoteApi = createVoteState<
   }),
   persistence: {
     cache: commentVoteCache,
-    hydrate: (stored) => {
-      const hydrated: Partial<CommentVoteState> = { voted: true };
-      if (typeof stored.count === "number") {
-        hydrated.count = stored.count;
-      }
-      return hydrated;
-    },
-    serialize: (state) => ({ count: state.count, type: "up" }),
+    hydrate: () => ({ voted: true }),
+    serialize: () => ({ type: "up" }),
   },
   toItem: commentWithVoteState,
   votedOf: (state) => (state.voted ? "up" : null),

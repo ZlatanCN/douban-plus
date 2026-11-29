@@ -18,6 +18,37 @@ type PrepareSubjectAllPhotosPage = (
 const prepareSubjectAllPhotosPage: PrepareSubjectAllPhotosPage = (data, doc) =>
   resolvePreviewGeometry(data, loadPhotoAspectRatio(doc));
 
+const readArchive = async (
+  doc: Document,
+  preparePage: PrepareSubjectAllPhotosPage
+): ReturnType<PrepareSubjectAllPhotosPage> => {
+  const url = new URL(doc.location.href);
+  const response = await doc.defaultView?.fetch(url.href, {
+    cache: "reload",
+    credentials: "same-origin",
+    mode: "same-origin",
+  });
+  if (!response?.ok) {
+    throw new Error("图集加载失败");
+  }
+  const finalUrl = new URL(response.url || url.href);
+  if (
+    finalUrl.origin !== url.origin ||
+    finalUrl.pathname.replace(/\/$/u, "") !== url.pathname.replace(/\/$/u, "")
+  ) {
+    throw new Error("图集响应地址无效");
+  }
+  const source = new DOMParser().parseFromString(
+    await response.text(),
+    "text/html"
+  );
+  const data = extractSubjectAllPhotosPage(source, finalUrl.href);
+  if (!data) {
+    throw new Error("图集响应不完整");
+  }
+  return preparePage(data, doc);
+};
+
 const mountPreparedSubjectAllPhotos = async (
   doc: Document,
   data: Parameters<PrepareSubjectAllPhotosPage>[0],
@@ -30,7 +61,14 @@ const mountPreparedSubjectAllPhotos = async (
 
   if (
     installEnhancedRoot(doc, (root) =>
-      render(<SubjectAllPhotosPage data={resolvedData} doc={doc} />, root)
+      render(
+        <SubjectAllPhotosPage
+          data={resolvedData}
+          doc={doc}
+          reloadArchive={() => readArchive(doc, preparePage)}
+        />,
+        root
+      )
     )
   ) {
     doc.title = `${resolvedData.title} — 全部图片`;

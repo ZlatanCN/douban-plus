@@ -199,15 +199,19 @@ describe("comment vote state across cards and modals", () => {
     expect(cardVote?.textContent).toContain("11");
   });
 
-  it("restores a previous comment vote after a page refresh", () => {
+  it("restores the vote direction but uses the fresh comment count", () => {
     storeCommentVote("c1", { count: 42, type: "up" });
 
-    const root = renderPage();
+    const comment = makeComment({ votes: 51 });
+    const root = renderPage(
+      makeData({ comments: [comment] }),
+      makeRuntime(undefined, [comment])
+    );
     const cardVote =
       root.querySelector<HTMLButtonElement>(".atv-comment-votes");
 
     expect(cardVote?.classList.contains("is-voted")).toBeTruthy();
-    expect(cardVote?.textContent).toContain("42");
+    expect(cardVote?.textContent).toContain("51");
   });
 
   it("persists the comment vote to localStorage on a successful vote", async () => {
@@ -227,7 +231,7 @@ describe("comment vote state across cards and modals", () => {
       { expiresAt: number; value: { count: number; type: string } },
     ][];
     expect(stored[0]?.[0]).toBe("c1");
-    expect(stored[0]?.[1].value).toStrictEqual({ count: 9, type: "up" });
+    expect(stored[0]?.[1].value).toStrictEqual({ type: "up" });
   });
 
   it("persists a successful vote cast from the modal", async () => {
@@ -250,6 +254,6 @@ describe("comment vote state across cards and modals", () => {
       { expiresAt: number; value: { count: number; type: string } },
     ][];
     expect(stored[0]?.[0]).toBe("c1");
-    expect(stored[0]?.[1].value).toStrictEqual({ count: 11, type: "up" });
+    expect(stored[0]?.[1].value).toStrictEqual({ type: "up" });
   });
 });

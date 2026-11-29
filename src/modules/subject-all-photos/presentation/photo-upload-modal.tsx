@@ -8,7 +8,7 @@ import { createPhotoUploadFrame } from "./photo-upload-frame";
 type PhotoUploadModalProps = {
   doc: Document;
   href: string;
-  onClose: () => void;
+  onClose: (metadataSubmitted: boolean) => void;
   title: string;
 };
 
@@ -795,6 +795,7 @@ const enhanceUploadMetadataForm = (frameDocument: Document): void => {
 const watchUploadFormProgress = (
   frameDocument: Document,
   onSubmit: (message: string) => void,
+  onMetadataSubmit: () => void,
   onValidationError: () => void
 ): void => {
   frameDocument
@@ -805,11 +806,7 @@ const watchUploadFormProgress = (
 
   const metadataForm =
     frameDocument.querySelector<HTMLFormElement>("#info-setting");
-  metadataForm?.addEventListener(
-    "submit",
-    () => onSubmit("正在保存图片信息…"),
-    { once: true }
-  );
+  metadataForm?.addEventListener("submit", onMetadataSubmit, { once: true });
 
   const content = frameDocument.querySelector("#content");
   const MutationObserverConstructor =
@@ -834,6 +831,7 @@ const prepareUploadFrame = (
   doc: Document,
   href: string,
   onStepSubmit: (message: string) => void,
+  onMetadataSubmit: () => void,
   onValidationError: () => void
 ): UploadFrameState => {
   try {
@@ -876,7 +874,12 @@ const prepareUploadFrame = (
     frameBody.classList.add("atv-photo-upload-frame-theme");
     copyUploadFrameTokens(frameBody, doc);
     enhanceUploadMetadataForm(frameDocument);
-    watchUploadFormProgress(frameDocument, onStepSubmit, onValidationError);
+    watchUploadFormProgress(
+      frameDocument,
+      onStepSubmit,
+      onMetadataSubmit,
+      onValidationError
+    );
     return "ready";
   } catch {
     return "error";
@@ -904,6 +907,7 @@ const PhotoUploadModal = ({
   const frameHostRef = useRef<HTMLDivElement>(null);
   const frameReadyTimerRef = useRef<number | null>(null);
   const hasScheduledInitialReadyRef = useRef(false);
+  const metadataSubmittedRef = useRef(false);
   const [frameReady, setFrameReady] = useState(false);
   const [frameError, setFrameError] = useState(false);
   const [frameProgress, setFrameProgress] = useState("");
@@ -937,6 +941,10 @@ const PhotoUploadModal = ({
         doc,
         safeHref,
         setFrameProgress,
+        () => {
+          metadataSubmittedRef.current = true;
+          setFrameProgress("正在保存图片信息…");
+        },
         () => setFrameProgress("")
       );
       if (frameState === "waiting") {
@@ -989,7 +997,7 @@ const PhotoUploadModal = ({
       ariaLabelledBy="atv-photo-upload-title"
       className="atv-modal-overlay atv-photo-upload-overlay"
       id="atv-photo-upload-modal"
-      onClose={onClose}
+      onClose={() => onClose(metadataSubmittedRef.current)}
       surfaceClassName="atv-photo-upload-surface"
     >
       <section class="atv-photo-upload-layout">
