@@ -28,12 +28,12 @@ Douban Plus 以页面为单位工作。每条路由都有自己的提取、领�
 | 页面 | 观看方式 |
 | --- | --- |
 | `movie.douban.com/` | 正在热映、口碑榜、片单、专题与热门影评按阅读顺序重组；作品搜索、购票与原生导航继续交给豆瓣。 |
-| `movie.douban.com/subject/<id>/` | 作品 Hero、外部评分、影像、演职员、短评、影评、讨论、推荐与详细资料按阅读节奏排布。 |
+| `movie.douban.com/subject/<id>/` | 作品 Hero、外部评分、影像、演职员、短评、影评、讨论、推荐与详细资料按阅读节奏排布；预告片可在弹窗内切换并展开回应。 |
 | `movie.douban.com/subject/<id>/comments` | 短评总览保留看过 / 在看 / 想看、排序、评分与分页；切换结果在当前页无刷新更新。 |
-| `movie.douban.com/subject/<id>/all_photos` | 已加载的剧照、海报与壁纸被重排成比例稳定的瀑布流，不枚举未打开的分类页。 |
+| `movie.douban.com/subject/<id>/all_photos` | 已加载的剧照、海报与壁纸被重排成比例稳定的瀑布流，不枚举未打开的分类页；点开图片在同页阅读器中查看原图并展开回应，可推荐与收藏；「上传图片」在弹窗内装载豆瓣原生上传页。 |
 | `movie.douban.com/subject/<id>/reviews` | 影评总览按阅读节奏排布，保留排序与评分筛选，切换结果无刷新。 |
 | `movie.douban.com/subject/<id>/celebrities` | 当前作品的演职员资料按页面语义重组，并保留原生出口。 |
-| `www.douban.com/personage/<id>/` | 人物身份、常合作的人、图片、近期与代表作品、获奖记录形成一条人物阅读路径。 |
+| `www.douban.com/personage/<id>/` | 人物身份、常合作的人、图片、近期与代表作品、获奖记录形成一条人物阅读路径；点开照片可进入与图集相同的阅读器和回应面板。 |
 
 ## 为什么仍然是豆瓣
 
@@ -102,8 +102,16 @@ src/
     subject-celebrities/     # 演职员页
     personage/               # 人物页
   domains/
-    review-reader/           # 跨页面的影评阅读领域模块
-  shared/                    # 无页面语义的组件、hooks、运行时与工具
+    review-reader/           # 跨页面的影评阅读领域模块：目录卡片、全文、投票与回应
+    photo-reader/            # 跨页面的照片领域模块：阅读器、照片资料、回应、推荐与收藏
+  shared/                    # 无页面语义的组件、hooks、运行时、样式与工具
+    components/common/       # 按钮、图标、加载与页脚等叶子组件
+    components/layout/       # Sticky nav 与页面框架
+    components/modal/        # Modal 基础、工具栏与关闭上下文
+    components/media-responses/ # 照片与预告片共用的回应解析与面板
+    components/interest-form/ # 作品标记组合控件
+    components/login-modal/  # 登录弹窗与登录 iframe 主题
+    runtime/ hooks/ styles/ utils/ voting/
   styles.css                 # 唯一样式清单
 ```
 

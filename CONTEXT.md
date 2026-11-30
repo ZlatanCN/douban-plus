@@ -1,6 +1,6 @@
 # douban-plus
 
-Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metacritic, Rotten Tomatoes), streaming availability, cast info, and a tight Apple TV-inspired layout. It ships seven page modules — movie home, subject, personage, all-photos gallery, celebrities, short-comment overview, and review/critique overview — each with its own route mount.
+Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metacritic, Rotten Tomatoes), streaming availability, cast info, and a tight Apple TV-inspired layout. It ships seven page modules — movie home, subject, personage, all-photos gallery, celebrities, short-comment overview, and review/critique overview — each with its own route mount, plus two cross-page domain modules for review reading and photo reading.
 
 ## Language
 
@@ -56,7 +56,7 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **首页挂载保护**: 只有当前原生首页的条目和有效入口完成提取校验，且用户尚未在原生搜索框输入时，才切换到增强首页。 _Avoid_: 先隐藏原页再提取、把提取失败当作空区块
 
-**热映分页**: 在豆瓣电影首页按豆瓣顺序每四部一组浏览全部热映作品的方式，由用户手动切换组别。组号存于当前首页历史条目，从作品详情或搜索结果返回首页时恢复原组号。 _Avoid_: 自动轮播、无限滚动、全部正在热映入口
+**热映分页**: 在豆瓣电影首页按豆瓣顺序每五部一组（桌面五列）浏览全部热映作品的方式，由用户手动切换组别。组号存于当前首页历史条目，从作品详情或搜索结果返回首页时恢复原组号。 _Avoid_: 自动轮播、无限滚动、全部正在热映入口
 
 ### 详情页内容
 
@@ -108,6 +108,8 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **预告片卡片**: 影像轨中通往动态预告片的固定 16:9 播放入口；它与影像卡片共用轨道高度和间距，但不参与静态剧照的比例解析。 _Avoid_: 比例驱动预告片、剧照比例探测
 
+**预告片回应**: 预告片弹窗下方展开的回应列表与发布入口，与照片回应共用 `shared/components/media-responses`；它只在当前弹窗上下文内读取对应豆瓣回应页。 _Avoid_: 影评回应、跳转豆瓣预告片页
+
 **完整署名**: 当前作品详情信息中的完整导演、编剧或主演人员集合，包含豆瓣原生“更多...”控件后隐藏的条目；控件本身不属于署名。 _Avoid_: 更多链接、截断演职员表
 
 **榜单标记**: 豆瓣可选的编辑榜单定位，由名次与原生榜单目的地组成，显示在 Hero 中但不承诺所有作品都有。 _Avoid_: 豆瓣榜单描述、推荐标签
@@ -130,9 +132,13 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 ### 作品图集总览页
 
-**作品图集总览页**: 豆瓣 `movie.douban.com/subject/<id>/all_photos` 上按剧照、海报和壁纸汇集当前作品图片的页面；它不包含各类型的分页列表或单张图片详情。 _Avoid_: 分类图片列表、图片详情页、作品详情页影像分区
+**作品图集总览页**: 豆瓣 `movie.douban.com/subject/<id>/all_photos` 上按剧照、海报和壁纸汇集当前作品图片的页面；它不包含各类型的分页列表，单张图片在同页的 **照片阅读器** 中打开，不建立独立详情页。 _Avoid_: 分类图片列表、图片详情页、作品详情页影像分区
 
-**原生上传入口**: 作品图集总览页中通往豆瓣剧照、海报或壁纸上传流程的原始链接；增强页保留此出口但不复刻上传表单、权限判断或提交行为。 _Avoid_: 增强上传器、脚本上传流程
+**照片阅读器**: 作品图集总览页与人物页图集共用的全屏图片查看层，来自 `domains/photo-reader`；它提供预览到大图的加载、关闭、推荐与收藏，以及当前照片的 **照片回应** 面板，不负责在照片之间翻页。 _Avoid_: 跳转豆瓣图片详情页、每页各写一套 viewer、在阅读器内改写图片本体
+
+**照片回应**: 照片阅读器与预告片弹窗共用的回应列表与发布入口；`shared/components/media-responses` 解析豆瓣原生回应页并提供发布原语，登录缺失时交给登录弹窗续接，提交成功后就地更新列表。 _Avoid_: 影评回应、另建评论后端
+
+**原生上传弹窗**: 作品图集总览页中「上传图片」动作打开的 ATV 弹窗；弹窗内以 iframe 装载豆瓣原生 `mupload` 页面并保留其提交行为，脚本只负责校验同源地址、注入主题与表单进度反馈，不复制上传表单、权限判断或提交请求。加载失败时提示并提供在豆瓣打开上传页的出口。 _Avoid_: 增强上传器、脚本上传流程、在 iframe 内改写提交
 
 **图集预览集**: 作品图集总览页已经渲染的剧照、海报和壁纸预览项；增强页只消费这一集合，不后台枚举分类页或加载完整图片库。为在替换原生页前稳定瀑布流卡片几何，运行时可以读取这批已提取预览项对应的比例保留图片尺寸；它不访问分类页、不扩充预览集，也不预取完整图集。 _Avoid_: 完整图集抓取、分类页枚举、完整图片库预加载、分类页镜像
 
@@ -212,6 +218,8 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **影评完整阅读入口**: 作品影评 / 剧评总览页中由影评卡片主体触发的当前上下文完整阅读；作者主页、投票、回应与豆瓣原文均保留为独立出口。 _Avoid_: 点击作者即打开正文、整张卡片劫持所有链接、与原生摘要展开并存的第二阅读协议
 
+**影评回应**: 影评完整阅读中针对一篇影评的回应列表与发布入口，由 `domains/review-reader` 内部拥有（`review-comments.tsx`、`review-comments-api.ts`、`use-review-comments.ts`）；它不同于照片与预告片共用的 media-responses，也不等同于新开一页的豆瓣原文。 _Avoid_: 把回应当成独立影评分区、页面各自抓取回应
+
 **影评剧透校样提示**: 由原生剧透标记派生、在影评目录卡片与完整阅读中一致呈现的内容风险提示；它在正文前以文字与非颜色视觉线索说明可能剧透，但不隐藏或模糊内容。 _Avoid_: 评分金色、仅靠颜色、动画警告、剧透遮罩、第二道显示确认
 
 ### 小组讨论
@@ -236,17 +244,19 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **宿主选择器**: 项目样式用于匹配豆瓣原生文档节点的 selector；它的使用证据来自 `tests/fixtures/` 中注明来源与状态的宿主 DOM 夹具，而不要求在项目 TSX 中再次出现同名 class。登录主题目前覆盖短信、密码与二维码三个状态。 _Avoid_: 第三方样式、外部 CSS
 
-**Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban's existing document and browser platform APIs. _Avoid_: imperative UI, DOM-builder
+**Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban's existing document and browser platform APIs. The owned-host-markup exceptions are deliberate and few: the verified `accounts.douban.com` login iframe, and the same-origin `mupload` iframe behind the photo upload modal ([ADR-0014](./docs/adr/0014-native-photo-upload-in-same-origin-frame.md)). _Avoid_: imperative UI, DOM-builder
 
-**页面模块所有权**: `movie-home`、`subject`、`subject-all-photos`、`subject-celebrities`、`subject-comments`、`subject-reviews` 与 `personage` 各自拥有页面组件、领域数据类型、DOM 提取、页面语义的外部数据读写适配、运行时补全和页面专属样式。跨 subject 路由的作品标记与登录分别由 `shared/components/interest-form/` 和 `shared/components/login-modal/` 拥有；跨路由的影评阅读由独立 `domains/review-reader` 深模块拥有。三者都经公开入口服务多个页面，且不得反向导入任何页面模块。其余共享层只承载不含页面语义的设计 token、基础布局、通用导航、模态、小型交互原语及通用 HTTP、缓存、DOM 工具和样式。顶层入口只根据 URL 选择并挂载页面运行时；它只能使用模块公开入口，并通过唯一的样式清单加载模块与共享样式。页面模块彼此不依赖，模块内部实现不得被模块外部生产代码深层导入，共享层也不得反向依赖页面模块；白盒单元测试可作为模块实现的一部分直接测试内部 seam。跨越模块边界的领域类型只能经公开契约传递；为迁移创建的兼容转发必须随所属模块迁移完成而删除。 _Avoid_: 让人物页复用 subject 的数据契约、把非复用的页面语义请求适配留在共享层、让共享组件导入页面分区文案、在入口层堆积页面数据判断、跨模块或跨层深层导入、永久共享页面领域模型、把页面样式伪装成共享样式
+**页面模块所有权**: `movie-home`、`subject`、`subject-all-photos`、`subject-celebrities`、`subject-comments`、`subject-reviews` 与 `personage` 各自拥有页面组件、领域数据类型、DOM 提取、页面语义的外部数据读写适配、运行时补全和页面专属样式。跨 subject 路由的作品标记与登录分别由 `shared/components/interest-form/` 和 `shared/components/login-modal/` 拥有；跨路由的影评阅读与照片阅读分别由独立 `domains/review-reader` 和 `domains/photo-reader` 深模块拥有；照片与预告片共用的回应面板由 `shared/components/media-responses/` 拥有。它们都经公开入口服务多个页面，且不得反向导入任何页面模块。其余共享层只承载不含页面语义的设计 token、基础布局、通用导航、模态、小型交互原语及通用 HTTP、缓存、DOM 工具和样式。顶层入口只根据 URL 选择并挂载页面运行时；它只能使用模块公开入口，并通过唯一的样式清单加载模块与共享样式。页面模块彼此不依赖，模块内部实现不得被模块外部生产代码深层导入，共享层也不得反向依赖页面模块；白盒单元测试可作为模块实现的一部分直接测试内部 seam。跨越模块边界的领域类型只能经公开契约传递；为迁移创建的兼容转发必须随所属模块迁移完成而删除。 _Avoid_: 让人物页复用 subject 的数据契约、把非复用的页面语义请求适配留在共享层、让共享组件导入页面分区文案、在入口层堆积页面数据判断、跨模块或跨层深层导入、永久共享页面领域模型、把页面样式伪装成共享样式
 
-**影评阅读模块**: 为多个作品路由提供同一篇影评的目录卡片、完整阅读与可换边投票的独立深模块 (`domains/review-reader`)；它只通过公开契约接收影评呈现数据、账户守卫与原生互动适配，不拥有任一页面的路由、DOM 提取或目录构图。 _Avoid_: 把影评阅读塞进 shared、从一个 page module 深层导入到另一个、每个影评页面复制一套投票状态
+**影评阅读模块**: 为多个作品路由提供同一篇影评的目录卡片、完整阅读、完整阅读内的回应与可换边投票的独立深模块 (`domains/review-reader`)；回应由 `review-comments.tsx` 与 `use-review-comments.ts` 内部控制，不单独对外导出。它只通过公开契约接收影评呈现数据、账户守卫与原生互动适配，不拥有任一页面的路由、DOM 提取或目录构图。 _Avoid_: 把影评阅读塞进 shared、从一个 page module 深层导入到另一个、每个影评页面复制一套投票状态
+
+**照片阅读模块**: 为作品图集总览页与人物页图集提供同一套照片查看、原图资料、推荐收藏与回应面板的独立深模块 (`domains/photo-reader`)；页面模块只提供已提取的照片数据与登录续接，不拥有查看器、回应协议或社交动作。 _Avoid_: 把查看器留在某个 page module、页面各自维护回应状态、在 shared 中导入页面数据结构
 
 ## Architecture
 
 GreaseMonkey-style userscript built with TypeScript, Vite, vite-plugin-monkey, and Preact. The active subject UI uses traditional TSX modules: components are functions returning JSX, filenames are kebab-case, and runtime orchestration renders Preact at narrow mount seams.
 
-`src/build/` was the legacy DOM-builder layer from the pre-Preact architecture and has been retired. Do not recreate it. Page-specific work belongs to its page module; only page-agnostic Preact primitives, plus the cross-subject `interest-form` and `login-modal` experiences, belong under `src/shared/components/`.
+`src/build/` was the legacy DOM-builder layer from the pre-Preact architecture and has been retired. Do not recreate it. Page-specific work belongs to its page module; cross-page experiences belong to `src/domains/` (`review-reader`, `photo-reader`); only page-agnostic Preact primitives, plus the cross-subject `interest-form`, `login-modal`, and `media-responses` components, belong under `src/shared/components/`.
 
 External rating data flows through **extract → resolve → Preact render** within the `subject` page module. Its `resolve/` layer is the testable middle: it takes a `ResolutionContext`, runs HTTP fetches in parallel, and returns typed results without touching the DOM. `src/modules/subject/runtime/use-external-ratings.ts` owns the runtime lifecycle; there is no DOM `apply.ts` bridge.
 
@@ -293,11 +303,15 @@ src/
       runtime/            — personage host integration and lifecycle
       styles/             — personage page styles
   domains/
-    review-reader/       — cross-page deep domain module for review reading
+    review-reader/       — cross-page deep domain module for review reading, including in-modal review responses
       domain.ts         — Review type and cross-page contracts
-      index.ts          — public API (ReviewCard, ReviewModal, vote state, …)
+      index.ts          — public API (ReviewCard, ReviewContentModal, ReviewModal, ReviewVoteButtons, resumeReviewVote, postReviewVote, reviewVoteApi)
       review-card.tsx
       review-modal.tsx
+      review-content-modal.tsx
+      review-comments.tsx
+      review-comments-api.ts
+      use-review-comments.ts
       review-vote.ts
       review-vote-state.ts
       review-vote-buttons.tsx
@@ -305,9 +319,20 @@ src/
       resume-review-vote.ts
       use-review-content.ts
       spoiler-note.tsx
-      review-content-modal.tsx
+      reader.css
+    photo-reader/        — cross-page deep domain module for photo viewing, photo responses and photo social actions
+      index.ts          — public API (photoPageUrl, PhotoCommentsModal, PhotoViewerSource)
+      types.ts          — photo domain contracts
+      photo-detail.ts   — photo identity/URL parsing
+      extract-photo-detail.ts — detail-page extraction seam
+      photo-viewer.tsx  — full-screen viewer: preview→full image, close, response panel slot
+      photo-comments-modal.tsx — photo responses panel over media-responses
+      photo-actions.ts  — recommend / favorite writes and login-required error
+      photo-social-actions.tsx — social action row
+      personage-photo-responses.ts — personage photo response composition
+      viewer.css
   shared/
-    components/        — reusable leaf UI, layout, canonical modal primitives, and the cross-subject interest-form/login-modal experiences
+    components/        — reusable leaf UI, layout, canonical modal primitives, media responses, and the cross-subject interest-form/login-modal experiences
     hooks/             — reusable Preact hooks
     runtime/           — page-agnostic enhanced-root, PageMount, and native-navigation primitives
     styles/            — tokens, base, layout, modal, and shared poster styles
@@ -366,18 +391,18 @@ Screenshots are part of the e2e contract. Each scenario owns exactly three scree
 npx tsx tests/perf-runner.ts
 ```
 
-It tests **4 pages × 21 scenarios = 84 runs**, measuring FPS and jank via an injected `requestAnimationFrame` monitor:
+It tests **4 pages × 20 scenarios = 80 runs**, measuring FPS and jank via an injected `requestAnimationFrame` monitor:
 
 | Category | Scenarios |
 | --- | --- |
 | Baseline (8) | slow-scroll, fast-scroll, nav-threshold-x12, section-jump, carousel-scroll, vert+horiz-simult, micro-scroll-x20, mobile-scroll |
 | Direction & timing (5) | dir-reversal-x8, keyboard-pgdn-pgup, bottom-bounce-x6, inertia-decay, touch-flick-stop |
 | Page-state interference (4) | cold-scroll-immediate, tab-switch-resume, scroll+hover, fatigue-8s |
-| Extreme input (4) | wheel-spike, scroll-event-flood, resize+scroll, reduced-motion-scroll |
+| Extreme input (3) | wheel-spike, scroll-event-flood, resize+scroll |
 
 Thresholds: avgFps ≥ 55 & jank ≤ 1% (PASS), jank ≤ 2.5% (WARN). The runner creates a headless Playwright Edge context, injects the built userscript (from `dist/douban-plus.user.js`), and measures per-scenario jank with a zero-dependency FPS monitor. Start with `pnpm run build` to ensure a fresh userscript build.
 
-The 21 scenarios are designed to isolate different performance dimensions: slow scrolling measures compositor jank, fast scrolling reveals layout storm, nav-threshold targets sticky-nav visibility transitions, micro-scroll targets scroll handler overhead, and extreme-input scenarios test resilience against rapid event delivery.
+The 20 scenarios are designed to isolate different performance dimensions: slow scrolling measures compositor jank, fast scrolling reveals layout storm, nav-threshold targets sticky-nav visibility transitions, micro-scroll targets scroll handler overhead, and extreme-input scenarios test resilience against rapid event delivery.
 
 ### Current deep modules
 
@@ -434,6 +459,17 @@ The 21 scenarios are designed to isolate different performance dimensions: slow 
   - Comment and review vote controls receive preflight guards so counts do not briefly change and roll back when the user is logged out
   - API modules still keep their `ck` checks as the final safety net
 
+11. **照片阅读领域模块 (2026-11-30)** — `src/domains/photo-reader/` is the single owner of photo viewing for the subject all-photos gallery and the personage gallery, and of the photo responses panel that the subject page also reuses:
+
+    - Public entry is `index.ts`: `PhotoViewerSource` (the minimum photo contract), `photoPageUrl(id)` for the native detail link, and `PhotoCommentsModal` for the responses panel. Page modules pass extracted photos plus `onLoginRequired`; they never build a viewer, fetch responses, or write recommend/favorite requests.
+    - `photo-viewer.tsx` owns the preview→full-image handoff, keyboard and overlay close, and the response panel slot; `photo-detail.ts` and `extract-photo-detail.ts` own photo identity, detail-page extraction and comment pages; `photo-actions.ts` owns recommend/favorite writes and converts the login-required response into `PhotoActionLoginRequiredError` so pages can resume through the shared login modal.
+    - Pages only own triggers and extracted data: the all-photos and personage pages open the shared viewer, and the subject page opens the same responses modal for its photo strip, so photo behaviour cannot drift between routes.
+
+12. **Shared media responses (2026-11-30)** — `src/shared/components/media-responses/` owns the response list and composer used by photos and subject trailers:
+
+    - `response-panel.tsx` exports `MediaResponsesList` and `MediaResponseComposer`; `legacy-responses.ts` owns `extractLegacyResponses`, `postLegacyResponse`, and `MediaResponseLoginRequiredError`.
+    - Callers supply a same-origin response-page URL plus the current `ck`; the module parses, posts, and raises a login-required error instead of holding page state. The trailer modal reads the trailer page's responses through `subject/media/trailer-responses.tsx`, so both surfaces share one protocol.
+
 ### Resolved-comment host integration
 
 `modules/subject/runtime/use-resolved-comments.ts` is the explicit host integration owner for resolved comments while retaining Preact's hook lifecycle. It uses the host document only for the profile-request referer, parses profile HTML into detached documents, and returns comments with resolved-avatar fallback applied to `SubjectPageRuntime`. The page-composition seam receives resolved comments and never starts requests, reads browser globals, or selects profile-link keys. Runtime tests cover profile lookup and fallback through the rendered page; Subject tests pass resolved comments directly.
@@ -449,7 +485,7 @@ The 21 scenarios are designed to isolate different performance dimensions: slow 
 - **Style ownership boundary**: CSS follows page ownership under `src/modules/<page>/styles/`, while page-agnostic token, base, layout, modal, and shared poster-rating styles live in `src/shared/styles/`; the cross-subject `interest-form` and `login-modal` own their complete component styles there, while subject Hero's interest panel remains subject-owned. `src/styles.css` is the only manifest. Do not import CSS from TSX modules, do not use CSS Modules for ATV selectors, and do not wrap ATV styles in cascade layers because unlayered Douban author CSS would outrank layered userscript styles. Experience files keep page-specific selectors and states.
 - **Scrapers are async**: Each external source gets its own resolver/scraper module. Remote work happens at explicit seams, not inside extractors.
 - **No config/layout coupling**: Every rating panel has its own state and display rules. No shared visibility model.
-- **250-LOC ceiling**: All modules stay under 250 LOC to avoid AI-slop-style oversized files.
+- **Small files by convention, not a LOC gate**: Prefer one experience or seam per file and split when a file starts mixing concerns. There is no hard line-count ceiling; several legitimate modules are 300–750 LOC (e.g. `subject-all-photos/presentation/photo-upload-modal.tsx` 1059, `subject/api/external-ratings/imdb/wikidata-fallback.ts` 753, `domains/photo-reader/photo-comments-modal.tsx` 473). Judge by cohesion, not arithmetic — do not split a single deep module just to make the count smaller.
 - **Bottom exports**: All exports are declared at the bottom of each file via a single `export { ... }` block. Never use `export const` or `export function` inline. This makes the module's public API immediately visible at a glance.
 - **`@/` import alias**: `@/` maps to `src/`. Use `@/shared/components/foo` or the current module's absolute path instead of deep relative imports that go up 2+ levels. Short relative imports (`./foo`, `../bar`) can stay relative. Configured in `tsconfig.json` (paths), `vite.config.ts` (resolve.alias), and `vitest.config.ts` (resolve.alias).
 - **Platform brand dual-icon pattern**: `PlatformBrand` supports an optional `heroIcon` for the first-broadcast display, separate from the default `Icon` used by the streaming provider. Hero area reads `brand.heroIcon ?? brand.Icon`; streaming provider always uses `brand.Icon`. Set both when a platform needs a symbol/wordmark for the hero and a combined (text+logo) icon for the watch-provider list. Currently used by: tencent-video, iqiyi, youku, bilibili.
