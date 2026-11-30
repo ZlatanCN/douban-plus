@@ -88,9 +88,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
-          RELEASE_NOTES_MODEL: ${{ vars.RELEASE_NOTES_MODEL }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
           TAG_EXISTS: ${{ steps.version.outputs.tag_exists }}
         run: |
@@ -109,8 +106,8 @@ jobs:
             options+=(--target "$GITHUB_SHA")
           fi
 
-          if [ -n "$GEMINI_API_KEY" ] || { [ -n "$OPENAI_API_KEY" ] && [ -n "$OPENAI_BASE_URL" ]; }; then
-            if notes_dir="$(mktemp -d)" && timeout 60s node scripts/release-notes.mjs "$notes_dir/body" "$notes_dir/base-tag"; then
+          if [ -n "$GEMINI_API_KEY" ]; then
+            if notes_dir="$(mktemp -d)" && timeout 120s node scripts/release-notes.mjs "$notes_dir/body" "$notes_dir/base-tag"; then
               if [ -s "$notes_dir/body" ]; then
                 options+=(--notes-file "$notes_dir/body" --notes-start-tag "$(<"$notes_dir/base-tag")")
               fi

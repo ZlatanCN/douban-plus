@@ -1,6 +1,6 @@
 # 开源项目怎么写 GitHub Release 更新说明
 
-> 状态（2026-11-30）：已实现为 `scripts/release-notes.mjs` 与 `.github/workflows/release.yml`。本文保留为写法选择的对照依据。
+> 状态（2026-11-30）：已实现为 `scripts/release-notes.mjs` 与 `.github/workflows/release.yml`，模型为 `gemini-3.1-flash-lite`，读取仓库 secret `GEMINI_API_KEY`。本文保留为写法选择的对照依据。
 
 抽样对照五个项目相邻的正式版本。前四个项目提供浏览器扩展或用户脚本的文案样本，Release Please 提供基于提交自动生成说明的样本。
 
