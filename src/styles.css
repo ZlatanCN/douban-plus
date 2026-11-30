@@ -6,6 +6,7 @@
 
 @import "./shared/styles/tokens.css";
 @import "./shared/styles/base.css";
+@import "./shared/styles/loading.css";
 @import "./modules/subject/styles/sticky-nav.css";
 @import "./modules/subject/styles/subject-switcher.css";
 @import "./modules/subject/styles/subject-suggestions.css";

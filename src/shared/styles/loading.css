@@ -1,0 +1,63 @@
+.atv-loading-spinner {
+  --atv-loading-size: 26px;
+  --atv-loading-stroke: 2px;
+  --atv-loading-speed: 1s;
+  --atv-loading-delay: 120ms;
+
+  display: block;
+  width: var(--atv-loading-size);
+  height: var(--atv-loading-size);
+  flex: 0 0 auto;
+  border-radius: 50%;
+  animation:
+    atv-fadein var(--atv-duration-press) var(--atv-ease-out)
+      var(--atv-loading-delay) both,
+    atv-loading-turn var(--atv-loading-speed) linear infinite;
+  background: conic-gradient(
+    transparent 15%,
+    var(--atv-accent-border) 56%,
+    var(--atv-accent-bright) 99%,
+    transparent 99%
+  );
+  mask-image: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--atv-loading-stroke) - 0.5px),
+    #000 calc(100% - var(--atv-loading-stroke)) calc(100% - 0.5px),
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.atv-loading-spinner[data-size="inline"] {
+  --atv-loading-size: 16px;
+  --atv-loading-stroke: 1.5px;
+  --atv-loading-speed: 900ms;
+}
+
+.atv-loading-spinner[data-size="media"] {
+  --atv-loading-size: 32px;
+  --atv-loading-delay: 180ms;
+}
+
+@keyframes atv-loading-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-loading-spinner {
+    animation: atv-fadein var(--atv-duration-press) var(--atv-ease-out)
+      var(--atv-loading-delay) both;
+  }
+}
+
+@media (forced-colors: active) {
+  .atv-loading-spinner {
+    border: var(--atv-loading-stroke) solid transparent;
+    border-top-color: CanvasText;
+    background: none;
+    forced-color-adjust: none;
+    mask-image: none;
+  }
+}

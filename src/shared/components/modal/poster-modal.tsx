@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
 import { ModalCloseButton } from "./modal-close-button";
@@ -52,8 +53,8 @@ const PosterModalContent = ({ alt, previewSrc, src }: ImageModalSource) => {
       />
       {imageState === "loading" ? (
         <output aria-live="polite" class="atv-image-modal-loading">
-          <span aria-hidden="true" class="atv-spinner" />
-          <span>加载图片中…</span>
+          <LoadingSpinner size="media" />
+          <span class="atv-screen-reader-only">加载图片中…</span>
         </output>
       ) : null}
     </div>

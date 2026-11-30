@@ -3,8 +3,10 @@
   position: fixed;
   z-index: 10000;
   display: flex;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
   align-items: center;
   justify-content: center;
   padding: 24px;
@@ -14,17 +16,18 @@
   backdrop-filter: blur(16px) saturate(1.15);
   background: var(--atv-scrim-overlay);
   inset: 0;
+  overscroll-behavior: contain;
 }
 
 .atv-interest-modal-inner {
   position: relative;
   width: 100%;
   max-width: 456px;
-  max-height: 90vh;
+  max-height: 90dvh;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 20px;
+  border-radius: var(--atv-radius-xl);
   background: var(--atv-bg-secondary);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 55%);
+  box-shadow: var(--atv-shadow-modal);
   color-scheme: dark;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -61,22 +64,6 @@
   z-index: 2;
   top: 14px;
   right: 14px;
-  width: 32px;
-  height: 32px;
-  border-color: var(--atv-border-subtle);
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-tertiary);
-}
-
-.atv-modal-close.atv-interest-modal-close:hover {
-  border-color: var(--atv-border-strong);
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
-}
-
-.atv-modal-close.atv-interest-modal-close:active {
-  border-color: var(--atv-border-emphasis);
-  background: var(--atv-bg-hover-strong);
 }
 
 .atv-interest-modal-body {
@@ -128,11 +115,19 @@
   font-weight: var(--atv-font-weight-semibold);
   letter-spacing: 0.01em;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--atv-duration-feedback) ease;
+  transition:
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
-.atv-interest-modal-status:hover {
-  color: var(--atv-text-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .atv-interest-modal-status:hover {
+    color: var(--atv-text-secondary);
+  }
+}
+
+.atv-interest-modal-status:active {
+  transform: scale(0.97);
 }
 
 .atv-interest-modal-status.is-active {
@@ -202,7 +197,7 @@
   box-sizing: border-box;
   padding: 10px 14px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 10px;
+  border-radius: var(--atv-radius-sm);
   margin-bottom: 10px;
   background: var(--atv-bg-elevated);
   color: var(--atv-text-primary);
@@ -212,9 +207,9 @@
   resize: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    border-color var(--atv-duration-feedback) ease,
-    background var(--atv-duration-feedback) ease,
-    box-shadow var(--atv-duration-feedback) ease;
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    box-shadow var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
 .atv-interest-modal-comment::placeholder {
@@ -252,12 +247,14 @@
   letter-spacing: 0.01em;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--atv-duration-feedback) ease,
+    background var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
-.atv-interest-modal-submit:hover {
-  background: var(--atv-accent-bright);
+@media (hover: hover) and (pointer: fine) {
+  .atv-interest-modal-submit:hover {
+    background: var(--atv-accent-bright);
+  }
 }
 
 .atv-interest-modal-submit:active {
@@ -289,23 +286,27 @@
   letter-spacing: 0.02em;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color var(--atv-duration-feedback) ease,
-    border-color var(--atv-duration-feedback) ease,
-    background var(--atv-duration-feedback) ease;
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
-.atv-interest-modal-remove:hover {
-  border-color: var(--atv-border-medium);
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-secondary);
+@media (hover: hover) and (pointer: fine) {
+  .atv-interest-modal-remove:hover {
+    border-color: var(--atv-border-medium);
+    background: var(--atv-bg-elevated);
+    color: var(--atv-text-secondary);
+  }
 }
 
 .atv-interest-modal-remove:active {
   background: var(--atv-bg-elevated);
+  transform: scale(0.97);
 }
 
 .atv-interest-modal-error {
-  border-radius: 10px;
+  border-radius: var(--atv-radius-sm);
   color: var(--atv-danger);
   font-size: var(--atv-type-caption-sm);
   font-weight: var(--atv-font-weight-medium);
@@ -336,6 +337,7 @@
 .atv-interest-modal-field-header > span:last-child {
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-micro);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-medium);
   letter-spacing: 0.02em;
 }
@@ -353,13 +355,13 @@
   align-items: center;
   padding: 5px 8px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 10px;
+  border-radius: var(--atv-radius-sm);
   background: var(--atv-bg-elevated);
   gap: 5px;
   transition:
-    border-color var(--atv-duration-feedback) ease,
-    background var(--atv-duration-feedback) ease,
-    box-shadow var(--atv-duration-feedback) ease;
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    box-shadow var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
 .atv-interest-modal-tag-input-wrap:focus-within {
@@ -396,7 +398,7 @@
   align-items: center;
   padding: 3px 9px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   appearance: none;
   background: var(--atv-bg-elevated);
   color: var(--atv-text-secondary);
@@ -405,9 +407,14 @@
   font-size: var(--atv-type-caption-sm);
   line-height: 1;
   transition:
-    border-color var(--atv-duration-feedback) ease,
-    background var(--atv-duration-feedback) ease,
-    color var(--atv-duration-feedback) ease;
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-interest-modal-tag:active {
+  transform: scale(0.97);
 }
 
 .atv-interest-modal-tag.is-current {
@@ -449,7 +456,7 @@
   align-content: center;
   padding: 12px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 10px;
+  border-radius: var(--atv-radius-sm);
   margin-bottom: 18px;
   background: var(--atv-bg-hover);
   gap: 8px;
@@ -458,7 +465,7 @@
 .atv-interest-modal-tag-skeleton span {
   display: block;
   height: 22px;
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   background: var(--atv-bg-elevated);
 }
 
@@ -481,7 +488,7 @@
   justify-content: space-between;
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--atv-danger) 22%, transparent);
-  border-radius: 10px;
+  border-radius: var(--atv-radius-sm);
   margin-bottom: 18px;
   background: color-mix(in srgb, var(--atv-danger) 8%, transparent);
   color: var(--atv-text-secondary);
@@ -566,7 +573,7 @@
   display: grid;
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--atv-danger) 22%, transparent);
-  border-radius: 10px;
+  border-radius: var(--atv-radius-sm);
   background: color-mix(in srgb, var(--atv-danger) 8%, transparent);
   color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption-sm);
@@ -582,7 +589,7 @@
 .atv-interest-modal-removal-confirmation button {
   height: 34px;
   border: 1px solid var(--atv-border-medium);
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   appearance: none;
   background: var(--atv-bg-elevated);
   color: var(--atv-text-secondary);
@@ -590,12 +597,34 @@
   font: inherit;
   font-size: var(--atv-type-caption-sm);
   font-weight: var(--atv-font-weight-semibold);
+  transition: transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-interest-modal-removal-confirmation button:active {
+  transform: scale(0.97);
 }
 
 .atv-interest-modal-removal-confirmation button:last-child {
   border-color: color-mix(in srgb, var(--atv-danger) 35%, transparent);
   background: color-mix(in srgb, var(--atv-danger) 18%, transparent);
   color: #ff9f99;
+}
+
+@media (width <= 768px) {
+  .atv-interest-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .atv-interest-modal-inner {
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;
+  }
+
+  .atv-interest-modal-footer {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
 }
 
 .atv-interest-modal button:focus-visible,

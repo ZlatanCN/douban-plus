@@ -63,6 +63,7 @@ vi.mock(import("@/shared/utils/springs"), () => ({
     contentEntrance: { damping: 28, stiffness: 300, type: "spring" },
     modalBackdrop: { bounce: 0, duration: 0.4, type: "spring" },
     modalSurface: { bounce: 0, duration: 0.35, type: "spring" },
+    photoFrame: { bounce: 0, duration: 0.34, type: "spring" },
     ratingEntrance: { bounce: 0, duration: 0.3, type: "spring" },
     reviewBodyEntrance: { bounce: 0, duration: 0.35, type: "spring" },
     stickyNav: { bounce: 0, duration: 0.3, type: "spring" },
@@ -219,7 +220,7 @@ describe(ModalShell, () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("moves the surface below the viewport while closing", async () => {
+  it("uses a restrained symmetric surface exit while closing", async () => {
     const root = trackedRenderModal(vi.fn<() => void>());
     const overlay = root.querySelector<HTMLDialogElement>("dialog");
     const surface = root.querySelector<HTMLDivElement>(
@@ -233,7 +234,7 @@ describe(ModalShell, () => {
     expect(motion.animate).toHaveBeenNthCalledWith(4, surface, {
       properties: {
         opacity: 0,
-        transform: "scale(0.92) translateY(100dvh)",
+        transform: "scale(0.96) translateY(8px)",
       },
       reducedMotionProperties: { opacity: 0 },
       springConfig: { bounce: 0, duration: 0.35, type: "spring" },

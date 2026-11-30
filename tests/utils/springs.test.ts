@@ -80,18 +80,18 @@ describe("springConfigs", () => {
 
   /* ── Per-config values ─────────────────────────────── */
 
-  it("modalSurface → critically-damped 350 ms", () => {
+  it("modalSurface → critically-damped 240 ms", () => {
     expect(springConfigs.modalSurface).toStrictEqual({
       bounce: 0,
-      duration: 0.35,
+      duration: 0.24,
       type: "spring",
     });
   });
 
-  it("modalBackdrop → critically-damped 400 ms", () => {
+  it("modalBackdrop → critically-damped 280 ms", () => {
     expect(springConfigs.modalBackdrop).toStrictEqual({
       bounce: 0,
-      duration: 0.4,
+      duration: 0.28,
       type: "spring",
     });
   });

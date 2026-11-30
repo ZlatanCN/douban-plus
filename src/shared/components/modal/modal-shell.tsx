@@ -35,6 +35,8 @@ type ModalShellProps = {
   className: string;
   id: string;
   onClose: () => void;
+  onEscape?: () => boolean;
+  surfaceMotion?: "fade" | "scale";
   surfaceClassName: string;
 };
 
@@ -46,6 +48,8 @@ const ModalShell = ({
   className,
   id,
   onClose,
+  onEscape,
+  surfaceMotion = "scale",
   surfaceClassName,
 }: ModalShellProps) => {
   const overlayRef = useRef<HTMLDialogElement>(null);
@@ -105,9 +109,13 @@ const ModalShell = ({
       const surfaceAnimation = animateWithReducedMotion(surface, {
         properties: {
           opacity: opening ? 1 : 0,
-          transform: opening
-            ? "scale(1) translateY(0)"
-            : EXITING_SURFACE_TRANSFORM,
+          ...(surfaceMotion === "scale"
+            ? {
+                transform: opening
+                  ? "scale(1) translateY(0)"
+                  : EXITING_SURFACE_TRANSFORM,
+              }
+            : {}),
         },
         reducedMotionProperties: { opacity: opening ? 1 : 0 },
         springConfig: springConfigs.modalSurface,
@@ -123,7 +131,7 @@ const ModalShell = ({
         );
       }
     },
-    [finishClose]
+    [finishClose, surfaceMotion]
   );
 
   useLayoutEffect(() => {
@@ -161,7 +169,12 @@ const ModalShell = ({
     };
   }, [animateModal]);
 
-  useModalAccessibility({ onClose: handleClose, overlayRef, surfaceRef });
+  useModalAccessibility({
+    onClose: handleClose,
+    ...(onEscape ? { onEscape } : {}),
+    overlayRef,
+    surfaceRef,
+  });
 
   return (
     <ModalCloseContext.Provider value={handleClose}>
@@ -186,7 +199,10 @@ const ModalShell = ({
           role="none"
           style={{
             opacity: 0,
-            transform: reducedMotion ? "none" : ENTERING_SURFACE_TRANSFORM,
+            transform:
+              reducedMotion || surfaceMotion === "fade"
+                ? "none"
+                : ENTERING_SURFACE_TRANSFORM,
           }}
           tabindex={-1}
         >

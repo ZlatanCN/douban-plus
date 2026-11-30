@@ -6,7 +6,7 @@
   align-items: center;
   padding: 0 13px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   appearance: none;
   background: var(--atv-bg-elevated);
   color: var(--atv-text-secondary);
@@ -17,9 +17,9 @@
   gap: 7px;
   letter-spacing: 0.01em;
   transition:
-    background var(--atv-duration-hover) ease,
-    border-color var(--atv-duration-hover) ease,
-    color var(--atv-duration-hover) ease,
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
     opacity 120ms var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
@@ -69,27 +69,13 @@
 }
 
 .atv-section-h {
-  position: relative;
   display: flex;
   align-items: center;
-  padding-left: 14px;
   margin: 0 0 24px;
-  color: var(--atv-accent-heading);
+  color: var(--atv-text-primary);
   font-size: var(--atv-type-title-xl);
   font-weight: var(--atv-font-weight-bold);
   letter-spacing: -0.02em;
-}
-
-.atv-section-h::before {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 3px;
-  height: 20px;
-  border-radius: 2px;
-  background: var(--atv-accent);
-  content: "";
-  transform: translateY(-50%);
 }
 
 .atv-section-h-row {
@@ -120,7 +106,7 @@
   gap: 4px;
   letter-spacing: 0.02em;
   transition:
-    color var(--atv-duration-feedback) ease,
+    color var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-hover) var(--atv-ease-out);
   white-space: nowrap;
 }
@@ -144,15 +130,15 @@
    viewport. The motion here is opacity + a small translateY only. */
 .atv-section-reveal {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(8px);
 }
 
 .atv-section-reveal.is-revealed {
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--atv-duration-content) var(--atv-ease-out),
-    transform var(--atv-duration-content) var(--atv-ease-out);
+    opacity var(--atv-duration-reveal) var(--atv-ease-out),
+    transform var(--atv-duration-reveal) var(--atv-ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,6 +164,83 @@
 
 .atv-carousel::-webkit-scrollbar {
   display: none;
+}
+
+/* ---------- Compact circular pagination ---------- */
+.atv-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 0 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  font-variant-numeric: tabular-nums;
+  gap: 12px;
+}
+
+.atv-pagination-control {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--atv-bg-elevated);
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  place-items: center;
+  text-decoration: none;
+  transition:
+    background-color var(--atv-duration-hover) var(--atv-ease-out),
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-pagination-control.is-disabled,
+.atv-pagination-control[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.atv-pagination-control:not(.is-disabled, [aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+.atv-pagination-control:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 3px;
+}
+
+.atv-pagination-control .is-previous {
+  transform: rotate(180deg);
+}
+
+.atv-pagination-indicator {
+  min-width: 44px;
+  color: var(--atv-text-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-pagination-control:not(.is-disabled, [aria-disabled="true"]):hover {
+    border-color: var(--atv-accent-border);
+    background: var(--atv-accent-hover);
+    color: var(--atv-accent-bright);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-pagination-control {
+    transition: none;
+  }
+
+  .atv-pagination-control:not(.is-disabled, [aria-disabled="true"]):active {
+    transform: none;
+  }
 }
 
 /* ---------- Page scrollbar ---------- */

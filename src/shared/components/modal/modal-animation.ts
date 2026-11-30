@@ -1,7 +1,7 @@
 import type { animateWithReducedMotion } from "@/shared/utils/springs";
 
-const ENTERING_SURFACE_TRANSFORM = "scale(0.92) translateY(8px)";
-const EXITING_SURFACE_TRANSFORM = "scale(0.92) translateY(100dvh)";
+const ENTERING_SURFACE_TRANSFORM = "scale(0.96) translateY(8px)";
+const EXITING_SURFACE_TRANSFORM = "scale(0.96) translateY(8px)";
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 type ModalAnimation = ReturnType<typeof animateWithReducedMotion>;

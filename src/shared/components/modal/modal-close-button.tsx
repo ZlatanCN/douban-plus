@@ -11,7 +11,7 @@ const ModalCloseButton = ({
   ariaLabel,
   className = "atv-modal-close",
   onClick,
-  size = 22,
+  size = 16,
 }: ModalCloseButtonProps) => {
   const buttonClass =
     className === "atv-modal-close"

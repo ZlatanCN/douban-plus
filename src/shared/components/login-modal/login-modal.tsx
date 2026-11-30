@@ -46,7 +46,6 @@ const LoginModalContent = ({
         ariaLabel="关闭登录弹窗"
         className="atv-login-modal-close"
         onClick={handleClose}
-        size={18}
       />
       <h2 class="atv-login-modal-title" id="atv-login-modal-title">
         登录豆瓣后继续
