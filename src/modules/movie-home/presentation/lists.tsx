@@ -1,4 +1,5 @@
 import type { MovieHomeData } from "@/modules/movie-home/domain";
+import { IconArrow } from "@/shared/components/common/icons";
 import { Section } from "@/shared/components/layout/section";
 
 type ListsProps = {
@@ -15,8 +16,13 @@ const Lists = ({ lists }: ListsProps) => {
       <ul class="atv-movie-home-lists">
         {lists.items.map((item) => (
           <li key={item.href}>
-            <a href={item.href}>{item.title}</a>
-            <span>{item.recommendations}</span>
+            <a class="atv-movie-home-list-entry" href={item.href}>
+              <span class="atv-movie-home-list-title">{item.title}</span>
+              <span class="atv-movie-home-list-recommendations">
+                {item.recommendations}
+              </span>
+              <IconArrow class="atv-movie-home-list-arrow" />
+            </a>
           </li>
         ))}
       </ul>

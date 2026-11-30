@@ -34,7 +34,7 @@
   border-radius: var(--atv-radius-sm);
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-secondary);
-  outline: 1px solid rgb(255 255 255 / 10%);
+  outline: 1px solid var(--atv-artwork-outline);
   outline-offset: -1px;
 }
 
@@ -52,16 +52,16 @@
   display: grid;
   width: 40px;
   height: 40px;
-  border: 1px solid rgb(255 255 255 / 15%);
+  border: 1px solid var(--atv-border-medium);
   border-radius: 50%;
   backdrop-filter: blur(8px);
   background: rgb(12 10 9 / 78%);
   color: var(--atv-accent-bright);
   place-items: center;
   transition:
-    background var(--atv-duration-hover) ease,
-    border-color var(--atv-duration-hover) ease,
-    color var(--atv-duration-hover) ease,
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
@@ -109,7 +109,7 @@
 }
 
 .atv-movie-home-ticket:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .atv-movie-home a:not(.atv-section-more):active {

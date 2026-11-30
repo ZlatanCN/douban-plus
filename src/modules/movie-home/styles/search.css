@@ -15,7 +15,7 @@
   border-radius: var(--atv-radius-md);
   margin: 0;
   background: var(--atv-bg-card);
-  box-shadow: 0 24px 56px rgb(0 0 0 / 48%);
+  box-shadow: var(--atv-shadow-popover);
   overscroll-behavior: contain;
   transform-origin: top right;
 }
@@ -34,7 +34,7 @@
   cursor: pointer;
   font: inherit;
   text-align: left;
-  transition: background var(--atv-duration-hover) ease;
+  transition: background var(--atv-duration-hover) var(--atv-ease-out);
 }
 
 .atv-movie-home-search-option + .atv-movie-home-search-option {
@@ -110,6 +110,7 @@
 .atv-movie-home-search-year,
 .atv-movie-home-search-episode {
   flex: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .atv-movie-home-search-original {

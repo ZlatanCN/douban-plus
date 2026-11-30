@@ -1,4 +1,4 @@
-@media (width <= 900px) {
+@media (width <= 1024px) {
   .atv-movie-home-header {
     grid-template-areas:
       "brand brand"
@@ -11,7 +11,7 @@
   }
 }
 
-@media (width <= 700px) {
+@media (width <= 768px) {
   .atv-movie-home {
     padding-bottom: 40px;
   }
@@ -35,13 +35,17 @@
   }
 
   .atv-movie-home-ranking,
-  .atv-movie-home-lists,
-  .atv-movie-home-reviews {
+  .atv-movie-home-lists {
     grid-template-columns: 1fr;
   }
 
-  .atv-movie-home-ranking-stage {
-    padding: 0;
+  .atv-movie-home-ranking {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+  }
+
+  .atv-movie-home-ranking-entry {
+    padding-inline: 4px;
   }
 
   .atv-movie-home-recommendations > a {
@@ -51,15 +55,6 @@
 
   .atv-movie-home-recommendations > a > span {
     padding: 0;
-  }
-
-  .atv-movie-home-review {
-    gap: 14px;
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-
-  .atv-movie-home-review > img {
-    width: 64px;
   }
 }
 

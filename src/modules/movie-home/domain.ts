@@ -60,6 +60,7 @@ type MovieHomeReview = {
   href: string;
   id: string;
   poster: string | null;
+  stars: number;
   subject: WebLink;
   summary: string;
   title: string;

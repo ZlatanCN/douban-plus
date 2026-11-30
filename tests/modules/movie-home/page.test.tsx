@@ -4,8 +4,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { movieHomePage } from "@/modules/movie-home";
+import * as nativeLogin from "@/shared/components/login-modal/native-login-frame";
+import * as request from "@/shared/utils/request";
 
-import { createTestDoc } from "../../helpers/doc";
+import { createTestDoc, mockCookie } from "../../helpers/doc";
 
 const movieHomeFixture = readFileSync(
   path.resolve(process.cwd(), "tests/fixtures/movie-home.html"),
@@ -25,6 +27,168 @@ describe("movie homepage interactions", () => {
     window.history.replaceState(null, "");
     document.body.innerHTML = "";
   });
+
+  it("shows a native author rating on the home card and in its review reader", async () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    const rating = doc.createElement("span");
+    rating.className = "allstar40";
+    doc.querySelector("#reviews .review-meta")?.append(rating);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response('<div class="review-content">影评正文</div>')
+    );
+    const filledStars = (selector: string) =>
+      doc.querySelectorAll(`${selector} svg path:not([fill-opacity])`).length;
+    try {
+      movieHomePage.mount(doc);
+      expect({
+        ratedCards: doc.querySelectorAll(".atv-movie-home-review-stars").length,
+        stars: filledStars(".atv-movie-home-review-stars"),
+      }).toStrictEqual({ ratedCards: 1, stars: 4 });
+      doc
+        .querySelector<HTMLButtonElement>(".atv-movie-home-review-title")
+        ?.click();
+      await vi.waitFor(() =>
+        expect(filledStars(".atv-review-modal-stars")).toBe(4)
+      );
+    } finally {
+      cleanup();
+    }
+  });
+
+  it.each([true, false])(
+    "reconciles a home review vote (initially logged in: %s)",
+    async (loggedIn) => {
+      const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+      const restoreCookie = mockCookie(document, loggedIn ? "ck=fixture" : "");
+      const session = vi
+        .spyOn(request, "getCk")
+        .mockReturnValue(loggedIn ? "fixture" : "");
+      const loginReady = Promise.withResolvers<() => void>();
+      vi.spyOn(nativeLogin, "mountNativeLoginFrame").mockImplementation(
+        (_host, onStateChange) => {
+          loginReady.resolve(() => onStateChange({ kind: "authenticated" }));
+          return () => {};
+        }
+      );
+      const pending = Promise.withResolvers<string>();
+      const post = vi.spyOn(request, "gmPost").mockReturnValue(pending.promise);
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(`
+        <div class="review-content">完整影评正文</div>
+        <div class="main-panel-useful" data-rid="17914142">
+          <button class="useful_count disabled">有用 126</button>
+          <button class="useless_count">没用 2</button>
+        </div>
+      `)
+      );
+      const vote = (direction: "up" | "down") =>
+        doc.querySelector<HTMLButtonElement>(
+          `.atv-review-comment-votes .atv-vote-btn.${direction}`
+        );
+      try {
+        movieHomePage.mount(doc);
+        doc
+          .querySelector<HTMLButtonElement>(".atv-movie-home-review-title")
+          ?.click();
+        await vi.waitFor(() =>
+          expect(doc.querySelector(".atv-review-reader-toggle")).not.toBeNull()
+        );
+        doc
+          .querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
+          ?.click();
+        await vi.waitFor(() =>
+          expect({
+            selected: vote("up")?.getAttribute("aria-pressed"),
+            useful: vote("up")?.textContent,
+            useless: vote("down")?.textContent,
+          }).toStrictEqual({ selected: "true", useful: "126", useless: "2" })
+        );
+        vote("down")?.click();
+        await vi.waitFor(() =>
+          expect({
+            prompt: doc.querySelector("#atv-login-modal-desc")?.textContent,
+            writes: post.mock.calls.length,
+          }).toStrictEqual(
+            loggedIn
+              ? { prompt: undefined, writes: 1 }
+              : { prompt: "登录后才能给影评投票。", writes: 0 }
+          )
+        );
+        if (!loggedIn) {
+          const completeLogin = await loginReady.promise;
+          session.mockReturnValue("fixture");
+          completeLogin();
+        }
+        await vi.waitFor(() => expect(vote("down")?.textContent).toBe("3"));
+        expect(post).toHaveBeenCalledExactlyOnceWith(
+          "https://movie.douban.com/j/review/17914142/useless",
+          "ck=fixture",
+          "https://movie.douban.com/subject/36847425/",
+          { "x-csrf-token": "fixture ck" }
+        );
+        pending.resolve(
+          JSON.stringify({ r: 0, useful_count: 125, useless_count: 3 })
+        );
+        await vi.waitFor(() =>
+          expect({
+            selected: vote("down")?.getAttribute("aria-pressed"),
+            useful: vote("up")?.textContent,
+          }).toStrictEqual({ selected: "true", useful: "125" })
+        );
+      } finally {
+        cleanup();
+        restoreCookie();
+      }
+    }
+  );
+
+  it.each([".atv-movie-home-review-title", ".atv-movie-home-review-open"])(
+    "opens the shared review reader and comment login from %s",
+    async (selector) => {
+      const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+      const restoreCookie = mockCookie(document, "");
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(`
+          <div class="main">
+            <a class="avatar author-avatar"><img src="https://img2.doubanio.com/icon/u123-1.webp"></a>
+            <div class="review-content">完整影评正文</div>
+            <div class="comment-item"><div class="author-avatar"><img src="https://img2.doubanio.com/icon/up456-1.jpg"></div></div>
+          </div>
+        `)
+      );
+      try {
+        movieHomePage.mount(doc);
+        doc.querySelector<HTMLButtonElement>(selector)?.click();
+        await vi.waitFor(() =>
+          expect(
+            doc.querySelector(".atv-review-modal-review-pane")?.textContent
+          ).toContain("完整影评正文")
+        );
+        const comments = doc.querySelector('[aria-label="影评评论列表"]');
+        expect(comments?.closest("[inert]")?.id).toBe(
+          "atv-review-reader-comments"
+        );
+        expect(
+          doc.querySelector<HTMLElement>(".atv-review-modal-avatar")?.style
+            .backgroundImage
+        ).toContain("https://img2.doubanio.com/icon/u123-1.webp");
+        doc
+          .querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
+          ?.click();
+        doc
+          .querySelector<HTMLButtonElement>(".atv-photo-comment-login button")
+          ?.click();
+        await vi.waitFor(() =>
+          expect(doc.querySelector("#atv-login-modal-desc")?.textContent).toBe(
+            "登录后才能评论这篇影评。"
+          )
+        );
+      } finally {
+        cleanup();
+        restoreCookie();
+      }
+    }
+  );
 
   it("stores the selected page in the current entry and restores it after remount", async () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");

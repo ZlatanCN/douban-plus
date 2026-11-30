@@ -138,8 +138,23 @@ const extractReviews = (
           .querySelector(".review-content")
           ?.childNodes[0]?.textContent?.trim() ?? "";
       const poster = imageOf(item.querySelector(".review-hd") ?? item);
+      const rating = item.querySelector(".review-meta > [class*='allstar']");
+      const stars = Number(
+        rating?.className.match(/(?:^|\s)allstar(?<stars>[1-5])0(?=\s|$)/u)
+          ?.groups?.stars ?? 0
+      );
       return href && title && author && subject && fullTextHref && id && summary
-        ? { author, fullTextHref, href, id, poster, subject, summary, title }
+        ? {
+            author,
+            fullTextHref,
+            href,
+            id,
+            poster,
+            stars,
+            subject,
+            summary,
+            title,
+          }
         : null;
     }
   );

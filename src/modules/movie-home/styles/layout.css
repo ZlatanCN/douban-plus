@@ -8,11 +8,14 @@ body.atv-enhanced:has(.atv-movie-home) {
 }
 
 .atv-movie-home {
-  min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: 72px;
 }
 
-#atv-douban-root .atv-movie-home a:not(.atv-section-more) {
+#atv-douban-root
+  .atv-movie-home
+  > :where(:not(.atv-stickynav))
+  a:not(.atv-section-more) {
   color: var(--atv-text-primary);
 }
 
@@ -117,7 +120,7 @@ body.atv-enhanced:has(.atv-movie-home) {
 }
 
 .atv-movie-home-pagination button:not(:disabled):active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .atv-movie-home-pagination button:focus-visible {
