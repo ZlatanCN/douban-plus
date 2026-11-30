@@ -98,22 +98,6 @@
   font-size: var(--atv-type-title-lg);
 }
 
-.atv-review-reader-tools {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.atv-modal-close.atv-review-reader-close {
-  position: static;
-}
-
-.atv-review-reader-toggle[aria-expanded="true"] {
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
-}
-
 .atv-review-modal-review-pane {
   min-width: 0;
   min-height: 0;

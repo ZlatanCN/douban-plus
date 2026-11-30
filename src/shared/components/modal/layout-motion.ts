@@ -52,4 +52,16 @@ const modalStartTransform = (
   return `translate(${x}px, ${from.top - to.top}px)`;
 };
 
-export { animateModalPosition, modalEndTransform, modalStartTransform };
+const modalFrameTransform = (from: DOMRect, to: DOMRect): string => {
+  const x = from.left + from.width / 2 - to.left - to.width / 2;
+  const y = from.top + from.height / 2 - to.top - to.height / 2;
+  const scale = Math.min(from.width / to.width, from.height / to.height);
+  return `translate(${x}px, ${y}px) scale(${scale})`;
+};
+
+export {
+  animateModalPosition,
+  modalEndTransform,
+  modalFrameTransform,
+  modalStartTransform,
+};

@@ -1,13 +1,13 @@
 import type { ComponentChildren, TargetedEvent } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
-import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
+import { ModalShell } from "@/shared/components/modal";
 import {
   animateModalPosition,
   modalEndTransform,
+  modalFrameTransform,
 } from "@/shared/components/modal/layout-motion";
-import { useModalClose } from "@/shared/components/modal/modal-close-context";
-import { ModalCommentToggle } from "@/shared/components/modal/modal-comment-toggle";
+import { ModalCommentToolbar } from "@/shared/components/modal/modal-comment-toolbar";
 import { stopMotionAnimation } from "@/shared/utils/springs";
 
 type PhotoViewerSource = {
@@ -25,24 +25,6 @@ type PhotoViewerProps = {
   photo: PhotoViewerSource;
   previewSrc: string;
   renderResponses: (open: boolean) => ComponentChildren;
-};
-
-const PhotoViewerCloseButton = () => {
-  const close = useModalClose();
-  return (
-    <ModalCloseButton
-      ariaLabel="关闭照片"
-      className="atv-photo-viewer-close"
-      onClick={close}
-    />
-  );
-};
-
-const frameTransform = (from: DOMRect, to: DOMRect): string => {
-  const x = from.left + from.width / 2 - to.left - to.width / 2;
-  const y = from.top + from.height / 2 - to.top - to.height / 2;
-  const scale = Math.min(from.width / to.width, from.height / to.height);
-  return `translate(${x}px, ${y}px) scale(${scale})`;
 };
 
 const PhotoViewer = ({
@@ -81,7 +63,7 @@ const PhotoViewer = ({
     const frameAnimation = animateModalPosition(
       frameRef.current,
       frameFrom,
-      frameTransform,
+      modalFrameTransform,
       reducedMotion
     );
     const toolbarAnimation = animateModalPosition(
@@ -159,17 +141,18 @@ const PhotoViewer = ({
         data-responses-open={open}
         style={{ "--atv-photo-viewer-ratio": aspectRatio }}
       >
-        <div class="atv-photo-viewer-toolbar" ref={toolbarRef}>
-          <ModalCommentToggle
-            buttonRef={toggleRef}
-            className="atv-photo-viewer-toggle"
-            controls="atv-photo-viewer-responses"
-            expanded={open}
-            label={responsesLabel}
-            onToggle={toggleResponses}
-          />
-          <PhotoViewerCloseButton />
-        </div>
+        <ModalCommentToolbar
+          buttonRef={toggleRef}
+          className="atv-photo-viewer-toolbar"
+          closeClassName="atv-photo-viewer-close"
+          closeLabel="关闭照片"
+          controls="atv-photo-viewer-responses"
+          expanded={open}
+          label={responsesLabel}
+          onToggle={toggleResponses}
+          toggleClassName="atv-photo-viewer-toggle"
+          toolbarRef={toolbarRef}
+        />
 
         <div class="atv-photo-viewer-stage">
           <div

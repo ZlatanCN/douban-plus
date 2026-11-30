@@ -8,7 +8,7 @@ import {
   modalStartTransform,
 } from "@/shared/components/modal/layout-motion";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
-import { ModalCommentToggle } from "@/shared/components/modal/modal-comment-toggle";
+import { ModalCommentToolbar } from "@/shared/components/modal/modal-comment-toolbar";
 import {
   playEntrance,
   springConfigs,
@@ -123,15 +123,9 @@ const ReviewModalBody = ({
   );
 };
 
-const ReviewModalClose = ({ className }: { className?: string }) => {
+const ReviewModalClose = () => {
   const close = useModalClose();
-  return (
-    <ModalCloseButton
-      ariaLabel="关闭影评"
-      {...(className ? { className } : {})}
-      onClick={close}
-    />
-  );
+  return <ModalCloseButton ariaLabel="关闭影评" onClick={close} />;
 };
 
 const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
@@ -239,17 +233,17 @@ const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
         <header class="atv-review-reader-header" ref={headerRef}>
           <div class="atv-review-reader-heading">
             <ReviewModalHeader commentCount={commentCount} review={review} />
-            <div class="atv-review-reader-tools">
-              <ModalCommentToggle
-                buttonRef={toggleRef}
-                className="atv-review-reader-toggle"
-                controls="atv-review-reader-comments"
-                expanded={open}
-                label={commentLabel}
-                onToggle={toggle}
-              />
-              <ReviewModalClose className="atv-review-reader-close" />
-            </div>
+            <ModalCommentToolbar
+              buttonRef={toggleRef}
+              className="atv-review-reader-tools"
+              closeClassName="atv-review-reader-close"
+              closeLabel="关闭影评"
+              controls="atv-review-reader-comments"
+              expanded={open}
+              label={commentLabel}
+              onToggle={toggle}
+              toggleClassName="atv-review-reader-toggle"
+            />
           </div>
         </header>
         <main

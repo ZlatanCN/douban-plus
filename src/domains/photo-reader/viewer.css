@@ -79,9 +79,6 @@
 .atv-photo-viewer-toolbar {
   position: absolute;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 8px;
   inset-block-start: calc(
     (
         100cqh - var(--atv-photo-viewer-frame-width) /
@@ -107,13 +104,7 @@
 }
 
 .atv-modal-close.atv-photo-viewer-close {
-  position: static;
   margin: 0;
-}
-
-.atv-photo-viewer-toggle[aria-expanded="true"] {
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
 }
 
 .atv-photo-viewer-panel-region {

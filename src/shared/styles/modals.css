@@ -132,6 +132,22 @@
     border-color var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
+.atv-modal-comment-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.atv-modal-comment-toolbar > .atv-modal-close {
+  position: static;
+}
+
+.atv-modal-comment-toolbar .atv-modal-icon-button[aria-expanded="true"] {
+  background: var(--atv-bg-hover-strong);
+  color: var(--atv-text-primary);
+}
+
 .atv-modal-close.atv-image-modal-close {
   position: absolute;
   z-index: 2;
