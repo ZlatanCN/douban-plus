@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 
 import type { Trailer } from "@/modules/subject/domain";
@@ -11,14 +12,23 @@ const MODAL_ID = "atv-video-modal";
 
 type VideoModalProps = {
   acquisition: TrailerAcquisitionState;
+  toolbar?: ComponentChildren;
+  commentsOpen?: boolean;
   onClose: () => void;
+  onCollapseComments?: () => void;
+  playlist?: ComponentChildren;
+  responses?: ComponentChildren;
+  stageRef?: { current: HTMLDivElement | null };
   trailer: Trailer;
 };
 
 const VideoModalContent = ({
   acquisition,
+  showClose = true,
   trailer,
-}: Pick<VideoModalProps, "acquisition" | "trailer">) => {
+}: Pick<VideoModalProps, "acquisition" | "trailer"> & {
+  showClose?: boolean;
+}) => {
   const close = useModalClose();
 
   useEffect(() => {
@@ -29,6 +39,7 @@ const VideoModalContent = ({
 
   return (
     <VideoPlayer
+      showClose={showClose}
       acquisitionFailed={
         acquisition.status === "failed" || acquisition.status === "fallback"
       }
@@ -41,15 +52,57 @@ const VideoModalContent = ({
   );
 };
 
-const VideoModal = ({ acquisition, onClose, trailer }: VideoModalProps) => (
+const VideoModal = ({
+  acquisition,
+  commentsOpen = false,
+  onClose,
+  onCollapseComments,
+  playlist,
+  responses,
+  stageRef,
+  toolbar,
+  trailer,
+}: VideoModalProps) => (
   <ModalShell
     ariaLabel={trailer.title || "视频预览"}
     className="atv-modal-overlay is-video"
     id={MODAL_ID}
     onClose={onClose}
-    surfaceClassName="atv-video-player-surface"
+    onEscape={() => {
+      if (!commentsOpen || !onCollapseComments) {
+        return false;
+      }
+      onCollapseComments();
+      return true;
+    }}
+    surfaceClassName={
+      responses ? "atv-trailer-viewer-surface" : "atv-video-player-surface"
+    }
   >
-    <VideoModalContent acquisition={acquisition} trailer={trailer} />
+    {responses ? (
+      <div class="atv-trailer-viewer" data-comments-open={commentsOpen}>
+        {toolbar}
+        <div class="atv-trailer-stage" {...(stageRef ? { ref: stageRef } : {})}>
+          <VideoModalContent
+            acquisition={acquisition}
+            showClose={false}
+            trailer={trailer}
+          />
+          {playlist}
+        </div>
+        <aside
+          aria-label="预告片回应"
+          class="atv-photo-comments-panel atv-comment-panel-disclosure atv-trailer-response-panel"
+          data-panel-open={commentsOpen}
+          id="atv-trailer-responses"
+          inert={!commentsOpen}
+        >
+          {responses}
+        </aside>
+      </div>
+    ) : (
+      <VideoModalContent acquisition={acquisition} trailer={trailer} />
+    )}
   </ModalShell>
 );
 

@@ -7,6 +7,7 @@ import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
 type VideoPlayerProps = {
   acquisitionFailed: boolean;
+  showClose?: boolean;
   poster: string;
   src: string | undefined;
   title: string;
@@ -46,14 +47,62 @@ const VideoPlaybackStatus = ({
   ) : null;
 };
 
+const VideoPlayerHeader = ({
+  showClose,
+  title,
+}: {
+  showClose: boolean;
+  title: string;
+}) => {
+  const close = useModalClose();
+  return (
+    <div class="atv-video-player-header">
+      <div class="atv-video-player-title">{title}</div>
+      {showClose ? (
+        <ModalCloseButton
+          ariaLabel="关闭视频"
+          className="atv-video-player-close"
+          onClick={close}
+        />
+      ) : null}
+    </div>
+  );
+};
+
+const VideoPlaybackOverlay = ({
+  label,
+  onClick,
+  paused,
+  waiting,
+}: {
+  label: string;
+  onClick: () => void;
+  paused: boolean;
+  waiting: boolean;
+}) => (
+  <button
+    aria-label={label}
+    class="atv-video-player-screen"
+    data-paused={paused}
+    onClick={onClick}
+    type="button"
+  >
+    {paused && !waiting ? (
+      <span>
+        <IconPlay />
+      </span>
+    ) : null}
+  </button>
+);
+
 const VideoPlayer = ({
   acquisitionFailed,
+  showClose = true,
   poster,
   src,
   title,
   trailerHref,
 }: VideoPlayerProps) => {
-  const close = useModalClose();
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const idleTimer = useRef<number | undefined>(undefined);
@@ -185,29 +234,15 @@ const VideoPlayer = ({
         trailerHref={trailerHref}
         waiting={waiting}
       />
-      <div class="atv-video-player-header">
-        <div class="atv-video-player-title">{title}</div>
-        <ModalCloseButton
-          ariaLabel="关闭视频"
-          className="atv-video-player-close"
-          onClick={close}
-        />
-      </div>
+      <VideoPlayerHeader showClose={showClose} title={title} />
       {src && !failed ? (
         <>
-          <button
-            aria-label={playbackLabel}
-            class="atv-video-player-screen"
-            data-paused={!playing}
+          <VideoPlaybackOverlay
+            label={playbackLabel}
             onClick={togglePlayback}
-            type="button"
-          >
-            {playing || waiting ? null : (
-              <span>
-                <IconPlay />
-              </span>
-            )}
-          </button>
+            paused={!playing}
+            waiting={waiting}
+          />
           <div class="atv-video-player-controls">
             <input
               aria-label="播放进度"

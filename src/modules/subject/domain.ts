@@ -130,6 +130,7 @@ type Photo = {
 
 /** Return type of extractTrailers() */
 type Trailer = {
+  duration?: string;
   /** Thumbnail image URL from background-image CSS */
   thumbUrl: string;
   /** URL to the trailer page on Douban (e.g. /trailer/324711/) */

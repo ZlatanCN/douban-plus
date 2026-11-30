@@ -16,6 +16,84 @@ describe(TrailerModal, () => {
     vi.unstubAllGlobals();
   });
 
+  it("browses the playlist without switching, and keeps replies scoped to the selected trailer", async () => {
+    const second = Promise.withResolvers<Response>();
+    const fetchTrailer = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(`
+        <script type="application/ld+json">{"embedUrl":"https://video.example.com/first.mp4"}</script>
+        <div id="video-list-wp">
+          <a class="pr-video" href="/trailer/123/"><strong>第一支</strong></a>
+          <a class="pr-video" href="/trailer/124/"><strong>第二支</strong></a>
+          <a class="pr-video" href="/trailer/125/"><strong>第三支</strong></a>
+          <a class="pr-video" href="/trailer/126/"><strong>第四支</strong></a>
+        </div>
+        <div id="comments"><div class="comment-item" data-cid="1"><div class="content"><p>第一支的回应</p></div></div></div>
+      `)
+      )
+      .mockReturnValueOnce(second.promise);
+    vi.stubGlobal("fetch", fetchTrailer);
+    const root = renderIntoRoot(
+      <TrailerModal onClose={() => {}} trailer={trailer} />
+    );
+    const activeList = () =>
+      root.querySelector(
+        ".atv-trailer-response-page:not([hidden]) .atv-photo-comments-list"
+      );
+    await vi.waitFor(() =>
+      expect(root.querySelector("#atv-trailer-responses")).toHaveProperty(
+        "inert",
+        true
+      )
+    );
+    root
+      .querySelector<HTMLButtonElement>(".atv-trailer-response-toggle")
+      ?.click();
+    await vi.waitFor(() =>
+      expect(activeList()?.textContent).toContain("第一支的回应")
+    );
+    const initialVideo = root.querySelector("video");
+    root.querySelector<HTMLButtonElement>(".atv-trailer-next")?.click();
+    await vi.waitFor(() =>
+      expect({
+        sameVideo: root.querySelector("video") === initialVideo,
+        thumbnail: root
+          .querySelector(".atv-trailer-choice")
+          ?.getAttribute("aria-label"),
+        requestCount: fetchTrailer.mock.calls.length,
+      }).toStrictEqual({
+        sameVideo: true,
+        thumbnail: "第四支",
+        requestCount: 1,
+      })
+    );
+    root.querySelector<HTMLButtonElement>(".atv-trailer-choice")?.click();
+    await vi.waitFor(() =>
+      expect(activeList()?.textContent).not.toContain("第一支的回应")
+    );
+    second.resolve(
+      new Response(`
+      <script type="application/ld+json">{"embedUrl":"https://video.example.com/fourth.mp4"}</script>
+      <div id="comments"><div class="comment-item" data-cid="2"><div class="content"><p>第四支的回应</p></div></div></div>
+    `)
+    );
+    await vi.waitFor(() =>
+      expect({
+        comment: activeList()?.querySelector(".atv-photo-comment-copy")
+          ?.textContent,
+        src: root.querySelector("video")?.getAttribute("src"),
+        open: root
+          .querySelector(".atv-trailer-response-toggle")
+          ?.getAttribute("aria-expanded"),
+      }).toStrictEqual({
+        comment: "第四支的回应",
+        src: "https://video.example.com/fourth.mp4",
+        open: "true",
+      })
+    );
+  });
+
   it("acquires selected trailer content before rendering the video modal", async () => {
     const acquisition = Promise.withResolvers<Response>();
     vi.stubGlobal(

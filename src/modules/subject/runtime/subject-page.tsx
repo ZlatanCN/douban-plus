@@ -311,8 +311,11 @@ const SubjectPage = ({
       {activeMediaModal.active?.value.type === "video" ? (
         <ModalSession request={activeMediaModal.active}>
           <TrailerModal
+            authRevision={photoAuthRevision}
             onClose={activeMediaModal.handleClose}
+            onLoginRequired={requestLogin}
             trailer={activeMediaModal.active.value.trailer}
+            trailers={data.trailers}
           />
         </ModalSession>
       ) : null}
