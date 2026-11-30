@@ -1,5 +1,7 @@
 # Douban Plus 架构评审实施记录
 
+> 状态（2026-11-30）：本轮实施已完成并合入。文中仍列的未验证项（Firefox/WebKit、联网评分、真实账户写入）若还要推进，应另开 issue，不要当作当前计划。
+
 2026 年 11 月 27 日，基线为 `feat/v1.9.0` 的 `30cc2ba97906bb473ab913e5849636812cacd46a`，Git tree 为 `f4fbef46c9f66a44651fb58dcc9e68334c1250cf`。评审原文使用的 `master` 早于此分支。构建环境为 macOS arm64、Node 26.13.1、pnpm 12.21.0 和 Vite 8.3.8。浏览器验证使用 Edge 158 与 Playwright 1.65.1 的 Chromium。
 
 | 验证项 | 当前分支的原始提交 | 实施后 |

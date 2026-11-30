@@ -1,5 +1,7 @@
 # CSS audit verification options
 
+> Status (2026-11-30): implemented as `scripts/css-audit/` and run by `pnpm check:css`. This note records the evidence behind that design, not open work.
+
 ## Findings
 
 The original audit printed 1,687 `unverified` rows and exited successfully. Most were false positives: it checked the broad dynamic class prefix `atv-` before checking exact class evidence, so dynamic templates tainted unrelated selectors already present in JSX. Checking exact evidence first reduced the selector boundary count to 117; those rows all came from `login-frame-theme.ts`.

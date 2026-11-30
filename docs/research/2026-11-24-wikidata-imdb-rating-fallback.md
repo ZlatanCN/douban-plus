@@ -1,5 +1,7 @@
 # Wikidata as an IMDb rating fallback
 
+> Status (2026-11-30): implemented as the final fallback in `src/modules/subject/api/external-ratings/imdb/wikidata-fallback.ts`. Kept as the evidence trail for the acceptance rules below.
+
 Checked 2026-11-24.
 
 ## Findings
