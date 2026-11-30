@@ -1,13 +1,12 @@
 import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 
-import * as photoActions from "@/modules/subject-all-photos/api/photo-actions";
-import * as photoDetail from "@/modules/subject-all-photos/api/photo-detail";
-import type { PhotoDetail } from "@/modules/subject-all-photos/domain/photo-detail";
-import { PhotoCommentsModal } from "@/modules/subject-all-photos/presentation/photo-comments-modal";
+import { PhotoCommentsModal } from "@/domains/photo-reader";
+import * as photoActions from "@/domains/photo-reader/photo-actions";
+import * as photoDetail from "@/domains/photo-reader/photo-detail";
+import type { PhotoDetail } from "@/domains/photo-reader/types";
 
 import { createTestDoc } from "../../helpers/doc";
-import { resolvedPageData } from "./page-test-data";
 
 describe(PhotoCommentsModal, () => {
   it("preserves a successful like when the recommendation read returns an older like state", async () => {
@@ -16,10 +15,10 @@ describe(PhotoCommentsModal, () => {
       "/subject/3016187/photos"
     );
     const root = document.createElement("div");
-    const photo = resolvedPageData.groups[0]?.photos[0];
-    if (!photo) {
-      throw new Error("Missing test photo");
-    }
+    const photo = {
+      href: "https://movie.douban.com/photos/photo/792876892/",
+      src: "https://img3.doubanio.com/view/photo/sqxs/public/p792876892.webp",
+    };
     const recommendationForm = {
       action: "",
       broadcastDefault: false,
@@ -52,7 +51,9 @@ describe(PhotoCommentsModal, () => {
       recommendationForm,
     };
     const refresh = Promise.withResolvers<PhotoDetail>();
-    vi.spyOn(photoDetail, "fetchPhotoDetail").mockResolvedValue(detail);
+    const load = vi
+      .spyOn(photoDetail, "fetchPhotoDetail")
+      .mockResolvedValue(detail);
     const read = vi
       .spyOn(photoDetail, "fetchPhotoCommentsPage")
       .mockReturnValue(refresh.promise);
@@ -81,12 +82,50 @@ describe(PhotoCommentsModal, () => {
         />,
         root
       );
+      const trigger = root.querySelector<HTMLButtonElement>(
+        ".atv-photo-viewer-toggle"
+      );
+      const panel = root.querySelector<HTMLElement>(
+        "#atv-photo-viewer-responses"
+      );
+      expect({
+        expanded: trigger?.getAttribute("aria-expanded"),
+        inert: panel?.hasAttribute("inert"),
+        label: trigger?.getAttribute("aria-label"),
+        text: trigger?.textContent,
+      }).toStrictEqual({
+        expanded: "false",
+        inert: true,
+        label: expect.stringContaining("展开回应"),
+        text: "",
+      });
+      trigger?.click();
       await vi.waitFor(() => expect(recommend()).not.toBeNull());
       recommend()?.click();
       await vi.waitFor(() => {
         expect(
           root.querySelector("#atv-photo-recommendation-draft")
         ).not.toBeNull();
+      });
+      trigger?.click();
+      await vi.waitFor(() =>
+        expect(trigger?.getAttribute("aria-expanded")).toBe("false")
+      );
+      trigger?.click();
+      await vi.waitFor(() => {
+        expect({
+          composerVisible: !!panel?.querySelector(
+            "#atv-photo-recommendation-draft"
+          ),
+          expanded: trigger?.getAttribute("aria-expanded"),
+          label: trigger?.getAttribute("aria-label"),
+          loads: load.mock.calls.length,
+        }).toStrictEqual({
+          composerVisible: true,
+          expanded: "true",
+          label: "收起回应",
+          loads: 1,
+        });
       });
       root
         .querySelector(".atv-photo-recommendation-composer")

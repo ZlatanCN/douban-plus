@@ -1,76 +1,3 @@
-.atv-photo-comments-overlay {
-  padding: 20px;
-}
-
-.atv-photo-comments-surface {
-  overflow: hidden;
-  width: min(94vw, 1440px);
-  height: min(90vh, 940px);
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: var(--atv-radius-lg);
-  background: var(--atv-bg-primary);
-  box-shadow: 0 36px 100px rgb(0 0 0 / 65%);
-}
-
-.atv-photo-comments-layout {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.58fr);
-}
-
-.atv-photo-comments-visual {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  min-width: 0;
-  min-height: 0;
-  background: #060606;
-  place-items: center;
-}
-
-.atv-photo-comments-image {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  height: 100%;
-  min-height: 0;
-  max-height: 100%;
-  grid-area: 1 / 1;
-  object-fit: contain;
-  transition: opacity var(--atv-duration-content) var(--atv-ease-out);
-}
-
-.atv-photo-comments-image.is-preview {
-  filter: blur(16px);
-}
-
-.atv-photo-comments-image.is-high-resolution {
-  z-index: 1;
-  opacity: 0;
-}
-
-.atv-photo-comments-visual.is-image-ready .atv-photo-comments-image.is-preview {
-  opacity: 0;
-}
-
-.atv-photo-comments-visual.is-image-ready
-  .atv-photo-comments-image.is-high-resolution {
-  opacity: 1;
-}
-
-.atv-photo-comments-visual.is-image-fallback
-  .atv-photo-comments-image.is-preview {
-  filter: none;
-  opacity: 1;
-}
-
-.atv-photo-comments-visual.is-image-fallback
-  .atv-photo-comments-image.is-high-resolution {
-  display: none;
-}
-
 .atv-photo-comments-panel {
   display: grid;
   min-width: 0;
@@ -78,6 +5,54 @@
   border-left: 1px solid var(--atv-border-subtle);
   background: var(--atv-bg-primary);
   grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.atv-comment-panel-disclosure {
+  opacity: 0;
+  transform: translateX(22px);
+  transition:
+    visibility 0s linear 340ms,
+    opacity 220ms var(--atv-ease-out),
+    transform 340ms var(--atv-ease-out);
+  visibility: hidden;
+}
+
+.atv-comment-panel-disclosure:dir(rtl) {
+  transform: translateX(-22px);
+}
+
+.atv-comment-panel-disclosure[data-panel-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+@media (width <= 768px) {
+  .atv-comment-panel-disclosure,
+  .atv-comment-panel-disclosure:dir(rtl) {
+    transform: translateY(22px);
+  }
+
+  .atv-comment-panel-disclosure[data-panel-open="true"] {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-comment-panel-disclosure,
+  .atv-comment-panel-disclosure:dir(rtl),
+  .atv-comment-panel-disclosure[data-panel-open="true"] {
+    transform: none;
+    transition:
+      visibility 0s linear 120ms,
+      opacity 120ms linear;
+  }
+
+  .atv-comment-panel-disclosure[data-panel-open="true"] {
+    transition-delay: 0s;
+  }
 }
 
 .atv-photo-comments-header {
@@ -110,14 +85,6 @@
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption-sm);
   font-variant-numeric: tabular-nums;
-}
-
-.atv-modal-close.atv-photo-comments-close {
-  position: static;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  margin: 0;
 }
 
 .atv-photo-social-actions {
@@ -358,6 +325,9 @@
 
 .atv-photo-comment {
   padding: 18px 0;
+}
+
+.atv-photo-comment:has(+ .atv-photo-comment) {
   border-bottom: 1px solid var(--atv-border-subtle);
 }
 
@@ -423,7 +393,7 @@
   padding-left: 12px;
   border-left: 2px solid var(--atv-border-subtle);
   margin: 12px 0 0 45px;
-  gap: 7px;
+  gap: 10px;
 }
 
 .atv-photo-comment-reply {
@@ -432,6 +402,45 @@
   font-size: var(--atv-type-caption-sm);
   line-height: var(--atv-line-height-body);
   overflow-wrap: anywhere;
+}
+
+.atv-photo-comment-reply-body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.atv-photo-comment-reply-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 4px;
+  gap: 12px;
+}
+
+.atv-photo-comment-replies-more {
+  display: flex;
+  align-items: center;
+  margin: 8px 0 0 45px;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-micro);
+}
+
+.atv-photo-comment-replies-toggle {
+  padding: 2px 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--atv-type-micro);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-photo-comment-replies-toggle:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 3px;
 }
 
 .atv-photo-comment-actions {
@@ -456,6 +465,11 @@
   border-radius: 2px;
   outline: 2px solid var(--atv-accent-bright);
   outline-offset: 3px;
+}
+
+.atv-photo-comment-reply-meta .atv-photo-comment-reply-action {
+  padding: 0;
+  font-size: var(--atv-type-micro);
 }
 
 .atv-photo-comment-reply-context {
@@ -517,7 +531,8 @@
   outline-offset: 3px;
 }
 
-.atv-photo-comment-reply a {
+.atv-photo-comment-reply a,
+.atv-photo-comment-reply strong {
   margin-right: 6px;
   color: var(--atv-text-tertiary);
   font-weight: var(--atv-font-weight-semibold);
@@ -782,6 +797,7 @@
   .atv-photo-comment-author:hover,
   .atv-photo-comment-reply a:hover,
   .atv-photo-comment-reply-action:hover,
+  .atv-photo-comment-replies-toggle:hover,
   .atv-photo-comment-reply-context button:hover,
   .atv-photo-comment-composer-heading button:hover {
     color: var(--atv-accent-bright);
@@ -806,22 +822,7 @@
   }
 }
 
-@media (width <= 760px) {
-  .atv-photo-comments-overlay {
-    padding: 10px;
-  }
-
-  .atv-photo-comments-surface {
-    width: calc(100vw - 20px);
-    height: min(94dvh, 900px);
-    border-radius: var(--atv-radius-md);
-  }
-
-  .atv-photo-comments-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(200px, 38dvh) minmax(0, 1fr);
-  }
-
+@media (width <= 768px) {
   .atv-photo-comments-panel {
     border-top: 1px solid var(--atv-border-subtle);
     border-left: 0;
@@ -876,15 +877,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atv-photo-comments-image {
-    transition-duration: 100ms;
-  }
-
   .atv-photo-social-action,
   .atv-photo-recommendation-composer textarea,
   .atv-photo-recommendation-buttons button,
   .atv-photo-comment-composer textarea,
   .atv-photo-comment-composer-actions button {
     transition: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .atv-photo-recommendation-composer textarea,
+  .atv-photo-comment-composer textarea {
+    font-size: 16px;
   }
 }

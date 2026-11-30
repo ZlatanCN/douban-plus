@@ -123,6 +123,7 @@ const PersonageProfileAdoption = ({
 
   return (
     <PersonagePage
+      doc={doc}
       navigation={sections.length > 0 ? navigation : undefined}
       profile={profile}
     />

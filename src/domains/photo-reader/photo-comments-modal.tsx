@@ -1,29 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+
 import {
+  ckFromDocument,
   PhotoActionLoginRequiredError,
   recommendPhoto,
   togglePhotoFavorite,
-} from "@/modules/subject-all-photos/api/photo-actions";
+} from "./photo-actions";
 import {
   fetchPhotoCommentsPage,
   fetchPhotoDetail,
   PhotoCommentLoginRequiredError,
   submitPhotoComment,
-} from "@/modules/subject-all-photos/api/photo-detail";
-import type {
-  PhotoComment,
-  PhotoCommentReplyTarget,
-  PhotoDetail,
-} from "@/modules/subject-all-photos/domain/photo-detail";
-import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
-import { useModalClose } from "@/shared/components/modal/modal-close-context";
-
-import type { ResolvedSubjectPhotoPreview } from "../domain";
+} from "./photo-detail";
 import {
   PhotoRecommendationComposer,
   PhotoSocialActions,
 } from "./photo-social-actions";
+import { PhotoViewer } from "./photo-viewer";
+import type { PhotoViewerSource } from "./photo-viewer";
+import type {
+  PhotoComment,
+  PhotoCommentReplyTarget,
+  PhotoDetail,
+} from "./types";
 
 type PhotoCommentsModalProps = {
   authRevision: number;
@@ -31,7 +32,7 @@ type PhotoCommentsModalProps = {
   doc: Document;
   onLoginRequired: (action: string) => void;
   onClose: () => void;
-  photo: ResolvedSubjectPhotoPreview;
+  photo: PhotoViewerSource;
   title: string;
 };
 
@@ -39,18 +40,6 @@ const responseSummaryFor = (detail: PhotoDetail, category: string): string =>
   detail.pagination.totalComments === null
     ? `${detail.comments.length} 条回应 · 已加载 ${detail.pagination.pageNumber}/${detail.pagination.pageCount} 页`
     : `${detail.pagination.totalComments} 条回应 · ${category}`;
-
-const PhotoCommentsModalCloseButton = () => {
-  const close = useModalClose();
-  return (
-    <ModalCloseButton
-      ariaLabel="关闭图片回应"
-      className="atv-photo-comments-close"
-      onClick={close}
-      size={18}
-    />
-  );
-};
 
 const PhotoCommentItem = ({
   comment,
@@ -149,8 +138,8 @@ const PhotoCommentsLoadMore = ({
   if (isLoading) {
     return (
       <output aria-live="polite" class="atv-photo-comments-loading-row">
-        <span aria-hidden="true" class="atv-spinner" />
-        <span>正在载入更多回应…</span>
+        <LoadingSpinner size="inline" />
+        <span class="atv-screen-reader-only">正在载入更多回应…</span>
       </output>
     );
   }
@@ -175,6 +164,7 @@ const PhotoCommentsLoadMore = ({
 };
 
 const PhotoCommentsList = ({
+  active,
   detail,
   error,
   isNavigating,
@@ -183,6 +173,7 @@ const PhotoCommentsList = ({
   pageError,
   photoHref,
 }: {
+  active: boolean;
   detail: PhotoDetail | null;
   error: string;
   isNavigating: boolean;
@@ -199,6 +190,7 @@ const PhotoCommentsList = ({
     const list = listRef.current;
     const sentinel = loadMoreRef.current;
     if (
+      !active ||
       !list ||
       !sentinel ||
       !nextPageHref ||
@@ -219,7 +211,7 @@ const PhotoCommentsList = ({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [isNavigating, nextPageHref, onLoadMore, pageError]);
+  }, [active, isNavigating, nextPageHref, onLoadMore, pageError]);
 
   if (error) {
     return (
@@ -242,8 +234,8 @@ const PhotoCommentsList = ({
         class="atv-photo-comments-list"
       >
         <output aria-live="polite" class="atv-photo-comments-state">
-          <span aria-hidden="true" class="atv-spinner" />
-          <span>正在载入回应…</span>
+          <LoadingSpinner />
+          <span class="atv-screen-reader-only">正在载入回应…</span>
         </output>
       </section>
     );
@@ -431,8 +423,6 @@ const PhotoCommentsModal = ({
   const [syncToBroadcast, setSyncToBroadcast] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
-  const [loadedHighResolutionSrc, setLoadedHighResolutionSrc] = useState("");
-  const [failedHighResolutionSrc, setFailedHighResolutionSrc] = useState("");
   const [favoritePending, setFavoritePending] = useState(false);
   const [recommendationOpen, setRecommendationOpen] = useState(false);
   const [commentComposerOpen, setCommentComposerOpen] = useState(false);
@@ -444,7 +434,10 @@ const PhotoCommentsModal = ({
 
   const isLoginRequired =
     Boolean(detail?.loginHref) ||
-    !doc.querySelector("#db-global-nav .nav-user-account");
+    !(
+      ckFromDocument(doc) ||
+      doc.querySelector("#db-global-nav .nav-user-account")
+    );
 
   const handleOpenCommentComposer = (): void => {
     if (isLoginRequired) {
@@ -724,16 +717,6 @@ const PhotoCommentsModal = ({
     setCommentComposerOpen(true);
   };
 
-  const previewImageSrc = detail?.previewSrc || photo.src;
-  const highResolutionImageSrc = detail?.fullImageSrc || "";
-  const highResolutionFailed =
-    highResolutionImageSrc !== "" &&
-    failedHighResolutionSrc === highResolutionImageSrc;
-  const imageFallback = Boolean(loadError) || highResolutionFailed;
-  const imageReady =
-    highResolutionImageSrc !== "" &&
-    (highResolutionImageSrc === previewImageSrc ||
-      loadedHighResolutionSrc === highResolutionImageSrc);
   const responseSummary = detail
     ? responseSummaryFor(detail, category)
     : category;
@@ -810,43 +793,23 @@ const PhotoCommentsModal = ({
   };
 
   return (
-    <ModalShell
-      ariaLabel={`${title} ${category}与回应`}
-      className="atv-modal-overlay atv-photo-comments-overlay"
-      id="atv-photo-comments-modal"
+    <PhotoViewer
+      count={detail?.pagination.totalComments ?? null}
+      fullImageSrc={detail?.fullImageSrc ?? ""}
+      label={`${title} ${category}`}
       onClose={onClose}
-      surfaceClassName="atv-photo-comments-surface"
-    >
-      <section class="atv-photo-comments-layout">
-        <div
-          class={`atv-photo-comments-visual${imageReady ? " is-image-ready" : ""}${imageFallback ? " is-image-fallback" : ""}`}
-        >
-          <img
-            alt={detail && !imageFallback ? "" : `${title} ${category}`}
-            class="atv-photo-comments-image is-preview"
-            src={previewImageSrc}
-          />
-          {detail && !imageFallback ? (
-            <img
-              alt={`${title} ${category}`}
-              class="atv-photo-comments-image is-high-resolution"
-              onError={() => setFailedHighResolutionSrc(highResolutionImageSrc)}
-              onLoad={() => setLoadedHighResolutionSrc(highResolutionImageSrc)}
-              src={highResolutionImageSrc}
-            />
-          ) : null}
-        </div>
-
-        <aside class="atv-photo-comments-panel">
+      photo={photo}
+      previewSrc={photo.src || detail?.previewSrc || ""}
+      renderResponses={(active) => (
+        <>
           <header class="atv-photo-comments-header">
             <div>
               <h2>{title}</h2>
               <span>{responseSummary}</span>
             </div>
-            <PhotoCommentsModalCloseButton />
           </header>
-
           <PhotoCommentsList
+            active={active}
             detail={detail}
             error={loadError}
             isNavigating={isNavigating}
@@ -860,9 +823,9 @@ const PhotoCommentsModal = ({
               {renderDockContent()}
             </footer>
           ) : null}
-        </aside>
-      </section>
-    </ModalShell>
+        </>
+      )}
+    />
   );
 };
 

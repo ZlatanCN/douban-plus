@@ -1,29 +1,21 @@
 /* ---------- Subject photo archive: frame and identity ---------- */
 .atv-photo-archive {
-  min-height: 100vh;
-  padding: 0 max(24px, 5vw) 96px;
-  background:
-    radial-gradient(circle at 82% -12%, rgb(65 190 93 / 12%), transparent 30%),
-    var(--atv-bg-primary);
-}
-
-.atv-photo-archive-hero,
-.atv-photo-archive-groups {
-  width: min(100%, 1320px);
+  max-width: var(--atv-page-frame-width);
+  min-height: 100dvh;
+  padding: 0 var(--atv-page-frame-gutter) 96px;
   margin: 0 auto;
+  background: var(--atv-bg-primary);
 }
 
 .atv-photo-archive-hero {
-  padding: clamp(18px, 2.5vw, 36px) 0 clamp(24px, 3.5vw, 48px);
+  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);
 }
 
 .atv-photo-archive-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--atv-border-subtle);
-  gap: 18px;
+  gap: 16px;
 }
 
 .atv-photo-archive-back,
@@ -35,12 +27,20 @@
   color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption);
   font-weight: var(--atv-font-weight-semibold);
-  gap: 7px;
+  gap: 6px;
   letter-spacing: 0.015em;
   transition:
-    border-color var(--atv-duration-feedback) ease,
-    color var(--atv-duration-feedback) ease,
+    background-color var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-photo-archive-back {
+  padding: 8px 12px;
+  border-color: var(--atv-border-subtle);
+  border-radius: var(--atv-radius-pill);
+  background: transparent;
 }
 
 .atv-photo-archive-back:focus-visible,
@@ -57,18 +57,20 @@
 }
 
 .atv-photo-archive-upload {
-  padding: 7px 10px;
-  border-color: var(--atv-border-medium);
-  border-radius: 999px;
+  padding: 8px 12px;
+  border-color: var(--atv-accent-border);
+  border-radius: var(--atv-radius-pill);
   appearance: none;
-  background: transparent;
-  color: var(--atv-text-primary);
+  background: var(--atv-accent-active);
+  color: var(--atv-accent-bright);
   cursor: pointer;
   font: inherit;
+  font-size: var(--atv-type-caption);
+  font-weight: var(--atv-font-weight-semibold);
 }
 
 .atv-photo-archive-intro {
-  padding-top: clamp(26px, 3.25vw, 46px);
+  padding-top: clamp(20px, 2.2vw, 28px);
 }
 
 .atv-photo-archive-intro > p {
@@ -83,11 +85,11 @@
 
 .atv-photo-archive-intro h1 {
   max-width: 980px;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   color: var(--atv-text-primary);
-  font-size: var(--atv-type-display);
+  font-size: var(--atv-type-subpage-title);
   font-weight: var(--atv-font-weight-bold);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   line-height: var(--atv-line-height-display);
   text-wrap: balance;
 }
@@ -152,34 +154,41 @@
    (sticky-nav.css); the archive page's local copies are gone. */
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-photo-archive-back:hover,
+  .atv-photo-archive-back:hover {
+    border-color: var(--atv-border-strong);
+    background: var(--atv-bg-elevated);
+    color: var(--atv-text-primary);
+  }
+
   .atv-photo-archive-all:hover {
     color: var(--atv-accent-bright);
   }
 
   .atv-photo-archive-upload:hover {
     border-color: var(--atv-accent-border-strong);
+    background: color-mix(in srgb, var(--atv-accent) 18%, transparent);
     color: var(--atv-accent-bright);
   }
 }
 
 @media (width <= 768px) {
   .atv-photo-archive {
-    padding: 0 20px 64px;
+    padding-bottom: 64px;
   }
 
   .atv-photo-archive-hero {
-    padding-top: 16px;
-    padding-bottom: 32px;
+    padding: 32px 0 24px;
   }
 
   .atv-photo-archive-intro {
-    padding-top: 28px;
+    padding-top: 20px;
+  }
+
+  .atv-photo-archive-intro h1 {
+    font-size: var(--atv-type-display-narrow);
   }
 
   .atv-photo-archive-nav {
-    padding-right: 20px;
-    padding-left: 20px;
     gap: 16px;
   }
 }

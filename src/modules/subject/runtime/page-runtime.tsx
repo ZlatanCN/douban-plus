@@ -76,6 +76,7 @@ const SubjectPageRuntime = ({
   return (
     <SubjectPage
       data={data}
+      doc={doc}
       onAuthenticated={refreshAuthenticatedData}
       runtime={runtime}
     />

@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "preact/hooks";
 
+import { PhotoCommentsModal } from "@/domains/photo-reader";
+import type { PhotoViewerSource } from "@/domains/photo-reader";
 import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
 import {
   handleLayoutNavigationClick,
@@ -13,10 +15,8 @@ import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 import type {
   ResolvedSubjectAllPhotosPageData,
   ResolvedSubjectPhotoGroup,
-  ResolvedSubjectPhotoPreview,
 } from "../domain";
 import { archivePhotoSource } from "../domain/photo-source";
-import { PhotoCommentsModal } from "./photo-comments-modal";
 import { PhotoUploadModal } from "./photo-upload-modal";
 
 type SubjectAllPhotosPageProps = {
@@ -37,7 +37,7 @@ const PhotoGroup = ({
 }: {
   group: ResolvedSubjectPhotoGroup;
   index: number;
-  onOpenPhoto: (photo: ResolvedSubjectPhotoPreview, category: string) => void;
+  onOpenPhoto: (photo: PhotoViewerSource, category: string) => void;
   title: string;
 }) => {
   const headingId = `atv-photo-archive-group-${index + 1}`;
@@ -83,7 +83,15 @@ const PhotoGroup = ({
                   return;
                 }
                 event.preventDefault();
-                onOpenPhoto(photo, group.label);
+                const image = event.currentTarget.querySelector("img");
+                onOpenPhoto(
+                  {
+                    ...photo,
+                    origin: event.currentTarget,
+                    src: image?.currentSrc || image?.src || photo.src,
+                  },
+                  group.label
+                );
               }}
             >
               <img alt="" loading="lazy" {...archivePhotoSource(photo.src)} />
@@ -124,7 +132,7 @@ const SubjectAllPhotosPage = ({
   };
   const activePhoto = useModalRequest<{
     category: string;
-    photo: ResolvedSubjectPhotoPreview;
+    photo: PhotoViewerSource;
   }>();
   const activeUpload = useModalRequest<string>();
   const { handleOpen: openUpload } = activeUpload;

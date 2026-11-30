@@ -7,16 +7,18 @@ import type {
   PhotoDetail,
   PhotoFavoriteAction,
   PhotoRecommendationForm,
-} from "../domain/photo-detail";
+} from "./types";
 
-const photoPageUrl = (value: string): URL | null => {
+const photoPageUrl = (value: string, baseHref?: string): URL | null => {
   try {
-    const url = new URL(value);
-    if (
-      url.protocol !== "https:" ||
-      url.hostname !== "movie.douban.com" ||
-      !/^\/photos\/photo\/\d+\/?$/u.test(url.pathname)
-    ) {
+    const url = new URL(value, baseHref);
+    const isMoviePhoto =
+      url.origin === "https://movie.douban.com" &&
+      /^\/photos\/photo\/\d+\/?$/u.test(url.pathname);
+    const isPersonagePhoto =
+      url.origin === "https://www.douban.com" &&
+      /^\/personage\/\d+\/photo\/\d+\/?$/u.test(url.pathname);
+    if (!(isMoviePhoto || isPersonagePhoto) || url.username || url.password) {
       return null;
     }
     url.hash = "";
@@ -152,6 +154,7 @@ const commentFormFromDocument = (
   return {
     action: action.href,
     ck,
+    kind: "legacy",
     pageHref: pageUrl.href,
     start:
       form.querySelector<HTMLInputElement>("input[name='start']")?.value || "0",

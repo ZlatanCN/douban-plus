@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { Trailer } from "@/modules/subject/domain";
 import { PhotosSection } from "@/modules/subject/media";
 import type { ResolvedPhoto } from "@/modules/subject/runtime/types";
-import type { ImageModalSource } from "@/shared/components/modal";
 
 import { renderIntoRoot } from "../../helpers/render";
 
@@ -107,11 +106,15 @@ describe(PhotosSection, () => {
     );
   });
 
-  it("keeps the rail on thumbnails and defers the full image to the preview", () => {
-    const onOpenImage = vi.fn<(image: ImageModalSource) => void>();
+  it("keeps the rail on thumbnails and opens the selected photo with its detail link", () => {
+    const onOpenImage =
+      vi.fn<(photo: ResolvedPhoto, origin: HTMLElement) => void>();
+    const photo = makePhoto({
+      link: "https://movie.douban.com/photos/photo/2325997619/",
+    });
     const root = renderIntoRoot(
       <PhotosSection
-        data={makeData({ photos: [makePhoto()] })}
+        data={makeData({ photos: [photo] })}
         onOpenImage={onOpenImage}
       />
     );
@@ -124,11 +127,7 @@ describe(PhotosSection, () => {
 
     tile?.click();
 
-    expect(onOpenImage).toHaveBeenCalledExactlyOnceWith({
-      alt: "剧照",
-      previewSrc: "https://example.com/thumb.jpg",
-      src: "https://example.com/hd.jpg",
-    });
+    expect(onOpenImage).toHaveBeenCalledExactlyOnceWith(photo, tile);
   });
 
   it("reserves the stable rail height while photos resolve without a trailer", () => {

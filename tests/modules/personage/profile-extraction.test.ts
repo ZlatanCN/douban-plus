@@ -79,12 +79,14 @@ describe(extractPersonageProfile, () => {
         images: [
           {
             alt: "",
+            href: "https://www.douban.com/personage/27224733/photo/10001",
             largeSrc:
               "https://img.example.com/view/photo/l/public/peter-1.webp",
             src: "https://img.example.com/view/photo/photo/public/peter-1.webp",
           },
           {
             alt: "",
+            href: "https://www.douban.com/personage/27224733/photo/10002",
             largeSrc:
               "https://img.example.com/view/photo/l/public/peter-2.webp",
             src: "https://img.example.com/view/photo/photo/public/peter-2.webp",

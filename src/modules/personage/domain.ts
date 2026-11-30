@@ -5,6 +5,7 @@ type PersonageFact = {
 
 type PersonageGalleryImage = {
   alt: string;
+  href: string | null;
   largeSrc: string;
   src: string;
 };

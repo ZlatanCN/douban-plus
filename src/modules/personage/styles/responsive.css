@@ -1,4 +1,4 @@
-@media (width <= 640px) {
+@media (width <= 768px) {
   .atv-personage-hero-inner {
     gap: 24px;
     grid-template-columns: 112px minmax(0, 1fr);
@@ -52,6 +52,7 @@
 @media (prefers-reduced-motion: reduce) {
   .atv-personage-hero .atv-personage-portrait,
   .atv-personage-hero .atv-personage-identity h1,
+  .atv-personage-hero .atv-personage-kicker,
   .atv-personage-hero .atv-personage-original-name,
   .atv-personage-hero .atv-personage-facts div,
   .atv-personage-hero .atv-personage-biography {
@@ -60,44 +61,21 @@
     transform: none;
   }
 
-  .atv-personage-collaborator {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .atv-personage-collaborator:active {
-    transform: none;
-  }
-
-  .atv-personage-gallery-rail li {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Timeline: dots always visible, no entrance animations */
-  .atv-timeline-year-group::before {
-    opacity: 1;
-    transform: scale(1);
-    transition: none;
-  }
-
-  .atv-section-reveal.is-revealed .atv-timeline-year-num {
-    animation: none;
-    opacity: 1;
-  }
-
-  .atv-personage-work-card,
-  .atv-section-reveal.is-revealed .atv-timeline-card {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-
+  .atv-personage-collaborator,
+  .atv-personage-collaborator-avatar,
+  .atv-personage-collaborator-name,
+  .atv-personage-collaborator-action,
+  .atv-personage-collaborator-arrow,
+  .atv-personage-award-ceremony a,
+  .atv-personage-award-work a,
   .atv-personage-work-card,
   .atv-timeline-card {
     transition: none;
-    will-change: auto;
+  }
+
+  .atv-personage-collaborator:active,
+  .atv-personage-work-card:active,
+  .atv-timeline-card:active {
+    transform: none;
   }
 }

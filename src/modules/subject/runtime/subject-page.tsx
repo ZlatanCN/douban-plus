@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 
+import { PhotoCommentsModal, photoPageUrl } from "@/domains/photo-reader";
+import type { PhotoViewerSource } from "@/domains/photo-reader";
 import {
   ReviewContentModal,
   reviewVoteApi,
@@ -41,12 +43,14 @@ import type { SubjectPageRuntime } from "./types";
 
 type SubjectPageProps = {
   data: DoubanData;
+  doc?: Document;
   onAuthenticated?: () => Promise<DoubanData>;
   runtime: SubjectPageRuntime;
 };
 
 type ActiveMediaModal =
   | { image: ImageModalSource; type: "poster" }
+  | { photo: PhotoViewerSource; type: "photo" }
   | { trailer: Trailer; type: "video" };
 
 type LoginRequest = {
@@ -54,8 +58,14 @@ type LoginRequest = {
   onAuthenticated?: (interest: DoubanData["interest"]) => void;
 };
 
-const SubjectPage = ({ data, onAuthenticated, runtime }: SubjectPageProps) => {
+const SubjectPage = ({
+  data,
+  doc = document,
+  onAuthenticated,
+  runtime,
+}: SubjectPageProps) => {
   const [interest, setInterest] = useState(data.interest);
+  const [photoAuthRevision, setPhotoAuthRevision] = useState(0);
   useEffect(() => {
     setInterest(data.interest);
   }, [data.interest]);
@@ -96,15 +106,17 @@ const SubjectPage = ({ data, onAuthenticated, runtime }: SubjectPageProps) => {
           data.subjectId
         );
       } catch {
-        refreshedInterest = extractInterestState(document);
+        refreshedInterest = extractInterestState(doc);
       }
     }
     setInterest(refreshedInterest);
+    setPhotoAuthRevision((revision) => revision + 1);
     activeLogin?.value.onAuthenticated?.(refreshedInterest);
     handleCloseLogin();
   }, [
     activeLogin,
     data.subjectId,
+    doc,
     handleCloseLogin,
     onAuthenticated,
     runtime.actions.interestMarking,
@@ -201,9 +213,29 @@ const SubjectPage = ({ data, onAuthenticated, runtime }: SubjectPageProps) => {
           subjectId: data.subjectId,
           trailers: data.trailers,
         }}
-        onOpenImage={(image) =>
-          activeMediaModal.handleOpen({ image, type: "poster" })
-        }
+        onOpenImage={(photo, origin) => {
+          const href = photoPageUrl(photo.link)?.href;
+          if (href) {
+            activeMediaModal.handleOpen({
+              photo: {
+                aspectRatio: photo.aspectRatio,
+                href,
+                origin,
+                src: photo.thumbUrl || photo.hdUrl,
+              },
+              type: "photo",
+            });
+            return;
+          }
+          activeMediaModal.handleOpen({
+            image: {
+              alt: "剧照",
+              previewSrc: photo.thumbUrl,
+              src: photo.hdUrl || photo.thumbUrl,
+            },
+            type: "poster",
+          });
+        }}
         onOpenVideo={(trailer) =>
           activeMediaModal.handleOpen({ trailer, type: "video" })
         }
@@ -282,6 +314,20 @@ const SubjectPage = ({ data, onAuthenticated, runtime }: SubjectPageProps) => {
           <TrailerModal
             onClose={activeMediaModal.handleClose}
             trailer={activeMediaModal.active.value.trailer}
+          />
+        </ModalSession>
+      ) : null}
+      {activeMediaModal.active?.value.type === "photo" ? (
+        <ModalSession request={activeMediaModal.active}>
+          <PhotoCommentsModal
+            authRevision={photoAuthRevision}
+            category="剧照"
+            doc={doc}
+            key={activeMediaModal.active.value.photo.href}
+            onClose={activeMediaModal.handleClose}
+            onLoginRequired={requestLogin}
+            photo={activeMediaModal.active.value.photo}
+            title={data.title.primary}
           />
         </ModalSession>
       ) : null}

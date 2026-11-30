@@ -45,23 +45,10 @@
   height: 10px;
   border-radius: 50%;
   background: var(--atv-accent-bright);
-  box-shadow: 0 0 0 transparent;
-  content: "";
-  opacity: 0;
-  transform: scale(0.5);
-  transition:
-    opacity 400ms var(--atv-ease-out),
-    transform 400ms var(--atv-ease-out),
-    box-shadow 400ms var(--atv-ease-out);
-  transition-delay: calc(var(--group-index, 0) * 60ms);
-}
-
-.atv-section-reveal.is-revealed .atv-timeline-year-group::before {
   box-shadow:
     0 0 10px var(--atv-accent),
     0 0 24px color-mix(in srgb, var(--atv-accent) 25%, transparent);
-  opacity: 1;
-  transform: scale(1);
+  content: "";
 }
 
 .atv-timeline-year-num {
@@ -69,26 +56,10 @@
   margin-bottom: 16px;
   color: var(--atv-text-primary);
   font-size: var(--atv-type-stat-lg);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-bold);
   letter-spacing: -0.02em;
   line-height: 1;
-}
-
-.atv-section-reveal.is-revealed .atv-timeline-year-num {
-  animation: atv-timeline-year-in 200ms var(--atv-ease-out) both;
-  animation-delay: min(calc(var(--group-index, 0) * 40ms + 20ms), 100ms);
-}
-
-@keyframes atv-timeline-year-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* Card row */
@@ -98,18 +69,6 @@
   gap: 16px;
 }
 
-@keyframes atv-timeline-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .atv-timeline-card {
   min-width: 120px;
   max-width: 200px;
@@ -117,15 +76,7 @@
   color: inherit;
   cursor: pointer;
   text-decoration: none;
-  transition: transform var(--atv-duration-hover) var(--atv-ease-out);
-}
-
-.atv-section-reveal.is-revealed .atv-timeline-card {
-  animation: atv-timeline-card-in 200ms var(--atv-ease-out) both;
-  animation-delay: min(
-    calc(var(--stagger-index, 0) * 40ms + var(--group-index, 0) * 40ms + 20ms),
-    100ms
-  );
+  transition: transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
 .atv-timeline-card:active {
@@ -139,6 +90,8 @@
   border-radius: var(--atv-radius-sm);
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 .atv-timeline-card-poster img,

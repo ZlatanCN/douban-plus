@@ -1,4 +1,9 @@
+import { useState } from "preact/hooks";
+
+import { PhotoCommentsModal } from "@/domains/photo-reader";
+import type { PhotoViewerSource } from "@/domains/photo-reader";
 import { StickyNav } from "@/shared/components/layout";
+import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession, PosterModal } from "@/shared/components/modal";
 import type { ImageModalSource } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
@@ -13,12 +18,16 @@ import { PersonageTimeline } from "./timeline";
 import { PersonageWorkRail } from "./works";
 
 type PersonagePageProps = {
+  doc: Document;
   navigation: StickyNavigation | undefined;
   profile: PersonageProfile;
 };
 
-const PersonagePage = ({ navigation, profile }: PersonagePageProps) => {
+const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
   const activeImage = useModalRequest<ImageModalSource>();
+  const activePhoto = useModalRequest<PhotoViewerSource>();
+  const login = useModalRequest<string>();
+  const [authRevision, setAuthRevision] = useState(0);
   const { primaryName } = splitPersonageName(profile.name);
 
   const handleOpenPortrait = (src: string, alt: string) => {
@@ -46,6 +55,7 @@ const PersonagePage = ({ navigation, profile }: PersonagePageProps) => {
           gallery={profile.gallery}
           name={primaryName}
           onOpenImage={activeImage.handleOpen}
+          onOpenPhoto={activePhoto.handleOpen}
         />
       </main>
       {activeImage.active ? (
@@ -57,6 +67,32 @@ const PersonagePage = ({ navigation, profile }: PersonagePageProps) => {
               ? { previewSrc: activeImage.active.value.previewSrc }
               : {})}
             src={activeImage.active.value.src}
+          />
+        </ModalSession>
+      ) : null}
+      {activePhoto.active ? (
+        <ModalSession request={activePhoto.active}>
+          <PhotoCommentsModal
+            authRevision={authRevision}
+            category="照片"
+            doc={doc}
+            key={activePhoto.active.value.href}
+            onClose={activePhoto.handleClose}
+            onLoginRequired={login.handleOpen}
+            photo={activePhoto.active.value}
+            title={primaryName}
+          />
+        </ModalSession>
+      ) : null}
+      {login.active ? (
+        <ModalSession request={login.active}>
+          <LoginModal
+            action={login.active.value}
+            onAuthenticated={() => {
+              setAuthRevision((revision) => revision + 1);
+              login.handleClose();
+            }}
+            onClose={login.handleClose}
           />
         </ModalSession>
       ) : null}

@@ -1,7 +1,7 @@
 import type {
   PhotoFavoriteAction,
   PhotoRecommendationForm as PhotoRecommendationFormData,
-} from "../domain/photo-detail";
+} from "./types";
 
 type PhotoSocialActionsProps = {
   favoriteAction: PhotoFavoriteAction | null;

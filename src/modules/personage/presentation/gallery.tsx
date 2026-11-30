@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 
+import type { PhotoViewerSource } from "@/domains/photo-reader";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { Section } from "@/shared/components/layout/section";
 import type { ImageModalSource } from "@/shared/components/modal";
@@ -11,20 +12,25 @@ type PersonageGallerySectionProps = {
   gallery: PersonageGallery | null;
   name: string;
   onOpenImage?: (image: ImageModalSource) => void;
+  onOpenPhoto?: (photo: PhotoViewerSource) => void;
 };
 
 type PersonageGalleryImageTileProps = {
   alt: string;
+  href: string | null;
   largeSrc: string;
   onOpenImage: (image: ImageModalSource) => void;
+  onOpenPhoto?: (photo: PhotoViewerSource) => void;
   src: string;
   staggerIndex: number;
 };
 
 const PersonageGalleryImageTile = ({
   alt,
+  href,
   largeSrc,
   onOpenImage,
+  onOpenPhoto,
   src,
   staggerIndex,
 }: PersonageGalleryImageTileProps) => {
@@ -42,7 +48,18 @@ const PersonageGalleryImageTile = ({
       <button
         aria-label={`查看${alt}`}
         class="atv-image-preview-trigger"
-        onClick={() => onOpenImage({ alt, previewSrc: src, src: largeSrc })}
+        onClick={(event) => {
+          if (href && onOpenPhoto) {
+            onOpenPhoto({
+              ...(aspectRatio ? { aspectRatio } : {}),
+              href,
+              origin: event.currentTarget,
+              src,
+            });
+            return;
+          }
+          onOpenImage({ alt, previewSrc: src, src: largeSrc });
+        }}
         type="button"
       >
         <SafeImage
@@ -60,6 +77,7 @@ const PersonageGallerySection = ({
   gallery,
   name,
   onOpenImage = noop,
+  onOpenPhoto,
 }: PersonageGallerySectionProps) => {
   if (!gallery?.images.length) {
     return null;
@@ -88,9 +106,11 @@ const PersonageGallerySection = ({
           return (
             <PersonageGalleryImageTile
               alt={alt}
+              href={image.href}
               key={image.src}
               largeSrc={image.largeSrc}
               onOpenImage={onOpenImage}
+              {...(onOpenPhoto ? { onOpenPhoto } : {})}
               src={image.src}
               staggerIndex={index}
             />

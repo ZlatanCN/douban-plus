@@ -11,11 +11,13 @@ const populatedGallery: PersonageGallery = {
   images: [
     {
       alt: "郭涛活动照",
+      href: null,
       largeSrc: "https://img.example.com/view/photo/l/public/guo-1.webp",
       src: "https://img.example.com/view/photo/photo/public/guo-1.webp",
     },
     {
       alt: "",
+      href: null,
       largeSrc: "https://img.example.com/view/photo/l/public/guo-2.webp",
       src: "https://img.example.com/view/photo/photo/public/guo-2.webp",
     },

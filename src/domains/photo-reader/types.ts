@@ -22,12 +22,15 @@ type PhotoComment = {
   time: string;
 };
 
-type PhotoCommentForm = {
-  action: string;
-  ck: string;
-  pageHref: string;
-  start: string;
-};
+type PhotoCommentForm =
+  | {
+      action: string;
+      ck: string;
+      kind: "legacy";
+      pageHref: string;
+      start: string;
+    }
+  | { kind: "rexxar"; pageHref: string };
 
 type PhotoFavoriteAction = {
   count: number;

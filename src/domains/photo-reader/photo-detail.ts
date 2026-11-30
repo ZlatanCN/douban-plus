@@ -1,8 +1,14 @@
+import { extractPhotoDetail, photoPageUrl } from "./extract-photo-detail";
+import {
+  loadPersonagePhotoResponses,
+  personagePhotoTopic,
+  submitPersonagePhotoResponse,
+} from "./personage-photo-responses";
 import type {
+  PhotoCommentForm,
   PhotoCommentReplyTarget,
   PhotoDetail,
-} from "../domain/photo-detail";
-import { extractPhotoDetail, photoPageUrl } from "../extract/photo-detail";
+} from "./types";
 
 class PhotoCommentLoginRequiredError extends Error {
   constructor() {
@@ -35,7 +41,8 @@ const loadPhotoPage = async (
   if (!detail) {
     throw new Error("暂时无法读取照片和回应");
   }
-  return detail;
+  const topic = personagePhotoTopic(pageUrl);
+  return topic ? loadPersonagePhotoResponses(detail, topic, pageUrl) : detail;
 };
 
 const fetchPhotoCommentsPage = loadPhotoPage;
@@ -84,25 +91,15 @@ const serverMessage = (html: string): string => {
   );
 };
 
-const submitPhotoComment = async (
+const submitLegacyPhotoComment = async (
   doc: Document,
   detail: PhotoDetail,
-  content: string,
+  form: Extract<PhotoCommentForm, { kind: "legacy" }>,
+  value: string,
   syncToBroadcast: boolean,
-  replyTo: PhotoCommentReplyTarget | null = null
+  replyTo: PhotoCommentReplyTarget | null
 ): Promise<PhotoDetail> => {
-  const form = detail.commentForm;
-  const value = content.trim();
   const view = doc.defaultView;
-  if (!form) {
-    if (detail.loginHref) {
-      throw new PhotoCommentLoginRequiredError();
-    }
-    throw new Error("这张照片暂未开放回应");
-  }
-  if (!value) {
-    throw new Error("请先写下回应内容");
-  }
   if (!view) {
     throw new Error("无法访问豆瓣页面");
   }
@@ -161,6 +158,50 @@ const submitPhotoComment = async (
     };
   }
   return loadPhotoPage(doc, form.pageHref);
+};
+
+const submitPhotoComment = (
+  doc: Document,
+  detail: PhotoDetail,
+  content: string,
+  syncToBroadcast: boolean,
+  replyTo: PhotoCommentReplyTarget | null = null
+): Promise<PhotoDetail> => {
+  const form = detail.commentForm;
+  const value = content.trim();
+  if (!form) {
+    if (detail.loginHref) {
+      throw new PhotoCommentLoginRequiredError();
+    }
+    throw new Error("这张照片暂未开放回应");
+  }
+  if (!value) {
+    throw new Error("请先写下回应内容");
+  }
+  if (form.kind === "rexxar") {
+    const pageUrl = photoPageUrl(form.pageHref);
+    const topic = pageUrl && personagePhotoTopic(pageUrl);
+    if (!topic) {
+      throw new Error("照片链接无效");
+    }
+    return submitPersonagePhotoResponse(
+      doc,
+      detail,
+      topic,
+      value,
+      syncToBroadcast,
+      replyTo
+    );
+  }
+
+  return submitLegacyPhotoComment(
+    doc,
+    detail,
+    form,
+    value,
+    syncToBroadcast,
+    replyTo
+  );
 };
 
 export {

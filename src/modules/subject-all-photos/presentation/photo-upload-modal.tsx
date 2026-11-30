@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
@@ -893,7 +894,6 @@ const PhotoUploadModalCloseButton = () => {
       ariaLabel="关闭图片上传"
       className="atv-photo-upload-close"
       onClick={close}
-      size={18}
     />
   );
 };
@@ -1034,7 +1034,7 @@ const PhotoUploadModal = ({
                 </>
               ) : (
                 <>
-                  <span aria-hidden="true" class="atv-photo-upload-loader" />
+                  <LoadingSpinner />
                   <span class="atv-photo-upload-loading-label">
                     {frameProgress}
                   </span>
@@ -1048,8 +1048,8 @@ const PhotoUploadModal = ({
           aria-live="polite"
           class={`atv-photo-upload-initial-loading${frameReady ? " is-dismissed" : ""}`}
         >
-          <span aria-hidden="true" class="atv-photo-upload-loader" />
-          <span class="atv-photo-upload-loading-label">正在载入上传表单…</span>
+          <LoadingSpinner />
+          <span class="atv-screen-reader-only">正在载入上传表单…</span>
         </output>
       </section>
     </ModalShell>

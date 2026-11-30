@@ -13,15 +13,12 @@
   overflow: hidden;
   align-items: center;
   padding: 14px 12px;
-  border-radius: var(--atv-radius-sm, 8px);
+  border-radius: var(--atv-radius-sm);
   gap: 14px;
   grid-template-columns: 28px 48px 1fr auto;
-  transition: background 160ms ease;
-}
-
-.atv-section-reveal.is-revealed .atv-personage-collaborator {
-  animation: atv-collaborator-in 200ms var(--atv-ease-out) both;
-  animation-delay: min(calc(var(--stagger-index, 0) * 40ms + 20ms), 100ms);
+  transition:
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -41,7 +38,7 @@
     opacity: 0;
     transform: scaleY(0.35);
     transition:
-      opacity var(--atv-duration-feedback) ease,
+      opacity var(--atv-duration-feedback) var(--atv-ease-out),
       transform var(--atv-duration-hover) var(--atv-ease-out);
   }
 
@@ -52,19 +49,7 @@
 }
 
 .atv-personage-collaborator:active {
-  transform: scale(0.98);
-}
-
-@keyframes atv-collaborator-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  transform: scale(0.97);
 }
 
 .atv-personage-collaborator-rank {
@@ -129,6 +114,7 @@
 .atv-personage-collaborator-count {
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-micro);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-regular);
 }
 

@@ -67,6 +67,7 @@
   margin: 2px 0 16px;
   color: var(--atv-accent-bright);
   font-size: var(--atv-type-micro);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-semibold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -165,14 +166,14 @@
   color: var(--atv-accent-bright);
   cursor: pointer;
   font: inherit;
-  transition: opacity 160ms ease;
+  transition: opacity var(--atv-duration-hover) var(--atv-ease-out);
 }
 
 /* ---------- Entrance ---------- */
 @keyframes atv-hero-fade-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
 
   to {
@@ -184,7 +185,7 @@
 @keyframes atv-hero-portrait-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.96);
   }
 
   to {
@@ -194,33 +195,32 @@
 }
 
 .atv-personage-hero.is-revealed .atv-personage-portrait {
-  animation: atv-hero-portrait-in 500ms var(--atv-ease-out) both;
-  animation-delay: 80ms;
+  animation: atv-hero-portrait-in 240ms var(--atv-ease-out) both;
 }
 
 .atv-personage-hero.is-revealed .atv-personage-identity h1 {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 180ms;
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 30ms;
 }
 
 .atv-personage-hero.is-revealed .atv-personage-kicker {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 260ms;
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 60ms;
 }
 
 .atv-personage-hero.is-revealed .atv-personage-original-name {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 260ms;
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 60ms;
 }
 
 .atv-personage-hero.is-revealed .atv-personage-facts div {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: calc(340ms + var(--fact-index, 0) * 60ms);
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: min(calc(80ms + var(--fact-index, 0) * 20ms), 120ms);
 }
 
 .atv-personage-hero.is-revealed .atv-personage-biography {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 500ms;
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 120ms;
 }
 
 /* ---------- Hover ---------- */

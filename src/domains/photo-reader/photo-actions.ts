@@ -1,7 +1,4 @@
-import type {
-  PhotoFavoriteAction,
-  PhotoRecommendationForm,
-} from "../domain/photo-detail";
+import type { PhotoFavoriteAction, PhotoRecommendationForm } from "./types";
 
 class PhotoActionLoginRequiredError extends Error {
   constructor() {
@@ -157,4 +154,9 @@ const recommendPhoto = async (
   await ensureSuccessfulResponse(response, form.action, "推荐图片失败");
 };
 
-export { PhotoActionLoginRequiredError, recommendPhoto, togglePhotoFavorite };
+export {
+  ckFromDocument,
+  PhotoActionLoginRequiredError,
+  recommendPhoto,
+  togglePhotoFavorite,
+};

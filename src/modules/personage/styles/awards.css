@@ -20,6 +20,7 @@
   padding-top: 4px;
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-title-xl);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-regular);
   letter-spacing: 0.02em;
   line-height: 1;
@@ -42,13 +43,8 @@
 .atv-personage-award-ceremony a {
   border-bottom: 1px solid transparent;
   transition:
-    color var(--atv-duration-feedback) ease,
-    border-color var(--atv-duration-feedback) ease;
-}
-
-.atv-personage-award-ceremony a:hover {
-  border-bottom-color: var(--atv-accent-bright);
-  color: var(--atv-accent-bright);
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
 .atv-personage-award-name {
@@ -69,11 +65,14 @@
   border-bottom: 1px solid transparent;
   color: inherit;
   transition:
-    color var(--atv-duration-feedback) ease,
-    border-color var(--atv-duration-feedback) ease;
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
-.atv-personage-award-work a:hover {
-  border-bottom-color: var(--atv-accent-bright);
-  color: var(--atv-accent-bright);
+@media (hover: hover) and (pointer: fine) {
+  .atv-personage-award-ceremony a:hover,
+  .atv-personage-award-work a:hover {
+    border-bottom-color: var(--atv-accent-bright);
+    color: var(--atv-accent-bright);
+  }
 }

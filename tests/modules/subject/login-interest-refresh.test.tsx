@@ -155,3 +155,54 @@ describe("subject login interest refresh", () => {
     ).toContain("值得反复看");
   });
 });
+
+describe("subject photo reading", () => {
+  it("opens the shared photo reader when clicking a still in the media rail", async () => {
+    const root = document.createElement("div");
+    document.body.append(root);
+    const href = "https://movie.douban.com/photos/photo/792876892/";
+    const preview =
+      "https://img3.doubanio.com/view/photo/s/public/p792876892.webp";
+    const runtime = makeRuntime(() => Promise.resolve(initialInterest));
+    runtime.photoResolution = {
+      photos: [
+        { aspectRatio: 1.5, hdUrl: preview, link: href, thumbUrl: preview },
+      ],
+      status: "ready",
+    };
+    const fetchPhoto = vi.spyOn(window, "fetch").mockResolvedValue(
+      new Response(`
+        <a class="mainphoto"><img src="${preview}"></a>
+        <div id="comments">
+          <div class="comment-item" data-cid="123"><div class="content"><p>照片回应</p></div></div>
+        </div>
+      `)
+    );
+    try {
+      render(<SubjectPage data={data} runtime={runtime} />, root);
+      root
+        .querySelector<HTMLButtonElement>(
+          "#atv-photos .atv-image-preview-trigger"
+        )
+        ?.click();
+      root
+        .querySelector<HTMLButtonElement>(".atv-photo-viewer-toggle")
+        ?.click();
+
+      await vi.waitFor(() =>
+        expect(
+          root.querySelector(
+            "#atv-photo-comments-modal .atv-photo-comments-list"
+          )?.textContent
+        ).toContain("照片回应")
+      );
+      expect(fetchPhoto).toHaveBeenCalledExactlyOnceWith(href, {
+        credentials: "same-origin",
+      });
+    } finally {
+      render(null, root);
+      root.remove();
+      fetchPhoto.mockRestore();
+    }
+  });
+});

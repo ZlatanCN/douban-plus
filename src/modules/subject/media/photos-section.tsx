@@ -3,7 +3,6 @@ import type { ResolvedPhoto } from "@/modules/subject/runtime/types";
 import { IconPlay } from "@/shared/components/common/icons";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { Section } from "@/shared/components/layout/section";
-import type { ImageModalSource } from "@/shared/components/modal";
 import { noop } from "@/shared/utils/dom";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
@@ -14,32 +13,26 @@ type PhotosSectionProps = {
     subjectId: string;
     trailers: Trailer[];
   };
-  onOpenImage?: (image: ImageModalSource) => void;
+  onOpenImage?: (photo: ResolvedPhoto, origin: HTMLElement) => void;
   onOpenVideo?: (trailer: Trailer) => void;
   resolvingPhotos?: boolean;
 };
 
 const PhotoTile = ({
   index,
-  onOpenPoster,
+  onOpenImage,
   photo,
   staggerIndex = 0,
 }: {
   index: number;
-  onOpenPoster: (image: ImageModalSource) => void;
+  onOpenImage: (photo: ResolvedPhoto, origin: HTMLElement) => void;
   photo: ResolvedPhoto;
   staggerIndex?: number;
 }) => (
   <button
     aria-label={`查看剧照 ${index + 1}`}
     class="atv-photo-tile atv-image-preview-trigger"
-    onClick={() =>
-      onOpenPoster({
-        alt: "剧照",
-        previewSrc: photo.thumbUrl,
-        src: photo.hdUrl || photo.thumbUrl,
-      })
-    }
+    onClick={(event) => onOpenImage(photo, event.currentTarget)}
     style={{
       "--atv-photo-aspect-ratio": String(photo.aspectRatio),
       "--stagger-index": String(staggerIndex),
@@ -113,7 +106,7 @@ const PhotosSection = ({
               <PhotoTile
                 index={index}
                 key={photo.link}
-                onOpenPoster={onOpenImage}
+                onOpenImage={onOpenImage}
                 photo={photo}
                 staggerIndex={index}
               />

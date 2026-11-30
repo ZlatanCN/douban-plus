@@ -1,3 +1,4 @@
+import { photoPageUrl } from "@/domains/photo-reader";
 import { $$, safeText } from "@/shared/utils/dom";
 
 import type {
@@ -163,9 +164,16 @@ const extractGallery = (
     if (!src) {
       return [];
     }
+    const link = image.closest("a[href]") ?? image.querySelector("a[href]");
+    const href =
+      photoPageUrl(
+        link?.getAttribute("href") ?? "",
+        `https://www.douban.com/personage/${personageId}/`
+      )?.href ?? null;
     return [
       {
         alt: image.getAttribute("aria-label")?.trim() ?? "",
+        href,
         largeSrc: largePhotoUrl(src),
         src,
       } satisfies PersonageGalleryImage,

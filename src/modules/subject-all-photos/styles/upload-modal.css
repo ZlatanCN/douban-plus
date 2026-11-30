@@ -5,11 +5,11 @@
 .atv-photo-upload-surface {
   overflow: hidden;
   width: min(88vw, 920px);
-  height: min(86vh, 800px);
+  height: min(86dvh, 800px);
   border: 1px solid var(--atv-border-subtle);
-  border-radius: var(--atv-radius-lg);
+  border-radius: var(--atv-radius-xl);
   background: var(--atv-bg-primary);
-  box-shadow: 0 36px 100px rgb(0 0 0 / 65%);
+  box-shadow: var(--atv-shadow-modal);
 }
 
 .atv-photo-upload-layout {
@@ -52,8 +52,6 @@
   z-index: 4;
   top: 16px;
   right: 24px;
-  width: 36px;
-  height: 36px;
   flex: 0 0 auto;
   margin: 0;
 }
@@ -124,27 +122,10 @@
   visibility: hidden;
 }
 
-.atv-photo-upload-loader {
-  display: block;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  border: 2px solid var(--atv-border-medium);
-  border-radius: 50%;
-  border-top-color: var(--atv-accent);
-  animation: atv-photo-upload-spin 800ms linear infinite;
-}
-
 .atv-photo-upload-loading-label {
   color: var(--atv-text-primary);
   font-size: var(--atv-type-body);
   font-weight: var(--atv-font-weight-medium);
-}
-
-@keyframes atv-photo-upload-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .atv-photo-upload-frame-state a {
@@ -164,15 +145,16 @@
   }
 }
 
-@media (width <= 760px) {
+@media (width <= 768px) {
   .atv-photo-upload-overlay {
-    padding: 10px;
+    align-items: flex-end;
+    padding: 0;
   }
 
   .atv-photo-upload-surface {
-    width: calc(100vw - 20px);
+    width: 100%;
     height: min(92dvh, 800px);
-    border-radius: var(--atv-radius-md);
+    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;
   }
 
   .atv-photo-upload-header {
@@ -191,10 +173,6 @@
   }
 
   .atv-photo-upload-frame-state {
-    animation: none;
-  }
-
-  .atv-photo-upload-loader {
     animation: none;
   }
 
