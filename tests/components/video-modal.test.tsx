@@ -33,7 +33,9 @@ describe(VideoModal, () => {
     expect(root.querySelector("video")?.getAttribute("src")).toBe(
       "https://video.example.com/embed.mp4"
     );
-    expect(root.querySelector(".atv-modal-loading")).toBeNull();
+    expect(
+      root.querySelector(".atv-video-player-buffering .atv-loading-spinner")
+    ).not.toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -46,8 +48,8 @@ describe(VideoModal, () => {
       />
     );
 
-    expect(root.querySelector(".atv-modal-toast")?.textContent).toBe(
-      "视频加载失败"
+    expect(root.querySelector(".atv-video-player-error p")?.textContent).toBe(
+      "视频暂时无法播放"
     );
   });
 });

@@ -2,8 +2,10 @@ import { useEffect } from "preact/hooks";
 
 import type { Trailer } from "@/modules/subject/domain";
 import type { TrailerAcquisitionState } from "@/modules/subject/runtime/use-trailer-acquisition";
-import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
+import { ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
+
+import { VideoPlayer } from "./video-player";
 
 const MODAL_ID = "atv-video-modal";
 
@@ -15,7 +17,8 @@ type VideoModalProps = {
 
 const VideoModalContent = ({
   acquisition,
-}: Pick<VideoModalProps, "acquisition">) => {
+  trailer,
+}: Pick<VideoModalProps, "acquisition" | "trailer">) => {
   const close = useModalClose();
 
   useEffect(() => {
@@ -25,32 +28,16 @@ const VideoModalContent = ({
   }, [acquisition.status, close]);
 
   return (
-    <>
-      {acquisition.status === "loading" ? null : (
-        <ModalCloseButton ariaLabel="关闭视频" onClick={close} />
-      )}
-      <div class="atv-modal-video-content">
-        {acquisition.status === "loading" ? (
-          <div class="atv-modal-loading">
-            <div class="atv-spinner" />
-            <span>加载中...</span>
-          </div>
-        ) : null}
-        {acquisition.status === "loaded" ? (
-          // eslint-disable-next-line jsx-a11y/media-has-caption -- Douban trailer embeds do not expose caption tracks.
-          <video
-            autoplay
-            class="atv-modal-video"
-            controls
-            playsinline
-            src={acquisition.embedUrl}
-          />
-        ) : null}
-        {acquisition.status === "failed" ? (
-          <div class="atv-modal-toast">视频加载失败</div>
-        ) : null}
-      </div>
-    </>
+    <VideoPlayer
+      acquisitionFailed={
+        acquisition.status === "failed" || acquisition.status === "fallback"
+      }
+      key={trailer.trailerPageUrl}
+      poster={trailer.thumbUrl}
+      src={acquisition.status === "loaded" ? acquisition.embedUrl : undefined}
+      title={trailer.title || "预告片"}
+      trailerHref={trailer.trailerPageUrl}
+    />
   );
 };
 
@@ -60,9 +47,9 @@ const VideoModal = ({ acquisition, onClose, trailer }: VideoModalProps) => (
     className="atv-modal-overlay is-video"
     id={MODAL_ID}
     onClose={onClose}
-    surfaceClassName="atv-modal-surface"
+    surfaceClassName="atv-video-player-surface"
   >
-    <VideoModalContent acquisition={acquisition} />
+    <VideoModalContent acquisition={acquisition} trailer={trailer} />
   </ModalShell>
 );
 
