@@ -6,14 +6,15 @@ import type { VotePersistOptions } from "@/shared/voting/vote-state";
 import type { AccountActionGuard, Review, ReviewVoteCallback } from "./domain";
 import { reviewNumericId } from "./review-identity";
 import { reviewVoteApi } from "./review-vote-state";
-import type { ReviewVoteDirection, ReviewVoteState } from "./review-vote-state";
+import type {
+  ReviewVoteAuthenticationRequired,
+  ReviewVoteDirection,
+  ReviewVoteState,
+} from "./review-vote-state";
 
 type ReviewVoteButtonsProps = {
   canVote?: AccountActionGuard;
-  onAuthenticationRequired?: (
-    review: Review,
-    direction: ReviewVoteDirection
-  ) => void;
+  onAuthenticationRequired?: ReviewVoteAuthenticationRequired;
   onStateChange?: (
     review: Review,
     state: ReviewVoteState,
@@ -60,7 +61,9 @@ const ReviewVoteButtons = ({
       return;
     }
     if (canVote && !canVote()) {
-      onAuthenticationRequired?.(review, direction);
+      onAuthenticationRequired?.(review, direction, () => {
+        void vote(direction);
+      });
       return;
     }
     void vote(direction);

@@ -8,6 +8,7 @@ import {
 } from "./review-comments-api";
 import type {
   ReviewComment,
+  ReviewCommentPage,
   ReviewCommentReplyTarget,
 } from "./review-comments-api";
 
@@ -63,41 +64,12 @@ const uniqueComments = (
   return [...existing, ...uniqueAdded];
 };
 
-const findComment = (
-  comments: ReviewComment[],
-  id: string
-): ReviewComment | null => {
-  for (const comment of comments) {
-    if (comment.id === id) {
-      return comment;
-    }
-    const reply = findComment(comment.replies, id);
-    if (reply) {
-      return reply;
-    }
-    const pendingReply = findComment(comment.pendingReplies, id);
-    if (pendingReply) {
-      return pendingReply;
-    }
-  }
-  return null;
-};
-
 const updateComment = (
   comments: ReviewComment[],
   id: string,
   update: (comment: ReviewComment) => ReviewComment
 ): ReviewComment[] =>
-  comments.map((comment) => {
-    if (comment.id === id) {
-      return update(comment);
-    }
-    return {
-      ...comment,
-      pendingReplies: updateComment(comment.pendingReplies, id, update),
-      replies: updateComment(comment.replies, id, update),
-    };
-  });
+  comments.map((comment) => (comment.id === id ? update(comment) : comment));
 
 const updateCommentLists = (
   comments: ReviewComment[],
@@ -120,11 +92,73 @@ const appendPendingComment = (
   return uniqueComments(pending, [comment]);
 };
 
+const mergeReplyPage = (
+  comment: ReviewComment,
+  page: ReviewCommentPage
+): ReviewComment => {
+  const pageIds = new Set(page.comments.map((reply) => reply.id));
+  const pendingReplies = comment.pendingReplies.filter(
+    (reply) => !pageIds.has(reply.id)
+  );
+  const replies = uniqueComments(comment.replies, page.comments);
+  const nextReplyStart = Math.max(comment.nextReplyStart, page.nextStart);
+  return {
+    ...comment,
+    nextReplyStart,
+    pendingReplies,
+    replies,
+    repliesError: "",
+    repliesLoading: false,
+    totalReplies:
+      nextReplyStart > comment.nextReplyStart
+        ? page.total
+        : replies.length + pendingReplies.length,
+  };
+};
+
+const mergeSubmittedReply = (
+  comment: ReviewComment,
+  page: ReviewCommentPage,
+  start: number,
+  submitted: ReviewComment | null
+): ReviewComment => {
+  const thread =
+    !comment.repliesLoading &&
+    comment.nextReplyStart === start &&
+    page.nextStart > start
+      ? mergeReplyPage(comment, {
+          ...page,
+          comments: page.comments.map((reply) =>
+            !reply.reference && reply.id === submitted?.id
+              ? { ...reply, reference: submitted.reference }
+              : reply
+          ),
+        })
+      : comment;
+  return {
+    ...thread,
+    pendingReplies: appendPendingComment(
+      thread.replies,
+      thread.pendingReplies,
+      submitted
+    ),
+    totalReplies: Math.max(thread.totalReplies, page.total),
+  };
+};
+
+const threadReplyCount = (
+  comments: ReviewComment[],
+  pendingComments: ReviewComment[],
+  rootCommentId: string
+): number =>
+  [...comments, ...pendingComments].find(
+    (comment) => comment.id === rootCommentId
+  )?.totalReplies ?? 0;
+
 const useReviewComments = (
   rid: string,
-  enabled: boolean,
   isAuthenticated: boolean
-): ReviewCommentsController | null => {
+): ReviewCommentsController => {
   const [state, setState] = useState<ReviewCommentsState>(emptyState);
   const [retryKey, setRetryKey] = useState(0);
   const requestGeneration = useRef(0);
@@ -136,11 +170,6 @@ const useReviewComments = (
     // eslint-disable-next-line react/immutability -- Invalidate requests from the previous effect.
     requestGeneration.current = generation;
     isLoadingMoreRef.current = false;
-    if (!enabled) {
-      setState(emptyState());
-      return;
-    }
-
     let active = true;
     setState(emptyState());
     void Promise.allSettled([
@@ -179,7 +208,7 @@ const useReviewComments = (
     return () => {
       active = false;
     };
-  }, [enabled, isAuthenticated, rid, retryKey]);
+  }, [isAuthenticated, rid, retryKey]);
 
   const retry = useCallback((): void => {
     setRetryKey((value) => value + 1);
@@ -187,7 +216,6 @@ const useReviewComments = (
 
   const loadMore = useCallback(async (): Promise<void> => {
     if (
-      !enabled ||
       state.status !== "loaded" ||
       state.nextStart >= state.total ||
       isLoadingMoreRef.current
@@ -235,16 +263,14 @@ const useReviewComments = (
     if (generation === requestGeneration.current) {
       isLoadingMoreRef.current = false;
     }
-  }, [enabled, rid, state.nextStart, state.status, state.total]);
+  }, [rid, state.nextStart, state.status, state.total]);
 
   const loadReplies = useCallback(
     async (commentId: string): Promise<void> => {
-      const rootComment = findComment(
-        [...state.comments, ...state.pendingComments],
-        commentId
+      const rootComment = [...state.comments, ...state.pendingComments].find(
+        (comment) => comment.id === commentId
       );
       if (
-        !enabled ||
         !rootComment ||
         rootComment.repliesLoading ||
         rootComment.nextReplyStart >= rootComment.totalReplies
@@ -278,30 +304,7 @@ const useReviewComments = (
             current.comments,
             current.pendingComments,
             commentId,
-            (comment) => {
-              const pageIds = new Set(page.comments.map((reply) => reply.id));
-              const pendingReplies = comment.pendingReplies.filter(
-                (reply) => !pageIds.has(reply.id)
-              );
-              const replies = uniqueComments(comment.replies, page.comments);
-              const nextReplyStart = Math.max(
-                comment.nextReplyStart,
-                page.nextStart
-              );
-              const visibleReplyCount = replies.length + pendingReplies.length;
-              return {
-                ...comment,
-                nextReplyStart,
-                pendingReplies,
-                replies,
-                repliesError: "",
-                repliesLoading: false,
-                totalReplies:
-                  nextReplyStart > comment.nextReplyStart
-                    ? page.total
-                    : visibleReplyCount,
-              };
-            }
+            (comment) => mergeReplyPage(comment, page)
           ),
         }));
       } catch {
@@ -322,7 +325,7 @@ const useReviewComments = (
         }
       }
     },
-    [enabled, rid, state.comments, state.pendingComments]
+    [rid, state.comments, state.pendingComments]
   );
 
   const submit = useCallback(
@@ -332,9 +335,6 @@ const useReviewComments = (
       image: File | null,
       replyTo: ReviewCommentReplyTarget | null
     ): Promise<void> => {
-      if (!enabled) {
-        throw new Error("评论功能当前不可用");
-      }
       if (!isAuthenticated) {
         throw new Error("请先登录豆瓣");
       }
@@ -350,13 +350,14 @@ const useReviewComments = (
 
       isSubmittingRef.current = true;
       const generation = requestGeneration.current;
-      const currentTarget = replyTo
-        ? findComment(
-            [...state.comments, ...state.pendingComments],
-            replyTo.commentId
+      // Douban pages replies by the thread root, even when ref_cid targets a reply.
+      const start = replyTo
+        ? threadReplyCount(
+            state.comments,
+            state.pendingComments,
+            replyTo.rootCommentId
           )
-        : null;
-      const start = currentTarget ? currentTarget.totalReplies : state.total;
+        : state.total;
       let submittedComment: ReviewComment | null = null;
       try {
         submittedComment = await submitReviewComment(
@@ -380,7 +381,7 @@ const useReviewComments = (
         if (replyTo) {
           const page = await fetchReviewCommentReplies(
             rid,
-            replyTo.commentId,
+            replyTo.rootCommentId,
             start
           );
           if (generation === requestGeneration.current) {
@@ -390,18 +391,9 @@ const useReviewComments = (
               ...updateCommentLists(
                 current.comments,
                 current.pendingComments,
-                replyTo.commentId,
-                (comment) => ({
-                  ...comment,
-                  pendingReplies: appendPendingComment(
-                    comment.replies,
-                    comment.pendingReplies,
-                    candidate
-                  ),
-                  repliesError: "",
-                  repliesLoading: false,
-                  totalReplies: page.total,
-                })
+                replyTo.rootCommentId,
+                (comment) =>
+                  mergeSubmittedReply(comment, page, start, candidate)
               ),
             }));
           }
@@ -429,7 +421,7 @@ const useReviewComments = (
                   ...updateCommentLists(
                     current.comments,
                     current.pendingComments,
-                    replyTo.commentId,
+                    replyTo.rootCommentId,
                     (comment) => ({
                       ...comment,
                       pendingReplies: appendPendingComment(
@@ -455,7 +447,6 @@ const useReviewComments = (
       }
     },
     [
-      enabled,
       isAuthenticated,
       rid,
       state.canComment,
@@ -464,10 +455,6 @@ const useReviewComments = (
       state.total,
     ]
   );
-
-  if (!enabled) {
-    return null;
-  }
 
   return {
     ...state,

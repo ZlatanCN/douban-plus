@@ -29,6 +29,7 @@
 @import "./modules/subject-all-photos/styles/groups.css";
 @import "./shared/styles/comment-panel.css";
 @import "./domains/photo-reader/viewer.css";
+@import "./domains/review-reader/reader.css";
 @import "./modules/subject-all-photos/styles/upload-modal.css";
 @import "./modules/subject-comments/styles/page.css";
 @import "./modules/subject-reviews/styles/page.css";

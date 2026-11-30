@@ -1,5 +1,10 @@
 import type { VoteOutcome } from "@/shared/voting/vote-state";
 
+type ReviewReplyLink = {
+  href: string;
+  label: string;
+};
+
 type Review = {
   avatar: string;
   content: string;
@@ -7,6 +12,7 @@ type Review = {
   link: string;
   name: string;
   ratingWord: string;
+  reply?: ReviewReplyLink | null;
   spoiler: boolean;
   stars: number;
   time: string;

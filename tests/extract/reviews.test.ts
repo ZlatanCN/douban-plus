@@ -59,6 +59,7 @@ describe(extractReviews, () => {
       <div class="action">
         <a href="javascript:;" class="action-btn up" data-rid="17191063" title="有用">12</a>
         <a href="javascript:;" class="action-btn down" data-rid="17191063" title="没用">1</a>
+        <a href="https://movie.douban.com/review/17191063/#comments" class="reply ">148回应</a>
       </div>
     </div>
   </div>
@@ -67,6 +68,10 @@ describe(extractReviews, () => {
     const result = extractReviews(doc);
     expect(result[0].usefulCount).toBe(12);
     expect(result[0].uselessCount).toBe(1);
+    expect(result[0].reply).toStrictEqual({
+      href: "https://movie.douban.com/review/17191063/#comments",
+      label: "148回应",
+    });
     expect(result[0].content).toBe("一部令人深思的经典之作");
   });
 

@@ -108,16 +108,15 @@ const SubjectReviewsPage = ({
       }),
     [requestLogin]
   );
+  const requestCommentLogin = (action: string): void =>
+    requestLogin({ action });
   const handleAuthenticated = useCallback(async (): Promise<void> => {
     const continuation = login.active?.value.continuation;
     login.handleClose();
     const refreshed = await navigation.refresh();
-    const authenticated = refreshed && extractInterestState(doc).loggedIn;
+    const authenticated = extractInterestState(doc).loggedIn;
     setLoggedIn(authenticated);
-    if (!authenticated) {
-      return;
-    }
-    if (!continuation) {
+    if (!(refreshed && authenticated && continuation)) {
       return;
     }
     if ("kind" in continuation) {
@@ -207,8 +206,10 @@ const SubjectReviewsPage = ({
         <ModalSession request={activeReview.active}>
           <ReviewContentModal
             canVote={() => loggedIn}
+            isAuthenticated={loggedIn}
             onAuthenticationRequired={voteAfterAuthentication}
             onClose={activeReview.handleClose}
+            onCommentLoginRequired={requestCommentLogin}
             onVote={(rid, direction) =>
               postReviewVote(data.subjectId, rid, direction)
             }

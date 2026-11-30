@@ -5,6 +5,11 @@ import type { Review, ReviewVoteCallback } from "./domain";
 import { reviewNumericId } from "./review-identity";
 
 type ReviewVoteDirection = "useful" | "useless";
+type ReviewVoteAuthenticationRequired = (
+  review: Review,
+  direction: ReviewVoteDirection,
+  resume: () => void
+) => void;
 type ReviewVoteState = {
   unconfirmed?: true;
   usefulCount: number;
@@ -70,4 +75,8 @@ const reviewVoteApi = createVoteState<
 });
 
 export { reviewVoteApi };
-export type { ReviewVoteDirection, ReviewVoteState };
+export type {
+  ReviewVoteAuthenticationRequired,
+  ReviewVoteDirection,
+  ReviewVoteState,
+};

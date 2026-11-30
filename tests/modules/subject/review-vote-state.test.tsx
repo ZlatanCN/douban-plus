@@ -133,6 +133,8 @@ const openReviewModal = async (root: HTMLElement): Promise<HTMLElement> => {
   await Promise.resolve();
   const modal = root.querySelector<HTMLElement>("#atv-review-modal");
   expect(modal).not.toBeNull();
+  modal?.querySelector<HTMLButtonElement>(".atv-review-reader-toggle")?.click();
+  await Promise.resolve();
   return modal as HTMLElement;
 };
 

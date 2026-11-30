@@ -287,7 +287,6 @@ const SubjectPage = ({
             canVote={canReviewVote}
             isAuthenticated={interest.loggedIn}
             onCommentLoginRequired={requestLogin}
-            showComments
             onClose={activeReview.handleClose}
             onAuthenticationRequired={requestReviewVoteAuthentication}
             onVoteStateChange={handleReviewVoteStateChange}

@@ -137,7 +137,7 @@ describe(SubjectReviewsPage, () => {
       openLabel: root
         .querySelector(".atv-review-open-button")
         ?.getAttribute("aria-label"),
-      replyHref: root.querySelector(".atv-review-reply")?.getAttribute("href"),
+      replyLabel: root.querySelector(".atv-review-reply")?.textContent,
       voteButtons: root.querySelectorAll(".atv-review-actions button").length,
       writeHref: root
         .querySelector(".atv-subject-reviews-write")
@@ -146,24 +146,93 @@ describe(SubjectReviewsPage, () => {
       authorHref: data.reviews[0].author.href,
       backHref: data.subjectHref,
       openLabel: "展开阅读：影评标题",
-      replyHref: reviewData.reviews[0].reply?.href,
+      replyLabel: reviewData.reviews[0].reply?.label,
       voteButtons: 2,
       writeHref: data.writeHref,
     });
 
     root.querySelector<HTMLButtonElement>(".atv-review-open-button")?.click();
     await vi.waitFor(() =>
-      expect(root?.querySelector(".atv-review-modal-link-a")?.textContent).toBe(
-        "查看豆瓣原文 →"
+      expect(
+        root?.querySelector(".atv-review-modal-error a")?.getAttribute("href")
+      ).toBe("https://movie.douban.com/review/4931491/")
+    );
+    expect(root.querySelector(".atv-review-modal-footer")).toBeNull();
+    const layout = root.querySelector(".atv-review-comments-layout");
+    expect(
+      layout?.querySelector(".atv-review-modal-review-pane")
+    ).not.toBeNull();
+    expect(layout?.querySelector('[aria-label="影评评论列表"]')).not.toBeNull();
+    expect(
+      layout?.querySelectorAll(".atv-review-comment-votes button")
+    ).toHaveLength(0);
+    layout
+      ?.querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
+      ?.click();
+    layout
+      ?.querySelector<HTMLButtonElement>(".atv-photo-comment-login button")
+      ?.click();
+    await vi.waitFor(() =>
+      expect(root?.querySelector("#atv-login-modal-desc")?.textContent).toBe(
+        "登录后才能评论这篇影评。"
       )
     );
-    expect(
-      root
-        .querySelector<HTMLAnchorElement>(".atv-review-modal-link-a")
-        ?.getAttribute("href")
-    ).toBe("https://movie.douban.com/review/4931491/");
 
     cleanup();
+  });
+
+  it("hides review voting while writing and restores it when collapsing the composer", async () => {
+    const { cleanup, doc } = createTestDoc(
+      "<title>权力的游戏 第一季的剧评</title>",
+      "/subject/3016187/reviews"
+    );
+    const restoreCookie = mockCookie(doc, "ck=test");
+    root = document.createElement("div");
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValue(
+          new Response('<div class="review-content">影评正文</div>')
+        )
+    );
+    try {
+      render(<SubjectReviewsPage doc={doc} navigation={navigation()} />, root);
+      root.querySelector<HTMLButtonElement>(".atv-review-open-button")?.click();
+      await vi.waitFor(() =>
+        expect(root?.querySelector(".atv-review-reader-toggle")).not.toBeNull()
+      );
+      root
+        ?.querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
+        ?.click();
+      await vi.waitFor(() =>
+        expect(
+          root?.querySelector(".atv-review-comment-dock-row")?.lastElementChild
+            ?.className
+        ).toBe("atv-review-comment-votes")
+      );
+      root
+        .querySelector<HTMLButtonElement>(".atv-photo-comment-entry")
+        ?.click();
+      await vi.waitFor(() => {
+        expect(root?.querySelector("#atv-review-comment-draft")).not.toBeNull();
+        expect(root?.querySelector(".atv-review-comment-votes")).toBeNull();
+      });
+      const collapse = root.querySelector<HTMLButtonElement>(
+        ".atv-photo-comment-composer-heading button"
+      );
+      expect(collapse?.textContent).toBe("收起");
+      collapse?.click();
+      await vi.waitFor(() => {
+        expect(root?.querySelector("#atv-review-comment-draft")).toBeNull();
+        expect(
+          root?.querySelectorAll(".atv-review-comment-votes button")
+        ).toHaveLength(2);
+      });
+    } finally {
+      restoreCookie();
+      cleanup();
+    }
   });
 
   it.each([

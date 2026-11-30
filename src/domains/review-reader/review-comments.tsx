@@ -1,39 +1,21 @@
-import type { TargetedSubmitEvent } from "preact";
+import type { ComponentChildren, TargetedSubmitEvent } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
-import { ModalCloseButton } from "@/shared/components/modal";
-import { useModalClose } from "@/shared/components/modal/modal-close-context";
-import type { VotePersistOptions } from "@/shared/voting/vote-state";
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 
-import type { AccountActionGuard, Review, ReviewVoteCallback } from "./domain";
 import type {
   ReviewComment,
   ReviewCommentReplyTarget,
 } from "./review-comments-api";
 import { reviewDisplayName } from "./review-identity";
-import { ReviewModalHeader } from "./review-modal-header";
-import { ReviewVoteButtons } from "./review-vote-buttons";
-import type { ReviewVoteDirection, ReviewVoteState } from "./review-vote-state";
 import type { ReviewCommentsController } from "./use-review-comments";
 
 type ReviewCommentsProps = {
-  canVote?: AccountActionGuard;
+  active: boolean;
   comments: ReviewCommentsController;
   isAuthenticated: boolean;
   onLoginRequired?: (action: string) => void;
-  onVote?: ReviewVoteCallback;
-  onVoteAuthenticationRequired?: (
-    review: Review,
-    direction: ReviewVoteDirection
-  ) => void;
-  onVoteStateChange?: (
-    review: Review,
-    state: ReviewVoteState,
-    options?: VotePersistOptions
-  ) => void;
-  review: Review;
-  showVotes?: boolean;
-  voteState?: ReviewVoteState;
+  voteControls: ComponentChildren;
 };
 
 const ReviewCommentRepliesPagination = ({
@@ -43,19 +25,20 @@ const ReviewCommentRepliesPagination = ({
   if (comment.nextReplyStart >= comment.totalReplies) {
     return null;
   }
+  const remaining = comment.totalReplies - comment.nextReplyStart;
   if (comment.repliesLoading) {
     return (
-      <div class="atv-photo-comments-load-more">
+      <div class="atv-photo-comment-replies-more">
         <output aria-live="polite" class="atv-photo-comments-loading-row">
-          <span aria-hidden="true" class="atv-spinner" />
-          <span>正在载入更多回复…</span>
+          <LoadingSpinner size="inline" />
+          <span class="atv-screen-reader-only">正在载入更多回复…</span>
         </output>
       </div>
     );
   }
   if (comment.repliesError) {
     return (
-      <div class="atv-photo-comments-load-more">
+      <div class="atv-photo-comment-replies-more">
         <div
           aria-live="assertive"
           class="atv-photo-comments-load-error"
@@ -69,14 +52,18 @@ const ReviewCommentRepliesPagination = ({
       </div>
     );
   }
+  const label =
+    comment.replies.length === 0
+      ? `展开 ${remaining} 条回复`
+      : `展开更多回复（剩余 ${remaining} 条）`;
   return (
-    <div class="atv-photo-comments-load-more">
+    <div class="atv-photo-comment-replies-more">
       <button
-        class="atv-photo-comments-load-fallback"
+        class="atv-photo-comment-replies-toggle"
         onClick={() => onLoadReplies(comment.id)}
         type="button"
       >
-        加载更多回复
+        {label}
       </button>
     </div>
   );
@@ -90,6 +77,21 @@ type ReviewCommentItemProps = {
   rootCommentId: string;
 };
 
+const ReviewCommentAvatar = ({
+  name,
+  src,
+}: {
+  name: string;
+  src: string | null;
+}) =>
+  src ? (
+    <img alt="" class="atv-photo-comment-avatar" loading="lazy" src={src} />
+  ) : (
+    <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+
 const ReviewCommentItem = ({
   comment,
   isReply = false,
@@ -101,49 +103,44 @@ const ReviewCommentItem = ({
   const replies = [...comment.replies, ...comment.pendingReplies];
 
   if (isReply) {
+    const quote = comment.reference;
     return (
       <div class="atv-photo-comment-reply">
-        {comment.author.url ? (
-          <a
-            href={comment.author.url}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {name}
-          </a>
-        ) : (
-          <strong>{name}</strong>
-        )}
-        <span>{comment.text}</span>
-        {comment.createdAt ? (
-          <time class="atv-photo-comment-time">{comment.createdAt}</time>
-        ) : null}
-        <button
-          aria-label={`回应${name}`}
-          class="atv-photo-comment-reply-action"
-          onClick={() => onReply(comment, rootCommentId)}
-          type="button"
-        >
-          回应
-        </button>
-        {replies.length > 0 ? (
-          <div class="atv-photo-comment-replies">
-            {replies.map((reply) => (
-              <ReviewCommentItem
-                comment={reply}
-                isReply
-                key={reply.id}
-                onLoadReplies={onLoadReplies}
-                onReply={onReply}
-                rootCommentId={rootCommentId}
-              />
-            ))}
+        <ReviewCommentAvatar name={name} src={comment.author.avatar} />
+        <div class="atv-review-reply-content">
+          <div class="atv-photo-comment-reply-meta">
+            {comment.author.url ? (
+              <a
+                class="atv-review-reply-author"
+                href={comment.author.url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {name}
+              </a>
+            ) : (
+              <strong class="atv-review-reply-author">{name}</strong>
+            )}
+            {comment.createdAt ? (
+              <time class="atv-photo-comment-time">{comment.createdAt}</time>
+            ) : null}
+            <button
+              aria-label={`回应${name}`}
+              class="atv-photo-comment-reply-action"
+              onClick={() => onReply(comment, rootCommentId)}
+              type="button"
+            >
+              回应
+            </button>
           </div>
-        ) : null}
-        <ReviewCommentRepliesPagination
-          comment={comment}
-          onLoadReplies={onLoadReplies}
-        />
+          {quote && quote.id !== rootCommentId ? (
+            <blockquote class="atv-review-reply-quote">
+              <strong>{reviewDisplayName(quote.author)}：</strong>
+              <span>{quote.text}</span>
+            </blockquote>
+          ) : null}
+          <p class="atv-photo-comment-reply-body">{comment.text}</p>
+        </div>
       </div>
     );
   }
@@ -151,17 +148,7 @@ const ReviewCommentItem = ({
   return (
     <article class="atv-photo-comment">
       <div class="atv-photo-comment-author-row">
-        {comment.author.avatar ? (
-          <img
-            alt=""
-            class="atv-photo-comment-avatar"
-            src={comment.author.avatar}
-          />
-        ) : (
-          <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
-            {name.slice(0, 1).toUpperCase()}
-          </span>
-        )}
+        <ReviewCommentAvatar name={name} src={comment.author.avatar} />
         <div class="atv-photo-comment-author-meta">
           {comment.author.url ? (
             <a
@@ -179,6 +166,14 @@ const ReviewCommentItem = ({
             <time class="atv-photo-comment-time">{comment.createdAt}</time>
           ) : null}
         </div>
+        <button
+          aria-label={`回应${name}`}
+          class="atv-photo-comment-reply-action"
+          onClick={() => onReply(comment, comment.id)}
+          type="button"
+        >
+          回应
+        </button>
       </div>
       <p class="atv-photo-comment-copy">{comment.text}</p>
       {replies.length > 0 ? (
@@ -199,33 +194,17 @@ const ReviewCommentItem = ({
         comment={comment}
         onLoadReplies={onLoadReplies}
       />
-      <div class="atv-photo-comment-actions">
-        <button
-          aria-label={`回应${name}`}
-          class="atv-photo-comment-reply-action"
-          onClick={() => onReply(comment, comment.id)}
-          type="button"
-        >
-          回应
-        </button>
-      </div>
     </article>
   );
 };
 
 const ReviewComments = ({
-  canVote,
+  active,
   comments,
   isAuthenticated,
   onLoginRequired,
-  onVote,
-  onVoteAuthenticationRequired,
-  onVoteStateChange,
-  review,
-  showVotes = true,
-  voteState,
+  voteControls,
 }: ReviewCommentsProps) => {
-  const close = useModalClose();
   const listRef = useRef<HTMLElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -263,6 +242,7 @@ const ReviewComments = ({
     const list = listRef.current;
     const sentinel = sentinelRef.current;
     if (
+      !active ||
       !list ||
       !sentinel ||
       !hasMoreComments ||
@@ -284,6 +264,7 @@ const ReviewComments = ({
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [
+    active,
     commentCount,
     hasMoreComments,
     isLoadingMore,
@@ -370,26 +351,6 @@ const ReviewComments = ({
     setIsSubmitting(false);
   };
 
-  const renderVoteControls = () => {
-    if (!showVotes) {
-      return null;
-    }
-    return (
-      <fieldset aria-label="影评投票" class="atv-review-comment-votes">
-        <ReviewVoteButtons
-          {...(canVote ? { canVote } : {})}
-          {...(onVoteAuthenticationRequired
-            ? { onAuthenticationRequired: onVoteAuthenticationRequired }
-            : {})}
-          {...(onVote ? { onVote } : {})}
-          {...(onVoteStateChange ? { onStateChange: onVoteStateChange } : {})}
-          review={review}
-          {...(voteState ? { state: voteState } : {})}
-        />
-      </fieldset>
-    );
-  };
-
   const renderLoadMore = () => {
     if (!comments.hasMore) {
       return null;
@@ -411,8 +372,8 @@ const ReviewComments = ({
     if (comments.isLoadingMore) {
       return (
         <output aria-live="polite" class="atv-photo-comments-loading-row">
-          <span aria-hidden="true" class="atv-spinner" />
-          <span>正在载入更多评论…</span>
+          <LoadingSpinner size="inline" />
+          <span class="atv-screen-reader-only">正在载入更多评论…</span>
         </output>
       );
     }
@@ -469,11 +430,9 @@ const ReviewComments = ({
   const renderComposer = () => {
     if (!composerOpen) {
       return (
-        <div class="atv-review-comment-dock-row">
-          <div class="atv-review-comment-dock-entry">
-            {renderCommentEntry()}
-          </div>
-          {renderVoteControls()}
+        <div class="atv-photo-comments-dock-compact atv-review-comment-dock-row">
+          {renderCommentEntry()}
+          {voteControls}
         </div>
       );
     }
@@ -503,18 +462,15 @@ const ReviewComments = ({
         <label class="atv-screen-reader-only" htmlFor={draftId}>
           {replyTarget ? "写下你的回复" : "写下你的评论"}
         </label>
-        <div class="atv-review-comment-input-row">
-          <textarea
-            disabled={isSubmitting}
-            id={draftId}
-            onInput={(event) => setDraft(event.currentTarget.value)}
-            placeholder={replyTarget ? "写下你的回复…" : "写下你的评论…"}
-            ref={textareaRef}
-            rows={3}
-            value={draft}
-          />
-          {renderVoteControls()}
-        </div>
+        <textarea
+          disabled={isSubmitting}
+          id={draftId}
+          onInput={(event) => setDraft(event.currentTarget.value)}
+          placeholder={replyTarget ? "写下你的回复…" : "写下你的评论…"}
+          ref={textareaRef}
+          rows={3}
+          value={draft}
+        />
         {imagePreview && image ? (
           <div class="atv-review-comment-image-preview">
             <img alt="" src={imagePreview} />
@@ -592,22 +548,12 @@ const ReviewComments = ({
     );
   };
 
-  const renderCommentCount = () => {
-    if (comments.status === "loaded") {
-      return `${comments.total} 条评论`;
-    }
-    if (comments.status === "loading") {
-      return "正在加载评论";
-    }
-    return "评论暂不可用";
-  };
-
   const renderCommentList = () => {
     if (comments.status === "loading") {
       return (
         <output aria-live="polite" class="atv-photo-comments-state">
-          <span aria-hidden="true" class="atv-spinner" />
-          <span>正在加载评论…</span>
+          <LoadingSpinner />
+          <span class="atv-screen-reader-only">正在加载评论…</span>
         </output>
       );
     }
@@ -642,24 +588,7 @@ const ReviewComments = ({
   };
 
   return (
-    <aside
-      aria-labelledby="atv-review-modal-title"
-      class="atv-photo-comments-panel"
-    >
-      <header class="atv-photo-comments-header atv-review-comments-panel-header">
-        <div class="atv-review-comments-panel-header-content">
-          <ReviewModalHeader review={review} />
-          <span aria-live="polite" class="atv-review-comments-count">
-            {renderCommentCount()}
-          </span>
-        </div>
-        <ModalCloseButton
-          ariaLabel="关闭影评"
-          className="atv-photo-comments-close"
-          onClick={close}
-          size={18}
-        />
-      </header>
+    <>
       <section
         aria-busy={
           comments.status === "loading" || comments.isLoadingMore
@@ -667,7 +596,7 @@ const ReviewComments = ({
             : "false"
         }
         aria-label="影评评论列表"
-        class="atv-photo-comments-list"
+        class="atv-photo-comments-list atv-review-comments-list"
         ref={listRef}
       >
         {renderCommentList()}
@@ -688,7 +617,7 @@ const ReviewComments = ({
           </output>
         ) : null}
       </footer>
-    </aside>
+    </>
   );
 };
 

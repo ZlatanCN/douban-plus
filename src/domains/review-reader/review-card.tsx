@@ -125,36 +125,48 @@ const CompactReviewCard = ({
   onOpen,
   onVote,
   onVoteStateChange,
+  reply,
   review,
   voteState,
-}: Omit<ReviewCardProps, "layout" | "reply">) => (
-  <article class="atv-review-card is-compact" data-rid={review.id || undefined}>
-    <button
-      aria-label={`展开阅读：${review.title}`}
-      class="atv-review-open-button"
-      onClick={() => onOpen(review)}
-      type="button"
-    />
-    <div class="atv-review-content">
-      <ReviewIdentity review={review} />
-      <div class="atv-review-title">{review.title}</div>
-      {review.spoiler ? <SpoilerNote compact /> : null}
-      <div class="atv-review-excerpt">{review.content}</div>
-      <div class="atv-review-foot">
-        <span class="atv-review-time">{review.time || ""}</span>
-        <span class="atv-review-readmore">展开阅读</span>
-        <ReviewActions
-          {...(canVote ? { canVote } : {})}
-          {...(onAuthenticationRequired ? { onAuthenticationRequired } : {})}
-          {...(onVote ? { onVote } : {})}
-          {...(onVoteStateChange ? { onVoteStateChange } : {})}
-          review={review}
-          {...(voteState ? { voteState } : {})}
-        />
+}: Omit<ReviewCardProps, "layout">) => {
+  const resolvedReply = reply ?? review.reply ?? null;
+  return (
+    <article
+      class="atv-review-card is-compact"
+      data-rid={review.id || undefined}
+    >
+      <button
+        aria-label={`展开阅读：${review.title}`}
+        class="atv-review-open-button"
+        onClick={() => onOpen(review)}
+        type="button"
+      />
+      <div class="atv-review-content">
+        <ReviewIdentity review={review} />
+        <div class="atv-review-title">{review.title}</div>
+        {review.spoiler ? <SpoilerNote compact /> : null}
+        <div class="atv-review-excerpt">{review.content}</div>
+        <div class="atv-review-foot">
+          {review.time ? (
+            <span class="atv-review-time">{review.time}</span>
+          ) : null}
+          {resolvedReply ? (
+            <span class="atv-review-reply">{resolvedReply.label}</span>
+          ) : null}
+          <span class="atv-review-readmore">展开阅读</span>
+          <ReviewActions
+            {...(canVote ? { canVote } : {})}
+            {...(onAuthenticationRequired ? { onAuthenticationRequired } : {})}
+            {...(onVote ? { onVote } : {})}
+            {...(onVoteStateChange ? { onVoteStateChange } : {})}
+            review={review}
+            {...(voteState ? { voteState } : {})}
+          />
+        </div>
       </div>
-    </div>
-  </article>
-);
+    </article>
+  );
+};
 
 const DirectoryReviewCard = ({
   canVote,
@@ -165,47 +177,42 @@ const DirectoryReviewCard = ({
   reply,
   review,
   voteState,
-}: Omit<ReviewCardProps, "layout">) => (
-  <article
-    class="atv-review-card is-directory"
-    data-rid={review.id || undefined}
-  >
-    <button
-      aria-label={`展开阅读：${review.title}`}
-      class="atv-review-open-button"
-      onClick={() => onOpen(review)}
-      type="button"
-    />
-    <ReviewIdentity directory review={review} />
-    <div class="atv-review-directory-reading">
-      <div class="atv-review-title">{review.title}</div>
-      {review.spoiler ? <SpoilerNote compact /> : null}
-      <div class="atv-review-excerpt">{review.content}</div>
-      <div class="atv-review-foot">
-        <span class="atv-review-readmore">展开阅读</span>
-        {reply ? (
-          <a
-            class="atv-review-reply"
-            href={reply.href}
-            onClick={(event) => event.stopPropagation()}
-            rel="noopener"
-            target="_blank"
-          >
-            {reply.label}
-          </a>
-        ) : null}
-        <ReviewActions
-          {...(canVote ? { canVote } : {})}
-          {...(onAuthenticationRequired ? { onAuthenticationRequired } : {})}
-          {...(onVote ? { onVote } : {})}
-          {...(onVoteStateChange ? { onVoteStateChange } : {})}
-          review={review}
-          {...(voteState ? { voteState } : {})}
-        />
+}: Omit<ReviewCardProps, "layout">) => {
+  const resolvedReply = reply ?? review.reply ?? null;
+  return (
+    <article
+      class="atv-review-card is-directory"
+      data-rid={review.id || undefined}
+    >
+      <button
+        aria-label={`展开阅读：${review.title}`}
+        class="atv-review-open-button"
+        onClick={() => onOpen(review)}
+        type="button"
+      />
+      <ReviewIdentity directory review={review} />
+      <div class="atv-review-directory-reading">
+        <div class="atv-review-title">{review.title}</div>
+        {review.spoiler ? <SpoilerNote compact /> : null}
+        <div class="atv-review-excerpt">{review.content}</div>
+        <div class="atv-review-foot">
+          <span class="atv-review-readmore">展开阅读</span>
+          {resolvedReply ? (
+            <span class="atv-review-reply">{resolvedReply.label}</span>
+          ) : null}
+          <ReviewActions
+            {...(canVote ? { canVote } : {})}
+            {...(onAuthenticationRequired ? { onAuthenticationRequired } : {})}
+            {...(onVote ? { onVote } : {})}
+            {...(onVoteStateChange ? { onVoteStateChange } : {})}
+            review={review}
+            {...(voteState ? { voteState } : {})}
+          />
+        </div>
       </div>
-    </div>
-  </article>
-);
+    </article>
+  );
+};
 
 const ReviewCard = ({ layout = "compact", ...props }: ReviewCardProps) =>
   layout === "directory" ? (
