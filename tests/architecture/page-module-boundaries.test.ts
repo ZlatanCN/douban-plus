@@ -13,7 +13,7 @@ const moduleNames = [
   "subject-comments",
   "subject-reviews",
 ] as const;
-const crossRouteModules = ["review-reader"] as const;
+const crossRouteModules = ["photo-reader", "review-reader"] as const;
 
 const sourceFiles = async (directory: string): Promise<string[]> => {
   const entries = await readdir(directory, { withFileTypes: true });
