@@ -82,6 +82,12 @@ pnpm dev
 
 开发注入由 `vite-plugin-monkey` 提供。若豆瓣页面 CSP 阻止本地开发注入，需要在本地浏览器环境中处理该限制。
 
+### 发布说明
+
+`master` 上的 `package.json` 版本变更会触发发布。配置仓库的 Actions secret `GEMINI_API_KEY` 后，workflow 会用 `gemini-3.5-flash` 根据上一个正式发布以来的 PR 标题、正文和提交标题生成「本次更新」，下方保留 GitHub 生成的 PR 列表和版本对比。配置缺失、没有可写的用户改动或摘要生成失败时，使用 GitHub 默认说明。
+
+使用兼容 OpenAI Responses API 的网关时，配置 Actions secret `OPENAI_API_KEY` 和 Actions variable `OPENAI_BASE_URL`（含 `/v1`），并确保 GitHub Actions runner 可以访问网关。网关默认模型为 `codex/gpt-6-luna`，可用 `RELEASE_NOTES_MODEL` 覆盖。两种密钥都配置时，优先使用 Gemini。
+
 ## 项目结构
 
 ```text
