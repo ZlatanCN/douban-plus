@@ -62,7 +62,7 @@
 			else (document.head || document.documentElement).appendChild(document.createElement("style")).append(c);
 		})(t);
 	};
-	var styles_default = "/* ATV stylesheet manifest.\n   Keep this file as the single CSS entry imported from main.ts.\n   Files are ordered to preserve the original cascade from the former giant stylesheet.\n   Do not wrap these imports in @layer: this userscript runs inside Douban pages,\n   and unlayered host author CSS would outrank layered ATV normal declarations. */\n\n:root {\n  /* ---------- Shared page frame ---------- */\n  --atv-page-frame-width: 1280px;\n  --atv-page-frame-gutter: clamp(16px, 5vw, 64px);\n\n  /* ---------- Surfaces: page → card → modal → raised ---------- */\n  --atv-bg-primary: #0c0a09;\n  --atv-bg-card: #121214;\n  --atv-bg-secondary: #1c1c1e;\n  --atv-bg-tertiary: #2c2c2e;\n  --atv-bg-elevated: rgb(255 255 255 / 6%);\n  --atv-bg-hover: rgb(255 255 255 / 3%);\n  --atv-bg-hover-strong: rgb(255 255 255 / 12%);\n  --atv-bg-nav: rgb(10 10 12 / 74%);\n  --atv-bg-nav-solid: rgb(10 10 12 / 95%);\n  --atv-scrim-overlay: rgb(0 0 0 / 78%);\n  --atv-scrim-overlay-solid: rgb(0 0 0 / 92%);\n\n  /* ---------- Text ladder: primary → emphasis → secondary → tertiary ---------- */\n  --atv-text-primary: #fff;\n  --atv-text-emphasis: rgb(255 255 255 / 85%);\n  --atv-text-secondary: rgb(255 255 255 / 72%);\n  --atv-text-tertiary: rgb(255 255 255 / 50%);\n\n  /* ---------- Interaction accents ---------- */\n  --atv-accent: #41be5d;\n  --atv-accent-bright: #4cd97a;\n  --atv-accent-heading: #072;\n  --atv-text-on-accent: #062811;\n  --atv-accent-glow: rgb(65 190 93 / 35%);\n  --atv-accent-hover: rgb(65 190 93 / 6%);\n  --atv-accent-active: rgb(76 217 122 / 10%);\n  --atv-accent-border: rgb(65 190 93 / 25%);\n  --atv-accent-border-strong: rgb(76 217 122 / 58%);\n  --atv-accent-outline: rgb(65 190 93 / 75%);\n\n  /* ---------- Rating / status colors ---------- */\n  --atv-rating-gold: #ffb800;\n  --atv-rating-empty: rgb(255 255 255 / 35%);\n  --atv-danger: #ff453a;\n  --atv-content-caution: #c68f4e;\n  --atv-caution-surface: rgb(198 143 78 / 10%);\n\n  /* ---------- Borders: subtle → medium → strong → emphasis ---------- */\n  --atv-border-subtle: rgb(255 255 255 / 8%);\n  --atv-border-medium: rgb(255 255 255 / 16%);\n  --atv-border-strong: rgb(255 255 255 / 22%);\n  --atv-border-emphasis: rgb(255 255 255 / 34%);\n  --atv-radius-sm: 8px;\n  --atv-radius-md: 12px;\n  --atv-radius-lg: 16px;\n\n  /* ---------- Typography: font stacks (system, no webfonts) ---------- */\n  --atv-font-sans:\n    -apple-system, \"BlinkMacSystemFont\", \"SF Pro Display\", \"PingFang SC\",\n    \"Helvetica Neue\", \"Microsoft YaHei\", \"Inter\", system-ui, sans-serif;\n  --atv-font-display:\n    \"SF Pro Display\", -apple-system, \"BlinkMacSystemFont\", \"PingFang SC\",\n    \"Microsoft YaHei\", system-ui, sans-serif;\n  --atv-font-mono:\n    ui-monospace, \"SFMono-Regular\", \"Cascadia Code\", \"Consolas\", monospace;\n\n  /* ---------- Typography: role-based type scale ---------- */\n  --atv-type-display: clamp(44px, 7vw, 92px); /* page hero titles */\n  --atv-type-display-compact: clamp(\n    44px,\n    5.5vw,\n    80px\n  ); /* hero beside poster / portrait */\n\n  --atv-type-display-narrow: clamp(\n    34px,\n    10vw,\n    50px\n  ); /* compact hero (mobile) */\n\n  --atv-type-hero-orig: clamp(18px, 1.6vw, 22px); /* original-title line */\n  --atv-type-title-group: clamp(22px, 2.4vw, 32px); /* gallery group headings */\n  --atv-type-title-xl: 24px; /* section headings, modal titles */\n  --atv-type-title-lg: 20px; /* modal titles, sub-headings */\n  --atv-type-title-md: 18px; /* in-page headings */\n  --atv-type-title: 16px; /* card titles */\n  --atv-type-body-lg: 16px; /* CJK long-form reading (bio, review body) */\n  --atv-type-body: 15px; /* body text */\n  --atv-type-body-sm: 14px; /* dense text, values, actions */\n  --atv-type-caption: 13px; /* bylines, metadata */\n  --atv-type-caption-sm: 12px; /* footers, labels, small metadata */\n  --atv-type-micro: 11px; /* kickers, tiny labels */\n\n  /* ---------- Typography: display numerals ---------- */\n  --atv-type-stat: 30px; /* rating panel score */\n  --atv-type-stat-lg: clamp(28px, 3.5vw, 40px); /* timeline years */\n\n  /* ---------- Typography: weight ladder (real faces on all platforms) ---------- */\n  --atv-font-weight-regular: 400;\n  --atv-font-weight-medium: 500;\n  --atv-font-weight-semibold: 600;\n  --atv-font-weight-bold: 700;\n\n  /* ---------- Typography: line heights (unitless) ---------- */\n  --atv-line-height-display: 1.1; /* wrapping display headings — ink-safe for CJK + Latin */\n  --atv-line-height-body: 1.65; /* short-form reading */\n  --atv-line-height-body-loose: 1.8; /* CJK long-form reading */\n  --atv-ease-out: cubic-bezier(0.23, 1, 0.32, 1);\n  --atv-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);\n  --atv-duration-press: 160ms;\n  --atv-duration-hover: 160ms;\n  --atv-duration-feedback: 200ms;\n  --atv-duration-content: 300ms;\n}\n\nbody.atv-enhanced > #wrapper {\n  display: none !important;\n}\n\nbody.atv-enhanced {\n  padding: 0 !important;\n  margin: 0 !important;\n  background: #000 !important;\n}\n\nbody.atv-enhanced #db-global-nav,\nbody.atv-enhanced #db-nav-movie,\nbody.atv-enhanced #db-nav-sns {\n  display: none !important;\n}\n\nbody.atv-enhanced [id^=\"dale_\"],\nbody.atv-enhanced [class*=\"dale_\"] {\n  display: none !important;\n}\n\n#atv-douban-root {\n  position: relative;\n  min-height: 100vh;\n  animation: atv-fadein var(--atv-duration-feedback) var(--atv-ease-out)\n    forwards;\n  background: var(--atv-bg-primary);\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-sans);\n  font-feature-settings: \"ss01\", \"cv11\";\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n  line-height: 1.5;\n  opacity: 0;\n}\n\n@keyframes atv-fadein {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n#atv-douban-root *,\n#atv-douban-root *::before,\n#atv-douban-root *::after {\n  box-sizing: border-box;\n}\n\n#atv-douban-root a {\n  color: inherit;\n  text-decoration: none;\n}\n\n#atv-douban-root a:hover {\n  background: transparent;\n}\n\n#atv-douban-root img {\n  display: block;\n  max-width: 100%;\n}\n\n/* ---------- Sticky nav ---------- */\n.atv-stickynav {\n  position: fixed;\n  z-index: 9999;\n  top: 0;\n  right: 0;\n  left: 0;\n  display: flex;\n  height: 56px;\n  box-sizing: border-box;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 max(28px, 5vw);\n  border-bottom: 1px solid var(--atv-border-subtle);\n  background: var(--atv-bg-nav-solid);\n  gap: 24px;\n  opacity: 0;\n  pointer-events: none;\n  transform: translateY(-100%);\n}\n\n/* Frosted glass effect only when NOT actively scrolling — Apple-style.\n   The backdrop-filter forces per-frame compositing; dropping it during\n   scroll eliminates the main source of scroll jank. */\n.atv-stickynav.is-visible:not(.is-scrolling) {\n  -webkit-backdrop-filter: saturate(180%) blur(24px);\n  backdrop-filter: saturate(180%) blur(24px);\n  background: var(--atv-bg-nav);\n}\n\n.atv-stickynav.is-visible {\n  pointer-events: auto;\n}\n\n.atv-stickynav-title {\n  overflow: hidden;\n  min-width: 0;\n  flex: 0 1 auto;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-stickynav-jumps {\n  position: relative;\n  display: flex;\n  min-width: 0;\n  flex: 0 1 auto;\n  gap: 24px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n\n.atv-stickynav-jumps::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-stickynav-jumps a {\n  position: relative;\n  cursor: pointer;\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  transition: color var(--atv-duration-feedback) ease;\n  white-space: nowrap;\n}\n\n#atv-douban-root .atv-stickynav-jumps a {\n  color: var(--atv-text-secondary);\n}\n\n#atv-douban-root .atv-stickynav-jumps a:hover {\n  background: transparent;\n  color: var(--atv-accent-bright);\n}\n\n#atv-douban-root .atv-stickynav-jumps a.is-active {\n  color: var(--atv-accent-bright);\n}\n\n.atv-stickynav-marker {\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  transform: translateX(0);\n  transition: transform var(--atv-duration-feedback) var(--atv-ease-in-out);\n}\n\n@media (width <= 768px) {\n  .atv-stickynav-title {\n    flex: 0 1 32%;\n    font-size: var(--atv-type-body-sm);\n  }\n\n  .atv-stickynav-jumps {\n    flex: 1 1 auto;\n    gap: 14px;\n  }\n\n  .atv-stickynav-jumps a {\n    font-size: var(--atv-type-caption-sm);\n  }\n}\n\n/* The sliding active marker jumps to the active item without sliding\n   motion under reduced-motion preference. */\n@media (prefers-reduced-motion: reduce) {\n  .atv-stickynav-marker {\n    transition: none;\n  }\n}\n/* ---------- Subject switcher ---------- */\n.atv-stickynav-subject-switcher {\n  position: relative;\n  flex: 0 0 auto;\n  margin-left: auto;\n}\n\n.atv-subject-switcher-close,\n.atv-subject-search-fallback,\n.atv-subject-suggestion {\n  border: 0;\n  appearance: none;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n\n.atv-subject-switcher {\n  position: relative;\n  display: flex;\n  align-items: center;\n}\n\n.atv-subject-switcher-expanded {\n  position: absolute;\n  top: 50%;\n  right: 0;\n  overflow: visible;\n  width: min(44vw, 520px);\n  max-width: min(44vw, 520px);\n  opacity: 0;\n  pointer-events: none;\n  transform: translateY(-50%);\n  transition:\n    opacity 120ms var(--atv-ease-out),\n    visibility 0s linear 160ms;\n  visibility: hidden;\n}\n\n.atv-subject-switcher-field {\n  position: relative;\n  z-index: 1;\n  display: flex;\n  overflow: hidden;\n  width: 100%;\n  height: 38px;\n  align-items: center;\n  border: 1px solid var(--atv-border-strong);\n  border-radius: 999px;\n  background: var(--atv-bg-elevated);\n  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);\n  clip-path: inset(0 0 0 72% round 999px);\n  transition: clip-path 160ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-search-trigger {\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 120ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-expanded {\n  z-index: 100;\n  opacity: 1;\n  pointer-events: auto;\n  transition:\n    opacity 150ms var(--atv-ease-out),\n    visibility 0s;\n  visibility: visible;\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-field {\n  clip-path: inset(0 round 999px);\n  transition: clip-path 220ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-expanded,\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-field {\n  transition: none;\n}\n\n.atv-subject-switcher[data-animation=\"none\"][data-state=\"open\"]\n  .atv-search-trigger {\n  transition: none;\n}\n\n.atv-subject-switcher-search-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n  margin-left: 13px;\n  color: var(--atv-text-tertiary);\n  opacity: 0;\n  transition: opacity 100ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher-input {\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  padding: 0 8px;\n  border: 0;\n  background: transparent;\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-body-sm);\n  opacity: 0;\n  outline: 0;\n  transition: opacity 100ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-search-icon,\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-input {\n  opacity: 1;\n  transition: opacity 110ms var(--atv-ease-out) 60ms;\n}\n\n.atv-subject-switcher-input::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-subject-switcher-close {\n  height: 24px;\n  padding: 0 9px;\n  border-radius: 999px;\n  margin-right: 6px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.05em;\n}\n\n.atv-subject-switcher-close:hover {\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n  outline: none;\n}\n\n.atv-subject-switcher-close:focus-visible {\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n@media (width <= 768px) {\n  .atv-subject-switcher-expanded {\n    width: min(78vw, 520px);\n    max-width: min(78vw, 520px);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-switcher-field,\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-field {\n    clip-path: inset(0 round 999px);\n    transition: none;\n  }\n\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-expanded {\n    transition:\n      opacity 100ms var(--atv-ease-out),\n      visibility 0s;\n    visibility: visible;\n  }\n\n  .atv-subject-switcher[data-state=\"open\"] .atv-search-trigger {\n    transition: opacity 100ms var(--atv-ease-out);\n  }\n\n  .atv-subject-switcher-search-icon,\n  .atv-subject-switcher-input,\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-search-icon,\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-input {\n    transition: opacity 100ms var(--atv-ease-out);\n  }\n}\n\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-expanded,\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-search-icon,\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-input,\n.atv-subject-switcher[data-animation=\"none\"] .atv-search-trigger {\n  transition: none;\n}\n\n/* Prevent iOS zoom on focus */\n@media (hover: none) and (pointer: coarse) {\n  .atv-subject-switcher-input {\n    font-size: 16px;\n  }\n}\n/* ---------- Subject suggestion results ---------- */\n.atv-subject-suggestion-rail {\n  position: absolute;\n  top: calc(100% + 10px);\n  right: 0;\n  overflow: hidden;\n  width: 100%;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-md);\n  background: var(--atv-bg-card);\n  box-shadow: 0 24px 56px rgb(0 0 0 / 48%);\n}\n\n.atv-subject-suggestion {\n  position: relative;\n  display: flex;\n  width: 100%;\n  min-height: 70px;\n  align-items: center;\n  padding: 8px 18px 8px 9px;\n  background: transparent;\n  text-align: left;\n  transition: background var(--atv-duration-hover) ease;\n}\n\n.atv-subject-suggestion + .atv-subject-suggestion {\n  border-top: 1px solid var(--atv-border-subtle);\n}\n\n.atv-subject-suggestion:hover,\n.atv-subject-suggestion.is-active {\n  background: var(--atv-bg-elevated);\n}\n\n.atv-subject-suggestion:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: -2px;\n}\n\n.atv-subject-suggestion-poster {\n  position: relative;\n  overflow: hidden;\n  width: 36px;\n  height: 54px;\n  flex: 0 0 auto;\n  border-radius: 4px;\n  background: var(--atv-bg-tertiary);\n}\n\n.atv-subject-suggestion-poster img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-subject-suggestion-copy {\n  display: grid;\n  min-width: 0;\n  margin-left: 12px;\n  gap: 4px;\n}\n\n.atv-subject-suggestion-title,\n.atv-subject-suggestion-original,\n.atv-subject-suggestion-metadata {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-subject-suggestion-title {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-subject-suggestion-metadata {\n  margin-left: 7px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-subject-suggestion-original {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-subject-suggestion-marker {\n  position: absolute;\n  top: 11px;\n  bottom: 11px;\n  left: 52px;\n  width: 2px;\n  border-radius: 2px;\n  background: var(--atv-accent-bright);\n  box-shadow: 0 0 12px var(--atv-accent-glow);\n  opacity: 0;\n  transform: scaleY(0.3);\n  transform-origin: center;\n  transition:\n    opacity var(--atv-duration-hover) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-subject-suggestion-rail.is-keyboard-navigating .atv-subject-suggestion,\n.atv-subject-suggestion-rail.is-keyboard-navigating\n  .atv-subject-suggestion-marker {\n  transition: none;\n}\n\n.atv-subject-suggestion.is-active .atv-subject-suggestion-marker {\n  opacity: 1;\n  transform: scaleY(1);\n}\n\n.atv-subject-suggestion-skeletons {\n  display: grid;\n  padding: 9px;\n  gap: 7px;\n}\n\n.atv-subject-suggestion-skeletons span {\n  display: block;\n  height: 54px;\n  border-radius: 6px;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-subject-search-fallback {\n  display: block;\n  width: 100%;\n  padding: 15px 18px;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  text-align: left;\n}\n\n.atv-subject-search-fallback:hover,\n.atv-subject-search-fallback:focus-visible {\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n  outline: none;\n}\n\n@media (width <= 768px) {\n  .atv-subject-switcher.is-open .atv-subject-suggestion-rail {\n    right: -8px;\n    width: calc(100vw - 24px);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-suggestion-marker {\n    transition: none;\n  }\n}\n\n/* ---------- Hero ---------- */\n.atv-hero {\n  position: relative;\n  display: flex;\n  overflow: visible;\n  min-height: 75vh;\n  flex-direction: column;\n  padding: 132px 0 56px;\n  isolation: isolate;\n}\n\n.atv-hero-inner-section {\n  flex: 0 0 auto;\n}\n\n.atv-hero-bg {\n  position: absolute;\n  z-index: -4;\n  top: 0;\n  right: 0;\n  left: 0;\n  overflow: hidden;\n  height: 75vh;\n  background: var(--atv-bg-primary);\n}\n\n.atv-hero-still {\n  position: absolute;\n  backface-visibility: hidden;\n  background-position: center 30%;\n  background-repeat: no-repeat;\n  background-size: cover;\n  inset: 0;\n  transform: scale(1.04);\n}\n\n.atv-hero-still.is-thumb {\n  filter: blur(12px) saturate(1.12) brightness(0.84);\n  transform: scale(1.14);\n}\n\n.atv-hero-still.is-hd {\n  filter: saturate(1.08) brightness(0.88);\n  opacity: 0;\n  transition: opacity var(--atv-duration-content) var(--atv-ease-out);\n}\n\n.atv-hero-still.is-hd.is-loaded {\n  animation: atv-kenburns 22s linear forwards;\n  opacity: 1;\n}\n\n.atv-hero-still.is-poster {\n  background-position: center 22%;\n  filter: blur(60px) saturate(1.25) brightness(0.78);\n  transform: scale(1.25);\n}\n\n@keyframes atv-kenburns {\n  from {\n    transform: scale(1.04) translate(0, 0);\n  }\n\n  to {\n    transform: scale(1.1) translate(-1.8%, -1.2%);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-hero-still.is-hd {\n    transition: opacity var(--atv-duration-feedback) ease;\n  }\n\n  .atv-hero-still.is-hd.is-loaded {\n    animation: none;\n    transform: scale(1.04);\n  }\n}\n\n.atv-hero-vignette {\n  position: absolute;\n  z-index: -3;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 75vh;\n  background: radial-gradient(\n    120% 90% at 70% 30%,\n    transparent 0%,\n    rgb(0 0 0 / 55%) 100%\n  );\n}\n\n.atv-hero-overlay-x {\n  position: absolute;\n  z-index: -2;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 75vh;\n  background: linear-gradient(\n    to right,\n    rgb(0 0 0 / 96%) 0%,\n    rgb(0 0 0 / 82%) 32%,\n    rgb(0 0 0 / 50%) 62%,\n    rgb(0 0 0 / 35%) 100%\n  );\n}\n\n.atv-hero-overlay-y {\n  position: absolute;\n  z-index: -1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 75vh;\n  background: linear-gradient(\n    to bottom,\n    rgb(0 0 0 / 45%) 0%,\n    transparent 28%,\n    transparent 55%,\n    var(--atv-bg-primary) 100%\n  );\n}\n\n.atv-hero-inner {\n  display: flex;\n  width: 100%;\n  max-width: var(--atv-page-frame-width);\n  align-items: flex-start;\n  margin: 0 auto;\n  gap: 64px;\n  padding-inline: var(--atv-page-frame-gutter);\n}\n\n.atv-poster-card {\n  display: flex;\n  overflow: hidden;\n  width: 360px;\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  border-radius: var(--atv-radius-lg);\n  appearance: none;\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n  cursor: pointer;\n}\n\n.atv-poster-card img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n}\n\n.atv-hero-info {\n  min-width: 0;\n  flex: 1 1 auto;\n}\n\n.atv-hero-title {\n  margin: 0 0 8px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-display-compact);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: clamp(-0.035em, -0.03em, -0.025em);\n  line-height: var(--atv-line-height-display);\n  text-shadow: 0 4px 30px rgb(0 0 0 / 50%);\n  text-wrap: balance;\n}\n\n.atv-hero-orig {\n  margin-bottom: 22px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-hero-orig);\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: -0.01em;\n  opacity: 0.85;\n}\n\n.atv-rank-label {\n  display: inline-block;\n  width: fit-content;\n  max-width: 100%;\n  margin: 0 0 25px;\n  color: var(--atv-text-primary);\n  text-decoration: none;\n}\n\n.atv-rank-label-entry {\n  display: grid;\n  min-height: 34px;\n  align-items: center;\n  padding: 5px 8px 5px 12px;\n  border-left: 2px solid var(--atv-rating-gold);\n  background: linear-gradient(\n    90deg,\n    color-mix(in srgb, var(--atv-rating-gold) 14%, transparent) 0%,\n    rgb(255 184 0 / 0%) 86%\n  );\n  column-gap: 12px;\n  grid-template-columns: auto minmax(0, 1fr) auto;\n}\n\n.atv-rank-label-entry strong {\n  color: var(--atv-rating-gold);\n  font-family: var(--atv-font-mono);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.04em;\n  white-space: nowrap;\n}\n\n.atv-rank-label-title {\n  overflow: hidden;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: -0.01em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-rank-label-arrow {\n  color: var(--atv-text-tertiary);\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-rank-label:hover,\n.atv-rank-label:focus-visible {\n  outline: none;\n}\n\n.atv-rank-label:hover .atv-rank-label-entry,\n.atv-rank-label:focus-visible .atv-rank-label-entry {\n  border-left-color: #ffd166;\n  background: linear-gradient(\n    90deg,\n    color-mix(in srgb, var(--atv-rating-gold) 22%, transparent) 0%,\n    rgb(255 184 0 / 0%) 86%\n  );\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-rank-label:hover .atv-rank-label-arrow {\n    color: var(--atv-text-primary);\n    transform: translateX(3px);\n  }\n}\n\n@media (width <= 480px) {\n  .atv-rank-label {\n    margin-bottom: 21px;\n  }\n\n  .atv-rank-label-entry {\n    max-width: min(100%, 340px);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-rank-label-arrow {\n    transition: none;\n  }\n\n  .atv-rank-label:hover .atv-rank-label-arrow {\n    transform: none;\n  }\n}\n\n.atv-hero-meta {\n  --atv-meta-column-gap: 18px;\n\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  margin-bottom: 24px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 10px var(--atv-meta-column-gap);\n  letter-spacing: 0.02em;\n  text-transform: uppercase;\n}\n\n.atv-first-broadcast-platform {\n  display: inline-flex;\n  align-items: center;\n}\n\n.atv-first-broadcast-platform-mark {\n  display: inline-flex;\n  width: 32px;\n  height: 32px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 9px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n}\n\n.atv-first-broadcast-platform-mark.is-catalog svg {\n  width: 22px;\n  height: 22px;\n  fill: currentcolor;\n}\n\n.atv-first-broadcast-platform-mark.is-intrinsic svg {\n  width: 22px;\n  height: 22px;\n  fill: initial;\n}\n\n.atv-first-broadcast-platform-mark.is-wordmark {\n  width: 68px;\n}\n\n.atv-first-broadcast-platform-mark.is-wordmark svg {\n  width: 52px;\n  height: 20px;\n}\n\n.atv-first-broadcast-platform.is-unknown {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  letter-spacing: 0.08em;\n  text-transform: none;\n}\n\n.atv-screen-reader-only {\n  position: absolute;\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  border: 0;\n  margin: -1px;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.atv-meta-dot {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n\n.atv-meta-dot + .atv-meta-dot::before {\n  position: absolute;\n  width: 4px;\n  color: var(--atv-text-tertiary);\n  content: \"·\";\n  inset-block-start: 50%;\n  inset-inline-end: calc(100% + (var(--atv-meta-column-gap) - 4px) / 2);\n  line-height: 1;\n  text-align: center;\n  transform: translateY(-50%);\n}\n\n.atv-meta-chips {\n  display: inline-flex;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n\n.atv-chip {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 11px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  text-transform: none;\n}\n\n/* ---------- Personage hero ---------- */\n.atv-personage-hero {\n  position: relative;\n  min-height: 70vh;\n  padding: clamp(96px, 13vw, 152px) 0 80px;\n}\n\n.atv-personage-hero::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  width: min(100%, var(--atv-page-frame-width));\n  height: 1px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--atv-border-subtle) 20%,\n    var(--atv-border-subtle) 80%,\n    transparent\n  );\n  content: \"\";\n  margin-inline: auto;\n  pointer-events: none;\n}\n\n.atv-personage-hero-inner {\n  display: grid;\n  width: 100%;\n  max-width: var(--atv-page-frame-width);\n  align-items: start;\n  margin: 0 auto;\n  gap: 36px clamp(32px, 5vw, 72px);\n  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);\n  padding-inline: var(--atv-page-frame-gutter);\n}\n\n.atv-personage-portrait {\n  width: 100%;\n  border-radius: 50%;\n  aspect-ratio: 1;\n  background: var(--atv-bg-tertiary);\n  object-fit: cover;\n}\n\n.atv-personage-portrait.is-empty {\n  background: radial-gradient(\n    circle at 30% 25%,\n    #4a4a4d,\n    var(--atv-bg-tertiary) 62%\n  );\n}\n\n.atv-personage-portrait-trigger {\n  display: block;\n  width: 100%;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  margin: 0;\n  appearance: none;\n  background: transparent;\n  cursor: pointer;\n}\n\n.atv-personage-kicker {\n  margin: 2px 0 16px;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-personage-identity h1 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-display-compact);\n  letter-spacing: -0.04em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-personage-original-name {\n  margin: 18px 0 0;\n  color: var(--atv-text-secondary);\n  font-size: clamp(19px, 2.1vw, 28px);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  line-height: 1.2;\n}\n\n.atv-personage-facts {\n  display: flex;\n  flex-wrap: wrap;\n  margin: 32px 0 0;\n  gap: 12px 32px;\n}\n\n.atv-personage-facts div {\n  display: flex;\n  gap: 8px;\n}\n\n.atv-personage-facts dt {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  letter-spacing: 0.03em;\n  opacity: 0.7;\n}\n\n.atv-personage-facts dd {\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-personage-biography {\n  position: relative;\n  max-width: 680px;\n  grid-column: 2;\n}\n\n.atv-personage-biography-content {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-lg);\n  letter-spacing: 0.01em;\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-personage-biography-measurement {\n  position: absolute;\n  width: 100%;\n  inset: 0 auto auto 0;\n  visibility: hidden;\n}\n\n.atv-personage-biography-content p {\n  margin: 0;\n}\n\n.atv-personage-biography-content p + p {\n  margin-top: 1em;\n}\n\n.atv-personage-biography-content.is-clamped > p:not(:first-child) {\n  display: none;\n}\n\n.atv-personage-biography-content.is-clamped > p:first-child {\n  display: -webkit-box;\n  overflow: hidden;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n}\n\n.atv-personage-biography button {\n  padding: 0;\n  border: 0;\n  margin-top: 12px;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  transition: opacity 160ms ease;\n}\n\n/* ---------- Entrance ---------- */\n@keyframes atv-hero-fade-in {\n  from {\n    opacity: 0;\n    transform: translateY(12px);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n@keyframes atv-hero-portrait-in {\n  from {\n    opacity: 0;\n    transform: scale(0.92);\n  }\n\n  to {\n    opacity: 1;\n    transform: scale(1);\n  }\n}\n\n.atv-personage-hero.is-revealed .atv-personage-portrait {\n  animation: atv-hero-portrait-in 500ms var(--atv-ease-out) both;\n  animation-delay: 80ms;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-identity h1 {\n  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;\n  animation-delay: 180ms;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-kicker {\n  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;\n  animation-delay: 260ms;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-original-name {\n  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;\n  animation-delay: 260ms;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-facts div {\n  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;\n  animation-delay: calc(340ms + var(--fact-index, 0) * 60ms);\n}\n\n.atv-personage-hero.is-revealed .atv-personage-biography {\n  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;\n  animation-delay: 500ms;\n}\n\n/* ---------- Hover ---------- */\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-biography button:hover {\n    opacity: 0.8;\n  }\n}\n/* ---------- Collaborators ---------- */\n.atv-personage-collaborators {\n  display: flex;\n  flex-direction: column;\n  padding: 0;\n  margin: 20px 0 0;\n  list-style: none;\n}\n\n.atv-personage-collaborator {\n  position: relative;\n  display: grid;\n  overflow: hidden;\n  align-items: center;\n  padding: 14px 12px;\n  border-radius: var(--atv-radius-sm, 8px);\n  gap: 14px;\n  grid-template-columns: 28px 48px 1fr auto;\n  transition: background 160ms ease;\n}\n\n.atv-section-reveal.is-revealed .atv-personage-collaborator {\n  animation: atv-collaborator-in 200ms var(--atv-ease-out) both;\n  animation-delay: min(calc(var(--stagger-index, 0) * 40ms + 20ms), 100ms);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator:hover {\n    background: var(--atv-bg-secondary);\n  }\n\n  .atv-personage-collaborator::before {\n    position: absolute;\n    top: 14px;\n    bottom: 14px;\n    left: 0;\n    width: 3px;\n    border-radius: 0 3px 3px 0;\n    background: var(--atv-accent);\n    content: \"\";\n    opacity: 0;\n    transform: scaleY(0.35);\n    transition:\n      opacity var(--atv-duration-feedback) ease,\n      transform var(--atv-duration-hover) var(--atv-ease-out);\n  }\n\n  .atv-personage-collaborator:hover::before {\n    opacity: 1;\n    transform: scaleY(1);\n  }\n}\n\n.atv-personage-collaborator:active {\n  transform: scale(0.98);\n}\n\n@keyframes atv-collaborator-in {\n  from {\n    opacity: 0;\n    transform: translateY(8px);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.atv-personage-collaborator-rank {\n  display: flex;\n  justify-content: flex-end;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.02em;\n}\n\n.atv-personage-collaborator-avatar {\n  width: 48px;\n  height: 48px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-tertiary);\n  object-fit: cover;\n  transition: border-color 160ms ease;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator:hover .atv-personage-collaborator-avatar {\n    border-color: var(--atv-accent-bright);\n  }\n}\n\n.atv-personage-collaborator-avatar.is-fallback {\n  display: grid;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  place-items: center;\n}\n\n.atv-personage-collaborator-info {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.atv-personage-collaborator-name {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.01em;\n  text-decoration: none;\n  text-overflow: ellipsis;\n  transition: color 160ms ease;\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator-name:hover {\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-personage-collaborator-count {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-regular);\n}\n\n.atv-personage-collaborator-action {\n  flex-shrink: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  text-decoration: none;\n  transition:\n    color 160ms ease,\n    opacity 200ms var(--atv-ease-out),\n    transform 200ms var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n.atv-personage-collaborator-arrow {\n  display: inline-block;\n  transition:\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator-action {\n    opacity: 0;\n    pointer-events: none;\n    transform: translateX(8px);\n  }\n\n  .atv-personage-collaborator-arrow {\n    opacity: 0.35;\n    transform: translate(1px, -2px);\n  }\n\n  .atv-personage-collaborator:hover .atv-personage-collaborator-action,\n  .atv-personage-collaborator:focus-within .atv-personage-collaborator-action {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateX(0);\n  }\n\n  .atv-personage-collaborator:hover .atv-personage-collaborator-arrow,\n  .atv-personage-collaborator:focus-within .atv-personage-collaborator-arrow {\n    opacity: 1;\n    transform: translate(0, 0);\n  }\n\n  .atv-personage-collaborator-action:hover {\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-personage-collaborator-action:focus-visible {\n  border-radius: 2px;\n  color: var(--atv-accent-bright);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-personage .atv-section {\n  /* Inter-group 56px (bottom) vs intra-group 28px (header margin) = 2:1.\n     The shared page-frame gutter aligns sections with the personage hero. */\n  padding: 36px var(--atv-page-frame-gutter) 56px;\n}\n\n.atv-personage .atv-section + .atv-section {\n  padding-top: 0;\n}\n\n.atv-personage .atv-section-h {\n  padding-left: 0;\n  margin-bottom: 28px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.02em;\n}\n\n.atv-personage .atv-section-h::before {\n  display: none;\n}\n\n.atv-personage .atv-section-h-row {\n  margin-bottom: 28px;\n}\n\n.atv-carousel.atv-personage-gallery-rail {\n  /* Compound selector outranks the shared `.atv-carousel` gap (see work rail). */\n  gap: 12px;\n  list-style: none;\n}\n\n@keyframes atv-gallery-tile-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(0.98);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n.atv-personage-gallery-rail li {\n  min-width: 0;\n  height: 256px;\n  flex: 0 0 auto;\n  aspect-ratio: var(--atv-personage-gallery-aspect-ratio, 4 / 3);\n  scroll-snap-align: start;\n}\n\n.atv-section-reveal.is-revealed .atv-personage-gallery-rail li {\n  animation: atv-gallery-tile-in 200ms var(--atv-ease-out) both;\n  animation-delay: min(calc(var(--stagger-index, 0) * 40ms + 20ms), 100ms);\n}\n\n.atv-personage-gallery-rail button {\n  display: block;\n  overflow: hidden;\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  padding: 0;\n  border: 0;\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-tertiary);\n  cursor: pointer;\n}\n\n.atv-personage-gallery-rail img {\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n}\n\n/* ---------- WorkRail (代表作品) ---------- */\n\n.atv-carousel.atv-personage-work-rail {\n  /* Compound selector outranks the shared `.atv-carousel` gap regardless of\n     manifest import order (layout.css is imported later than this file). */\n  gap: 20px;\n}\n\n.atv-personage-work-card {\n  /* Five cards fill the rail at 20px gaps; larger selections overflow into\n     the rail's own horizontal scroll instead of being clipped. */\n  flex: 0 0 max(140px, calc((100% - 80px) / 5));\n  color: inherit;\n  cursor: pointer;\n  opacity: 0;\n  scroll-snap-align: start;\n  text-decoration: none;\n  transform: translateY(8px);\n  transition:\n    opacity 400ms var(--atv-ease-out) 200ms,\n    transform 400ms var(--atv-ease-out) 200ms;\n}\n\n.atv-section-reveal.is-revealed .atv-personage-work-card {\n  opacity: 1;\n  transform: translateY(0);\n}\n\n.atv-personage-work-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n}\n\n.atv-personage-work-poster img,\n.atv-personage-work-poster .atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n/* Index number badge — 1‑based order on the card poster */\n.atv-work-index {\n  position: absolute;\n  z-index: 1;\n  bottom: 0;\n  left: 0;\n  display: flex;\n  width: 28px;\n  height: 28px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 0 4px 4px 0;\n  backdrop-filter: blur(2px);\n  background: rgb(0 0 0 / 60%);\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.01em;\n  line-height: 1;\n}\n\n.atv-personage-work-title {\n  margin-top: 10px;\n}\n\n.atv-personage-work-year {\n  display: block;\n  margin-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n/* ---------- Timeline (Axis + Dots) ---------- */\n\n/* Vertical axis line — accent at top fades into the dark background toward\n   the past, so newer years read as more present. */\n.atv-timeline {\n  position: relative;\n  margin-top: 20px;\n  font-size: var(--atv-type-stat-lg);\n}\n\n.atv-timeline::before {\n  position: absolute;\n  z-index: 0;\n  top: calc(0.5em);\n  bottom: 10px;\n  left: 15px;\n  width: 1px;\n  background: linear-gradient(\n    to bottom,\n    var(--atv-accent-bright) 0%,\n    var(--atv-accent) 35%,\n    var(--atv-border-subtle) 100%\n  );\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-timeline-year-group {\n  position: relative;\n  padding-bottom: 24px;\n  padding-left: 44px;\n  font-size: var(--atv-type-stat-lg);\n}\n\n.atv-timeline-year-group:last-child {\n  padding-bottom: 0;\n}\n\n.atv-timeline-year-group::before {\n  position: absolute;\n  z-index: 1;\n  top: calc(0.5em - 5px);\n  left: 10px;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: var(--atv-accent-bright);\n  box-shadow: 0 0 0 transparent;\n  content: \"\";\n  opacity: 0;\n  transform: scale(0.5);\n  transition:\n    opacity 400ms var(--atv-ease-out),\n    transform 400ms var(--atv-ease-out),\n    box-shadow 400ms var(--atv-ease-out);\n  transition-delay: calc(var(--group-index, 0) * 60ms);\n}\n\n.atv-section-reveal.is-revealed .atv-timeline-year-group::before {\n  box-shadow:\n    0 0 10px var(--atv-accent),\n    0 0 24px color-mix(in srgb, var(--atv-accent) 25%, transparent);\n  opacity: 1;\n  transform: scale(1);\n}\n\n.atv-timeline-year-num {\n  display: block;\n  margin-bottom: 16px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-stat-lg);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.02em;\n  line-height: 1;\n}\n\n.atv-section-reveal.is-revealed .atv-timeline-year-num {\n  animation: atv-timeline-year-in 200ms var(--atv-ease-out) both;\n  animation-delay: min(calc(var(--group-index, 0) * 40ms + 20ms), 100ms);\n}\n\n@keyframes atv-timeline-year-in {\n  from {\n    opacity: 0;\n    transform: translateY(4px);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n/* Card row */\n.atv-timeline-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n}\n\n@keyframes atv-timeline-card-in {\n  from {\n    opacity: 0;\n    transform: translateY(8px) scale(0.97);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n.atv-timeline-card {\n  min-width: 120px;\n  max-width: 200px;\n  flex: 1 1 160px;\n  color: inherit;\n  cursor: pointer;\n  text-decoration: none;\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-section-reveal.is-revealed .atv-timeline-card {\n  animation: atv-timeline-card-in 200ms var(--atv-ease-out) both;\n  animation-delay: min(\n    calc(var(--stagger-index, 0) * 40ms + var(--group-index, 0) * 40ms + 20ms),\n    100ms\n  );\n}\n\n.atv-timeline-card:active {\n  transform: scale(0.97);\n}\n\n.atv-timeline-card-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n}\n\n.atv-timeline-card-poster img,\n.atv-timeline-card-poster .atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-timeline-card-title {\n  margin-top: 10px;\n}\n\n.atv-personage-awards-list {\n  padding: 0;\n  margin: 0;\n  list-style: none;\n}\n\n.atv-personage-awards-list li {\n  display: grid;\n  padding: 20px 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 24px;\n  grid-template-columns: minmax(84px, auto) 1fr;\n}\n\n.atv-personage-awards-list li:last-child {\n  border-bottom: none;\n}\n\n.atv-personage-award-year {\n  padding-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-title-xl);\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: 0.02em;\n  line-height: 1;\n}\n\n.atv-personage-award-detail {\n  position: relative;\n  min-width: 0;\n  padding-left: 16px;\n  border-left: 2px solid var(--atv-accent);\n}\n\n.atv-personage-award-ceremony,\n.atv-personage-award-ceremony a {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-personage-award-ceremony a {\n  border-bottom: 1px solid transparent;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-personage-award-ceremony a:hover {\n  border-bottom-color: var(--atv-accent-bright);\n  color: var(--atv-accent-bright);\n}\n\n.atv-personage-award-name {\n  margin: 6px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-personage-award-work {\n  margin: 6px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-personage-award-work a {\n  border-bottom: 1px solid transparent;\n  color: inherit;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-personage-award-work a:hover {\n  border-bottom-color: var(--atv-accent-bright);\n  color: var(--atv-accent-bright);\n}\n\n@media (width <= 640px) {\n  .atv-personage-hero-inner {\n    gap: 24px;\n    grid-template-columns: 112px minmax(0, 1fr);\n  }\n\n  .atv-personage-identity h1 {\n    font-size: var(--atv-type-display-narrow);\n  }\n\n  .atv-personage-facts {\n    margin-top: 20px;\n  }\n\n  .atv-personage-biography {\n    grid-column: 1 / -1;\n  }\n\n  .atv-personage-collaborator {\n    padding: 14px 8px;\n    gap: 10px;\n    grid-template-columns: 20px 42px 1fr auto;\n  }\n\n  .atv-personage-collaborator-avatar,\n  .atv-personage-collaborator-avatar.is-fallback {\n    width: 42px;\n    height: 42px;\n  }\n\n  .atv-personage-gallery-rail li {\n    height: 160px;\n  }\n\n  .atv-personage-awards-list li {\n    padding: 16px 0;\n    gap: 10px;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-personage-award-year {\n    padding-top: 0;\n    font-size: var(--atv-type-body-sm);\n    font-weight: var(--atv-font-weight-semibold);\n  }\n\n  .atv-personage-award-detail {\n    padding-left: 12px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-personage-hero .atv-personage-portrait,\n  .atv-personage-hero .atv-personage-identity h1,\n  .atv-personage-hero .atv-personage-original-name,\n  .atv-personage-hero .atv-personage-facts div,\n  .atv-personage-hero .atv-personage-biography {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n\n  .atv-personage-collaborator {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n\n  .atv-personage-collaborator:active {\n    transform: none;\n  }\n\n  .atv-personage-gallery-rail li {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n\n  /* Timeline: dots always visible, no entrance animations */\n  .atv-timeline-year-group::before {\n    opacity: 1;\n    transform: scale(1);\n    transition: none;\n  }\n\n  .atv-section-reveal.is-revealed .atv-timeline-year-num {\n    animation: none;\n    opacity: 1;\n  }\n\n  .atv-personage-work-card,\n  .atv-section-reveal.is-revealed .atv-timeline-card {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n\n  .atv-personage-work-card,\n  .atv-timeline-card {\n    transition: none;\n    will-change: auto;\n  }\n}\n\nhtml:has(body.atv-enhanced .atv-movie-home) {\n  min-width: 0;\n}\n\nbody.atv-enhanced:has(.atv-movie-home) {\n  width: 100%;\n  min-width: 0;\n}\n\n.atv-movie-home {\n  min-height: 100vh;\n  padding-bottom: 72px;\n}\n\n#atv-douban-root .atv-movie-home a:not(.atv-section-more) {\n  color: var(--atv-text-primary);\n}\n\n#atv-douban-root .atv-movie-home .atv-movie-home-nav a,\n#atv-douban-root .atv-movie-home .atv-movie-home-review-meta a {\n  color: var(--atv-text-secondary);\n}\n\n#atv-douban-root .atv-movie-home .atv-movie-home-ticket {\n  color: var(--atv-accent-bright);\n}\n\n.atv-movie-home-header {\n  display: grid;\n  max-width: var(--atv-page-frame-width);\n  align-items: center;\n  justify-content: space-between;\n  padding: 28px var(--atv-page-frame-gutter) 18px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin: 0 auto;\n  gap: 14px 28px;\n  grid-template-areas: \"brand nav\";\n  grid-template-columns: auto minmax(0, 1fr);\n}\n\n.atv-movie-home-brand {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-xl);\n  font-weight: var(--atv-font-weight-bold);\n  grid-area: brand;\n  letter-spacing: -0.03em;\n}\n\n.atv-movie-home-nav {\n  min-width: 0;\n  grid-area: nav;\n}\n\n.atv-movie-home-nav ul {\n  display: flex;\n  padding: 0;\n  margin: 0;\n  gap: 6px 24px;\n  list-style: none;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n\n.atv-movie-home-nav ul::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-movie-home-nav a {\n  display: inline-block;\n  padding: 7px 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  transition:\n    color var(--atv-duration-hover) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n.atv-movie-home-nav a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-pagination {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  gap: 12px;\n}\n\n.atv-movie-home-pagination button {\n  display: grid;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  place-items: center;\n  transition:\n    background var(--atv-duration-hover) ease,\n    border-color var(--atv-duration-hover) ease,\n    color var(--atv-duration-hover) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-movie-home-pagination button:disabled {\n  cursor: default;\n  opacity: 0.4;\n}\n\n.atv-movie-home-pagination button:not(:disabled):active {\n  transform: scale(0.96);\n}\n\n.atv-movie-home-pagination button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-pagination .is-previous {\n  transform: rotate(180deg);\n}\n\n.atv-movie-home-page-count {\n  min-width: 44px;\n  color: var(--atv-text-primary);\n  font-variant-numeric: tabular-nums;\n  text-align: center;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-movie-home .atv-movie-home-nav a:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-movie-home-pagination button:not(:disabled):hover {\n    border-color: var(--atv-accent-border);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-movie-home-search {\n  position: relative;\n  width: 100%;\n}\n\n.atv-movie-home-search-suggestions {\n  position: absolute;\n  z-index: 20;\n  top: calc(100% + 10px);\n  right: 0;\n  left: 0;\n  overflow: hidden auto;\n  max-height: min(60vh, 420px);\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-md);\n  margin: 0;\n  background: var(--atv-bg-card);\n  box-shadow: 0 24px 56px rgb(0 0 0 / 48%);\n  overscroll-behavior: contain;\n  transform-origin: top right;\n}\n\n.atv-movie-home-search-option {\n  position: relative;\n  display: flex;\n  width: 100%;\n  min-width: 0;\n  min-height: 70px;\n  align-items: center;\n  padding: 8px 18px 8px 9px;\n  border: 0;\n  background: transparent;\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  transition: background var(--atv-duration-hover) ease;\n}\n\n.atv-movie-home-search-option + .atv-movie-home-search-option {\n  border-top: 1px solid var(--atv-border-subtle);\n}\n\n.atv-movie-home-search-option.is-active {\n  background: var(--atv-bg-elevated);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-movie-home-search-option:hover {\n    background: var(--atv-bg-elevated);\n  }\n}\n\n.atv-movie-home-search-option:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: -2px;\n}\n\n.atv-movie-home-search-thumbnail {\n  position: relative;\n  overflow: hidden;\n  width: 36px;\n  height: 54px;\n  flex: 0 0 auto;\n  border-radius: 4px;\n  background: var(--atv-bg-tertiary);\n}\n\n.atv-movie-home-search-thumbnail img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-movie-home-search-copy {\n  display: grid;\n  min-width: 0;\n  margin-left: 12px;\n  gap: 4px;\n}\n\n.atv-movie-home-search-title,\n.atv-movie-home-search-original {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-movie-home-search-title {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-movie-home-search-identity {\n  display: flex;\n  min-width: 0;\n  align-items: baseline;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 4px 8px;\n}\n\n.atv-movie-home-search-kind {\n  flex: none;\n  color: var(--atv-text-secondary);\n}\n\n.atv-movie-home-search-year,\n.atv-movie-home-search-episode {\n  flex: none;\n}\n\n.atv-movie-home-search-original {\n  min-width: 0;\n}\n\n.atv-movie-home-search-marker {\n  position: absolute;\n  top: 11px;\n  bottom: 11px;\n  left: 52px;\n  width: 2px;\n  border-radius: 2px;\n  background: var(--atv-accent-bright);\n  box-shadow: 0 0 12px var(--atv-accent-glow);\n  opacity: 0;\n  transform: scaleY(0.3);\n  transform-origin: center;\n  transition:\n    opacity var(--atv-duration-hover) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-movie-home-search-option.is-active .atv-movie-home-search-marker {\n  opacity: 1;\n  transform: scaleY(1);\n}\n\n.atv-movie-home-search-suggestions.is-keyboard-navigating\n  .atv-movie-home-search-option,\n.atv-movie-home-search-suggestions.is-keyboard-navigating\n  .atv-movie-home-search-marker {\n  transition: none;\n}\n\n.atv-movie-home-search-status {\n  padding: 13px 14px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  line-height: 1.5;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-search-marker {\n    transition: none;\n  }\n}\n\n.atv-movie-home-hot-links {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n}\n\n.atv-movie-home-ticket:focus-visible,\n.atv-movie-home-ranking a:focus-visible,\n.atv-movie-home-lists a:focus-visible,\n.atv-movie-home-recommendations a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-grid {\n  display: grid;\n  align-items: start;\n  gap: clamp(24px, 2.4vw, 36px) clamp(18px, 2vw, 28px);\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n}\n\n.atv-movie-home-hot-pagination {\n  margin-top: 22px;\n}\n\n.atv-movie-home-movie {\n  min-width: 0;\n}\n\n.atv-movie-home-poster-frame {\n  position: relative;\n  overflow: hidden;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-secondary);\n  outline: 1px solid rgb(255 255 255 / 10%);\n  outline-offset: -1px;\n}\n\n.atv-movie-home-poster {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.atv-movie-home-ticket {\n  position: absolute;\n  z-index: 1;\n  right: 10px;\n  bottom: 10px;\n  display: grid;\n  width: 40px;\n  height: 40px;\n  border: 1px solid rgb(255 255 255 / 15%);\n  border-radius: 50%;\n  backdrop-filter: blur(8px);\n  background: rgb(12 10 9 / 78%);\n  color: var(--atv-accent-bright);\n  place-items: center;\n  transition:\n    background var(--atv-duration-hover) ease,\n    border-color var(--atv-duration-hover) ease,\n    color var(--atv-duration-hover) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-movie-home-poster img,\n.atv-movie-home-poster-fallback,\n.atv-movie-home-poster .atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  object-fit: cover;\n}\n\n.atv-movie-home-poster-fallback {\n  display: grid;\n  background: var(--atv-bg-secondary);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  place-items: center;\n}\n\n.atv-movie-home-movie-body {\n  padding-top: 12px;\n}\n\n.atv-movie-home-movie-title {\n  margin: 0;\n}\n\n.atv-movie-home-movie-title a {\n  display: block;\n}\n\n.atv-movie-home-ticket:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-movie-home .atv-movie-home-ticket:hover {\n    border-color: var(--atv-accent-border-strong);\n    background: rgb(12 10 9 / 88%);\n    color: var(--atv-accent-bright);\n    transform: scale(1.03);\n  }\n}\n\n.atv-movie-home-ticket:active {\n  transform: scale(0.96);\n}\n\n.atv-movie-home a:not(.atv-section-more):active {\n  opacity: 0.72;\n}\n\n.atv-movie-home-recommendations > a:active {\n  transform: scale(0.985);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .atv-movie-home a:not(.atv-section-more) {\n    transition: opacity var(--atv-duration-press) var(--atv-ease-out);\n  }\n\n  .atv-movie-home-recommendations > a {\n    transition:\n      opacity var(--atv-duration-press) var(--atv-ease-out),\n      transform var(--atv-duration-press) var(--atv-ease-out);\n  }\n}\n\n.atv-movie-home-new-badge {\n  position: absolute;\n  z-index: 1;\n  top: 8px;\n  left: 8px;\n  display: grid;\n  min-width: 22px;\n  height: 20px;\n  padding: 0 6px;\n  border-radius: 999px;\n  background: var(--atv-accent);\n  color: var(--atv-text-on-accent);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-bold);\n  place-items: center;\n}\n\n.atv-movie-home-episodes-badge {\n  position: absolute;\n  right: 58px;\n  bottom: 10px;\n  left: 10px;\n  overflow: hidden;\n  padding: 4px 7px;\n  border-radius: 4px;\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 68%);\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#atv-douban-root\n  .atv-movie-home\n  .atv-section-h-row:has(+ .atv-movie-home-recent-hot-controls) {\n  margin-bottom: 16px;\n}\n\n.atv-movie-home-recent-hot-controls {\n  min-width: 0;\n  margin-bottom: 20px;\n}\n\n.atv-movie-home-recent-hot-tabs {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  gap: clamp(10px, 1.3vw, 18px);\n  overflow-x: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n}\n\n.atv-movie-home-recent-hot-tabs::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-movie-home-recent-hot-tab {\n  position: relative;\n  flex: 0 0 auto;\n  padding: 0 0 7px;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  transition: color var(--atv-duration-feedback) ease;\n}\n\n.atv-movie-home-recent-hot-tab[aria-pressed=\"true\"] {\n  color: var(--atv-accent-bright);\n}\n\n.atv-movie-home-recent-hot-tab[aria-pressed=\"true\"]::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 2px;\n  border-radius: 2px;\n  background: var(--atv-accent);\n  content: \"\";\n}\n\n.atv-movie-home-recent-hot-tab:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-recent-hot-panel {\n  min-width: 0;\n}\n\n.atv-movie-home-recent-hot-panel.is-loading .atv-movie-home-recent-hot-grid {\n  opacity: 0.82;\n}\n\n.atv-movie-home-recent-hot-skeleton {\n  display: grid;\n  gap: 28px 18px;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n}\n\n.atv-movie-home-recent-hot-skeleton-poster {\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-secondary);\n}\n\n.atv-movie-home-recent-hot-skeleton-title {\n  width: 72%;\n  height: 16px;\n  border-radius: 4px;\n  margin-top: 12px;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-movie-home-recent-hot-status,\n.atv-movie-home-recent-hot-empty {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-movie-home-recent-hot-status {\n  margin: 0 0 12px;\n}\n\n.atv-movie-home-recent-hot-empty {\n  padding: 24px 0;\n  margin: 0;\n}\n\n.atv-movie-home-recent-hot-grid {\n  display: grid;\n  align-items: start;\n  gap: 28px 18px;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-movie-home-recent-hot-pagination {\n  margin-top: 22px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-movie-home-recent-hot-tab:hover {\n    color: var(--atv-text-primary);\n  }\n\n  .atv-movie-home-recent-hot-tab[aria-pressed=\"true\"]:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-movie-home-recent-hot-pagination button:not(:disabled):hover {\n    border-color: var(--atv-accent-border);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (width <= 700px) {\n  .atv-movie-home-recent-hot-grid {\n    gap: 24px 14px;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .atv-movie-home-recent-hot-skeleton {\n    gap: 24px 14px;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-recent-hot-tab,\n  .atv-movie-home-recent-hot-panel.is-loading .atv-movie-home-recent-hot-grid {\n    transition: none;\n  }\n}\n\n.atv-movie-home-ranking-stage {\n  padding: 0;\n}\n\n.atv-movie-home-ranking {\n  display: grid;\n  padding: 0;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin: 0;\n  gap: 0 clamp(28px, 5vw, 64px);\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  list-style: none;\n}\n\n.atv-movie-home-ranking li {\n  display: grid;\n  min-height: 52px;\n  align-items: center;\n  padding: 13px 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 16px;\n  grid-template-columns: 26px minmax(0, 1fr);\n}\n\n.atv-movie-home-ranking li > span {\n  color: var(--atv-rating-gold);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-body);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n}\n\n.atv-movie-home-ranking a {\n  overflow: hidden;\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-medium);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-movie-home-lists {\n  display: grid;\n  max-width: none;\n  padding: 0;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin: 0;\n  gap: 0 clamp(28px, 5vw, 64px);\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  list-style: none;\n}\n\n.atv-movie-home-lists li {\n  display: grid;\n  min-width: 0;\n  min-height: 58px;\n  align-items: center;\n  padding: 14px 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 14px;\n  grid-template-columns: minmax(0, 1fr) auto;\n}\n\n.atv-movie-home-lists a {\n  overflow: hidden;\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-medium);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-movie-home-lists span {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  white-space: nowrap;\n}\n\n.atv-movie-home-recommendations {\n  display: grid;\n  max-width: 900px;\n  gap: 28px;\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.atv-movie-home-recommendations > a {\n  display: grid;\n  min-width: 0;\n  align-items: center;\n  gap: clamp(20px, 3vw, 34px);\n  grid-template-columns: minmax(140px, 186px) minmax(0, 1fr);\n}\n\n.atv-movie-home-recommendations img {\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 3 / 2;\n  object-fit: cover;\n  outline: 1px solid rgb(255 255 255 / 10%);\n  outline-offset: -1px;\n  transition: transform var(--atv-duration-content) var(--atv-ease-out);\n}\n\n.atv-movie-home-recommendations > a > span {\n  min-width: 0;\n}\n\n.atv-movie-home-recommendations strong,\n.atv-movie-home-recommendations span > span {\n  display: block;\n}\n\n.atv-movie-home-recommendations strong {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.35;\n}\n\n.atv-movie-home-recommendations span > span {\n  margin-top: 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-movie-home-reviews {\n  display: grid;\n  gap: 0 clamp(28px, 4vw, 48px);\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n\n.atv-movie-home-review {\n  display: grid;\n  min-width: 0;\n  align-items: start;\n  padding: 20px 0;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: 18px;\n  grid-template-columns: 76px minmax(0, 1fr);\n}\n\n.atv-movie-home-review > img {\n  width: 76px;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  object-fit: cover;\n  outline: 1px solid rgb(255 255 255 / 10%);\n  outline-offset: -1px;\n}\n\n.atv-movie-home-review > div {\n  min-width: 0;\n}\n\n.atv-movie-home-review h3 {\n  margin: 0;\n  line-height: 1.35;\n}\n\n.atv-movie-home-review-title {\n  display: block;\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: inherit;\n  text-align: left;\n}\n\n.atv-movie-home-review-meta {\n  display: flex;\n  flex-wrap: wrap;\n  margin: 8px 0 10px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  gap: 4px 8px;\n}\n\n.atv-movie-home-review-meta a {\n  color: var(--atv-text-secondary);\n}\n\n.atv-movie-home-review-excerpt {\n  display: -webkit-box;\n  overflow: hidden;\n  margin: 0 0 8px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  -webkit-line-clamp: 4;\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-movie-home-review-open {\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n  text-underline-offset: 3px;\n}\n\n.atv-movie-home-review:has(\n  .atv-movie-home-review-title:focus-visible,\n  .atv-movie-home-review-open:focus-visible,\n  .atv-movie-home-review-meta a:focus-visible\n) {\n  background: var(--atv-bg-hover);\n}\n\n.atv-movie-home-ranking a:focus-visible,\n.atv-movie-home-lists a:focus-visible,\n.atv-movie-home-recommendations a:focus-visible,\n.atv-movie-home-review-title:focus-visible,\n.atv-movie-home-review-open:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-movie-home-review {\n    transition: background var(--atv-duration-hover) ease;\n  }\n\n  .atv-movie-home-review-title,\n  .atv-movie-home-review-meta a,\n  .atv-movie-home-review-open {\n    transition: color var(--atv-duration-feedback) ease;\n  }\n\n  #atv-douban-root .atv-movie-home .atv-movie-home-ranking a:hover,\n  #atv-douban-root .atv-movie-home .atv-movie-home-lists a:hover,\n  .atv-movie-home-recommendations a:hover strong,\n  .atv-movie-home-review-title:hover,\n  .atv-movie-home-review-open:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  #atv-douban-root .atv-movie-home .atv-movie-home-review-meta a:hover {\n    color: var(--atv-accent);\n  }\n\n  .atv-movie-home-review:has(\n    .atv-movie-home-review-title:hover,\n    .atv-movie-home-review-open:hover\n  ) {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-movie-home-review:has(\n      .atv-movie-home-review-title:hover,\n      .atv-movie-home-review-open:hover\n    )\n    .atv-movie-home-review-open,\n  .atv-movie-home-review:has(\n      .atv-movie-home-review-title:focus-visible,\n      .atv-movie-home-review-open:focus-visible,\n      .atv-movie-home-review-meta a:focus-visible\n    )\n    .atv-movie-home-review-open {\n    color: var(--atv-accent-bright);\n    transform: translateX(2px);\n  }\n\n  .atv-movie-home-recommendations > a:hover img {\n    transform: scale(1.02);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-review,\n  .atv-movie-home-review-title,\n  .atv-movie-home-review-meta a,\n  .atv-movie-home-review-open {\n    transition: none;\n  }\n\n  .atv-movie-home-review-open {\n    transform: none;\n  }\n\n  .atv-movie-home-recommendations img {\n    transition: none;\n  }\n}\n\n@media (width <= 900px) {\n  .atv-movie-home-header {\n    grid-template-areas:\n      \"brand brand\"\n      \"nav nav\";\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  }\n\n  .atv-movie-home-recommendations {\n    grid-template-columns: 1fr;\n  }\n}\n\n@media (width <= 700px) {\n  .atv-movie-home {\n    padding-bottom: 40px;\n  }\n\n  .atv-movie-home-header {\n    padding: 22px var(--atv-page-frame-gutter) 16px;\n    gap: 12px;\n  }\n\n  .atv-movie-home .atv-section {\n    padding: 36px var(--atv-page-frame-gutter);\n  }\n\n  .atv-movie-home .atv-section + .atv-section {\n    padding-top: 0;\n  }\n\n  .atv-movie-home-grid {\n    gap: 24px 16px;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .atv-movie-home-ranking,\n  .atv-movie-home-lists,\n  .atv-movie-home-reviews {\n    grid-template-columns: 1fr;\n  }\n\n  .atv-movie-home-ranking-stage {\n    padding: 0;\n  }\n\n  .atv-movie-home-recommendations > a {\n    gap: 16px;\n    grid-template-columns: 42% minmax(0, 1fr);\n  }\n\n  .atv-movie-home-recommendations > a > span {\n    padding: 0;\n  }\n\n  .atv-movie-home-review {\n    gap: 14px;\n    grid-template-columns: 64px minmax(0, 1fr);\n  }\n\n  .atv-movie-home-review > img {\n    width: 64px;\n  }\n}\n\n@media (width <= 380px) {\n  .atv-movie-home-grid {\n    gap: 14px;\n  }\n\n  .atv-movie-home-recommendations > a {\n    gap: 12px;\n    grid-template-columns: minmax(112px, 42%) minmax(0, 1fr);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-poster img,\n  .atv-movie-home-poster,\n  .atv-movie-home-ticket,\n  .atv-movie-home-pagination button,\n  .atv-movie-home-nav a {\n    transition: none;\n  }\n}\n\n/* ---------- Subject celebrities / Credit Atlas ---------- */\n.atv-celebrities {\n  overflow: clip;\n  padding: 0 max(28px, 5vw) 96px;\n}\n\n.atv-celebrities-hero,\n.atv-credit-groups {\n  width: min(100%, 1280px);\n  margin: 0 auto;\n}\n\n.atv-celebrities-hero {\n  padding: clamp(48px, 5vw, 72px) 0 clamp(28px, 3vw, 42px);\n}\n\n.atv-celebrities-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-celebrities-kicker,\n.atv-credit-works > span {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-celebrities-hero h1 {\n  max-width: 980px;\n  margin: 8px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-display);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.055em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-celebrities-kicker {\n  margin-top: clamp(16px, 1.4vw, 20px);\n}\n\n.atv-celebrities-count {\n  margin: clamp(16px, 1.8vw, 24px) 0 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-credit-back {\n  display: inline-flex;\n  align-items: center;\n  padding: 8px 11px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 7px;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-credit-back:active,\n.atv-credit-person:active,\n.atv-credit-work:active {\n  transform: scale(0.97);\n}\n\n.atv-credit-back:focus-visible,\n.atv-credit-person:focus-visible,\n.atv-credit-work:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-credit-groups {\n  position: relative;\n}\n\n.atv-credit-groups::before {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: clamp(0px, 13.8vw, 176px);\n  width: 1px;\n  background: linear-gradient(\n    to bottom,\n    transparent,\n    var(--atv-border-subtle) 2%,\n    var(--atv-border-subtle) 98%,\n    transparent\n  );\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-credit-group {\n  position: relative;\n  display: grid;\n  padding: clamp(42px, 6vw, 76px) 0;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(28px, 5vw, 72px);\n  grid-template-columns: minmax(128px, 176px) minmax(0, 1fr);\n  scroll-margin-top: 76px;\n}\n\n.atv-credit-group::before {\n  position: absolute;\n  top: clamp(42px, 6vw, 76px);\n  left: clamp(0px, 13.8vw, 176px);\n  width: 3px;\n  height: 32px;\n  border-radius: 3px;\n  background: var(--atv-accent);\n  box-shadow: 0 0 20px var(--atv-accent-glow);\n  content: \"\";\n  transform: translateX(-1px);\n}\n\n.atv-credit-group-heading {\n  position: sticky;\n  top: 84px;\n  align-self: start;\n  padding-right: 24px;\n}\n\n.atv-credit-group-heading > h2 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-group);\n  letter-spacing: -0.03em;\n  line-height: var(--atv-line-height-display);\n}\n\n.atv-credit-group-heading > p {\n  margin: 8px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.08em;\n  line-height: 1.3;\n}\n\n.atv-credit-grid {\n  display: grid;\n  gap: 0 clamp(18px, 2.5vw, 32px);\n  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));\n}\n\n.atv-credit-card {\n  min-width: 0;\n  padding: 0 0 22px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 22px;\n}\n\n.atv-credit-identity {\n  min-width: 0;\n}\n\n.atv-credit-person {\n  display: grid;\n  min-width: 0;\n  align-items: center;\n  color: var(--atv-text-primary);\n  gap: 12px;\n  grid-template-columns: 56px minmax(0, 1fr);\n  transition: transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-credit-person:not(.is-static) {\n  cursor: pointer;\n}\n\n.atv-credit-avatar {\n  width: 56px;\n  height: 56px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  background: var(--atv-bg-tertiary);\n  object-fit: cover;\n}\n\n.atv-credit-avatar.is-empty {\n  background:\n    radial-gradient(circle at 68% 22%, rgb(76 217 122 / 25%), transparent 38%),\n    linear-gradient(145deg, #38383b, var(--atv-bg-tertiary));\n}\n\n.atv-credit-name {\n  display: grid;\n  overflow: hidden;\n  min-width: 0;\n  gap: 3px;\n}\n\n.atv-credit-name-primary,\n.atv-credit-name-original {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-credit-name-primary {\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.005em;\n  line-height: 1.25;\n}\n\n.atv-credit-name-original {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.025em;\n  line-height: 1.2;\n}\n\n.atv-credit-role {\n  display: grid;\n  margin: 9px 0 0 68px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.01em;\n  line-height: 1.45;\n  row-gap: 2px;\n}\n\n.atv-credit-role-title {\n  color: var(--atv-text-secondary);\n}\n\n.atv-credit-role-detail,\n.atv-credit-character-prefix,\n.atv-credit-character-original {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-credit-character {\n  display: grid;\n  min-width: 0;\n  column-gap: 4px;\n  grid-template-columns: auto minmax(0, 1fr);\n}\n\n.atv-credit-character-name,\n.atv-credit-character-original {\n  overflow-wrap: anywhere;\n}\n\n.atv-credit-character-original {\n  font-size: var(--atv-type-micro);\n  grid-column: 2;\n  letter-spacing: 0.025em;\n  line-height: 1.2;\n}\n\n.atv-credit-works {\n  display: grid;\n  margin: 14px 0 0 68px;\n  gap: 5px;\n}\n\n.atv-credit-works > span {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  letter-spacing: 0.08em;\n}\n\n.atv-credit-works > div {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 10px;\n}\n\n.atv-credit-work {\n  border-bottom: 1px solid transparent;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.4;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-credit-back:hover {\n    border-color: var(--atv-accent-border-strong);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-credit-person:not(.is-static):hover {\n    transform: translateX(3px);\n  }\n\n  .atv-credit-work:hover {\n    border-bottom-color: var(--atv-accent-bright);\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-celebrities-nav .atv-stickynav-jumps {\n  min-width: 0;\n  padding-bottom: 1px;\n  gap: 20px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n\n.atv-celebrities-nav .atv-stickynav-jumps::-webkit-scrollbar {\n  display: none;\n}\n\n@media (width <= 768px) {\n  .atv-celebrities {\n    padding-right: 20px;\n    padding-left: 20px;\n  }\n\n  .atv-celebrities-hero {\n    padding-top: 72px;\n    padding-bottom: 32px;\n  }\n\n  .atv-credit-groups::before,\n  .atv-credit-group::before {\n    display: none;\n  }\n\n  .atv-credit-group {\n    gap: 24px;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-credit-group-heading {\n    position: static;\n    padding-right: 0;\n  }\n\n  .atv-celebrities-nav {\n    padding-right: 20px;\n    padding-left: 20px;\n    gap: 16px;\n  }\n\n  .atv-celebrities-nav .atv-stickynav-title {\n    flex: 0 1 32%;\n  }\n\n  .atv-celebrities-nav .atv-stickynav-jumps {\n    flex: 1 1 auto;\n    gap: 16px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-credit-back,\n  .atv-credit-person,\n  .atv-credit-work {\n    transition: none;\n  }\n\n  .atv-credit-back:active,\n  .atv-credit-person:active,\n  .atv-credit-work:active {\n    transform: none;\n  }\n}\n\n/* ---------- Subject photo archive: frame and identity ---------- */\n.atv-photo-archive {\n  min-height: 100vh;\n  padding: 0 max(24px, 5vw) 96px;\n  background:\n    radial-gradient(circle at 82% -12%, rgb(65 190 93 / 12%), transparent 30%),\n    var(--atv-bg-primary);\n}\n\n.atv-photo-archive-hero,\n.atv-photo-archive-groups {\n  width: min(100%, 1320px);\n  margin: 0 auto;\n}\n\n.atv-photo-archive-hero {\n  padding: clamp(18px, 2.5vw, 36px) 0 clamp(24px, 3.5vw, 48px);\n}\n\n.atv-photo-archive-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 10px 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 18px;\n}\n\n.atv-photo-archive-back,\n.atv-photo-archive-upload,\n.atv-photo-archive-all {\n  display: inline-flex;\n  align-items: center;\n  border: 1px solid transparent;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 7px;\n  letter-spacing: 0.015em;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-photo-archive-back:focus-visible,\n.atv-photo-archive-upload:focus-visible,\n.atv-photo-archive-all:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-photo-archive-back:active,\n.atv-photo-archive-upload:active,\n.atv-photo-archive-all:active {\n  transform: scale(0.97);\n}\n\n.atv-photo-archive-upload {\n  padding: 7px 10px;\n  border-color: var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font: inherit;\n}\n\n.atv-photo-archive-intro {\n  padding-top: clamp(26px, 3.25vw, 46px);\n}\n\n.atv-photo-archive-intro > p {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  line-height: 1.2;\n  text-transform: uppercase;\n}\n\n.atv-photo-archive-intro h1 {\n  max-width: 980px;\n  margin: 12px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-display);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.055em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-photo-archive-index {\n  display: flex;\n  flex-wrap: wrap;\n  margin: clamp(18px, 2.4vw, 32px) 0 0;\n  gap: 16px clamp(22px, 4vw, 48px);\n}\n\n.atv-photo-archive-index a {\n  display: grid;\n  min-width: 0;\n  padding: 2px 0;\n  color: var(--atv-text-secondary);\n  gap: 5px;\n  text-decoration: none;\n}\n\n.atv-photo-archive-index a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 6px;\n}\n\n.atv-photo-archive-index-label {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.04em;\n}\n\n.atv-photo-archive-index-count {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-title-lg);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.02em;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.atv-photo-archive-index a:focus-visible .atv-photo-archive-index-label,\n.atv-photo-archive-index a:focus-visible .atv-photo-archive-index-count {\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-archive-index-label,\n.atv-photo-archive-index-count {\n  min-width: 0;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-archive-index a:hover .atv-photo-archive-index-label,\n  .atv-photo-archive-index a:hover .atv-photo-archive-index-count {\n    color: var(--atv-accent-bright);\n  }\n}\n\n/* The shared `.atv-stickynav-jumps` now shrinks and scrolls on its own\n   (sticky-nav.css); the archive page's local copies are gone. */\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-archive-back:hover,\n  .atv-photo-archive-all:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-photo-archive-upload:hover {\n    border-color: var(--atv-accent-border-strong);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-photo-archive {\n    padding: 0 20px 64px;\n  }\n\n  .atv-photo-archive-hero {\n    padding-top: 16px;\n    padding-bottom: 32px;\n  }\n\n  .atv-photo-archive-intro {\n    padding-top: 28px;\n  }\n\n  .atv-photo-archive-nav {\n    padding-right: 20px;\n    padding-left: 20px;\n    gap: 16px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-archive-back,\n  .atv-photo-archive-upload,\n  .atv-photo-archive-all {\n    transition: none;\n  }\n\n  .atv-photo-archive-back:active,\n  .atv-photo-archive-upload:active,\n  .atv-photo-archive-all:active {\n    transform: none;\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-photo-archive-upload {\n    border-color: var(--atv-border-emphasis);\n  }\n}\n\n/* ---------- Subject photo archive: contact sheets ---------- */\n.atv-photo-archive-group {\n  display: grid;\n  padding: clamp(38px, 6vw, 80px) 0;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(28px, 5vw, 72px);\n  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);\n  scroll-margin-top: 76px;\n}\n\n.atv-photo-archive-group-heading {\n  position: sticky;\n  top: 84px;\n  align-self: start;\n}\n\n.atv-photo-archive-group-heading h2 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-group);\n  letter-spacing: -0.035em;\n  line-height: var(--atv-line-height-display);\n}\n\n.atv-photo-archive-count {\n  margin: 10px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.04em;\n}\n\n.atv-photo-archive-all {\n  margin-top: 24px;\n  color: var(--atv-text-secondary);\n}\n\n.atv-photo-archive-grid {\n  padding: 0;\n  margin: 0;\n  column-gap: clamp(8px, 1.15vw, 16px);\n  column-width: clamp(118px, 11vw, 176px);\n  list-style: none;\n}\n\n.atv-photo-archive-item {\n  --atv-photo-archive-aspect-ratio: 1;\n\n  margin-bottom: clamp(8px, 1.15vw, 16px);\n  aspect-ratio: var(--atv-photo-archive-aspect-ratio);\n  break-inside: avoid;\n}\n\n.atv-photo-archive-tile {\n  position: relative;\n  display: block;\n  overflow: hidden;\n  height: 100%;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 2px;\n  background: var(--atv-bg-card);\n  box-shadow: 0 12px 28px rgb(0 0 0 / 25%);\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    box-shadow var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-photo-archive-tile::after {\n  position: absolute;\n  border: 1px solid var(--atv-border-subtle);\n  content: \"\";\n  inset: 0;\n  pointer-events: none;\n}\n\n.atv-photo-archive-tile:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-photo-archive-tile:active {\n  transform: scale(0.97);\n}\n\n.atv-photo-archive-tile img {\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n  transition: transform 240ms var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-archive-tile:hover {\n    border-color: var(--atv-border-strong);\n    box-shadow: 0 22px 44px rgb(0 0 0 / 42%);\n    transform: translateY(-3px);\n  }\n\n  .atv-photo-archive-tile:hover img {\n    transform: scale(1.035);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-photo-archive-group {\n    gap: 28px;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-photo-archive-group-heading {\n    position: static;\n    display: flex;\n    align-items: end;\n    justify-content: space-between;\n    gap: 24px;\n  }\n\n  .atv-photo-archive-all {\n    flex: 0 0 auto;\n    margin: 0 0 3px;\n  }\n\n  .atv-photo-archive-grid {\n    columns: auto 2;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-archive-tile,\n  .atv-photo-archive-tile img {\n    transition: none;\n  }\n\n  .atv-photo-archive-tile:active,\n  .atv-photo-archive-tile:hover,\n  .atv-photo-archive-tile:hover img {\n    transform: none;\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-photo-archive-tile {\n    border-color: var(--atv-border-emphasis);\n  }\n}\n\n.atv-photo-comments-overlay {\n  padding: 20px;\n}\n\n.atv-photo-comments-surface {\n  overflow: hidden;\n  width: min(94vw, 1440px);\n  height: min(90vh, 940px);\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-lg);\n  background: var(--atv-bg-primary);\n  box-shadow: 0 36px 100px rgb(0 0 0 / 65%);\n}\n\n.atv-photo-comments-layout {\n  display: grid;\n  width: 100%;\n  height: 100%;\n  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.58fr);\n}\n\n.atv-photo-comments-visual {\n  position: relative;\n  display: grid;\n  overflow: hidden;\n  min-width: 0;\n  min-height: 0;\n  background: #060606;\n  place-items: center;\n}\n\n.atv-photo-comments-image {\n  display: block;\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  height: 100%;\n  min-height: 0;\n  max-height: 100%;\n  grid-area: 1 / 1;\n  object-fit: contain;\n  transition: opacity var(--atv-duration-content) var(--atv-ease-out);\n}\n\n.atv-photo-comments-image.is-preview {\n  filter: blur(16px);\n}\n\n.atv-photo-comments-image.is-high-resolution {\n  z-index: 1;\n  opacity: 0;\n}\n\n.atv-photo-comments-visual.is-image-ready .atv-photo-comments-image.is-preview {\n  opacity: 0;\n}\n\n.atv-photo-comments-visual.is-image-ready\n  .atv-photo-comments-image.is-high-resolution {\n  opacity: 1;\n}\n\n.atv-photo-comments-visual.is-image-fallback\n  .atv-photo-comments-image.is-preview {\n  filter: none;\n  opacity: 1;\n}\n\n.atv-photo-comments-visual.is-image-fallback\n  .atv-photo-comments-image.is-high-resolution {\n  display: none;\n}\n\n.atv-photo-comments-panel {\n  display: grid;\n  min-width: 0;\n  min-height: 0;\n  border-left: 1px solid var(--atv-border-subtle);\n  background: var(--atv-bg-primary);\n  grid-template-rows: auto minmax(0, 1fr) auto;\n}\n\n.atv-photo-comments-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 18px 24px 15px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 16px;\n}\n\n.atv-photo-comments-header > div {\n  min-width: 0;\n}\n\n.atv-photo-comments-header h2 {\n  overflow: hidden;\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.025em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comments-header > div > span {\n  display: block;\n  margin-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n}\n\n.atv-modal-close.atv-photo-comments-close {\n  position: static;\n  width: 36px;\n  height: 36px;\n  flex: 0 0 auto;\n  margin: 0;\n}\n\n.atv-photo-social-actions {\n  display: flex;\n  min-width: 0;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 6px;\n}\n\n.atv-photo-social-action {\n  display: inline-flex;\n  min-height: 36px;\n  flex: 0 0 auto;\n  align-items: center;\n  padding: 0 11px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 5px;\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n.atv-photo-social-action.is-liked {\n  border-color: var(--atv-accent-border-strong);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-social-action.is-open {\n  border-color: var(--atv-accent-border-strong);\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-social-action-count {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-photo-social-action:disabled {\n  cursor: wait;\n  opacity: 0.55;\n}\n\n.atv-photo-social-action:not(:disabled):active {\n  transform: scale(0.97);\n}\n\n.atv-photo-social-action:focus-visible,\n.atv-photo-recommendation-buttons button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-social-message {\n  width: 100%;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-social-message.is-error {\n  color: var(--atv-danger);\n}\n\n.atv-photo-recommendation-composer {\n  display: grid;\n  min-width: 0;\n  gap: 9px;\n}\n\n.atv-photo-recommendation-composer textarea {\n  width: 100%;\n  min-height: 74px;\n  padding: 10px 12px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-card);\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  line-height: var(--atv-line-height-body);\n  resize: vertical;\n  transition: border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-photo-recommendation-composer textarea::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-photo-recommendation-composer textarea:focus-visible {\n  border-color: var(--atv-accent-border-strong);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n.atv-photo-recommendation-footer {\n  display: grid;\n  min-width: 0;\n  align-items: center;\n  gap: 10px;\n  grid-template-columns: auto minmax(0, 1fr) auto;\n}\n\n.atv-photo-recommendation-broadcast {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  gap: 6px;\n  white-space: nowrap;\n}\n\n.atv-photo-recommendation-broadcast input {\n  accent-color: var(--atv-accent-bright);\n}\n\n.atv-photo-recommendation-count {\n  overflow: hidden;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  text-align: right;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-recommendation-buttons {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.atv-photo-recommendation-buttons button {\n  min-height: 34px;\n  padding: 0 12px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-photo-recommendation-buttons button:last-child {\n  border-color: var(--atv-accent-border-strong);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-recommendation-buttons button:disabled {\n  cursor: wait;\n  opacity: 0.55;\n}\n\n.atv-photo-comments-list {\n  overflow: auto;\n  min-height: 0;\n  padding: 4px 24px 8px;\n  overscroll-behavior: contain;\n  scrollbar-color: var(--atv-border-strong) transparent;\n}\n\n.atv-photo-comments-dock {\n  display: grid;\n  min-width: 0;\n  padding: 12px 18px 16px;\n  border-top: 1px solid var(--atv-border-subtle);\n  background: var(--atv-bg-elevated);\n  gap: 8px;\n}\n\n.atv-photo-comments-dock-compact {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 9px;\n}\n\n.atv-photo-comment-entry {\n  display: flex;\n  overflow: hidden;\n  min-width: 0;\n  min-height: 42px;\n  flex: 1 1 auto;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 14px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-card);\n  color: var(--atv-text-tertiary);\n  cursor: text;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  gap: 10px;\n  text-align: start;\n}\n\n.atv-photo-comment-entry > span:first-child {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comment-entry > span:last-child {\n  flex: 0 0 auto;\n  color: var(--atv-text-tertiary);\n}\n\n.atv-photo-comment-entry:focus-visible {\n  border-color: var(--atv-accent-border-strong);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n.atv-photo-comment {\n  padding: 18px 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n}\n\n.atv-photo-comment-author-row {\n  display: flex;\n  align-items: center;\n  gap: 11px;\n}\n\n.atv-photo-comment-avatar {\n  display: block;\n  overflow: hidden;\n  width: 34px;\n  height: 34px;\n  flex: 0 0 auto;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-elevated);\n  object-fit: cover;\n}\n\n.atv-photo-comment-avatar.is-fallback {\n  display: grid;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  place-items: center;\n}\n\n.atv-photo-comment-author-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 3px;\n}\n\n.atv-photo-comment-author {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comment-time {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n}\n\n.atv-photo-comment-copy {\n  margin: 12px 0 0 45px;\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body-sm);\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: anywhere;\n  white-space: pre-wrap;\n}\n\n.atv-photo-comment-replies {\n  display: grid;\n  padding-left: 12px;\n  border-left: 2px solid var(--atv-border-subtle);\n  margin: 12px 0 0 45px;\n  gap: 7px;\n}\n\n.atv-photo-comment-reply {\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: anywhere;\n}\n\n.atv-photo-comment-actions {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 8px;\n}\n\n.atv-photo-comment-reply-action {\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comment-reply-action:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-reply-context {\n  position: relative;\n  padding: 10px 84px 10px 12px;\n  border-radius: var(--atv-radius-sm);\n  border-left: 2px solid var(--atv-accent);\n  background: var(--atv-bg-card);\n}\n\n.atv-photo-comment-reply-context > div {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.atv-photo-comment-reply-context > div > span {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-comment-reply-context strong {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comment-reply-context p {\n  display: -webkit-box;\n  overflow: hidden;\n  margin: 5px 0 0;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  -webkit-line-clamp: 2;\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: anywhere;\n}\n\n.atv-photo-comment-reply-context button {\n  position: absolute;\n  top: 9px;\n  right: 10px;\n  padding: 3px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-micro);\n}\n\n.atv-photo-comment-reply-context button:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-reply a {\n  margin-right: 6px;\n  color: var(--atv-text-tertiary);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comment-composer {\n  display: grid;\n  min-width: 0;\n  gap: 10px;\n}\n\n.atv-photo-comment-composer-heading {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 12px;\n}\n\n.atv-photo-comment-composer-heading button {\n  padding: 4px 0 4px 8px;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-comment-composer textarea {\n  width: 100%;\n  min-height: 88px;\n  padding: 12px 13px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-primary);\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-body-sm);\n  line-height: var(--atv-line-height-body);\n  resize: vertical;\n  transition: border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-photo-comment-composer textarea::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-photo-comment-composer textarea:focus-visible {\n  border-color: var(--atv-accent-border-strong);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n.atv-photo-comment-composer-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.atv-photo-comment-share {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 7px;\n}\n\n.atv-photo-comment-share input {\n  accent-color: var(--atv-accent-bright);\n}\n\n.atv-photo-comment-composer-actions {\n  display: inline-flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 8px;\n}\n\n.atv-photo-comment-composer-actions button {\n  min-height: 38px;\n  padding: 0 16px;\n  border: 1px solid var(--atv-accent-border-strong);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-photo-comment-composer-actions button.is-secondary {\n  border-color: var(--atv-border-medium);\n  background: transparent;\n  color: var(--atv-text-secondary);\n}\n\n.atv-photo-comment-composer-actions button:disabled {\n  cursor: not-allowed;\n  opacity: 0.45;\n}\n\n.atv-photo-comment-composer-actions button:not(:disabled):active {\n  transform: scale(0.97);\n}\n\n.atv-photo-comment-composer-actions button:focus-visible,\n.atv-photo-comment-composer-heading button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-status {\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-comment-login {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  gap: 16px;\n}\n\n.atv-photo-comment-login a,\n.atv-photo-comment-login button {\n  flex: 0 0 auto;\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comment-login button {\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comments-load-more {\n  display: grid;\n  min-height: 56px;\n  padding: 12px 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  place-items: center;\n}\n\n.atv-photo-comments-loading-row {\n  display: inline-flex;\n  align-items: center;\n  gap: 9px;\n}\n\n.atv-photo-comments-load-hint {\n  opacity: 0.7;\n}\n\n.atv-photo-comments-load-error {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n.atv-photo-comments-load-error button,\n.atv-photo-comments-load-fallback {\n  min-height: 34px;\n  padding: 0 12px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comments-load-error button:focus-visible,\n.atv-photo-comments-load-fallback:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comments-state {\n  display: flex;\n  min-height: 180px;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  gap: 12px;\n  text-align: center;\n}\n\n.atv-photo-comments-state p {\n  max-width: 30ch;\n  margin: 0;\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-photo-comments-state a {\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comments-state.is-error {\n  color: var(--atv-text-secondary);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-comment-entry:hover {\n    border-color: var(--atv-border-medium);\n    background: var(--atv-bg-hover);\n    color: var(--atv-text-secondary);\n  }\n\n  .atv-photo-social-action:not(:disabled):hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-photo-social-action.is-liked:not(:disabled):hover,\n  .atv-photo-social-action.is-open:not(:disabled):hover {\n    border-color: var(--atv-accent-border-strong);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-photo-recommendation-buttons button:not(:disabled):hover {\n    border-color: var(--atv-border-strong);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-photo-recommendation-buttons button:last-child:not(:disabled):hover {\n    border-color: var(--atv-accent-bright);\n    background: var(--atv-accent-bright);\n    color: var(--atv-text-on-accent);\n  }\n\n  .atv-photo-comment-author:hover,\n  .atv-photo-comment-reply a:hover,\n  .atv-photo-comment-reply-action:hover,\n  .atv-photo-comment-reply-context button:hover,\n  .atv-photo-comment-composer-heading button:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-photo-comment-composer-actions button:not(:disabled):hover {\n    border-color: var(--atv-accent-bright);\n    background: var(--atv-accent-bright);\n    color: var(--atv-text-on-accent);\n  }\n\n  .atv-photo-comment-composer-actions button.is-secondary:not(:disabled):hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-photo-comments-load-error button:hover,\n  .atv-photo-comments-load-fallback:hover {\n    border-color: var(--atv-accent-border-strong);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (width <= 760px) {\n  .atv-photo-comments-overlay {\n    padding: 10px;\n  }\n\n  .atv-photo-comments-surface {\n    width: calc(100vw - 20px);\n    height: min(94dvh, 900px);\n    border-radius: var(--atv-radius-md);\n  }\n\n  .atv-photo-comments-layout {\n    grid-template-columns: minmax(0, 1fr);\n    grid-template-rows: minmax(200px, 38dvh) minmax(0, 1fr);\n  }\n\n  .atv-photo-comments-panel {\n    border-top: 1px solid var(--atv-border-subtle);\n    border-left: 0;\n  }\n\n  .atv-photo-comments-header {\n    padding: 12px 16px 11px;\n  }\n\n  .atv-photo-comments-dock {\n    padding: 10px 12px 14px;\n  }\n\n  .atv-photo-comments-dock-compact {\n    gap: 6px;\n  }\n\n  .atv-photo-social-actions {\n    gap: 4px;\n  }\n\n  .atv-photo-social-action {\n    min-height: 38px;\n    padding: 0 7px;\n  }\n\n  .atv-photo-recommendation-footer {\n    grid-template-columns: auto minmax(0, 1fr);\n  }\n\n  .atv-photo-recommendation-buttons {\n    justify-content: flex-end;\n    grid-column: 1 / -1;\n  }\n\n  .atv-photo-comments-list {\n    padding-right: 18px;\n    padding-left: 18px;\n  }\n\n  .atv-photo-comment-composer textarea {\n    min-height: 70px;\n  }\n\n  .atv-photo-comment-composer-footer {\n    align-items: flex-end;\n  }\n\n  .atv-photo-comment-share {\n    font-size: var(--atv-type-micro);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-comments-image {\n    transition-duration: 100ms;\n  }\n\n  .atv-photo-social-action,\n  .atv-photo-recommendation-composer textarea,\n  .atv-photo-recommendation-buttons button,\n  .atv-photo-comment-composer textarea,\n  .atv-photo-comment-composer-actions button {\n    transition: none;\n  }\n}\n\n.atv-photo-upload-overlay {\n  padding: 20px;\n}\n\n.atv-photo-upload-surface {\n  overflow: hidden;\n  width: min(88vw, 920px);\n  height: min(86vh, 800px);\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-lg);\n  background: var(--atv-bg-primary);\n  box-shadow: 0 36px 100px rgb(0 0 0 / 65%);\n}\n\n.atv-photo-upload-layout {\n  position: relative;\n  display: grid;\n  width: 100%;\n  height: 100%;\n  grid-template-rows: auto minmax(0, 1fr);\n}\n\n.atv-photo-upload-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 16px 24px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 20px;\n}\n\n.atv-photo-upload-header > div {\n  min-width: 0;\n}\n\n.atv-photo-upload-header h2 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-upload-header span {\n  display: block;\n  margin-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-modal-close.atv-photo-upload-close {\n  position: absolute;\n  z-index: 4;\n  top: 16px;\n  right: 24px;\n  width: 36px;\n  height: 36px;\n  flex: 0 0 auto;\n  margin: 0;\n}\n\n.atv-photo-upload-frame {\n  position: relative;\n  overflow: hidden;\n  min-width: 0;\n  min-height: 0;\n  background: var(--atv-bg-primary);\n}\n\n.atv-photo-upload-frame iframe {\n  display: block;\n  width: 100%;\n  height: 100%;\n  border: 0;\n  background: var(--atv-bg-primary);\n  opacity: 0;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);\n  visibility: hidden;\n}\n\n.atv-photo-upload-frame.is-ready iframe {\n  opacity: 1;\n  visibility: visible;\n}\n\n.atv-photo-upload-frame-state {\n  position: absolute;\n  z-index: 2;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  animation: atv-fadein var(--atv-duration-feedback) var(--atv-ease-out) both;\n  background: var(--atv-bg-primary);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  gap: 12px;\n  inset: 0;\n  text-align: center;\n}\n\n.atv-photo-upload-initial-loading {\n  position: absolute;\n  z-index: 3;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: var(--atv-bg-primary);\n  gap: 14px;\n  inset: 0;\n  opacity: 1;\n  text-align: center;\n  transition:\n    opacity var(--atv-duration-feedback) var(--atv-ease-out),\n    visibility var(--atv-duration-feedback) linear;\n  visibility: visible;\n}\n\n.atv-photo-upload-initial-loading.is-dismissed {\n  opacity: 0;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n.atv-photo-upload-loader {\n  display: block;\n  width: 28px;\n  height: 28px;\n  flex: 0 0 28px;\n  border: 2px solid var(--atv-border-medium);\n  border-radius: 50%;\n  border-top-color: var(--atv-accent);\n  animation: atv-photo-upload-spin 800ms linear infinite;\n}\n\n.atv-photo-upload-loading-label {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n@keyframes atv-photo-upload-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n.atv-photo-upload-frame-state a {\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-upload-frame-state a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-upload-frame-state a:hover {\n    color: var(--atv-text-primary);\n  }\n}\n\n@media (width <= 760px) {\n  .atv-photo-upload-overlay {\n    padding: 10px;\n  }\n\n  .atv-photo-upload-surface {\n    width: calc(100vw - 20px);\n    height: min(92dvh, 800px);\n    border-radius: var(--atv-radius-md);\n  }\n\n  .atv-photo-upload-header {\n    padding: 13px 16px;\n  }\n\n  .atv-modal-close.atv-photo-upload-close {\n    top: 13px;\n    right: 16px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-upload-frame iframe {\n    transition: none;\n  }\n\n  .atv-photo-upload-frame-state {\n    animation: none;\n  }\n\n  .atv-photo-upload-loader {\n    animation: none;\n  }\n\n  .atv-photo-upload-initial-loading {\n    transition: none;\n  }\n}\n\n/* ---------- Subject comments / Reading ledger ---------- */\n.atv-subject-comments {\n  min-height: 100vh;\n  padding: 0 max(28px, 5vw) 112px;\n}\n\n.atv-subject-comments-hero,\n.atv-subject-comments-layout {\n  width: min(100%, 1280px);\n  margin: 0 auto;\n}\n\n.atv-subject-comments-hero {\n  padding: clamp(72px, 6vw, 92px) 0 clamp(16px, 1.6vw, 24px);\n}\n\n.atv-subject-comments-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-subject-comments-back,\n.atv-subject-comments-write {\n  display: inline-flex;\n  align-items: center;\n  padding: 8px 11px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-subject-comments-write {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-comments-back:active,\n.atv-subject-comments-write:active,\n.atv-subject-comments-sort-option:active,\n.atv-subject-comments-score-option:active,\n.atv-subject-comments-pagination a:active {\n  transform: scale(0.97);\n}\n\n.atv-subject-comments-back:focus-visible,\n.atv-subject-comments-write:focus-visible,\n.atv-subject-comments-status:focus-visible,\n.atv-subject-comments-sort-option:focus-visible,\n.atv-subject-comments-score-option:focus-visible,\n.atv-subject-comments-author:focus-visible,\n.atv-subject-comments-meta a:focus-visible,\n.atv-subject-comments-pagination a:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-subject-comments-kicker,\n.atv-subject-comments-controls h2 {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-subject-comments-kicker {\n  margin-top: clamp(16px, 1.4vw, 20px);\n}\n\n.atv-subject-comments-hero h1 {\n  max-width: 980px;\n  margin: 8px 0 0;\n  color: var(--atv-text-primary);\n  font-size: clamp(34px, 4.2vw, 60px);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.055em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-subject-comments-status-index {\n  display: grid;\n  width: fit-content;\n  max-width: min(100%, 600px);\n  border-top: 1px solid var(--atv-border-subtle);\n  margin-top: clamp(16px, 1.8vw, 26px);\n  grid-template-columns: repeat(\n    var(--atv-subject-comments-status-count),\n    minmax(160px, 1fr)\n  );\n}\n\n.atv-subject-comments-status {\n  position: relative;\n  display: grid;\n  min-height: 68px;\n  padding: 12px 18px;\n  border-right: 1px solid var(--atv-border-subtle);\n  border-bottom: 1px solid var(--atv-border-subtle);\n  color: var(--atv-text-secondary);\n  gap: 5px;\n  transition:\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-comments-status:first-child {\n  border-left: 1px solid var(--atv-border-subtle);\n}\n\n.atv-subject-comments-status span {\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.02em;\n}\n\n.atv-subject-comments-status strong {\n  color: inherit;\n  font-size: clamp(18px, 2vw, 24px);\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.035em;\n  line-height: 1;\n}\n\n.atv-subject-comments-status.is-active {\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-comments-status.is-active::after {\n  position: absolute;\n  top: -1px;\n  right: -1px;\n  left: -1px;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  content: \"\";\n}\n\n.atv-subject-comments-status[aria-disabled=\"true\"],\n.atv-subject-comments-sort-option[aria-disabled=\"true\"],\n.atv-subject-comments-score-option[aria-disabled=\"true\"],\n.atv-subject-comments-pagination a[aria-disabled=\"true\"] {\n  cursor: progress;\n  pointer-events: none;\n}\n\n.atv-subject-comments-layout {\n  display: grid;\n  justify-content: start;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(36px, 7vw, 104px);\n  grid-template-columns: minmax(142px, 176px) minmax(0, 780px);\n}\n\n.atv-subject-comments-controls {\n  position: sticky;\n  top: 84px;\n  display: grid;\n  align-self: start;\n  padding-top: clamp(32px, 4vw, 52px);\n  gap: 30px;\n}\n\n.atv-subject-comments-controls section {\n  min-width: 0;\n}\n\n.atv-subject-comments-control-options {\n  display: grid;\n  margin-top: 12px;\n  gap: 2px;\n}\n\n.atv-subject-comments-sort-option,\n.atv-subject-comments-score-option {\n  display: flex;\n  width: fit-content;\n  min-height: 30px;\n  align-items: center;\n  padding: 4px 8px;\n  border-radius: 7px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-subject-comments-sort-option.is-active,\n.atv-subject-comments-score-option.is-active {\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-comments-stream {\n  position: relative;\n  min-width: 0;\n}\n\n.atv-subject-comments-stream::before {\n  position: absolute;\n  z-index: 1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  content: \"\";\n  opacity: 0;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition:\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-comments-stream.is-loading::before {\n  opacity: 1;\n  transform: scaleX(1);\n}\n\n.atv-subject-comments-results {\n  opacity: 1;\n  transition: opacity 160ms var(--atv-ease-out);\n}\n\n@starting-style {\n  .atv-subject-comments-results {\n    opacity: 0.72;\n  }\n}\n\n.atv-subject-comments-stream.is-loading .atv-subject-comments-results {\n  opacity: 0.72;\n}\n\n.atv-subject-comments-live {\n  position: absolute;\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  border: 0;\n  margin: -1px;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.atv-subject-comments-navigation-failure {\n  display: flex;\n  min-height: 42px;\n  align-items: center;\n  padding: 8px 0;\n  border-bottom: 1px solid\n    color-mix(in srgb, var(--atv-rating-gold) 24%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 12px;\n}\n\n.atv-subject-comments-navigation-failure span {\n  margin-right: auto;\n}\n\n.atv-subject-comments-navigation-failure button {\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-bold);\n  transition: color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-comments-navigation-failure button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-subject-comments-item {\n  --atv-subject-comments-avatar-size: 42px;\n  --atv-subject-comments-track-gap: 12px;\n\n  padding: clamp(24px, 2.5vw, 36px) 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n}\n\n.atv-subject-comments-item-header {\n  display: grid;\n  min-width: 0;\n  gap: 8px var(--atv-subject-comments-track-gap);\n  grid-template-columns: var(--atv-subject-comments-avatar-size) minmax(0, 1fr);\n}\n\n.atv-subject-comments-author {\n  display: inline-flex;\n  min-width: 0;\n  max-width: 100%;\n  align-items: center;\n  color: var(--atv-text-primary);\n  gap: var(--atv-subject-comments-track-gap);\n  grid-column: 1 / -1;\n  justify-self: start;\n}\n\n.atv-subject-comments-author.is-static {\n  cursor: default;\n}\n\n.atv-subject-comments-avatar {\n  width: var(--atv-subject-comments-avatar-size);\n  height: var(--atv-subject-comments-avatar-size);\n  flex: 0 0 auto;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  object-fit: cover;\n}\n\n.atv-subject-comments-avatar.is-fallback {\n  display: grid;\n  background:\n    radial-gradient(circle at 70% 20%, rgb(76 217 122 / 30%), transparent 38%),\n    var(--atv-bg-tertiary);\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-bold);\n  place-items: center;\n}\n\n.atv-subject-comments-author-name {\n  overflow: hidden;\n  font-optical-sizing: auto;\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.01em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-subject-comments-meta {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  justify-content: flex-start;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 8px;\n  grid-column: 2;\n  letter-spacing: 0.02em;\n}\n\n.atv-subject-comments-meta a {\n  color: inherit;\n}\n\n.atv-subject-comments-rating {\n  color: var(--atv-rating-gold);\n  font-size: var(--atv-type-micro);\n  letter-spacing: 0.07em;\n  line-height: 1;\n}\n\n.atv-subject-comments-time,\n.atv-subject-comments-location {\n  overflow: hidden;\n  max-width: 22ch;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-subject-comments-time::before,\n.atv-subject-comments-location::before {\n  padding-right: 8px;\n  color: var(--atv-text-tertiary);\n  content: \"·\";\n}\n\n.atv-subject-comments-reading-row {\n  display: grid;\n  margin-top: 18px;\n  column-gap: var(--atv-subject-comments-track-gap);\n  grid-template-columns: var(--atv-subject-comments-avatar-size) minmax(\n      0,\n      1fr\n    ) 82px;\n}\n\n.atv-subject-comments-content {\n  max-width: 62ch;\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-optical-sizing: auto;\n  font-size: clamp(15px, 1.35vw, 17px);\n  grid-column: 2;\n  line-height: 1.8;\n  overflow-wrap: anywhere;\n}\n\n.atv-subject-comments-consensus {\n  display: grid;\n  grid-column: 3;\n  place-self: end end;\n}\n\n.atv-subject-comments-vote-status {\n  max-width: 200px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.4;\n  text-align: right;\n}\n\n.atv-subject-comments-pagination {\n  display: flex;\n  flex-wrap: wrap;\n  padding: 32px 0 0;\n  gap: 8px;\n}\n\n.atv-subject-comments-pagination a {\n  display: inline-flex;\n  min-height: 34px;\n  align-items: center;\n  padding: 0 11px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-subject-comments-pagination span {\n  display: inline-flex;\n  min-height: 34px;\n  align-items: center;\n  padding: 0 11px;\n  border: 1px solid var(--atv-accent-border);\n  border-radius: 8px;\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-bold);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-subject-comments-back:hover,\n  .atv-subject-comments-write:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-subject-comments-status:hover {\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-subject-comments-status.is-active:hover {\n    background: var(--atv-accent-active);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-subject-comments-sort-option:hover,\n  .atv-subject-comments-score-option:hover {\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-subject-comments-pagination a:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n}\n\n@media (width <= 720px) {\n  .atv-subject-comments {\n    padding-right: 20px;\n    padding-left: 20px;\n  }\n\n  .atv-subject-comments-hero {\n    padding-top: 82px;\n  }\n\n  .atv-subject-comments-status-index {\n    width: 100%;\n    grid-template-columns: repeat(\n      var(--atv-subject-comments-status-count),\n      minmax(0, 1fr)\n    );\n  }\n\n  .atv-subject-comments-hero h1 {\n    font-size: var(--atv-type-display-narrow);\n  }\n\n  .atv-subject-comments-status {\n    min-height: 72px;\n    padding: 14px 12px;\n  }\n\n  .atv-subject-comments-layout {\n    display: block;\n  }\n\n  .atv-subject-comments-controls {\n    position: relative;\n    top: auto;\n    display: grid;\n    padding: 24px 0;\n    gap: 16px;\n    grid-template-columns: max-content max-content;\n    overflow-x: auto;\n    scrollbar-width: none;\n  }\n\n  .atv-subject-comments-controls.is-overflowing::after {\n    position: absolute;\n    top: 0;\n    right: 0;\n    bottom: 0;\n    width: 30px;\n    background: linear-gradient(to right, transparent, var(--atv-bg-primary));\n    content: \"\";\n    pointer-events: none;\n  }\n\n  .atv-subject-comments-controls::-webkit-scrollbar {\n    display: none;\n  }\n\n  .atv-subject-comments-controls section {\n    min-width: max-content;\n  }\n\n  .atv-subject-comments-control-options {\n    display: flex;\n    margin-top: 8px;\n    gap: 3px;\n  }\n\n  .atv-subject-comments-sort-option,\n  .atv-subject-comments-score-option {\n    white-space: nowrap;\n  }\n\n  .atv-subject-comments-item {\n    padding: 28px 0;\n  }\n\n  .atv-subject-comments-item-header {\n    display: grid;\n    align-items: start;\n    gap: 10px;\n    grid-template-columns: var(--atv-subject-comments-avatar-size) minmax(\n        0,\n        1fr\n      );\n  }\n\n  .atv-subject-comments-meta {\n    flex-wrap: wrap;\n    justify-content: flex-start;\n    margin-left: 0;\n  }\n\n  .atv-subject-comments-reading-row {\n    display: block;\n    margin-top: 18px;\n  }\n\n  .atv-subject-comments-content {\n    max-width: none;\n    grid-column: auto;\n  }\n\n  .atv-subject-comments-consensus {\n    display: flex;\n    align-items: center;\n    margin-top: 14px;\n    margin-left: auto;\n    gap: 8px;\n    grid-column: auto;\n    justify-self: end;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-comments-back,\n  .atv-subject-comments-write,\n  .atv-subject-comments-status,\n  .atv-subject-comments-sort-option,\n  .atv-subject-comments-score-option,\n  .atv-subject-comments-pagination a {\n    transition: none;\n  }\n\n  .atv-subject-comments-results,\n  .atv-subject-comments-stream::before,\n  .atv-subject-comments-navigation-failure button {\n    transition: none;\n  }\n}\n\n.atv-subject-reviews {\n  min-height: 100vh;\n  padding: 0 max(28px, 5vw) 112px;\n  scroll-margin-top: 84px;\n}\n\n.atv-skip-link {\n  position: fixed;\n  z-index: 999;\n  top: 12px;\n  left: 12px;\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.atv-skip-link:focus-visible,\n.atv-skip-link:focus {\n  width: auto;\n  height: auto;\n  padding: 8px 16px;\n  border-radius: 8px;\n  backdrop-filter: blur(12px);\n  background: var(--atv-bg-elevated);\n  clip-path: none;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n  text-decoration: none;\n  white-space: normal;\n}\n\n.atv-subject-reviews-hero,\n.atv-subject-reviews-layout {\n  width: min(100%, 1280px);\n  margin: 0 auto;\n}\n\n.atv-subject-reviews-hero {\n  padding: clamp(104px, 9vw, 132px) 0 clamp(32px, 4vw, 56px);\n}\n\n.atv-subject-reviews-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-subject-reviews-back,\n.atv-subject-reviews-write {\n  display: inline-flex;\n  align-items: center;\n  padding: 8px 11px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  background: transparent;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n#atv-douban-root .atv-subject-reviews-write {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-reviews-back:active,\n.atv-subject-reviews-write:active,\n.atv-subject-reviews-option:active {\n  transform: scale(0.97);\n}\n\n.atv-subject-reviews-kicker,\n.atv-subject-reviews-controls h2 {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-subject-reviews-kicker {\n  margin-top: clamp(34px, 4vw, 56px);\n}\n\n.atv-subject-reviews-hero h1 {\n  max-width: 980px;\n  margin: 16px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-display);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.055em;\n  line-height: var(--atv-line-height-display);\n  overflow-wrap: anywhere;\n  text-wrap: balance;\n}\n\n.atv-subject-reviews-layout {\n  display: grid;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(36px, 7vw, 104px);\n  grid-template-columns: minmax(142px, 176px) 1fr;\n}\n\n.atv-subject-reviews-controls {\n  position: sticky;\n  top: 84px;\n  display: grid;\n  align-self: start;\n  padding-top: clamp(32px, 4vw, 52px);\n  gap: 30px;\n}\n\n.atv-subject-reviews-controls section > div {\n  display: grid;\n  margin-top: 12px;\n  gap: 2px;\n}\n\n.atv-subject-reviews-option {\n  display: flex;\n  width: fit-content;\n  min-height: 30px;\n  align-items: center;\n  padding: 4px 8px;\n  border-radius: 7px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    background-color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-reviews-option.is-active {\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-reviews-option[aria-disabled=\"true\"],\n.atv-subject-reviews-pagination-prev[aria-disabled=\"true\"],\n.atv-subject-reviews-pagination-next[aria-disabled=\"true\"],\n.atv-subject-reviews-pagination-disabled {\n  cursor: progress;\n  pointer-events: none;\n}\n\n.atv-subject-reviews-stream {\n  position: relative;\n  min-width: 0;\n}\n\n.atv-subject-reviews-stream::before {\n  position: absolute;\n  z-index: 1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  content: \"\";\n  opacity: 0;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition:\n    opacity 160ms ease,\n    transform 160ms var(--atv-ease-out);\n}\n\n.atv-subject-reviews-stream.is-loading::before {\n  opacity: 1;\n  transform: scaleX(1);\n}\n\n.atv-subject-reviews-results {\n  opacity: 1;\n  transition: opacity 160ms var(--atv-ease-out);\n}\n\n.atv-subject-reviews-stream.is-loading .atv-subject-reviews-results {\n  opacity: 0.72;\n}\n\n.atv-subject-reviews-live {\n  position: absolute;\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.atv-subject-reviews-failure {\n  display: flex;\n  min-height: 42px;\n  align-items: center;\n  border-bottom: 1px solid\n    color-mix(in srgb, var(--atv-rating-gold) 24%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 12px;\n}\n\n.atv-subject-reviews-failure span {\n  margin-right: auto;\n}\n\n.atv-subject-reviews-failure button {\n  padding: 4px 0;\n  border: 0;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-bold);\n}\n\n.atv-subject-reviews-empty {\n  padding: clamp(44px, 7vw, 72px) 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  color: var(--atv-text-secondary);\n}\n\n.atv-subject-reviews-empty p {\n  margin: 0 0 14px;\n}\n\n.atv-subject-reviews-empty a {\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-subject-reviews-pagination {\n  display: flex;\n  align-items: center;\n  padding: 30px clamp(20px, 2.5vw, 32px) 0;\n}\n\n/* Condensed mode: prev | indicator | next spread across */\n.atv-subject-reviews-pagination.is-condensed {\n  justify-content: space-between;\n}\n\n/* All pagination links share base styling */\n.atv-subject-reviews-pagination a {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 6px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-regular);\n  text-decoration: none;\n  transition: color var(--atv-duration-feedback) ease;\n}\n\n.atv-subject-reviews-pagination a:hover {\n  color: var(--atv-text-primary);\n}\n\n.atv-subject-reviews-pagination a:active {\n  opacity: 0.65;\n}\n\n/* Condensed mode: prev/next need vertical padding only */\n.atv-subject-reviews-pagination-prev,\n.atv-subject-reviews-pagination-next {\n  padding: 6px 0;\n  color: var(--atv-text-secondary);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-subject-reviews-pagination-disabled {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  opacity: 0.35;\n  pointer-events: none;\n}\n\n.atv-subject-reviews-pagination\n  span:not(\n    [aria-current],\n    .atv-subject-reviews-pagination-indicator,\n    .atv-subject-reviews-pagination-sep\n  ) {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 2px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-regular);\n}\n\n/* Condensed mode: page indicator */\n.atv-subject-reviews-pagination-indicator {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  gap: 2px;\n  pointer-events: none;\n}\n\n.atv-subject-reviews-pagination-sep {\n  margin: 0 1px;\n  color: var(--atv-border-subtle);\n  font-size: var(--atv-type-micro);\n}\n\n.atv-review-card.is-directory {\n  position: relative;\n  display: grid;\n  padding: clamp(27px, 3.2vw, 36px) clamp(20px, 2.5vw, 32px)\n    clamp(31px, 3.6vw, 40px);\n  border-radius: 0;\n  background: transparent;\n  column-gap: clamp(24px, 3.8vw, 48px);\n  grid-template-columns: minmax(146px, 168px) minmax(0, 1fr);\n}\n\n.atv-review-card.is-directory::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 1px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    rgb(255 255 255 / 8%) 20%,\n    rgb(255 255 255 / 8%) 80%,\n    transparent\n  );\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-review-card.is-directory:focus-visible,\n.atv-review-card.is-directory:has(.atv-review-open-button:focus-visible) {\n  background: var(--atv-bg-hover);\n  outline: 1px solid var(--atv-border-medium);\n  outline-offset: 2px;\n}\n\n.atv-review-card.is-directory:has(.atv-review-open-button:active) {\n  transform: scale(0.99);\n}\n\n.atv-review-directory-identity {\n  position: relative;\n  z-index: 1;\n  display: flex;\n  min-width: 0;\n  padding-top: 3px;\n  gap: 10px;\n  pointer-events: none;\n}\n\n.atv-review-card.is-directory .atv-review-avatar {\n  width: 32px;\n  height: 32px;\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-review-card.is-directory .atv-review-meta {\n  gap: 4px;\n}\n\n.atv-review-card.is-directory .atv-review-author {\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-card.is-directory .atv-review-directory-meta-line {\n  width: fit-content;\n  min-height: 14px;\n}\n\n.atv-review-card.is-directory .atv-review-stars {\n  gap: 1px;\n}\n\n.atv-review-card.is-directory .atv-review-stars svg {\n  width: 11px;\n  height: 11px;\n}\n\n.atv-review-card.is-directory .atv-review-time {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  line-height: 1.38;\n}\n\n.atv-review-directory-reading {\n  position: relative;\n  z-index: 1;\n  min-width: 0;\n  pointer-events: none;\n}\n\n.atv-review-card.is-directory .atv-review-title {\n  margin: 0 0 8px;\n  font-size: clamp(18px, 1.7vw, 21px);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.018em;\n  -webkit-line-clamp: 2;\n  line-height: 1.28;\n  overflow-wrap: anywhere;\n}\n\n.atv-review-card.is-directory .atv-review-excerpt {\n  max-width: 672px;\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  -webkit-line-clamp: 4;\n  line-height: 1.76;\n}\n\n.atv-review-card.is-directory .atv-review-foot {\n  max-width: 672px;\n  min-height: 28px;\n  justify-content: flex-start;\n  padding-top: 0;\n  border-top: 0;\n  margin-top: 16px;\n  gap: 12px;\n}\n\n.atv-review-card.is-directory .atv-review-readmore {\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.03em;\n  opacity: 0.9;\n  transform: none;\n}\n\n.atv-review-card.is-directory:has(.atv-review-open-button:focus-visible)\n  .atv-review-readmore {\n  opacity: 1;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-subject-reviews-back:hover,\n  #atv-douban-root .atv-subject-reviews-write:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-review-card.is-directory:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-review-card.is-directory:hover .atv-review-readmore {\n    opacity: 1;\n  }\n}\n\n.atv-review-meta-line {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.atv-review-reply {\n  position: relative;\n  z-index: 2;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-review-spoiler-note {\n  width: fit-content;\n  max-width: 100%;\n  padding: 8px 12px 8px 10px;\n  border-radius: 0 6px 6px 0;\n  border-left: 2px solid var(--atv-content-caution);\n  margin: 0 0 12px;\n  animation: atv-spoiler-fadein 250ms var(--atv-ease-out) both;\n  background: var(--atv-caution-surface);\n  color: var(--atv-content-caution);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.03em;\n  line-height: 1.45;\n  pointer-events: none;\n}\n\n.atv-review-spoiler-note.is-compact {\n  padding: 0 0 0 8px;\n  border-radius: 0;\n  margin-bottom: 8px;\n  background: none;\n  font-size: var(--atv-type-caption-sm);\n  letter-spacing: 0.02em;\n}\n\n@keyframes atv-spoiler-fadein {\n  from {\n    opacity: 0;\n    transform: translateY(-4px) scale(0.97);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n@media (width <= 720px) {\n  .atv-review-spoiler-note {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n\n  .atv-subject-reviews {\n    padding: 0 20px 72px;\n  }\n\n  .atv-subject-reviews-hero {\n    padding-top: 96px;\n  }\n\n  .atv-subject-reviews-layout {\n    display: block;\n  }\n\n  .atv-subject-reviews-controls {\n    position: relative;\n    top: auto;\n    padding: 22px 0;\n    border-bottom: 1px solid var(--atv-border-subtle);\n    gap: 18px;\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .atv-subject-reviews-controls section {\n    min-width: 0;\n  }\n\n  .atv-subject-reviews-controls section > div {\n    display: flex;\n    flex-wrap: wrap;\n  }\n\n  .atv-subject-reviews-option {\n    max-width: 100%;\n    overflow-wrap: anywhere;\n    text-align: left;\n    white-space: normal;\n  }\n\n  .atv-subject-reviews-stream {\n    padding-top: 0;\n  }\n\n  .atv-review-card.is-directory .atv-review-actions {\n    margin-left: auto;\n  }\n\n  .atv-review-card.is-directory {\n    display: block;\n    padding: 26px 20px 28px;\n  }\n\n  .atv-review-directory-identity {\n    margin-bottom: 16px;\n  }\n\n  .atv-subject-reviews-hero h1 {\n    font-size: clamp(42px, 13vw, 64px);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-reviews-results,\n  .atv-subject-reviews-stream::before {\n    transition: none;\n  }\n\n  .atv-review-spoiler-note {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n}\n\n/* Shared SafeImage implementation styles.\n   Page modules own crop, geometry, and motion around this primitive. */\n\n.atv-safe-image-container {\n  width: 100%;\n  height: 100%;\n}\n\n.atv-safe-image-container > img {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.atv-safe-image-fallback {\n  width: 100%;\n  height: 100%;\n  min-height: 48px;\n  background: var(--atv-bg-tertiary);\n}\n\n/* ── Ratings Panel ──────────────────────────────── */\n\n/* Unified card for Douban, IMDb, Metacritic and Rotten Tomatoes */\n\n.atv-rating-panel {\n  --atv-rating-logo-row-height: 28px;\n  --atv-rating-score-row-height: 44px;\n  --atv-rating-label-row-height: 20px;\n\n  display: flex;\n  width: 100%;\n  min-width: 320px;\n  flex-wrap: wrap;\n  align-items: stretch;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  margin-bottom: 28px;\n  container-type: inline-size;\n  gap: 0;\n}\n\n.atv-rating-panel-douban,\n.atv-rating-panel-imdb,\n.atv-rating-panel-rt,\n.atv-rating-panel-mc {\n  display: grid;\n  min-width: 0;\n  flex: 1 1 0;\n  padding: 16px 11px;\n  grid-template-rows:\n    var(--atv-rating-logo-row-height)\n    var(--atv-rating-score-row-height)\n    var(--atv-rating-label-row-height)\n    minmax(14px, 1fr);\n  place-items: center center;\n  text-align: center;\n  transition: background var(--atv-duration-feedback) ease;\n}\n\n.atv-rating-panel-douban:hover,\n.atv-rating-panel-imdb:hover,\n.atv-rating-panel-rt:hover,\n.atv-rating-panel-mc:hover {\n  background: var(--atv-bg-hover);\n}\n\n.atv-rating-panel-douban {\n  border-right: 1px solid var(--atv-border-subtle);\n}\n\n.atv-rating-panel-imdb {\n  border-right: 1px solid var(--atv-border-subtle);\n}\n\n.atv-rating-panel-mc {\n  border-right: 1px solid var(--atv-border-subtle);\n}\n\n.atv-rating-panel-rt > .atv-rating-dual-grid,\n.atv-rating-panel-mc > .atv-rating-dual-grid {\n  grid-row: 2 / 5;\n}\n\n.atv-rating-panel-logo {\n  display: inline-flex;\n  align-items: center;\n  align-self: center;\n  opacity: 0.85;\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-rating-panel-logo:hover {\n  opacity: 1;\n}\n\n.atv-rating-panel-logo svg {\n  display: block;\n}\n\n.atv-rating-panel .atv-rating-panel-score {\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-stat);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.03em;\n  line-height: 1;\n}\n\n/* ── Shared Metacritic and RT dual-score rhythm ──── */\n\n.atv-rating-dual-grid {\n  display: grid;\n  width: 100%;\n  min-width: 0;\n  align-items: stretch;\n  gap: 8px;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n\n.atv-rating-dual-grid.is-single {\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.atv-rating-dual-side {\n  display: grid;\n  min-width: 0;\n  grid-template-rows: 44px 20px minmax(14px, 1fr);\n  justify-items: center;\n  text-align: center;\n}\n\n.atv-rating-dual-reading {\n  display: flex;\n  min-width: 0;\n  align-items: baseline;\n  align-self: center;\n  gap: 2px;\n  white-space: nowrap;\n}\n\n.atv-rating-dual-label {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  align-self: start;\n  justify-content: center;\n}\n\n.atv-rating-dual-count {\n  min-height: 14px;\n  align-self: start;\n}\n\n.atv-mc-score-label,\n.atv-rt-score-label {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  white-space: nowrap;\n}\n\n.atv-mc-score-scale,\n.atv-rt-score-scale {\n  color: var(--atv-text-secondary);\n  font-size: 10px;\n  line-height: 1;\n}\n\n.atv-mc-rating-count,\n.atv-rt-count-value {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  overflow-wrap: anywhere;\n  white-space: normal;\n}\n\n.atv-rating-stars {\n  display: inline-flex;\n  align-self: start;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-rating-stars svg {\n  display: block;\n}\n\n.atv-rt-score-value.is-fresh {\n  color: var(--atv-text-primary);\n}\n\n.atv-rt-critics .atv-rt-score-value.is-rotten {\n  color: rgb(255 107 91 / 85%);\n}\n\n.atv-rt-audience .atv-rt-score-value.is-rotten {\n  color: rgb(255 167 38 / 85%);\n}\n\n/* ── Shared count text (Douban / IMDb) ──────────── */\n\n.atv-rating-panel-count {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  overflow-wrap: anywhere;\n  white-space: normal;\n}\n\n@media (width <= 768px) {\n  .atv-rating-panel {\n    --atv-rating-logo-row-height: 24px;\n    --atv-rating-score-row-height: 38px;\n    --atv-rating-label-row-height: 18px;\n  }\n}\n\n.atv-rating-source {\n  display: inline-flex;\n  color: inherit;\n  text-decoration: none;\n}\n\n.atv-rating-source:hover {\n  color: var(--atv-text-primary);\n}\n\n@media (width <= 768px) {\n  .atv-rating-panel-douban,\n  .atv-rating-panel-imdb,\n  .atv-rating-panel-rt,\n  .atv-rating-panel-mc {\n    padding: 12px 14px 10px;\n  }\n\n  .atv-rating-dual-side {\n    grid-template-rows:\n      var(--atv-rating-score-row-height)\n      var(--atv-rating-label-row-height)\n      minmax(14px, 1fr);\n  }\n\n  .atv-rating-panel {\n    width: 100%;\n    min-width: 0;\n    max-width: 100%;\n  }\n}\n\n@container (width <= 640px) {\n  .atv-rating-panel-douban,\n  .atv-rating-panel-imdb {\n    flex-basis: 50%;\n  }\n\n  .atv-rating-panel-mc,\n  .atv-rating-panel-rt {\n    flex-basis: 100%;\n    border-top: 1px solid var(--atv-border-subtle);\n    border-right: 0;\n  }\n}\n\n.atv-rating-empty {\n  padding: 10px 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.03em;\n}\n\n/* ── Skeleton (loading) ─────────────────────────── */\n\n.atv-rating-panel-skeleton {\n  width: 120px;\n  height: 22px;\n  border-radius: 4px;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-actions {\n  display: flex;\n  flex-wrap: wrap;\n  margin-bottom: 26px;\n  gap: 12px;\n}\n\n.atv-btn {\n  display: inline-flex;\n  height: 44px;\n  align-items: center;\n  padding: 0 22px;\n  border: none;\n  border-radius: 999px;\n  appearance: none;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 8px;\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    background var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease;\n}\n\n.atv-btn:active {\n  transform: scale(0.97);\n}\n\n.atv-btn-primary {\n  background: var(--atv-accent);\n  box-shadow: 0 8px 24px var(--atv-accent-glow);\n  color: var(--atv-text-on-accent);\n}\n\n.atv-btn-secondary {\n  border: 1px solid var(--atv-border-medium);\n  backdrop-filter: blur(10px);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n}\n\n.atv-btn.is-active {\n  border: 1px solid var(--atv-accent);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n}\n\n.atv-btn.is-active:hover {\n  border-color: var(--atv-accent-bright);\n  background: var(--atv-bg-hover-strong);\n}\n\n.atv-hero-summary {\n  margin-top: 16px;\n}\n\n.atv-hero-teaser {\n  display: -webkit-box;\n  overflow: hidden;\n  max-width: 660px;\n  margin: 0 0 12px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body);\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: break-word;\n  white-space: pre-wrap;\n}\n\n.atv-hero-teaser.is-clamped {\n  -webkit-line-clamp: 3;\n}\n\n.atv-hero-more {\n  display: inline-flex;\n  align-items: center;\n  padding: 0;\n  border: none;\n  appearance: none;\n  background: none;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  letter-spacing: 0.02em;\n}\n\n.atv-hero-more:hover {\n  color: var(--atv-accent);\n}\n\n.atv-hero-more svg {\n  transition: transform var(--atv-duration-hover) var(--atv-ease-in-out);\n}\n\n.atv-hero-more.is-open svg {\n  transform: rotate(180deg);\n}\n\n/* ---------- Subject interest panel ---------- */\n.atv-interest-panel {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.atv-interest-panel-header {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px;\n}\n\n.atv-interest-badge {\n  cursor: pointer;\n}\n\n.atv-interest-badge svg {\n  color: var(--atv-accent);\n}\n\n.atv-interest-panel-stars {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n\n.atv-interest-panel-stars svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n}\n\n.atv-interest-panel-date {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-panel-comment {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  padding: 6px 0 2px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-style: italic;\n  gap: 8px;\n  line-height: 1.6;\n}\n\n.atv-interest-panel-tags {\n  min-width: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.02em;\n}\n\n.atv-useful-badge {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-style: normal;\n  gap: 3px;\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n}\n\n/* ---------- Section ---------- */\n.atv-search-trigger {\n  display: inline-flex;\n  height: 34px;\n  flex: 0 0 auto;\n  align-items: center;\n  padding: 0 13px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 7px;\n  letter-spacing: 0.01em;\n  transition:\n    background var(--atv-duration-hover) ease,\n    border-color var(--atv-duration-hover) ease,\n    color var(--atv-duration-hover) ease,\n    opacity 120ms var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n#atv-douban-root .atv-search-trigger > span {\n  font: inherit;\n  letter-spacing: inherit;\n}\n\n.atv-search-trigger:active {\n  transform: scale(0.97);\n}\n\n.atv-search-trigger:focus-visible {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-search-trigger:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-search-trigger {\n    transition: none;\n  }\n}\n\n.atv-section {\n  max-width: var(--atv-page-frame-width);\n  padding: 52px var(--atv-page-frame-gutter);\n  margin: 0 auto;\n  contain-intrinsic-size: auto 400px;\n  content-visibility: auto;\n  scroll-margin-top: 64px;\n}\n\n.atv-section + .atv-section {\n  padding-top: 0;\n}\n\n.atv-section-h {\n  position: relative;\n  display: flex;\n  align-items: center;\n  padding-left: 14px;\n  margin: 0 0 24px;\n  color: var(--atv-accent-heading);\n  font-size: var(--atv-type-title-xl);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.02em;\n}\n\n.atv-section-h::before {\n  position: absolute;\n  top: 50%;\n  left: 0;\n  width: 3px;\n  height: 20px;\n  border-radius: 2px;\n  background: var(--atv-accent);\n  content: \"\";\n  transform: translateY(-50%);\n}\n\n.atv-section-h-row {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  margin-bottom: 24px;\n  gap: 16px;\n}\n\n.atv-section-h-row .atv-section-h {\n  margin-bottom: 0;\n}\n\n.atv-section-h-actions {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n}\n\n.atv-section-more {\n  display: inline-flex;\n  flex: 0 0 auto;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 4px;\n  letter-spacing: 0.02em;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-section-more:hover {\n    color: var(--atv-accent-bright);\n    transform: translateX(3px);\n  }\n}\n\n.atv-section-more:focus-visible {\n  color: var(--atv-accent-bright);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n/* ---------- Section reveal on scroll ---------- */\n\n/* Below-the-fold sections start offset and fade in once they enter the\n   viewport. The motion here is opacity + a small translateY only. */\n.atv-section-reveal {\n  opacity: 0;\n  transform: translateY(12px);\n}\n\n.atv-section-reveal.is-revealed {\n  opacity: 1;\n  transform: none;\n  transition:\n    opacity var(--atv-duration-content) var(--atv-ease-out),\n    transform var(--atv-duration-content) var(--atv-ease-out);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-section-reveal,\n  .atv-section-reveal.is-revealed {\n    opacity: 1;\n    transform: none;\n    transition: none;\n  }\n}\n\n/* ---------- Carousel ---------- */\n.atv-carousel {\n  display: flex;\n  padding: 4px 4px 16px;\n  margin: 0 -4px;\n  contain: paint layout;\n  gap: 16px;\n  overflow-x: auto;\n  scroll-behavior: smooth;\n  scrollbar-width: none;\n}\n\n.atv-carousel::-webkit-scrollbar {\n  display: none;\n}\n\n/* ---------- Page scrollbar ---------- */\n:root {\n  color-scheme: dark;\n}\n\n::-webkit-scrollbar {\n  width: 5px;\n  height: 5px;\n}\n\n::-webkit-scrollbar-track {\n  background: var(--atv-bg-secondary);\n}\n\n::-webkit-scrollbar-thumb {\n  border-radius: 3px;\n  background: #3a3a3c;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: #48484a;\n}\n\n::-webkit-scrollbar-corner {\n  background: transparent;\n}\n\n* {\n  scrollbar-color: #3a3a3c var(--atv-bg-secondary);\n  scrollbar-width: thin;\n}\n\n/* ---------- Series ---------- */\n.atv-series-card {\n  min-width: 0;\n  flex: 0 0 158px;\n  cursor: pointer;\n  scroll-snap-align: start;\n}\n\n/* ── Active season (user is currently on this season's page) ── */\n.atv-series-card.is-active .atv-series-poster {\n  box-shadow:\n    inset 0 0 0 2px var(--atv-accent),\n    0 0 20px var(--atv-accent-glow);\n}\n\n.atv-series-card.is-active .atv-series-info::after {\n  width: 20px;\n  opacity: 1;\n}\n\n/* ── Poster ── */\n.atv-series-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n}\n\n/* Poster bottom gradient overlay (Apple TV+ style depth) */\n.atv-series-poster::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 45%;\n  background: linear-gradient(to top, rgb(0 0 0 / 55%) 0%, transparent 100%);\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-series-poster img {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n/* ── Info row ── */\n.atv-series-info {\n  position: relative;\n  margin-top: 10px;\n}\n\n.atv-series-info::after {\n  display: block;\n  width: 100%;\n  height: 2px;\n  border-radius: 1px;\n  margin-top: 4px;\n  background: var(--atv-accent);\n  content: \"\";\n  opacity: 0;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition: opacity var(--atv-duration-hover) ease;\n}\n\n/* ---------- Cast ---------- */\n.atv-cast-card {\n  min-width: 0;\n  flex: 0 0 160px;\n  cursor: pointer;\n  scroll-snap-align: start;\n  text-align: center;\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-cast-avatar {\n  width: 160px;\n  height: 160px;\n  border: 2px solid transparent;\n  border-radius: 50%;\n  background-color: var(--atv-bg-tertiary);\n  background-position: center top;\n  background-size: cover;\n}\n\n.atv-cast-name {\n  overflow: hidden;\n  margin-top: 16px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.3;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-cast-role {\n  display: -webkit-box;\n  overflow: hidden;\n  margin-top: 4px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-regular);\n  -webkit-line-clamp: 2;\n  line-height: 1.35;\n}\n\n/* ---------- Photos ---------- */\n.atv-photos {\n  gap: 12px;\n}\n\n@keyframes atv-photo-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(0.98);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n.atv-photo-tile {\n  display: flex;\n  overflow: hidden;\n  height: 225px;\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  border-radius: var(--atv-radius-md);\n  appearance: none;\n  aspect-ratio: var(--atv-photo-aspect-ratio, 16 / 9);\n  background: var(--atv-bg-tertiary);\n  cursor: pointer;\n  scroll-snap-align: start;\n}\n\n.atv-photo-tile-content {\n  display: block;\n  width: 100%;\n  height: 100%;\n  animation: atv-photo-in 400ms var(--atv-ease-out) both;\n  animation-delay: calc(var(--stagger-index, 0) * 60ms + 100ms);\n}\n\n.atv-photo-tile img {\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n}\n\n.atv-photo-rail-reserve {\n  height: 225px;\n  flex: 0 0 100%;\n}\n\n/* ---------- Recommendations ---------- */\n.atv-recs {\n  display: grid;\n  gap: 24px;\n  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));\n}\n\n.atv-rec-card {\n  cursor: pointer;\n}\n\n.atv-rec-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n}\n\n.atv-rec-poster img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-rec-title {\n  margin-top: 12px;\n}\n\n/* ---------- Info grid ---------- */\n.atv-info-grid {\n  display: grid;\n  gap: 20px 48px;\n  grid-template-columns: 140px 1fr;\n}\n\n/* Each row = label + value. We alternate even/odd children.\n   The grid children are label/value siblings, so row pairs are (4n+1, 4n+2).\n   Stagger: each row enters 24ms after the previous one, capped at 120ms.\n   The animation itself is handled by the section-reveal —\n   this just adds per-row delay on top. */\n.atv-section-reveal.is-revealed .atv-info-grid > * {\n  animation: atv-info-row-enter 180ms var(--atv-ease-out) both;\n}\n\n.atv-info-grid > :nth-child(1),\n.atv-info-grid > :nth-child(2) {\n  animation-delay: 0ms;\n}\n\n.atv-info-grid > :nth-child(3),\n.atv-info-grid > :nth-child(4) {\n  animation-delay: 24ms;\n}\n\n.atv-info-grid > :nth-child(5),\n.atv-info-grid > :nth-child(6) {\n  animation-delay: 48ms;\n}\n\n.atv-info-grid > :nth-child(7),\n.atv-info-grid > :nth-child(8) {\n  animation-delay: 72ms;\n}\n\n.atv-info-grid > :nth-child(9),\n.atv-info-grid > :nth-child(10) {\n  animation-delay: 96ms;\n}\n\n.atv-info-grid > :nth-child(11),\n.atv-info-grid > :nth-child(12) {\n  animation-delay: 120ms;\n}\n\n.atv-info-grid > :nth-child(13),\n.atv-info-grid > :nth-child(14) {\n  animation-delay: 120ms;\n}\n\n.atv-info-grid > :nth-child(15),\n.atv-info-grid > :nth-child(16) {\n  animation-delay: 120ms;\n}\n\n.atv-info-grid > :nth-child(17),\n.atv-info-grid > :nth-child(18) {\n  animation-delay: 120ms;\n}\n\n.atv-info-grid > :nth-child(19),\n.atv-info-grid > :nth-child(20) {\n  animation-delay: 120ms;\n}\n\n@keyframes atv-info-row-enter {\n  from {\n    opacity: 0;\n    transform: translateY(6px);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n/* ---------- Labels ---------- */\n.atv-info-label {\n  padding-top: 3px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n}\n\n/* ---------- Values ---------- */\n.atv-info-value {\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-regular);\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: break-word;\n}\n\n/* Links inside values — subtle underline that glows on hover */\n.atv-info-value a {\n  border-bottom: 1px solid var(--atv-border-medium);\n  color: inherit;\n  text-decoration: none;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease;\n}\n\n.atv-info-value a:hover {\n  border-color: var(--atv-accent-bright);\n  color: var(--atv-accent-bright);\n}\n\n/* Separator between linked items: a thin middle-dot */\n.atv-info-sep {\n  margin: 0 2px;\n  color: rgb(255 255 255 / 18%);\n}\n\n/* ---------- Awards (gold accent row) ---------- */\n.atv-info-label-award {\n  color: var(--atv-rating-gold);\n}\n\n.atv-info-label-award a {\n  border-bottom: 1px solid transparent;\n  color: inherit;\n  text-decoration: none;\n  transition: border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-info-label-award a:hover {\n  border-color: var(--atv-rating-gold);\n}\n\n/* ---------- Reduced motion ---------- */\n@media (prefers-reduced-motion: reduce) {\n  .atv-section-reveal.is-revealed .atv-info-grid > * {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n}\n\n/* ---------- Mobile (<=768px) ----------\n   Single column: label sits close to its value (4px), 12px label padding\n   separates value→label pairs (16px). The pairing depends on the label\n   describing the value BELOW it, so keep the two close. */\n@media (width <= 768px) {\n  .atv-info-grid {\n    grid-template-columns: 1fr;\n    row-gap: 4px;\n  }\n\n  .atv-info-grid > :first-child {\n    padding-top: 0;\n  }\n\n  .atv-info-label {\n    padding-top: 12px;\n  }\n\n  .atv-section-reveal.is-revealed .atv-info-grid > * {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n}\n/* ---------- Streaming ---------- */\n.atv-stream-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n\n.atv-stream-card {\n  --atv-stream-brand: var(--atv-accent-bright);\n\n  position: relative;\n  display: inline-flex;\n  max-width: 240px;\n  height: 52px;\n  align-items: center;\n  padding: 0 20px 0 14px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-md);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font-family: inherit;\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 11px;\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n/* Center-glow overlay — subtle brand bloom from card center */\n.atv-stream-card::after {\n  position: absolute;\n  border-radius: inherit;\n  background: radial-gradient(\n    circle at center,\n    var(--atv-stream-brand, var(--atv-accent-bright)) 0%,\n    transparent 70%\n  );\n  content: \"\";\n  inset: 0;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n/* ── Combined SVG cards ── */\n.atv-stream-card-combined {\n  height: 52px;\n  padding: 0 16px;\n  gap: 0;\n}\n\n.atv-stream-card-combined svg {\n  display: block;\n  width: auto;\n  max-width: 160px;\n  height: 32px;\n}\n\n.atv-stream-logo.is-catalog svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n  fill: currentcolor;\n}\n\n.atv-stream-logo.is-intrinsic svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n  fill: initial;\n}\n\n.atv-stream-vendor-icon {\n  display: block;\n  width: 32px;\n  height: 32px;\n  flex: 0 0 auto;\n  object-fit: contain;\n}\n\n.atv-stream-logo {\n  display: inline-flex;\n  overflow: hidden;\n  width: 32px;\n  height: 32px;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 9px;\n  background:\n    linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 0%)),\n    var(--atv-bg-elevated);\n  box-shadow:\n    inset 0 1px 0 rgb(255 255 255 / 12%),\n    0 8px 18px rgb(0 0 0 / 18%);\n  color: var(--atv-stream-brand, var(--atv-accent-bright));\n}\n\n.atv-stream-logo-fallback {\n  display: inline-flex;\n  width: 100%;\n  height: 100%;\n  align-items: center;\n  justify-content: center;\n  color: currentcolor;\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-bold);\n  line-height: 1;\n  text-transform: uppercase;\n}\n\n.atv-stream-name {\n  overflow: hidden;\n  min-width: 0;\n  text-overflow: ellipsis;\n  transition: color var(--atv-duration-feedback) ease;\n  white-space: nowrap;\n}\n\n.atv-stream-card:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n/* ---------- Comments ---------- */\n.atv-comments {\n  display: grid;\n  align-items: stretch;\n  gap: 16px;\n  grid-auto-rows: 1fr;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n\n.atv-comment-card {\n  display: flex;\n  flex-direction: column;\n  padding: 16px 20px;\n  border: none;\n  border-radius: var(--atv-radius-sm);\n  background: var(--atv-bg-card);\n  transition:\n    transform var(--atv-duration-hover) var(--atv-ease-out),\n    background var(--atv-duration-hover) ease;\n}\n\n.atv-comment-top {\n  display: flex;\n  align-items: center;\n  margin-bottom: 14px;\n  gap: 12px;\n}\n\n.atv-comment-avatar {\n  display: flex;\n  overflow: hidden;\n  width: 36px;\n  height: 36px;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background-color: var(--atv-accent);\n  background-position: center;\n  background-size: cover;\n  color: var(--atv-text-on-accent);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-comment-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.atv-comment-author,\na.atv-comment-author {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\na.atv-comment-author:hover {\n  background: none;\n  color: var(--atv-text-primary);\n}\n\n.atv-comment-stars {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-comment-stars svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-comment-body {\n  position: relative;\n  display: flex;\n  width: 100%;\n  flex: 1 1 auto;\n  flex-direction: column;\n  padding: 0;\n  border: none;\n  margin: 0 0 14px;\n  appearance: none;\n  background: none;\n  color: var(--atv-text-emphasis);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-body);\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: break-word;\n  text-align: left;\n}\n\n.atv-comment-body-text {\n  display: -webkit-box;\n  overflow: hidden;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n  overflow-wrap: break-word;\n}\n\n.atv-comment-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 12px;\n  letter-spacing: 0.02em;\n}\n\n.atv-comment-votes {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 10px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 8px;\n  background: none;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font-family: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 5px;\n  letter-spacing: 0.02em;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-comment-votes:hover {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n}\n\n.atv-comment-votes:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);\n  outline-offset: 3px;\n}\n\n.atv-comment-votes:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-votes.is-voted {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n}\n\n.atv-comment-votes svg {\n  display: block;\n  width: 13px;\n  height: 13px;\n}\n\n.atv-vote-count {\n  font-variant-numeric: tabular-nums;\n}\n\n/* ---------- Comment Expand Overlay ---------- */\n.atv-comment-foot-right {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.atv-comment-expand {\n  display: none;\n  width: 24px;\n  height: 24px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 6px;\n  appearance: none;\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 30%);\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-comment-card.has-overflow .atv-comment-expand {\n  display: inline-flex;\n}\n\n.atv-comment-expand:hover {\n  border-color: var(--atv-accent);\n  background: var(--atv-accent-active);\n  color: var(--atv-accent);\n}\n\n.atv-comment-expand:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-expand svg {\n  display: block;\n  width: 12px;\n  height: 12px;\n}\n\n/* ── Overlay ── */\n.atv-comment-overlay {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100vw;\n  height: 100vh;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  border: none;\n  margin: 0;\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n}\n\n.atv-comment-overlay-inner {\n  position: relative;\n  width: 100%;\n  max-width: 580px;\n  max-height: 80vh;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 20px;\n  background: var(--atv-bg-secondary);\n  box-shadow: 0 24px 80px rgb(0 0 0 / 55%);\n  overflow-y: auto;\n}\n\n.atv-modal-close.atv-comment-overlay-close {\n  position: absolute;\n  z-index: 2;\n  top: 16px;\n  right: 16px;\n  width: 32px;\n  height: 32px;\n  border-color: var(--atv-border-subtle);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n}\n\n.atv-modal-close.atv-comment-overlay-close:hover {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n}\n\n.atv-modal-close.atv-comment-overlay-close svg {\n  width: 16px;\n  height: 16px;\n}\n\n.atv-comment-overlay-top {\n  display: flex;\n  align-items: center;\n  padding: 28px 28px 0;\n  gap: 14px;\n}\n\n.atv-comment-overlay-avatar {\n  display: flex;\n  overflow: hidden;\n  width: 44px;\n  height: 44px;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  border: 2px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background-color: var(--atv-accent);\n  background-position: center;\n  background-size: cover;\n  box-shadow: 0 2px 6px rgb(0 0 0 / 15%);\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    box-shadow var(--atv-duration-feedback) ease;\n}\n\n.atv-comment-overlay-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.atv-comment-overlay-author,\na.atv-comment-overlay-author {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\na.atv-comment-overlay-author:hover {\n  background: none;\n  color: var(--atv-text-primary);\n}\n\n.atv-comment-overlay-stars {\n  display: inline-flex;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-comment-overlay-stars svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.atv-comment-overlay-body {\n  padding: 20px 28px;\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body);\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: break-word;\n  white-space: pre-wrap;\n}\n\n.atv-comment-overlay-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 28px 28px;\n}\n\n.atv-comment-overlay-time {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n}\n\n.atv-comment-overlay-votes {\n  display: inline-flex;\n  align-items: center;\n  padding: 6px 14px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 100px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 5px;\n  letter-spacing: 0.02em;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-comment-overlay-votes:hover {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n}\n\n.atv-comment-overlay-votes:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);\n  outline-offset: 3px;\n}\n\n.atv-comment-overlay-votes:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-overlay-votes.is-voted {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n}\n\n.atv-comment-overlay-votes svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-modal-overlay {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100vw;\n  height: 100vh;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: none;\n  margin: 0;\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n}\n\n.atv-modal-img {\n  max-width: 90vw;\n  max-height: 90vh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: 0 40px 80px rgb(0 0 0 / 75%);\n  object-fit: contain;\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-image-modal-frame {\n  position: relative;\n  display: grid;\n  max-width: 90vw;\n  max-height: 90vh;\n  place-items: center;\n}\n\n.atv-image-modal-frame > .atv-modal-img,\n.atv-image-modal-frame > .atv-modal-preview,\n.atv-image-modal-loading {\n  grid-area: 1 / 1;\n}\n\n.atv-modal-preview {\n  max-width: 90vw;\n  max-height: 90vh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: 0 40px 80px rgb(0 0 0 / 75%);\n  object-fit: contain;\n  transition:\n    filter var(--atv-duration-feedback) ease,\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-feedback) ease;\n}\n\n.atv-image-modal-frame.is-loading > .atv-modal-preview {\n  filter: blur(10px) saturate(0.82);\n  opacity: 0.72;\n  transform: scale(1.02);\n}\n\n.atv-image-modal-frame.is-loading > .atv-modal-img {\n  opacity: 0;\n}\n\n.atv-image-modal-frame.is-preview > .atv-modal-img {\n  opacity: 0;\n  pointer-events: none;\n}\n\n.atv-image-modal-frame.is-loaded > .atv-modal-preview {\n  opacity: 0;\n  pointer-events: none;\n}\n\n.atv-image-modal-loading {\n  z-index: 1;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  gap: 10px;\n  text-shadow: 0 1px 8px rgb(0 0 0 / 65%);\n}\n\n.atv-modal-accent-bar {\n  position: absolute;\n  z-index: 1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 3px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--atv-accent) 15%,\n    var(--atv-accent) 85%,\n    transparent\n  );\n  opacity: 1;\n}\n\n.atv-modal-close {\n  position: fixed;\n  z-index: 10001;\n  top: 24px;\n  right: 24px;\n  display: flex;\n  width: 44px;\n  height: 44px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 1px solid var(--atv-border-strong);\n  border-radius: 50%;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n  touch-action: manipulation;\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-modal-close.atv-image-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 12px;\n  right: 12px;\n}\n\n.atv-modal-close:hover {\n  border-color: var(--atv-border-emphasis);\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n}\n\n.atv-modal-close:active {\n  transform: scale(0.97);\n}\n\n.atv-modal-close svg {\n  display: block;\n}\n\n.atv-comment-overlay,\n.atv-review-modal {\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n}\n\n@keyframes atv-spin {\n  from {\n    transform: rotate(0deg);\n  }\n\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n.atv-spinner {\n  width: 32px;\n  height: 32px;\n  border: 3px solid var(--atv-border-strong);\n  border-radius: 50%;\n  border-top-color: var(--atv-accent);\n  animation: atv-spin 0.8s linear infinite;\n}\n\n.atv-modal-loading {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body);\n  gap: 16px;\n}\n\n.atv-footer-spacer {\n  height: 64px;\n}\n\n/* ---------- Login Prompt Modal ---------- */\ndialog::backdrop {\n  background: transparent;\n}\n\n.atv-login-modal {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100vw;\n  min-height: 100vh;\n  align-items: center;\n  justify-content: center;\n  padding: max(24px, env(safe-area-inset-top))\n    max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))\n    max(24px, env(safe-area-inset-left));\n  border: none;\n  margin: 0;\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n  overscroll-behavior: contain;\n}\n\n.atv-login-modal-inner {\n  position: relative;\n  overflow: auto;\n  width: min(100%, 424px);\n  max-height: min(736px, calc(100dvh - 48px));\n  box-sizing: border-box;\n  padding: 30px 22px 22px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 20px;\n  background: var(--atv-bg-secondary);\n  box-shadow:\n    inset 0 1px 0 var(--atv-border-subtle),\n    0 24px 80px rgb(0 0 0 / 55%);\n  color: var(--atv-text-primary);\n  scrollbar-width: none;\n  text-align: center;\n}\n\n.atv-login-modal-inner::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-modal-close.atv-login-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 12px;\n  right: 12px;\n  width: 32px;\n  height: 32px;\n  border-color: var(--atv-border-subtle);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n}\n\n.atv-modal-close.atv-login-modal-close:hover {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n}\n\n.atv-login-modal-title {\n  margin: 0 42px 6px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.35;\n  text-wrap: balance;\n}\n\n.atv-login-modal-desc {\n  max-width: 300px;\n  margin: 0 auto 14px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  line-height: 1.55;\n  text-wrap: pretty;\n}\n\n.atv-login-modal-status {\n  min-height: 20px;\n  margin: 8px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.5;\n}\n\n.atv-login-modal-status[hidden] {\n  display: none;\n}\n\n.atv-login-modal-native {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  box-sizing: border-box;\n  padding: 10px;\n  border-radius: 16px;\n  margin-top: 10px;\n}\n\n.atv-login-modal-native::before {\n  position: absolute;\n  z-index: 2;\n  border-radius: 10px;\n  background: var(--atv-bg-hover);\n  content: \"\";\n  inset: 10px;\n  opacity: 1;\n  pointer-events: none;\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-login-modal-native:empty {\n  min-height: 360px;\n}\n\n.atv-login-modal-native[aria-busy=\"true\"] {\n  min-height: 360px;\n}\n\n.atv-login-modal-native.is-ready::before {\n  opacity: 0;\n}\n\n.atv-login-modal-native > iframe,\n.atv-login-modal-iframe {\n  position: relative;\n  z-index: 1;\n  display: block !important;\n  overflow: hidden !important;\n  width: 340px !important;\n  max-width: 100% !important;\n  height: 448px !important;\n  max-height: calc(100vh - 168px) !important;\n  box-sizing: border-box !important;\n  border: 0 !important;\n  border-radius: 10px !important;\n  margin: 0 auto !important;\n  background: #fff !important;\n  box-shadow: none !important;\n\n  /* Cross-origin iframe dark-mode override (first-principles):\n     invert(0.89) maps white #fff → #1c1c1c, which matches\n     --atv-bg-secondary: #1c1c1e within 2 RGB points — no more\n     pure-black void. Text #333 → #bbb, borders #e0 → #343434.\n     hue-rotate(180deg) counter-rotates the color shift from\n     invert so green stays green-ish and blue stays blue-ish.\n     invert(0.89) is the precise value calculated to hit the\n     existing modal surface color while keeping text readable. */\n  filter: invert(0.89) hue-rotate(180deg) !important;\n  opacity: 0;\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-login-modal-native.is-ready > iframe {\n  opacity: 1;\n}\n\n.atv-login-modal-close:focus-visible {\n  outline: 2px solid var(--atv-accent);\n  outline-offset: 3px;\n}\n\n@media (width <= 1024px) {\n  .atv-login-modal {\n    align-items: flex-end;\n    padding: 16px;\n  }\n\n  .atv-login-modal-inner {\n    width: 100%;\n    padding: 28px 20px 20px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-login-modal,\n  .atv-login-modal-inner,\n  .atv-login-modal.is-open .atv-login-modal-inner {\n    transform: none;\n    transition: none;\n  }\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  .atv-login-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-login-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n/* ---------- Interest Modal ---------- */\n.atv-interest-modal {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100vw;\n  height: 100vh;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  border: none;\n  margin: 0;\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n}\n\n.atv-interest-modal-inner {\n  position: relative;\n  width: 100%;\n  max-width: 456px;\n  max-height: 90vh;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 20px;\n  background: var(--atv-bg-secondary);\n  box-shadow: 0 24px 80px rgb(0 0 0 / 55%);\n  color-scheme: dark;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.atv-interest-modal-header {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  justify-content: flex-start;\n  padding: 28px 56px 0 24px;\n}\n\n.atv-interest-modal-header-title {\n  margin: 3px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n  line-height: 1.35;\n}\n\n.atv-interest-modal-eyebrow {\n  margin: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-modal-close.atv-interest-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 14px;\n  right: 14px;\n  width: 32px;\n  height: 32px;\n  border-color: var(--atv-border-subtle);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n}\n\n.atv-modal-close.atv-interest-modal-close:hover {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n}\n\n.atv-modal-close.atv-interest-modal-close:active {\n  border-color: var(--atv-border-emphasis);\n  background: var(--atv-bg-hover-strong);\n}\n\n.atv-interest-modal-body {\n  padding: 24px 20px 0;\n}\n\n.atv-interest-modal-statuses {\n  position: relative;\n  display: grid;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 24px;\n  gap: 0;\n  grid-template-columns: repeat(var(--atv-interest-status-count), 1fr);\n}\n\n.atv-interest-modal-status-indicator {\n  position: absolute;\n  bottom: -1px;\n  left: 0;\n  width: calc(100% / var(--atv-interest-status-count));\n  height: 2px;\n  border-radius: 2px 2px 0 0;\n  background: var(--atv-accent);\n  pointer-events: none;\n  transform: translateX(calc(var(--atv-interest-status-index) * 100%));\n  transition: transform var(--atv-duration-feedback) var(--atv-ease-in-out);\n}\n\n.atv-interest-modal-status {\n  position: relative;\n  z-index: 1;\n  display: inline-flex;\n  height: 42px;\n  flex: 1;\n  align-items: center;\n  justify-content: center;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--atv-radius-sm) var(--atv-radius-sm) 0 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition: color var(--atv-duration-feedback) ease;\n}\n\n.atv-interest-modal-status:hover {\n  color: var(--atv-text-secondary);\n}\n\n.atv-interest-modal-status.is-active {\n  color: var(--atv-text-primary);\n}\n\n.atv-interest-modal-rating {\n  min-width: 0;\n  padding: 0 0 20px;\n  border: 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 20px;\n}\n\n.atv-interest-modal-rating-header {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  margin-bottom: 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-interest-modal-rating-header > span:last-child {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-modal-stars {\n  display: flex;\n  gap: 4px;\n}\n\n.atv-interest-modal-star {\n  display: flex;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  border: none;\n  appearance: none;\n  background: none;\n  color: var(--atv-rating-empty);\n  cursor: pointer;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-interest-modal-star.is-full {\n  color: var(--atv-rating-gold);\n}\n\n.atv-interest-modal-star svg {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.atv-interest-modal-comment {\n  display: block;\n  width: 100%;\n  min-height: 78px;\n  box-sizing: border-box;\n  padding: 10px 14px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 10px;\n  margin-bottom: 10px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n  font-family: inherit;\n  font-size: var(--atv-type-caption);\n  line-height: 1.5;\n  resize: none;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    box-shadow var(--atv-duration-feedback) ease;\n}\n\n.atv-interest-modal-comment::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-interest-modal-comment:focus {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-elevated);\n  outline: none;\n}\n\n.atv-interest-modal-comment:focus-visible {\n  border-color: var(--atv-accent-bright);\n  box-shadow: 0 0 0 2px var(--atv-accent-outline);\n}\n\n.atv-interest-modal-submit {\n  display: flex;\n  width: 100%;\n  height: 44px;\n  align-items: center;\n  justify-content: center;\n  padding: 0 24px;\n  border: none;\n  border-radius: var(--atv-radius-md);\n  margin-bottom: 0;\n  appearance: none;\n  background: var(--atv-accent);\n  color: var(--atv-text-on-accent);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    background var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-interest-modal-submit:hover {\n  background: var(--atv-accent-bright);\n}\n\n.atv-interest-modal-submit:active {\n  transform: scale(0.97);\n}\n\n.atv-interest-modal-submit:disabled {\n  cursor: not-allowed;\n  opacity: 0.5;\n}\n\n.atv-interest-modal-remove {\n  display: flex;\n  width: 100%;\n  height: 36px;\n  align-items: center;\n  justify-content: center;\n  padding: 0 24px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  margin: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease;\n}\n\n.atv-interest-modal-remove:hover {\n  border-color: var(--atv-border-medium);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n}\n\n.atv-interest-modal-remove:active {\n  background: var(--atv-bg-elevated);\n}\n\n.atv-interest-modal-error {\n  border-radius: 10px;\n  color: var(--atv-danger);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  text-align: center;\n}\n\n.atv-interest-modal-error:empty {\n  display: none;\n}\n\n.atv-interest-modal-error:not(:empty) {\n  padding: 8px 16px;\n  margin-top: 8px;\n  background: color-mix(in srgb, var(--atv-danger) 8%, transparent);\n}\n\n.atv-interest-modal-field-header {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  margin: 0 0 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-interest-modal-field-header > span:last-child {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-modal-tags {\n  padding-bottom: 20px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 20px;\n}\n\n.atv-interest-modal-tag-input-wrap {\n  display: flex;\n  min-height: 42px;\n  flex-wrap: wrap;\n  align-items: center;\n  padding: 5px 8px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 10px;\n  background: var(--atv-bg-elevated);\n  gap: 5px;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    box-shadow var(--atv-duration-feedback) ease;\n}\n\n.atv-interest-modal-tag-input-wrap:focus-within {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-elevated);\n}\n\n.atv-interest-modal-tag-input-wrap:has(\n  .atv-interest-modal-tag-input:focus-visible\n) {\n  border-color: var(--atv-accent-bright);\n  box-shadow: 0 0 0 2px var(--atv-accent-outline);\n}\n\n.atv-interest-modal-tag-input {\n  min-width: 84px;\n  flex: 1 1 84px;\n  padding: 4px 2px;\n  border: 0;\n  background: transparent;\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  outline: 0;\n}\n\n.atv-interest-modal-tag-input::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-interest-modal-tag {\n  display: inline-flex;\n  min-height: 26px;\n  align-items: center;\n  padding: 3px 9px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease;\n}\n\n.atv-interest-modal-tag.is-current {\n  border-color: color-mix(in srgb, var(--atv-accent) 45%, transparent);\n  background: color-mix(in srgb, var(--atv-accent) 16%, transparent);\n  color: #c3f6d0;\n}\n\n.atv-interest-modal-tag.is-selected {\n  border-color: color-mix(in srgb, var(--atv-accent) 38%, transparent);\n  background: color-mix(in srgb, var(--atv-accent) 12%, transparent);\n  color: var(--atv-text-primary);\n}\n\n.atv-interest-modal-tag-suggestions {\n  display: grid;\n  margin-top: 10px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  gap: 6px;\n  grid-template-columns: 48px minmax(0, 1fr);\n}\n\n.atv-interest-modal-tag-suggestions > span {\n  padding-top: 5px;\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-modal-tag-suggestions > div {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.atv-interest-modal-tag-skeleton {\n  display: flex;\n  height: 90px;\n  flex-wrap: wrap;\n  align-content: center;\n  padding: 12px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 10px;\n  margin-bottom: 18px;\n  background: var(--atv-bg-hover);\n  gap: 8px;\n}\n\n.atv-interest-modal-tag-skeleton span {\n  display: block;\n  height: 22px;\n  border-radius: 999px;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-interest-modal-tag-skeleton span:nth-child(1) {\n  width: 78px;\n}\n\n.atv-interest-modal-tag-skeleton span:nth-child(2) {\n  width: 54px;\n}\n\n.atv-interest-modal-tag-skeleton span:nth-child(3) {\n  width: 96px;\n}\n\n.atv-interest-modal-source-error {\n  display: flex;\n  min-height: 90px;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px;\n  border: 1px solid color-mix(in srgb, var(--atv-danger) 22%, transparent);\n  border-radius: 10px;\n  margin-bottom: 18px;\n  background: color-mix(in srgb, var(--atv-danger) 8%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 12px;\n}\n\n.atv-interest-modal-source-error button {\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-interest-modal-visibility {\n  display: grid;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  gap: 10px;\n}\n\n.atv-interest-modal-visibility legend {\n  padding: 0;\n  margin-bottom: 10px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-interest-modal-visibility-option,\n.atv-interest-modal-broadcast-option {\n  display: flex;\n  align-items: center;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font-size: var(--atv-type-caption);\n  gap: 8px;\n}\n\n.atv-interest-modal-visibility input {\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  accent-color: var(--atv-accent);\n}\n\n.atv-interest-modal-broadcast-option {\n  padding-left: 24px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-interest-modal-visibility-note {\n  padding-left: 24px;\n  margin: -3px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-interest-modal-footer {\n  position: sticky;\n  z-index: 1;\n  bottom: 0;\n  padding: 16px 20px 20px;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin: 20px -20px 0;\n  background: var(--atv-bg-secondary);\n  box-shadow: 0 -12px 24px rgb(0 0 0 / 22%);\n}\n\n.atv-interest-modal-actions {\n  display: grid;\n  gap: 8px;\n}\n\n.atv-interest-modal-removal-confirmation {\n  display: grid;\n  padding: 12px;\n  border: 1px solid color-mix(in srgb, var(--atv-danger) 22%, transparent);\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--atv-danger) 8%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 10px;\n}\n\n.atv-interest-modal-removal-confirmation > div {\n  display: grid;\n  gap: 8px;\n  grid-template-columns: 1fr 1fr;\n}\n\n.atv-interest-modal-removal-confirmation button {\n  height: 34px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-interest-modal-removal-confirmation button:last-child {\n  border-color: color-mix(in srgb, var(--atv-danger) 35%, transparent);\n  background: color-mix(in srgb, var(--atv-danger) 18%, transparent);\n  color: #ff9f99;\n}\n\n.atv-interest-modal button:focus-visible,\n.atv-interest-modal-visibility input:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-interest-modal-star:hover {\n    transform: scale(1.15);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-interest-modal {\n    transition: none;\n  }\n\n  .atv-interest-modal-star:hover,\n  .atv-interest-modal-submit:active {\n    transform: none;\n    transition: none;\n  }\n\n  .atv-interest-modal-status-indicator {\n    opacity: 0;\n    transform: none;\n  }\n\n  .atv-interest-modal-status.is-active {\n    background: var(--atv-bg-hover-strong);\n  }\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  .atv-interest-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-interest-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n/* Prevent iOS zoom on focus for native inputs */\n@media (hover: none) and (pointer: coarse) {\n  .atv-interest-modal-comment,\n  .atv-interest-modal-tag-input {\n    font-size: 16px;\n  }\n}\n/* ---------- Trailer Tile ---------- */\n.atv-trailer-tile {\n  position: relative;\n  overflow: hidden;\n  flex: 0 0 400px;\n  border-radius: var(--atv-radius-md);\n  aspect-ratio: 16 / 9;\n  background: var(--atv-bg-tertiary);\n  background-position: center;\n  background-size: cover;\n  cursor: pointer;\n  scroll-snap-align: start;\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-trailer-play-overlay {\n  position: absolute;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgb(0 0 0 / 12%);\n  inset: 0;\n}\n\n.atv-trailer-play-btn {\n  display: flex;\n  width: 56px;\n  height: 56px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgb(0 0 0 / 60%);\n}\n\n.atv-trailer-play-btn svg {\n  display: block;\n  width: 24px;\n  height: 24px;\n  margin-left: 3px;\n  color: var(--atv-text-primary);\n}\n\n.atv-trailer-label {\n  position: absolute;\n  bottom: 12px;\n  left: 12px;\n  padding: 4px 10px;\n  border-radius: 6px;\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 60%);\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n/* ---------- Video Modal ---------- */\n.atv-modal-overlay.is-video {\n  backdrop-filter: none;\n  background: #000;\n}\n\n.atv-modal-video {\n  display: block;\n  max-width: 95vw;\n  max-height: 90vh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: 0 40px 80px rgb(0 0 0 / 75%);\n}\n\n/* ---------- Reviews ---------- */\n.atv-reviews {\n  display: grid;\n  gap: 20px;\n  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));\n}\n\n/* Two 400px columns + 20px gap + 48px section padding fit from 868px up;\n   below that a single column avoids the lone-wide-card band. */\n@media (width <= 868px) {\n  .atv-reviews {\n    grid-template-columns: 1fr;\n  }\n}\n\n.atv-review-card {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  padding: 20px;\n  border: none;\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-card);\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n  text-align: left;\n  touch-action: manipulation;\n  transition:\n    transform var(--atv-duration-hover) var(--atv-ease-out),\n    background var(--atv-duration-hover) ease;\n}\n\n.atv-review-open-button {\n  position: absolute;\n  z-index: 0;\n  padding: 0;\n  border: 0;\n  border-radius: var(--atv-radius-md);\n  appearance: none;\n  background: transparent;\n  cursor: pointer;\n  inset: 0;\n}\n\n.atv-review-content {\n  position: relative;\n  z-index: 1;\n  display: contents;\n}\n\n.atv-review-card:active {\n  box-shadow: none;\n  transform: translateY(0);\n}\n\n.atv-review-card:focus-visible {\n  background: var(--atv-bg-elevated);\n  box-shadow: 0 0 0 5px rgb(65 190 93 / 12%);\n  outline: 2px solid var(--atv-accent);\n  outline-offset: 4px;\n}\n\n.atv-review-open-button:focus-visible {\n  outline: 2px solid var(--atv-accent);\n  outline-offset: 4px;\n}\n\n.atv-review-top {\n  display: flex;\n  align-items: center;\n  margin-bottom: 12px;\n  gap: 10px;\n  pointer-events: none;\n}\n\n.atv-review-avatar {\n  display: flex;\n  width: 36px;\n  height: 36px;\n  flex-shrink: 0;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-accent);\n  background-position: center;\n  background-size: cover;\n  color: var(--atv-text-on-accent);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 3px;\n  pointer-events: none;\n}\n\n.atv-review-author {\n  position: relative;\n  z-index: 2;\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  pointer-events: auto;\n  text-decoration: none;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-review-author:hover {\n  color: var(--atv-accent);\n}\n\n.atv-review-stars {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-review-stars svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-review-title {\n  display: -webkit-box;\n  overflow: hidden;\n  margin-bottom: 8px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.01em;\n  -webkit-line-clamp: 2;\n  line-height: 1.35;\n  pointer-events: none;\n}\n\n.atv-review-excerpt {\n  display: -webkit-box;\n  overflow: hidden;\n  flex: 1;\n  margin-bottom: 14px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  -webkit-line-clamp: 4;\n  line-height: 1.7;\n  pointer-events: none;\n}\n\n.atv-review-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-top: 14px;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: 8px;\n  pointer-events: none;\n}\n\n.atv-review-time {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: 0.02em;\n}\n\n.atv-review-readmore {\n  color: var(--atv-accent);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.04em;\n  opacity: 0;\n  pointer-events: none;\n  transform: translateX(-3px);\n  transition:\n    opacity var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-review-card:focus-visible .atv-review-readmore,\n.atv-review-card:hover .atv-review-readmore {\n  opacity: 1;\n  transform: translateX(0);\n}\n\n.atv-review-card:has(.atv-review-open-button:focus-visible) {\n  background: var(--atv-bg-elevated);\n  box-shadow: 0 0 0 5px rgb(65 190 93 / 12%);\n}\n\n.atv-review-card:has(.atv-review-open-button:focus-visible)\n  .atv-review-readmore {\n  opacity: 1;\n  transform: translateX(0);\n}\n\n.atv-review-actions {\n  position: relative;\n  z-index: 2;\n  display: flex;\n  margin-left: auto;\n  gap: 6px;\n  pointer-events: auto;\n}\n\n.atv-vote-btn {\n  display: inline-flex;\n  align-items: center;\n  padding: 5px 12px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 8px;\n  appearance: none;\n  background: var(--atv-bg-hover);\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 5px;\n  line-height: 1;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n.atv-vote-btn:hover {\n  border-color: var(--atv-accent);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n}\n\n.atv-vote-btn:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);\n  outline-offset: 3px;\n}\n\n.atv-vote-btn:active {\n  transform: scale(0.97);\n}\n\n.atv-vote-btn.is-lg {\n  padding: 8px 20px;\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-vote-btn svg {\n  display: block;\n  width: 11px;\n  height: 11px;\n  transform-box: fill-box;\n  transform-origin: center;\n}\n\n.atv-vote-btn.down:hover {\n  border-color: var(--atv-danger);\n  background: color-mix(in srgb, var(--atv-danger) 6%, transparent);\n  color: var(--atv-danger);\n}\n\n.atv-vote-btn.down svg {\n  transform: rotate(180deg);\n}\n\n.atv-vote-btn.is-voted {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n  cursor: default;\n}\n\n.atv-vote-btn.down.is-voted {\n  border-color: color-mix(in srgb, var(--atv-danger) 22%, transparent);\n  background: color-mix(in srgb, var(--atv-danger) 6%, transparent);\n  color: var(--atv-danger);\n}\n\n/* ---------- Review Modal ---------- */\n.atv-review-modal {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100vw;\n  height: 100vh;\n  align-items: center;\n  justify-content: center;\n  padding: 48px;\n  border: none;\n  margin: 0;\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n}\n\n.atv-review-modal .atv-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 16px;\n  right: 16px;\n  width: 32px;\n  height: 32px;\n  border-color: var(--atv-border-subtle);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n}\n\n.atv-review-modal .atv-modal-close:hover {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n}\n\n.atv-review-modal-scroll {\n  position: relative;\n  width: 100%;\n  max-width: 800px;\n  max-height: 85vh;\n  padding: 0 56px 32px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-lg);\n  background: var(--atv-bg-secondary);\n  box-shadow: 0 24px 80px rgb(0 0 0 / 55%);\n  overflow-y: auto;\n  scrollbar-color: var(--atv-border-medium) transparent;\n  scrollbar-width: thin;\n}\n\n.atv-review-modal-scroll::before {\n  position: sticky;\n  z-index: 1;\n  top: 0;\n  display: block;\n  height: 3px;\n  margin: 0 -56px 45px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--atv-accent) 15%,\n    var(--atv-accent) 85%,\n    transparent\n  );\n  content: \"\";\n}\n\n.atv-review-modal-header {\n  position: relative;\n  padding-bottom: 18px;\n  margin-bottom: 20px;\n}\n\n.atv-review-modal-header::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 1px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    rgb(255 255 255 / 5%) 20%,\n    rgb(255 255 255 / 5%) 80%,\n    transparent\n  );\n  content: \"\";\n}\n\n.atv-review-modal-header-primary {\n  margin-bottom: 14px;\n}\n\n.atv-review-modal-title {\n  margin-bottom: 4px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-xl);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.02em;\n  line-height: 1.32;\n  text-wrap: balance;\n}\n\n.atv-review-modal-title:focus {\n  outline: none;\n}\n\n.atv-review-modal-header-meta {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-review-modal-byline {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.atv-review-modal-avatar {\n  display: flex;\n  width: 28px;\n  height: 28px;\n  flex-shrink: 0;\n  align-items: center;\n  justify-content: center;\n  border: 1.5px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-accent);\n  background-position: center;\n  background-size: cover;\n  color: var(--atv-text-on-accent);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-modal-byline-text {\n  display: flex;\n  align-items: center;\n  font-size: var(--atv-type-caption);\n  gap: 4px;\n  line-height: 1;\n}\n\n.atv-review-modal-byline-name {\n  color: var(--atv-text-secondary);\n}\n\n.atv-review-modal-byline-time {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-review-modal-body {\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body-lg);\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-review-modal-body h2 {\n  margin-bottom: 16px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-review-modal-body h2 a {\n  background: transparent;\n  color: inherit;\n  text-decoration: none;\n}\n\n.atv-review-modal-body h2 a:hover {\n  background: transparent;\n  color: var(--atv-accent);\n}\n\n.atv-review-modal-body p {\n  margin-bottom: 16px;\n}\n\n.atv-review-modal-body blockquote {\n  padding: 16px 20px;\n  border-radius: 0 var(--atv-radius-sm) var(--atv-radius-sm) 0;\n  border-left: 3px solid var(--atv-accent);\n  margin: 20px 0;\n  background: var(--atv-bg-hover);\n  color: var(--atv-text-emphasis);\n}\n\n.atv-review-modal-body blockquote p {\n  margin-bottom: 8px;\n}\n\n.atv-review-modal-body blockquote p:last-child {\n  margin-bottom: 0;\n}\n\n.atv-review-modal-body blockquote cite,\n.atv-review-modal-body blockquote footer {\n  display: block;\n  margin-top: 8px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-style: normal;\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-review-modal-body blockquote cite::before,\n.atv-review-modal-body blockquote footer::before {\n  content: \"\\2014\\00a0\";\n}\n\n.atv-review-modal-body blockquote blockquote {\n  border-left-color: var(--atv-border-strong);\n  margin-left: 0;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-review-comments-layout {\n  min-width: 0;\n  min-height: 0;\n}\n\n.atv-review-modal-review-pane {\n  min-width: 0;\n  min-height: 0;\n  padding: 34px 40px;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  scrollbar-color: var(--atv-border-medium) transparent;\n  scrollbar-width: thin;\n}\n\n.atv-review-modal-review-pane .atv-review-modal-header {\n  margin-bottom: 24px;\n}\n\n.atv-review-modal-review-pane .atv-review-modal-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-top: 20px;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin-top: 26px;\n  gap: 16px;\n}\n\n.atv-review-comments-composer-message {\n  margin: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-review-comment-composer-options {\n  display: inline-flex;\n  min-width: 0;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px;\n}\n\n.atv-review-comment-image-button {\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-comment-image-button:disabled {\n  cursor: not-allowed;\n  opacity: 0.45;\n}\n\n.atv-review-comment-image-button:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-review-comment-image-preview {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 9px;\n}\n\n.atv-review-comment-image-preview img {\n  width: 38px;\n  height: 38px;\n  flex: 0 0 auto;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  object-fit: cover;\n}\n\n.atv-review-comment-image-preview span {\n  overflow: hidden;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-review-comment-image-preview button {\n  flex: 0 0 auto;\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-review-comment-image-preview button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-status.is-error {\n  color: var(--atv-danger);\n}\n\n@media (width <= 760px) {\n  .atv-review-modal-review-pane {\n    padding: 24px;\n  }\n\n  .atv-review-comments-layout .atv-photo-comments-panel {\n    border-top: 1px solid var(--atv-border-subtle);\n    border-left: 0;\n  }\n\n  .atv-review-comments-panel-header {\n    padding: 12px 18px 10px;\n  }\n}\n\n@media (width <= 520px) {\n  .atv-review-modal-review-pane {\n    padding: 20px 18px;\n  }\n\n  .atv-review-modal-review-pane .atv-review-modal-footer {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n\n  .atv-review-modal-review-pane .atv-review-modal-header-meta {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n\n  .atv-photo-comment-composer-footer {\n    flex-direction: column;\n    align-items: stretch;\n  }\n\n  .atv-photo-comment-composer-actions {\n    justify-content: flex-end;\n  }\n}\n\n.atv-review-comments-panel-header {\n  align-items: flex-start;\n  gap: 10px;\n}\n\n.atv-review-comments-panel-header-content {\n  display: grid;\n  min-width: 0;\n  flex: 1 1 auto;\n  gap: 2px;\n}\n\n.atv-review-comments-panel-header .atv-review-modal-header {\n  min-width: 0;\n  padding-bottom: 0;\n  margin-bottom: 2px;\n}\n\n.atv-review-comments-panel-header .atv-review-modal-header::after {\n  display: none;\n}\n\n.atv-review-comments-panel-header .atv-review-modal-header-primary {\n  min-width: 0;\n  margin-bottom: 7px;\n}\n\n.atv-review-comments-panel-header .atv-review-modal-title {\n  font-size: var(--atv-type-title-lg);\n  line-height: 1.3;\n  overflow-wrap: anywhere;\n}\n\n.atv-review-comments-panel-header .atv-review-modal-header-meta {\n  min-width: 0;\n  flex-wrap: wrap;\n}\n\n.atv-review-comments-panel-header .atv-review-modal-byline-text {\n  flex-wrap: wrap;\n  line-height: 1.35;\n}\n\n.atv-review-comments-count {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-review-comment-dock-row {\n  display: grid;\n  min-width: 0;\n  align-items: center;\n  gap: 12px;\n  grid-template-columns: minmax(0, 1fr) auto;\n}\n\n.atv-review-comment-dock-entry {\n  min-width: 0;\n}\n\n.atv-review-comment-input-row {\n  display: grid;\n  min-width: 0;\n  align-items: start;\n  gap: 12px;\n  grid-template-columns: minmax(0, 1fr) auto;\n}\n\n.atv-review-comment-votes {\n  display: inline-flex;\n  min-width: 0;\n  flex: 0 0 auto;\n  align-items: center;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  gap: 7px;\n}\n\n.atv-review-comment-votes .atv-vote-btn {\n  padding: 7px 9px;\n}\n\n.atv-review-comment-votes output {\n  max-width: 116px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  white-space: normal;\n}\n\n.atv-review-comment-input-row .atv-review-comment-votes {\n  padding-top: 5px;\n}\n\n@media (width <= 520px) {\n  .atv-review-comment-dock-row {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .atv-review-comment-dock-row .atv-review-comment-votes {\n    justify-content: flex-end;\n  }\n\n  .atv-review-comment-input-row {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .atv-review-comment-input-row .atv-review-comment-votes {\n    justify-content: flex-end;\n    padding-top: 0;\n  }\n}\n\n.atv-review-comment-reply > .atv-photo-comment-replies {\n  padding-left: 8px;\n  margin: 8px 0 0 10px;\n  gap: 5px;\n}\n\n/* ---------- Group discussions ---------- */\n.atv-discussion-board {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.atv-discussion-row {\n  position: relative;\n  display: flex;\n  overflow: hidden;\n  flex-direction: column;\n  padding: 18px 20px;\n  border: none;\n  border-radius: var(--atv-radius-sm);\n  background: var(--atv-bg-card);\n  gap: 6px;\n  isolation: isolate;\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    background var(--atv-duration-hover) ease;\n}\n\n/* Accent bar — reveals on hover/focus */\n.atv-discussion-row::before {\n  position: absolute;\n  top: 14px;\n  bottom: 14px;\n  left: 0;\n  width: 3px;\n  border-radius: 0 3px 3px 0;\n  background: var(--atv-accent);\n  content: \"\";\n  opacity: 0;\n  transform: scaleY(0);\n  transform-origin: top;\n  transition:\n    opacity var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n/* Entire row is clickable */\n.atv-discussion-topic-link {\n  position: absolute;\n  z-index: 1;\n  border-radius: inherit;\n  inset: 0;\n}\n\n.atv-discussion-topic-link:focus-visible {\n  outline: 2px solid var(--atv-accent);\n  outline-offset: -3px;\n}\n\n/* ---------- Copy (title + metadata) ---------- */\n.atv-discussion-copy {\n  position: relative;\n  z-index: 2;\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n  pointer-events: none;\n}\n\n/* Title + arrow in one row */\n.atv-discussion-title-row {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n}\n\n.atv-discussion-title {\n  display: -webkit-box;\n  overflow: hidden;\n  min-width: 0;\n  flex: 1;\n  margin: 0;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: -0.015em;\n  -webkit-line-clamp: 2;\n  line-height: 1.5;\n  overflow-wrap: break-word;\n  transition: color var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n/* Arrow — always in flow, hidden until hover */\n.atv-discussion-arrow {\n  flex-shrink: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body);\n  line-height: 1.5;\n  opacity: 0;\n  transform: translateX(-6px);\n  transition:\n    opacity var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n/* ---------- Metadata row ---------- */\n.atv-discussion-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 0;\n  line-height: 1.35;\n}\n\n.atv-discussion-author {\n  display: block;\n  overflow: hidden;\n  width: fit-content;\n  max-width: 100%;\n  color: inherit;\n  font-size: inherit;\n  line-height: inherit;\n  pointer-events: auto;\n  text-decoration: none;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\na.atv-discussion-author:hover {\n  text-decoration: underline;\n}\n\na.atv-discussion-author:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n  text-decoration: underline;\n}\n\n/* Activity wraps replies + time inline */\n.atv-discussion-activity {\n  display: inline;\n  color: inherit;\n  font-size: inherit;\n  line-height: inherit;\n  pointer-events: none;\n}\n\n/* Replies — plain text, no pill */\n.atv-discussion-replies {\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  white-space: nowrap;\n}\n\n/* Time — date + time on one line */\n.atv-discussion-time {\n  display: inline-flex;\n  align-items: center;\n  font-variant-numeric: tabular-nums;\n  gap: 3px;\n  white-space: nowrap;\n}\n\n/* ---------- Dot separators ---------- */\n.atv-discussion-author + .atv-discussion-activity::before {\n  margin: 0 7px;\n  color: rgb(255 255 255 / 20%);\n  content: \"·\";\n}\n\n.atv-discussion-replies + .atv-discussion-time::before {\n  margin: 0 7px;\n  color: rgb(255 255 255 / 20%);\n  content: \"·\";\n}\n\n/* ---------- Interactive states ---------- */\n\n/* Row hover → accent bar reveals, bg lifts */\n.atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)::before,\n.atv-discussion-row:has(.atv-discussion-author:focus-visible)::before {\n  opacity: 1;\n  transform: scaleY(1);\n}\n\n.atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)\n  .atv-discussion-title,\n.atv-discussion-row:has(.atv-discussion-author:focus-visible)\n  .atv-discussion-title {\n  color: var(--atv-text-primary);\n}\n\n.atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)\n  .atv-discussion-arrow,\n.atv-discussion-row:has(.atv-discussion-author:focus-visible)\n  .atv-discussion-arrow {\n  opacity: 1;\n  transform: translateX(0);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-discussion-row:hover .atv-discussion-title {\n    color: var(--atv-text-primary);\n  }\n\n  .atv-discussion-row:hover .atv-discussion-arrow {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}\n\n/* ---------- Mobile (<=768px) ---------- */\n@media (width <= 768px) {\n  .atv-discussion-board {\n    gap: 6px;\n  }\n\n  .atv-discussion-row {\n    padding: 14px 16px;\n    gap: 5px;\n  }\n\n  .atv-discussion-copy {\n    gap: 5px;\n  }\n\n  .atv-discussion-title-row {\n    gap: 8px;\n  }\n\n  .atv-discussion-title {\n    overflow-wrap: anywhere;\n  }\n\n  .atv-discussion-arrow {\n    font-size: var(--atv-type-body-sm);\n    line-height: 1.45;\n  }\n\n  .atv-discussion-meta {\n    flex-wrap: wrap;\n    row-gap: 2px;\n  }\n}\n\n/* ---------- Reduced motion ---------- */\n@media (prefers-reduced-motion: reduce) {\n  .atv-discussion-row::before,\n  .atv-discussion-title,\n  .atv-discussion-arrow,\n  .atv-discussion-row {\n    transition: none;\n  }\n\n  .atv-discussion-row::before {\n    opacity: 0;\n    transform: none;\n  }\n\n  .atv-discussion-row:hover::before,\n  .atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)::before,\n  .atv-discussion-row:has(.atv-discussion-author:focus-visible)::before {\n    opacity: 1;\n  }\n\n  .atv-discussion-arrow {\n    opacity: 0;\n    transform: none;\n  }\n\n  .atv-discussion-row:hover .atv-discussion-arrow {\n    opacity: 1;\n  }\n\n  .atv-discussion-row:active {\n    transform: none;\n  }\n}\n/* ── Review content images (Douban image-container) ── */\n.atv-review-modal-body .image-container {\n  margin: 24px 0;\n  clear: both;\n}\n\n.atv-review-modal-body .image-container.image-float-left {\n  max-width: 50%;\n  margin: 8px 24px 8px 0;\n  float: left;\n}\n\n.atv-review-modal-body .image-container.image-float-right {\n  max-width: 50%;\n  margin: 8px 0 8px 24px;\n  float: right;\n}\n\n.atv-review-modal-body .image-wrapper {\n  overflow: hidden;\n  border-radius: var(--atv-radius-sm);\n  line-height: 0;\n}\n\n.atv-review-modal-body .image-wrapper img {\n  display: block;\n  width: auto;\n  max-width: 100%;\n  height: auto;\n  margin: 0 auto;\n}\n\n.atv-review-modal-body .image-caption-wrapper {\n  margin-top: 8px;\n  text-align: center;\n}\n\n.atv-review-modal-body .image-caption {\n  display: inline-block;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-style: italic;\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: 0.02em;\n  line-height: 1.6;\n}\n\n/* ── Review content subject reference (Douban subject-container) ── */\n.atv-review-modal-body .subject-container {\n  overflow: hidden;\n  padding-left: 2px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  border-left: 2px solid var(--atv-accent);\n  margin: 24px 0;\n  background: linear-gradient(\n    105deg,\n    var(--atv-accent-hover),\n    color-mix(in srgb, var(--atv-bg-card) 94%, transparent) 42%\n  );\n}\n\n.atv-review-modal-body .subject-wrapper > a,\n.atv-review-modal-body .subject-wrapper > a:link,\n.atv-review-modal-body .subject-wrapper > a:visited {\n  display: grid;\n  padding: 12px;\n  border-bottom: 0;\n  background: transparent;\n  color: inherit;\n  gap: 12px;\n  grid-template-columns: 56px minmax(0, 1fr);\n  text-decoration: none;\n  transition: none;\n}\n\n.atv-review-modal-body .subject-wrapper > a:hover,\n.atv-review-modal-body .subject-wrapper > a:active {\n  border-bottom: 0;\n  background: var(--atv-bg-hover);\n  color: inherit;\n}\n\n.atv-review-modal-body .subject-wrapper > a:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: -2px;\n}\n\n.atv-review-modal-body .subject-cover {\n  overflow: hidden;\n  width: 56px;\n  height: 84px;\n  border-radius: 5px;\n  background: var(--atv-bg-tertiary);\n  box-shadow: 0 8px 20px rgb(0 0 0 / 30%);\n}\n\n.atv-review-modal-body .subject-cover img {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-review-modal-body .subject-info {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  justify-content: center;\n}\n\n.atv-review-modal-body .subject-title {\n  display: flex;\n  min-width: 0;\n  flex-wrap: wrap;\n  align-items: baseline;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 4px;\n  letter-spacing: 0.01em;\n  line-height: 1.35;\n}\n\n.atv-review-modal-body .title-tail {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-review-modal-body .subject-rating {\n  display: flex;\n  align-items: center;\n  margin-top: 7px;\n  gap: 1px;\n  line-height: 1;\n}\n\n.atv-review-modal-body .rating-star1::before,\n.atv-review-modal-body .rating-star2::before,\n.atv-review-modal-body .rating-star0::before {\n  content: \"★\";\n  font-size: var(--atv-type-caption);\n}\n\n.atv-review-modal-body .rating-star1::before {\n  color: var(--atv-rating-gold);\n}\n\n.atv-review-modal-body .rating-star2::before {\n  background: linear-gradient(\n    90deg,\n    var(--atv-rating-gold) 50%,\n    var(--atv-rating-empty) 50%\n  );\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n}\n\n.atv-review-modal-body .rating-star0::before {\n  color: var(--atv-rating-empty);\n}\n\n.atv-review-modal-body .rating-score {\n  margin-left: 6px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-modal-body .subject-summary {\n  margin-top: 7px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.55;\n}\n\n.atv-review-modal-body .subject-caption-wrapper {\n  padding: 0 12px 12px 80px;\n}\n\n.atv-review-modal-body .subject-caption {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-style: italic;\n  line-height: 1.55;\n}\n\n/* ── Review content links (Douban a.link / generic) ── */\n.atv-review-modal-body a:link,\n.atv-review-modal-body a:visited {\n  border-bottom: 1px solid var(--atv-accent-border);\n  background: transparent;\n  color: var(--atv-accent);\n  overflow-wrap: break-word;\n  text-decoration: none;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease;\n}\n\n.atv-review-modal-body a:hover,\n.atv-review-modal-body a:active {\n  border-bottom-color: var(--atv-accent-bright);\n  background: transparent;\n  color: var(--atv-accent-bright);\n}\n\n/* ============================================\n   7. Review Content Typography — All Elements\n      Target ALL HTML tags that may appear inside\n      Douban review rich-text content.\n   ============================================ */\n\n/* --- Headings --- */\n.atv-review-modal-body h3 {\n  margin: 28px 0 12px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-review-modal-body h4 {\n  margin: 24px 0 10px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-review-modal-body h5,\n.atv-review-modal-body h6 {\n  margin: 20px 0 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n/* --- Horizontal Rule --- */\n.atv-review-modal-body hr {\n  height: 0;\n  border: none;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin: 28px 0;\n}\n\n/* --- Lists --- */\n.atv-review-modal-body ul,\n.atv-review-modal-body ol {\n  padding-left: 24px;\n  margin: 0 0 16px;\n  line-height: 1.7;\n}\n\n.atv-review-modal-body ul {\n  list-style: disc;\n}\n\n.atv-review-modal-body ol {\n  list-style: decimal;\n}\n\n.atv-review-modal-body li {\n  margin-bottom: 6px;\n  line-height: 1.7;\n}\n\n.atv-review-modal-body li:last-child {\n  margin-bottom: 0;\n}\n\n/* --- Inline Text Semantics --- */\n.atv-review-modal-body strong,\n.atv-review-modal-body b {\n  color: var(--atv-text-primary);\n  font-weight: var(--atv-font-weight-bold);\n}\n\n.atv-review-modal-body em,\n.atv-review-modal-body i {\n  font-style: italic;\n}\n\n.atv-review-modal-body small {\n  color: var(--atv-text-tertiary);\n  font-size: 0.85em;\n}\n\n.atv-review-modal-body q {\n  font-style: italic;\n}\n\n.atv-review-modal-body q::before {\n  content: \"\\201C\";\n}\n\n.atv-review-modal-body q::after {\n  content: \"\\201D\";\n}\n\n.atv-review-modal-body u {\n  text-decoration: underline;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 2px;\n}\n\n.atv-review-modal-body s,\n.atv-review-modal-body del {\n  color: var(--atv-text-tertiary);\n  text-decoration: line-through;\n}\n\n.atv-review-modal-body sup {\n  font-size: 0.75em;\n  line-height: 1;\n  vertical-align: super;\n}\n\n.atv-review-modal-body sub {\n  font-size: 0.75em;\n  line-height: 1;\n  vertical-align: sub;\n}\n\n/* --- Code --- */\n.atv-review-modal-body code {\n  padding: 2px 6px;\n  border-radius: 4px;\n  background: var(--atv-bg-elevated);\n  font-family: var(--atv-font-mono);\n  font-size: 0.9em;\n  overflow-wrap: break-word;\n}\n\n.atv-review-modal-body pre {\n  padding: 16px 20px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  margin: 0 0 20px;\n  background: var(--atv-bg-card);\n  line-height: 1.6;\n  -webkit-overflow-scrolling: touch;\n  overflow-x: auto;\n}\n\n.atv-review-modal-body pre code {\n  padding: 0;\n  background: none;\n  font-size: var(--atv-type-body-sm);\n  word-break: normal;\n}\n\n/* --- Tables --- */\n.atv-review-modal-body table {\n  width: 100%;\n  margin: 20px 0;\n  border-collapse: collapse;\n  line-height: 1.6;\n}\n\n.atv-review-modal-body thead {\n  border-bottom: 2px solid var(--atv-border-medium);\n}\n\n.atv-review-modal-body th {\n  padding: 10px 14px;\n  color: var(--atv-text-primary);\n  font-weight: var(--atv-font-weight-semibold);\n  text-align: left;\n  white-space: nowrap;\n}\n\n.atv-review-modal-body td {\n  padding: 10px 14px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  color: var(--atv-text-emphasis);\n}\n\n.atv-review-modal-body tbody tr:last-child td {\n  border-bottom: none;\n}\n\n.atv-review-modal-body .review-content,\n.atv-review-modal-body .review-content p,\n.atv-review-modal-body .review-content div,\n.atv-review-modal-body .review-content span {\n  color: var(--atv-text-emphasis);\n}\n\n.atv-review-modal-body .spoiler-tip {\n  margin-bottom: 12px;\n  color: var(--atv-content-caution);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.03em;\n}\n\n.atv-review-modal-body .main-hd {\n  display: flex;\n  align-items: center;\n  margin-bottom: 16px;\n  gap: 10px;\n}\n\n.atv-review-modal-body .main-hd a.name {\n  color: var(--atv-accent);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  text-decoration: none;\n}\n\n.atv-review-modal-body .main-hd a.name:hover {\n  text-decoration: underline;\n}\n\n.atv-review-modal-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-top: 20px;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin-top: 28px;\n}\n\n.atv-review-modal-votes {\n  display: flex;\n  gap: 14px;\n}\n\n#atv-douban-root .atv-review-modal-link-a {\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  text-decoration: none;\n  transition: color var(--atv-duration-feedback) ease;\n}\n\n#atv-douban-root .atv-review-modal-link-a:link,\n#atv-douban-root .atv-review-modal-link-a:visited {\n  background: transparent;\n  color: var(--atv-text-tertiary);\n}\n\n#atv-douban-root .atv-review-modal-link-a:hover,\n#atv-douban-root .atv-review-modal-link-a:active {\n  background: transparent;\n  color: var(--atv-accent);\n}\n\n.atv-review-modal-stars {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-review-modal-stars svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-review-modal-body.is-loading {\n  position: relative;\n  min-height: 140px;\n  color: transparent;\n}\n\n.atv-review-modal-body.is-loading::before,\n.atv-review-modal-body.is-loading::after {\n  display: block;\n  height: 14px;\n  border-radius: 4px;\n  background: var(--atv-bg-elevated);\n  content: \"\";\n}\n\n.atv-review-modal-body.is-loading::before {\n  width: 92%;\n  margin-bottom: 14px;\n}\n\n.atv-review-modal-body.is-loading::after {\n  width: 68%;\n}\n\n.atv-review-modal-body.is-error {\n  display: flex;\n  min-height: 140px;\n  align-items: center;\n  justify-content: center;\n  color: var(--atv-text-tertiary);\n  text-align: center;\n}\n\n.atv-review-modal-error {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 14px;\n}\n\n.atv-review-modal-error p {\n  margin: 0;\n}\n\n.atv-review-modal .atv-modal-close:focus-visible,\n#atv-douban-root .atv-review-modal-link-a:focus-visible {\n  outline: 2px solid var(--atv-accent);\n  outline-offset: 3px;\n}\n\n/* ---------- Responsive ---------- */\n@media (width <= 1024px) {\n  .atv-hero {\n    min-height: 64vh;\n    padding: 104px 0 48px;\n  }\n\n  .atv-hero-inner {\n    flex-direction: column;\n    align-items: flex-start;\n    gap: 28px;\n  }\n\n  .atv-poster-card {\n    width: 220px;\n  }\n\n  .atv-section {\n    padding: 44px var(--atv-page-frame-gutter);\n  }\n\n  /* Tablet two-column info grid — bounded to 769–1024px so the phone\n   single-column rule in details.css stays the sole source below 768px\n   (responsive.css is imported after details.css and would otherwise win). */\n  @media (width > 768px) and (width <= 1024px) {\n    .atv-info-grid {\n      column-gap: 24px;\n      grid-template-columns: 160px 1fr;\n    }\n  }\n}\n\n@media (width <= 768px) {\n  .atv-hero {\n    min-height: 56vh;\n    padding: 88px 0 40px;\n  }\n\n  .atv-poster-card {\n    width: 180px;\n  }\n\n  .atv-section {\n    padding: 36px var(--atv-page-frame-gutter);\n  }\n\n  .atv-recs {\n    gap: 18px;\n    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));\n  }\n\n  .atv-cast-card {\n    flex-basis: 120px;\n  }\n\n  .atv-cast-avatar {\n    width: 120px;\n    height: 120px;\n  }\n\n  .atv-series-card {\n    flex-basis: 120px;\n  }\n\n  .atv-photo-tile:not(.atv-trailer-tile),\n  .atv-photo-rail-reserve {\n    height: 157.5px;\n  }\n\n  .atv-comments {\n    grid-auto-rows: auto;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-comment-overlay-inner {\n    max-width: 95vw;\n    border-radius: 16px;\n  }\n\n  .atv-comment-overlay-top {\n    padding: 24px 20px 0;\n  }\n\n  .atv-comment-overlay-body {\n    padding: 16px 20px;\n    font-size: var(--atv-type-body-sm);\n  }\n\n  .atv-comment-overlay-foot {\n    padding: 0 20px 24px;\n  }\n\n  .atv-review-modal-scroll {\n    max-width: 100vw;\n    max-height: 92vh;\n    padding: 0 18px 22px;\n    border-radius: 20px 20px 0 0;\n  }\n\n  .atv-review-modal-scroll::before {\n    margin: 0 -18px 21px;\n  }\n\n  .atv-review-modal {\n    align-items: flex-end;\n    padding: 0;\n    overscroll-behavior: contain;\n  }\n\n  .atv-review-modal .atv-modal-close {\n    top: 14px;\n    right: 14px;\n  }\n\n  .atv-review-modal-body blockquote {\n    padding: 12px 14px;\n    margin: 16px 0;\n  }\n\n  .atv-review-modal-body blockquote blockquote {\n    padding: 10px 12px;\n  }\n\n  .atv-review-modal-body .image-container {\n    margin: 16px 0;\n  }\n\n  .atv-review-modal-body .image-container.image-float-left,\n  .atv-review-modal-body .image-container.image-float-right {\n    max-width: 100%;\n    margin: 16px 0;\n    float: none;\n  }\n\n  .atv-review-modal-body .subject-wrapper > a {\n    padding: 10px;\n    gap: 10px;\n    grid-template-columns: 44px minmax(0, 1fr);\n  }\n\n  .atv-review-modal-body .subject-cover {\n    width: 44px;\n    height: 66px;\n  }\n\n  .atv-review-modal-body .subject-title {\n    font-size: var(--atv-type-body);\n  }\n\n  .atv-review-modal-body .subject-caption-wrapper {\n    padding: 0 10px 10px 66px;\n  }\n\n  /* Review content typography — responsive */\n  .atv-review-modal-body h3 {\n    margin-top: 22px;\n  }\n\n  .atv-review-modal-body h4 {\n    margin-top: 18px;\n  }\n\n  .atv-review-modal-body hr {\n    margin: 22px 0;\n  }\n\n  .atv-review-modal-body pre {\n    padding: 12px 16px;\n  }\n\n  .atv-review-modal-body th,\n  .atv-review-modal-body td {\n    padding: 8px 10px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-section {\n    animation: none;\n  }\n\n  .atv-trailer-tile,\n  .atv-trailer-tile:hover {\n    filter: none;\n    transform: none;\n  }\n\n  .atv-trailer-play-overlay {\n    transition: none;\n  }\n\n  .atv-trailer-play-btn {\n    transition: none;\n  }\n\n  .atv-trailer-tile:hover .atv-trailer-play-btn {\n    box-shadow: none;\n    transform: none;\n  }\n\n  .atv-modal-overlay.is-open .atv-modal-video {\n    transform: none;\n  }\n\n  .atv-review-card,\n  .atv-review-card:hover,\n  .atv-review-card:active {\n    box-shadow: none;\n    transform: none;\n    transition: none;\n  }\n\n  .atv-review-modal-scroll {\n    transform: none;\n    transition: none;\n  }\n\n  .atv-review-modal.is-open .atv-review-modal-scroll {\n    transform: none;\n  }\n\n  .atv-review-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    transition: none;\n  }\n\n  /* Modal overlay fades */\n  .atv-modal-overlay,\n  .atv-comment-overlay {\n    transition: none;\n  }\n\n  /* Accent edge glow */\n  .atv-modal-accent-bar {\n    transform: scaleX(1);\n    transition: none;\n  }\n\n  .atv-review-modal-scroll::before {\n    opacity: 1;\n  }\n}\n\n@media (width <= 768px) {\n  .atv-trailer-tile {\n    height: 157.5px;\n    flex-basis: 280px;\n  }\n}\n\n/* Cross-experience motion policy: pointer capability and motion preferences. */\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-btn-primary:hover {\n    background: var(--atv-accent-bright);\n    transform: translateY(-1px);\n  }\n\n  .atv-btn-secondary:hover {\n    background: var(--atv-bg-hover-strong);\n    transform: translateY(-1px);\n  }\n\n  .atv-comment-card:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-review-card:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-review-card:hover .atv-review-readmore {\n    opacity: 1;\n    transform: translateX(0);\n  }\n\n  .atv-stream-card:not(.atv-stream-card-combined):hover::after {\n    opacity: 0.18;\n  }\n\n  .atv-stream-card:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n  }\n\n  .atv-discussion-row:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-discussion-row:hover::before {\n    opacity: 1;\n    transform: scaleY(1);\n  }\n\n  .atv-discussion-row:hover .atv-discussion-arrow {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}\n\n.atv-hero-teaser-content {\n  display: block;\n}\n\n/* Shared affordance for every control that opens the image-preview modal. */\n.atv-image-preview-trigger {\n  box-shadow: 0 16px 40px rgb(0 0 0 / 46%);\n  transition:\n    transform var(--atv-duration-hover) var(--atv-ease-out),\n    box-shadow var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-image-preview-trigger:not(.atv-poster-frame) {\n  will-change: transform;\n}\n\n.atv-image-preview-trigger:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-image-preview-trigger:not(.atv-poster-frame):hover {\n    box-shadow: 0 24px 64px rgb(0 0 0 / 56%);\n    transform: translateY(-3px);\n  }\n}\n\n.atv-image-preview-trigger:active {\n  transform: scale(0.97);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-image-preview-trigger {\n    transition: none;\n    will-change: auto;\n  }\n\n  .atv-carousel {\n    scroll-behavior: auto;\n  }\n\n  .atv-spinner {\n    animation: none;\n  }\n\n  .atv-modal-accent-bar {\n    opacity: 1;\n  }\n\n  .atv-review-modal-scroll::before {\n    opacity: 1;\n  }\n\n  .atv-btn-primary:hover,\n  .atv-btn-secondary:hover,\n  .atv-btn:active,\n  .atv-modal-close:active,\n  .atv-image-preview-trigger:hover,\n  .atv-image-preview-trigger:active,\n  .atv-comment-card:hover,\n  .atv-comment-votes:active,\n  .atv-comment-overlay-votes:active,\n  .atv-comment-expand:active,\n  .atv-review-card:hover,\n  .atv-review-card:hover .atv-review-readmore,\n  .atv-review-card:focus-visible .atv-review-readmore,\n  .atv-review-card:has(.atv-review-open-button:focus-visible)\n    .atv-review-readmore,\n  .atv-vote-btn:active,\n  .atv-stream-card:hover,\n  .atv-discussion-row:hover::before,\n  .atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)::before,\n  .atv-discussion-row:has(.atv-discussion-author:focus-visible)::before,\n  .atv-discussion-row:active,\n  .atv-series-card:hover,\n  .atv-cast-card:hover,\n  .atv-trailer-tile:hover,\n  .atv-hero-more.is-open svg {\n    transform: none;\n  }\n\n  .atv-photo-tile {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n}\n\n/* ---------- Accessibility: reduced transparency ---------- */\n@media (prefers-reduced-transparency: reduce) {\n  .atv-stickynav.is-visible:not(.is-scrolling) {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-bg-primary);\n  }\n\n  .atv-modal-overlay,\n  .atv-comment-overlay,\n  .atv-review-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n\n  .atv-btn-secondary {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n  }\n\n  .atv-chip {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n  }\n\n  .atv-trailer-label {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay);\n  }\n\n  .atv-comment-expand {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n  }\n}\n\n/* ---------- Accessibility: high contrast ---------- */\n@media (prefers-contrast: more) {\n  .atv-modal-overlay,\n  .atv-comment-overlay,\n  .atv-review-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n\n  .atv-comment-card,\n  .atv-review-card {\n    background: var(--atv-bg-card);\n  }\n\n  .atv-review-card,\n  .atv-stream-card,\n  .atv-chip,\n  .atv-comment-votes {\n    border-color: var(--atv-border-strong);\n  }\n\n  .atv-discussion-row {\n    border: 1px solid var(--atv-border-strong);\n    border-radius: var(--atv-radius-sm);\n    background: var(--atv-bg-card);\n  }\n\n  .atv-chip {\n    color: var(--atv-text-primary);\n  }\n\n  .atv-comment-expand {\n    border-color: var(--atv-border-strong);\n    background: rgb(0 0 0 / 50%);\n  }\n\n  .atv-btn-secondary {\n    border-color: var(--atv-border-emphasis);\n    background: var(--atv-bg-hover-strong);\n  }\n\n  .atv-trailer-label {\n    background: rgb(0 0 0 / 85%);\n  }\n}\n\n/* ---------- Card press states ---------- */\n.atv-poster-card:active {\n  transform: scale(0.97);\n}\n\n.atv-stream-card:active {\n  transform: scale(0.97);\n}\n\n.atv-photo-tile:active {\n  transform: scale(0.97);\n}\n\n.atv-cast-card:active {\n  transform: scale(0.97);\n}\n\n.atv-series-card:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-card:active {\n  transform: scale(0.97);\n}\n\n.atv-discussion-row:active {\n  transform: scale(0.97);\n}\n\n/* Shared film and TV artwork hover treatment across modules. */\n.atv-poster-frame img {\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-poster-frame:hover img {\n    transform: scale(1.025);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-poster-frame img {\n    transition: none;\n  }\n\n  .atv-poster-frame:hover img {\n    transform: none;\n  }\n}\n\n/* One rating badge treatment for every film and TV poster module. */\n.atv-poster-rating-badge {\n  position: absolute;\n  z-index: 1;\n  top: 8px;\n  right: 8px;\n  display: flex;\n  min-width: 28px;\n  height: 22px;\n  align-items: center;\n  justify-content: center;\n  padding: 0 7px;\n  border-radius: 20px;\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 65%);\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.02em;\n  line-height: 1;\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  .atv-poster-rating-badge {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay);\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-poster-rating-badge {\n    background: rgb(0 0 0 / 85%);\n  }\n}\n\n/* Shared title hierarchy for film and TV poster cards. */\n.atv-poster-title {\n  display: -webkit-box;\n  overflow: hidden;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: normal;\n  -webkit-line-clamp: 2;\n  line-height: 1.35;\n  overflow-wrap: break-word;\n  text-wrap: pretty;\n}\n\n.atv-poster-title-interactive {\n  text-decoration: none;\n  transition: color var(--atv-duration-feedback) ease;\n}\n\n.atv-poster-title-original {\n  margin-top: 4px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-regular);\n  line-height: 1.4;\n}\n\n.atv-poster-title-card:focus-visible {\n  border-radius: var(--atv-radius-sm);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-poster-title-card:focus-visible .atv-poster-title-interactive {\n  color: var(--atv-accent-bright);\n  text-decoration-color: currentcolor;\n  text-decoration-line: underline;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-poster-title-interactive:hover {\n    color: var(--atv-accent-bright);\n    text-decoration-color: currentcolor;\n    text-decoration-line: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 3px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-poster-title-interactive {\n    transition: none;\n  }\n}\n";
+	var styles_default = "/* ATV stylesheet manifest.\n   Keep this file as the single CSS entry imported from main.ts.\n   Files are ordered to preserve the original cascade from the former giant stylesheet.\n   Do not wrap these imports in @layer: this userscript runs inside Douban pages,\n   and unlayered host author CSS would outrank layered ATV normal declarations. */\n\n:root {\n  /* ---------- Shared page frame ---------- */\n  --atv-page-frame-width: 1280px;\n  --atv-page-frame-gutter: clamp(16px, 5vw, 64px);\n\n  /* ---------- Surfaces: page → card → modal → raised ---------- */\n  --atv-bg-primary: #0c0a09;\n  --atv-bg-card: #121214;\n  --atv-bg-secondary: #1c1c1e;\n  --atv-bg-tertiary: #2c2c2e;\n  --atv-bg-elevated: rgb(255 255 255 / 6%);\n  --atv-bg-hover: rgb(255 255 255 / 3%);\n  --atv-bg-hover-strong: rgb(255 255 255 / 12%);\n  --atv-bg-nav: rgb(10 10 12 / 74%);\n  --atv-bg-nav-solid: rgb(10 10 12 / 95%);\n  --atv-scrim-overlay: rgb(0 0 0 / 78%);\n  --atv-scrim-overlay-solid: rgb(0 0 0 / 92%);\n\n  /* ---------- Text ladder: primary → emphasis → secondary → tertiary ---------- */\n  --atv-text-primary: #fff;\n  --atv-text-emphasis: rgb(255 255 255 / 85%);\n  --atv-text-secondary: rgb(255 255 255 / 72%);\n  --atv-text-tertiary: rgb(255 255 255 / 50%);\n\n  /* ---------- Interaction accents ---------- */\n  --atv-accent: #41be5d;\n  --atv-accent-bright: #4cd97a;\n  --atv-text-on-accent: #062811;\n  --atv-accent-glow: rgb(65 190 93 / 35%);\n  --atv-accent-hover: rgb(65 190 93 / 6%);\n  --atv-accent-active: rgb(76 217 122 / 10%);\n  --atv-accent-border: rgb(65 190 93 / 25%);\n  --atv-accent-border-strong: rgb(76 217 122 / 58%);\n  --atv-accent-outline: rgb(65 190 93 / 75%);\n\n  /* ---------- Rating / status colors ---------- */\n  --atv-rating-gold: #ffb800;\n  --atv-rating-empty: rgb(255 255 255 / 35%);\n  --atv-danger: #ff453a;\n  --atv-content-caution: #c68f4e;\n  --atv-caution-surface: rgb(198 143 78 / 10%);\n\n  /* ---------- Borders, artwork edge & radii ---------- */\n  --atv-border-subtle: rgb(255 255 255 / 8%);\n  --atv-artwork-outline: rgb(255 255 255 / 10%);\n  --atv-border-medium: rgb(255 255 255 / 16%);\n  --atv-border-strong: rgb(255 255 255 / 22%);\n  --atv-border-emphasis: rgb(255 255 255 / 34%);\n  --atv-radius-xs: 4px;\n  --atv-radius-sm: 8px;\n  --atv-radius-md: 12px;\n  --atv-radius-lg: 16px;\n  --atv-radius-xl: 20px;\n  --atv-radius-pill: 999px;\n\n  /* ---------- Elevation shadows ---------- */\n  --atv-shadow-popover: 0 24px 56px rgb(0 0 0 / 48%);\n  --atv-shadow-modal: 0 24px 80px rgb(0 0 0 / 55%);\n  --atv-shadow-lightbox: 0 40px 80px rgb(0 0 0 / 75%);\n\n  /* ---------- Typography: font stacks (system, no webfonts) ---------- */\n  --atv-font-sans:\n    -apple-system, \"BlinkMacSystemFont\", \"SF Pro Display\", \"PingFang SC\",\n    \"Helvetica Neue\", \"Microsoft YaHei\", \"Inter\", system-ui, sans-serif;\n  --atv-font-display:\n    \"SF Pro Display\", -apple-system, \"BlinkMacSystemFont\", \"PingFang SC\",\n    \"Microsoft YaHei\", system-ui, sans-serif;\n  --atv-font-mono:\n    ui-monospace, \"SFMono-Regular\", \"Cascadia Code\", \"Consolas\", monospace;\n\n  /* ---------- Typography: role-based type scale ---------- */\n  --atv-type-display-compact: clamp(\n    44px,\n    5.5vw,\n    80px\n  ); /* hero beside poster / portrait */\n\n  --atv-type-display-narrow: clamp(\n    34px,\n    10vw,\n    50px\n  ); /* compact hero (mobile) */\n\n  --atv-type-subpage-title: clamp(\n    32px,\n    4.4vw,\n    56px\n  ); /* subject subpage titles */\n\n  --atv-type-hero-orig: clamp(18px, 1.6vw, 22px); /* original-title line */\n  --atv-type-title-group: clamp(22px, 2.4vw, 32px); /* gallery group headings */\n  --atv-type-title-xl: 24px; /* section headings, modal titles */\n  --atv-type-title-lg: 20px; /* modal titles, sub-headings */\n  --atv-type-title-md: 18px; /* in-page headings */\n  --atv-type-title: 16px; /* card titles */\n  --atv-type-body-lg: 16px; /* CJK long-form reading (bio, review body) */\n  --atv-type-body: 15px; /* body text */\n  --atv-type-body-sm: 14px; /* dense text, values, actions */\n  --atv-type-caption: 13px; /* bylines, metadata */\n  --atv-type-caption-sm: 12px; /* footers, labels, small metadata */\n  --atv-type-micro: 11px; /* kickers, tiny labels */\n\n  /* ---------- Typography: display numerals ---------- */\n  --atv-type-stat: 30px; /* rating panel score */\n  --atv-type-stat-lg: clamp(28px, 3.5vw, 40px); /* timeline years */\n\n  /* ---------- Typography: weight ladder (real faces on all platforms) ---------- */\n  --atv-font-weight-regular: 400;\n  --atv-font-weight-medium: 500;\n  --atv-font-weight-semibold: 600;\n  --atv-font-weight-bold: 700;\n\n  /* ---------- Typography: line heights (unitless) ---------- */\n  --atv-line-height-display: 1.1; /* wrapping display headings — ink-safe for CJK + Latin */\n  --atv-line-height-body: 1.65; /* short-form reading */\n  --atv-line-height-body-loose: 1.8; /* CJK long-form reading */\n  --atv-ease-out: cubic-bezier(0.23, 1, 0.32, 1);\n  --atv-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);\n  --atv-duration-press: 160ms;\n  --atv-duration-hover: 160ms;\n  --atv-duration-feedback: 200ms;\n  --atv-duration-reveal: 220ms;\n  --atv-duration-content: 300ms;\n}\n\nbody.atv-enhanced > #wrapper {\n  display: none !important;\n}\n\nbody.atv-enhanced {\n  padding: 0 !important;\n  margin: 0 !important;\n  background: var(--atv-bg-primary) !important;\n}\n\nbody.atv-enhanced #db-global-nav,\nbody.atv-enhanced #db-nav-movie,\nbody.atv-enhanced #db-nav-sns {\n  display: none !important;\n}\n\nbody.atv-enhanced [id^=\"dale_\"],\nbody.atv-enhanced [class*=\"dale_\"] {\n  display: none !important;\n}\n\n#atv-douban-root {\n  position: relative;\n  min-height: 100dvh;\n  animation: atv-fadein var(--atv-duration-feedback) var(--atv-ease-out)\n    forwards;\n  background: var(--atv-bg-primary);\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-sans);\n  font-feature-settings: \"ss01\", \"cv11\";\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n  line-height: 1.5;\n  opacity: 0;\n}\n\n@keyframes atv-fadein {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}\n\n#atv-douban-root *,\n#atv-douban-root *::before,\n#atv-douban-root *::after {\n  box-sizing: border-box;\n}\n\n#atv-douban-root a {\n  color: inherit;\n  text-decoration: none;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root a:hover {\n    background: transparent;\n  }\n}\n\n#atv-douban-root img {\n  display: block;\n  max-width: 100%;\n}\n\n.atv-sr-only {\n  position: absolute;\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  border: 0;\n  margin: -1px;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #atv-douban-root {\n    animation: none;\n    opacity: 1;\n  }\n}\n\n.atv-loading-spinner {\n  --atv-loading-size: 26px;\n  --atv-loading-stroke: 2px;\n  --atv-loading-speed: 1s;\n  --atv-loading-delay: 120ms;\n\n  display: block;\n  width: var(--atv-loading-size);\n  height: var(--atv-loading-size);\n  flex: 0 0 auto;\n  border-radius: 50%;\n  animation:\n    atv-fadein var(--atv-duration-press) var(--atv-ease-out)\n      var(--atv-loading-delay) both,\n    atv-loading-turn var(--atv-loading-speed) linear infinite;\n  background: conic-gradient(\n    transparent 15%,\n    var(--atv-accent-border) 56%,\n    var(--atv-accent-bright) 99%,\n    transparent 99%\n  );\n  mask-image: radial-gradient(\n    farthest-side,\n    transparent calc(100% - var(--atv-loading-stroke) - 0.5px),\n    #000 calc(100% - var(--atv-loading-stroke)) calc(100% - 0.5px),\n    transparent 100%\n  );\n  pointer-events: none;\n}\n\n.atv-loading-spinner[data-size=\"inline\"] {\n  --atv-loading-size: 16px;\n  --atv-loading-stroke: 1.5px;\n  --atv-loading-speed: 900ms;\n}\n\n.atv-loading-spinner[data-size=\"media\"] {\n  --atv-loading-size: 32px;\n  --atv-loading-delay: 180ms;\n}\n\n@keyframes atv-loading-turn {\n  to {\n    transform: rotate(1turn);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-loading-spinner {\n    animation: atv-fadein var(--atv-duration-press) var(--atv-ease-out)\n      var(--atv-loading-delay) both;\n  }\n}\n\n@media (forced-colors: active) {\n  .atv-loading-spinner {\n    border: var(--atv-loading-stroke) solid transparent;\n    border-top-color: CanvasText;\n    background: none;\n    forced-color-adjust: none;\n    mask-image: none;\n  }\n}\n\n/* ---------- Sticky nav ---------- */\n.atv-stickynav {\n  position: fixed;\n  z-index: 9999;\n  top: 0;\n  right: 0;\n  left: 0;\n  display: flex;\n  height: 56px;\n  box-sizing: border-box;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0\n    max(\n      var(--atv-page-frame-gutter),\n      calc(\n        (100% - var(--atv-page-frame-width)) / 2 + var(--atv-page-frame-gutter)\n      )\n    );\n  border-bottom: 1px solid var(--atv-border-subtle);\n  background: var(--atv-bg-nav-solid);\n  gap: 24px;\n  opacity: 0;\n  pointer-events: none;\n  transform: translateY(-100%);\n}\n\n/* Frosted glass effect only when NOT actively scrolling — Apple-style.\n   The backdrop-filter forces per-frame compositing; dropping it during\n   scroll eliminates the main source of scroll jank. */\n.atv-stickynav.is-visible:not(.is-scrolling) {\n  -webkit-backdrop-filter: saturate(180%) blur(24px);\n  backdrop-filter: saturate(180%) blur(24px);\n  background: var(--atv-bg-nav);\n}\n\n.atv-stickynav.is-visible {\n  pointer-events: auto;\n}\n\n.atv-stickynav-title {\n  overflow: hidden;\n  min-width: 0;\n  flex: 0 1 auto;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-stickynav-jumps {\n  position: relative;\n  display: flex;\n  min-width: 0;\n  flex: 0 1 auto;\n  gap: 24px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n\n.atv-stickynav-jumps::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-stickynav-jumps a {\n  position: relative;\n  cursor: pointer;\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  transition: color var(--atv-duration-feedback) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n#atv-douban-root .atv-stickynav-jumps a {\n  color: var(--atv-text-secondary);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-stickynav-jumps a:hover {\n    background: transparent;\n    color: var(--atv-accent-bright);\n  }\n}\n\n#atv-douban-root .atv-stickynav-jumps a.is-active {\n  color: var(--atv-accent-bright);\n}\n\n.atv-stickynav-marker {\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  transform: translateX(0);\n  transition: transform var(--atv-duration-feedback) var(--atv-ease-in-out);\n}\n\n@media (width <= 768px) {\n  .atv-stickynav-title {\n    flex: 0 1 32%;\n    font-size: var(--atv-type-body-sm);\n  }\n\n  .atv-stickynav-jumps {\n    flex: 1 1 auto;\n    gap: 14px;\n  }\n\n  .atv-stickynav-jumps a {\n    font-size: var(--atv-type-caption-sm);\n  }\n}\n\n/* The sliding active marker jumps to the active item without sliding\n   motion under reduced-motion preference. */\n@media (prefers-reduced-motion: reduce) {\n  .atv-stickynav-marker {\n    transition: none;\n  }\n\n  .atv-stickynav-jumps a {\n    transition: none;\n  }\n}\n/* ---------- Subject switcher ---------- */\n.atv-stickynav-subject-switcher {\n  position: relative;\n  flex: 0 0 auto;\n  margin-left: auto;\n}\n\n.atv-subject-switcher-close,\n.atv-subject-search-fallback,\n.atv-subject-suggestion {\n  border: 0;\n  appearance: none;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n\n.atv-subject-switcher {\n  position: relative;\n  display: flex;\n  align-items: center;\n}\n\n.atv-subject-switcher-expanded {\n  position: absolute;\n  top: 50%;\n  right: 0;\n  overflow: visible;\n  width: min(44vw, 520px);\n  max-width: min(44vw, 520px);\n  opacity: 0;\n  pointer-events: none;\n  transform: translateY(-50%);\n  transition:\n    opacity 120ms var(--atv-ease-out),\n    visibility 0s linear 160ms;\n  visibility: hidden;\n}\n\n.atv-subject-switcher-field {\n  position: relative;\n  z-index: 1;\n  display: flex;\n  overflow: hidden;\n  width: 100%;\n  height: 38px;\n  align-items: center;\n  border: 1px solid var(--atv-border-strong);\n  border-radius: 999px;\n  background: var(--atv-bg-elevated);\n  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);\n  clip-path: inset(0 0 0 72% round 999px);\n  transition: clip-path 160ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-search-trigger {\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 120ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-expanded {\n  z-index: 100;\n  opacity: 1;\n  pointer-events: auto;\n  transition:\n    opacity 150ms var(--atv-ease-out),\n    visibility 0s;\n  visibility: visible;\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-field {\n  clip-path: inset(0 round 999px);\n  transition: clip-path 220ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-expanded,\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-field {\n  transition: none;\n}\n\n.atv-subject-switcher[data-animation=\"none\"][data-state=\"open\"]\n  .atv-search-trigger {\n  transition: none;\n}\n\n.atv-subject-switcher-search-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n  margin-left: 13px;\n  color: var(--atv-text-tertiary);\n  opacity: 0;\n  transition: opacity 100ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher-input {\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  padding: 0 8px;\n  border: 0;\n  background: transparent;\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-body-sm);\n  opacity: 0;\n  outline: 0;\n  transition: opacity 100ms var(--atv-ease-out);\n}\n\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-search-icon,\n.atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-input {\n  opacity: 1;\n  transition: opacity 110ms var(--atv-ease-out) 60ms;\n}\n\n.atv-subject-switcher-input::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-subject-switcher-close {\n  height: 24px;\n  padding: 0 9px;\n  border-radius: var(--atv-radius-pill);\n  margin-right: 6px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.05em;\n  transition:\n    background-color var(--atv-duration-hover) var(--atv-ease-out),\n    color var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-subject-switcher-close:hover {\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n    outline: none;\n  }\n}\n\n.atv-subject-switcher-close:active {\n  transform: scale(0.97);\n}\n\n.atv-subject-switcher-close:focus-visible {\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n@media (width <= 768px) {\n  .atv-subject-switcher-expanded {\n    width: min(78vw, 520px);\n    max-width: min(78vw, 520px);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-switcher-field,\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-field {\n    clip-path: inset(0 round 999px);\n    transition: none;\n  }\n\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-expanded {\n    transition:\n      opacity 100ms var(--atv-ease-out),\n      visibility 0s;\n    visibility: visible;\n  }\n\n  .atv-subject-switcher[data-state=\"open\"] .atv-search-trigger {\n    transition: opacity 100ms var(--atv-ease-out);\n  }\n\n  .atv-subject-switcher-search-icon,\n  .atv-subject-switcher-input,\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-search-icon,\n  .atv-subject-switcher[data-state=\"open\"] .atv-subject-switcher-input {\n    transition: opacity 100ms var(--atv-ease-out);\n  }\n}\n\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-expanded,\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-search-icon,\n.atv-subject-switcher[data-animation=\"none\"] .atv-subject-switcher-input,\n.atv-subject-switcher[data-animation=\"none\"] .atv-search-trigger {\n  transition: none;\n}\n\n/* Prevent iOS zoom on focus */\n@media (hover: none) and (pointer: coarse) {\n  .atv-subject-switcher-input {\n    font-size: 16px;\n  }\n}\n/* ---------- Subject suggestion results ---------- */\n.atv-subject-suggestion-rail {\n  position: absolute;\n  top: calc(100% + 10px);\n  right: 0;\n  overflow: hidden auto;\n  width: 100%;\n  max-height: min(60dvh, 420px);\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-md);\n  background: var(--atv-bg-card);\n  box-shadow: var(--atv-shadow-popover);\n  overscroll-behavior: contain;\n}\n\n.atv-subject-suggestion {\n  position: relative;\n  display: flex;\n  width: 100%;\n  min-height: 70px;\n  align-items: center;\n  padding: 8px 18px 8px 9px;\n  background: transparent;\n  text-align: left;\n  transition: background var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-subject-suggestion + .atv-subject-suggestion {\n  border-top: 1px solid var(--atv-border-subtle);\n}\n\n.atv-subject-suggestion.is-active {\n  background: var(--atv-bg-elevated);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-subject-suggestion:hover {\n    background: var(--atv-bg-elevated);\n  }\n\n  .atv-subject-search-fallback:hover {\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n}\n\n.atv-subject-suggestion:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: -2px;\n}\n\n.atv-subject-suggestion-poster {\n  position: relative;\n  overflow: hidden;\n  width: 36px;\n  height: 54px;\n  flex: 0 0 auto;\n  border-radius: var(--atv-radius-xs);\n  background: var(--atv-bg-tertiary);\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-subject-suggestion-poster img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-subject-suggestion-copy {\n  display: grid;\n  min-width: 0;\n  margin-left: 12px;\n  gap: 4px;\n}\n\n.atv-subject-suggestion-title,\n.atv-subject-suggestion-original,\n.atv-subject-suggestion-metadata {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-subject-suggestion-title {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-subject-suggestion-metadata {\n  margin-left: 7px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-subject-suggestion-original {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-subject-suggestion-marker {\n  position: absolute;\n  top: 11px;\n  bottom: 11px;\n  left: 52px;\n  width: 2px;\n  border-radius: 2px;\n  background: var(--atv-accent-bright);\n  box-shadow: 0 0 12px var(--atv-accent-glow);\n  opacity: 0;\n  transform: scaleY(0.3);\n  transform-origin: center;\n  transition:\n    opacity var(--atv-duration-hover) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-subject-suggestion-rail.is-keyboard-navigating .atv-subject-suggestion,\n.atv-subject-suggestion-rail.is-keyboard-navigating\n  .atv-subject-suggestion-marker {\n  transition: none;\n}\n\n.atv-subject-suggestion.is-active .atv-subject-suggestion-marker {\n  opacity: 1;\n  transform: scaleY(1);\n}\n\n.atv-subject-suggestion-skeletons {\n  display: grid;\n  padding: 9px;\n  gap: 7px;\n}\n\n.atv-subject-suggestion-skeletons span {\n  display: block;\n  height: 54px;\n  border-radius: var(--atv-radius-xs);\n  background: var(--atv-bg-elevated);\n}\n\n.atv-subject-search-fallback {\n  display: block;\n  width: 100%;\n  padding: 15px 18px;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  text-align: left;\n}\n\n.atv-subject-search-fallback:focus-visible {\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n  outline: none;\n}\n\n@media (width <= 768px) {\n  .atv-subject-switcher.is-open .atv-subject-suggestion-rail {\n    right: -8px;\n    width: calc(100vw - 24px);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-suggestion-marker {\n    transition: none;\n  }\n}\n\n/* ---------- Hero ---------- */\n.atv-hero {\n  position: relative;\n  display: flex;\n  overflow: visible;\n  min-height: 75vh;\n  flex-direction: column;\n  padding: 132px 0 56px;\n  isolation: isolate;\n}\n\n.atv-hero-inner-section {\n  flex: 0 0 auto;\n}\n\n.atv-hero-bg {\n  position: absolute;\n  z-index: -4;\n  top: 0;\n  right: 0;\n  left: 0;\n  overflow: hidden;\n  height: 75vh;\n  background: var(--atv-bg-primary);\n}\n\n.atv-hero-still {\n  position: absolute;\n  backface-visibility: hidden;\n  background-position: center 30%;\n  background-repeat: no-repeat;\n  background-size: cover;\n  inset: 0;\n  transform: scale(1.04);\n}\n\n.atv-hero-still.is-thumb {\n  filter: blur(12px) saturate(1.12) brightness(0.84);\n  transform: scale(1.14);\n}\n\n.atv-hero-still.is-hd {\n  filter: saturate(1.08) brightness(0.88);\n  opacity: 0;\n  transition: opacity var(--atv-duration-content) var(--atv-ease-out);\n}\n\n.atv-hero-still.is-hd.is-loaded {\n  animation: atv-kenburns 22s linear forwards;\n  opacity: 1;\n}\n\n.atv-hero-still.is-poster {\n  background-position: center 22%;\n  filter: blur(60px) saturate(1.25) brightness(0.78);\n  transform: scale(1.25);\n}\n\n@keyframes atv-kenburns {\n  from {\n    transform: scale(1.04) translate(0, 0);\n  }\n\n  to {\n    transform: scale(1.1) translate(-1.8%, -1.2%);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-hero-still.is-hd {\n    transition: opacity var(--atv-duration-feedback) ease;\n  }\n\n  .atv-hero-still.is-hd.is-loaded {\n    animation: none;\n    transform: scale(1.04);\n  }\n}\n\n.atv-hero-vignette {\n  position: absolute;\n  z-index: -3;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 75vh;\n  background: radial-gradient(\n    120% 90% at 70% 30%,\n    transparent 0%,\n    rgb(0 0 0 / 55%) 100%\n  );\n}\n\n.atv-hero-overlay-x {\n  position: absolute;\n  z-index: -2;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 75vh;\n  background: linear-gradient(\n    to right,\n    rgb(0 0 0 / 96%) 0%,\n    rgb(0 0 0 / 82%) 32%,\n    rgb(0 0 0 / 50%) 62%,\n    rgb(0 0 0 / 35%) 100%\n  );\n}\n\n.atv-hero-overlay-y {\n  position: absolute;\n  z-index: -1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 75vh;\n  background: linear-gradient(\n    to bottom,\n    rgb(0 0 0 / 45%) 0%,\n    transparent 28%,\n    transparent 55%,\n    var(--atv-bg-primary) 100%\n  );\n}\n\n.atv-hero-inner {\n  display: flex;\n  width: 100%;\n  max-width: var(--atv-page-frame-width);\n  align-items: flex-start;\n  margin: 0 auto;\n  gap: 64px;\n  padding-inline: var(--atv-page-frame-gutter);\n}\n\n.atv-poster-card {\n  display: flex;\n  overflow: hidden;\n  width: 360px;\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  border-radius: var(--atv-radius-lg);\n  appearance: none;\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n  cursor: pointer;\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-poster-card img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n}\n\n.atv-hero-info {\n  min-width: 0;\n  flex: 1 1 auto;\n}\n\n.atv-hero-title {\n  margin: 0 0 8px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-display-compact);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.025em;\n  line-height: var(--atv-line-height-display);\n  text-shadow: 0 4px 30px rgb(0 0 0 / 50%);\n  text-wrap: balance;\n}\n\n.atv-hero-orig {\n  margin-bottom: 22px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-hero-orig);\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: -0.01em;\n  opacity: 0.85;\n}\n\n.atv-rank-label {\n  display: inline-block;\n  width: fit-content;\n  max-width: 100%;\n  margin: 0 0 25px;\n  color: var(--atv-text-primary);\n  text-decoration: none;\n}\n\n.atv-rank-label-entry {\n  display: grid;\n  min-height: 34px;\n  align-items: center;\n  padding: 5px 8px 5px 12px;\n  border-left: 2px solid var(--atv-rating-gold);\n  background: linear-gradient(\n    90deg,\n    color-mix(in srgb, var(--atv-rating-gold) 14%, transparent) 0%,\n    rgb(255 184 0 / 0%) 86%\n  );\n  column-gap: 12px;\n  grid-template-columns: auto minmax(0, 1fr) auto;\n}\n\n.atv-rank-label-entry strong {\n  color: var(--atv-rating-gold);\n  font-family: var(--atv-font-mono);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.04em;\n  white-space: nowrap;\n}\n\n.atv-rank-label-title {\n  overflow: hidden;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: -0.01em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-rank-label-arrow {\n  color: var(--atv-text-tertiary);\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-rank-label:hover,\n.atv-rank-label:focus-visible {\n  outline: none;\n}\n\n.atv-rank-label:hover .atv-rank-label-entry,\n.atv-rank-label:focus-visible .atv-rank-label-entry {\n  border-left-color: #ffd166;\n  background: linear-gradient(\n    90deg,\n    color-mix(in srgb, var(--atv-rating-gold) 22%, transparent) 0%,\n    rgb(255 184 0 / 0%) 86%\n  );\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-rank-label:hover .atv-rank-label-arrow {\n    color: var(--atv-text-primary);\n    transform: translateX(3px);\n  }\n}\n\n@media (width <= 480px) {\n  .atv-rank-label {\n    margin-bottom: 21px;\n  }\n\n  .atv-rank-label-entry {\n    max-width: min(100%, 340px);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-rank-label-arrow {\n    transition: none;\n  }\n\n  .atv-rank-label:hover .atv-rank-label-arrow {\n    transform: none;\n  }\n}\n\n.atv-hero-meta {\n  --atv-meta-column-gap: 18px;\n\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  margin-bottom: 24px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n  gap: 10px var(--atv-meta-column-gap);\n  letter-spacing: 0.02em;\n  text-transform: uppercase;\n}\n\n.atv-first-broadcast-platform {\n  display: inline-flex;\n  align-items: center;\n}\n\n.atv-first-broadcast-platform-mark {\n  display: inline-flex;\n  width: 32px;\n  height: 32px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-sm);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n}\n\n.atv-first-broadcast-platform-mark.is-catalog svg {\n  width: 22px;\n  height: 22px;\n  fill: currentcolor;\n}\n\n.atv-first-broadcast-platform-mark.is-intrinsic svg {\n  width: 22px;\n  height: 22px;\n  fill: initial;\n}\n\n.atv-first-broadcast-platform-mark.is-wordmark {\n  width: 68px;\n}\n\n.atv-first-broadcast-platform-mark.is-wordmark svg {\n  width: 52px;\n  height: 20px;\n}\n\n.atv-first-broadcast-platform.is-unknown {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  letter-spacing: 0.08em;\n  text-transform: none;\n}\n\n.atv-screen-reader-only {\n  position: absolute;\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  border: 0;\n  margin: -1px;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.atv-meta-dot {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n\n.atv-meta-dot + .atv-meta-dot::before {\n  position: absolute;\n  width: 4px;\n  color: var(--atv-text-tertiary);\n  content: \"·\";\n  inset-block-start: 50%;\n  inset-inline-end: calc(100% + (var(--atv-meta-column-gap) - 4px) / 2);\n  line-height: 1;\n  text-align: center;\n  transform: translateY(-50%);\n}\n\n.atv-meta-chips {\n  display: inline-flex;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n\n.atv-chip {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 11px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  text-transform: none;\n}\n\n/* ---------- Personage hero ---------- */\n.atv-personage-hero {\n  position: relative;\n  min-height: 70vh;\n  padding: clamp(96px, 13vw, 152px) 0 80px;\n}\n\n.atv-personage-hero::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  width: min(100%, var(--atv-page-frame-width));\n  height: 1px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--atv-border-subtle) 20%,\n    var(--atv-border-subtle) 80%,\n    transparent\n  );\n  content: \"\";\n  margin-inline: auto;\n  pointer-events: none;\n}\n\n.atv-personage-hero-inner {\n  display: grid;\n  width: 100%;\n  max-width: var(--atv-page-frame-width);\n  align-items: start;\n  margin: 0 auto;\n  gap: 36px clamp(32px, 5vw, 72px);\n  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);\n  padding-inline: var(--atv-page-frame-gutter);\n}\n\n.atv-personage-portrait {\n  width: 100%;\n  border-radius: 50%;\n  aspect-ratio: 1;\n  background: var(--atv-bg-tertiary);\n  object-fit: cover;\n}\n\n.atv-personage-portrait.is-empty {\n  background: radial-gradient(\n    circle at 30% 25%,\n    #4a4a4d,\n    var(--atv-bg-tertiary) 62%\n  );\n}\n\n.atv-personage-portrait-trigger {\n  display: block;\n  width: 100%;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  margin: 0;\n  appearance: none;\n  background: transparent;\n  cursor: pointer;\n}\n\n.atv-personage-kicker {\n  margin: 2px 0 16px;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-personage-identity h1 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-display-compact);\n  letter-spacing: -0.04em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-personage-original-name {\n  margin: 18px 0 0;\n  color: var(--atv-text-secondary);\n  font-size: clamp(19px, 2.1vw, 28px);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  line-height: 1.2;\n}\n\n.atv-personage-facts {\n  display: flex;\n  flex-wrap: wrap;\n  margin: 32px 0 0;\n  gap: 12px 32px;\n}\n\n.atv-personage-facts div {\n  display: flex;\n  gap: 8px;\n}\n\n.atv-personage-facts dt {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  letter-spacing: 0.03em;\n  opacity: 0.7;\n}\n\n.atv-personage-facts dd {\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-personage-biography {\n  position: relative;\n  max-width: 680px;\n  grid-column: 2;\n}\n\n.atv-personage-biography-content {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-lg);\n  letter-spacing: 0.01em;\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-personage-biography-measurement {\n  position: absolute;\n  width: 100%;\n  inset: 0 auto auto 0;\n  visibility: hidden;\n}\n\n.atv-personage-biography-content p {\n  margin: 0;\n}\n\n.atv-personage-biography-content p + p {\n  margin-top: 1em;\n}\n\n.atv-personage-biography-content.is-clamped > p:not(:first-child) {\n  display: none;\n}\n\n.atv-personage-biography-content.is-clamped > p:first-child {\n  display: -webkit-box;\n  overflow: hidden;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n}\n\n.atv-personage-biography button {\n  padding: 0;\n  border: 0;\n  margin-top: 12px;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  transition: opacity var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n/* ---------- Entrance ---------- */\n@keyframes atv-hero-fade-in {\n  from {\n    opacity: 0;\n    transform: translateY(8px);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n@keyframes atv-hero-portrait-in {\n  from {\n    opacity: 0;\n    transform: scale(0.96);\n  }\n\n  to {\n    opacity: 1;\n    transform: scale(1);\n  }\n}\n\n.atv-personage-hero.is-revealed .atv-personage-portrait {\n  animation: atv-hero-portrait-in 240ms var(--atv-ease-out) both;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-identity h1 {\n  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;\n  animation-delay: 30ms;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-kicker {\n  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;\n  animation-delay: 60ms;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-original-name {\n  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;\n  animation-delay: 60ms;\n}\n\n.atv-personage-hero.is-revealed .atv-personage-facts div {\n  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;\n  animation-delay: min(calc(80ms + var(--fact-index, 0) * 20ms), 120ms);\n}\n\n.atv-personage-hero.is-revealed .atv-personage-biography {\n  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;\n  animation-delay: 120ms;\n}\n\n/* ---------- Hover ---------- */\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-biography button:hover {\n    opacity: 0.8;\n  }\n}\n/* ---------- Collaborators ---------- */\n.atv-personage-collaborators {\n  display: flex;\n  flex-direction: column;\n  padding: 0;\n  margin: 20px 0 0;\n  list-style: none;\n}\n\n.atv-personage-collaborator {\n  position: relative;\n  display: grid;\n  overflow: hidden;\n  align-items: center;\n  padding: 14px 12px;\n  border-radius: var(--atv-radius-sm);\n  gap: 14px;\n  grid-template-columns: 28px 48px 1fr auto;\n  transition:\n    background var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator:hover {\n    background: var(--atv-bg-secondary);\n  }\n\n  .atv-personage-collaborator::before {\n    position: absolute;\n    top: 14px;\n    bottom: 14px;\n    left: 0;\n    width: 3px;\n    border-radius: 0 3px 3px 0;\n    background: var(--atv-accent);\n    content: \"\";\n    opacity: 0;\n    transform: scaleY(0.35);\n    transition:\n      opacity var(--atv-duration-feedback) var(--atv-ease-out),\n      transform var(--atv-duration-hover) var(--atv-ease-out);\n  }\n\n  .atv-personage-collaborator:hover::before {\n    opacity: 1;\n    transform: scaleY(1);\n  }\n}\n\n.atv-personage-collaborator:active {\n  transform: scale(0.97);\n}\n\n.atv-personage-collaborator-rank {\n  display: flex;\n  justify-content: flex-end;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.02em;\n}\n\n.atv-personage-collaborator-avatar {\n  width: 48px;\n  height: 48px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-tertiary);\n  object-fit: cover;\n  transition: border-color 160ms ease;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator:hover .atv-personage-collaborator-avatar {\n    border-color: var(--atv-accent-bright);\n  }\n}\n\n.atv-personage-collaborator-avatar.is-fallback {\n  display: grid;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  place-items: center;\n}\n\n.atv-personage-collaborator-info {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.atv-personage-collaborator-name {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.01em;\n  text-decoration: none;\n  text-overflow: ellipsis;\n  transition: color 160ms ease;\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator-name:hover {\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-personage-collaborator-count {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-regular);\n}\n\n.atv-personage-collaborator-action {\n  flex-shrink: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  text-decoration: none;\n  transition:\n    color 160ms ease,\n    opacity 200ms var(--atv-ease-out),\n    transform 200ms var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n.atv-personage-collaborator-arrow {\n  display: inline-block;\n  transition:\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-collaborator-action {\n    opacity: 0;\n    pointer-events: none;\n    transform: translateX(8px);\n  }\n\n  .atv-personage-collaborator-arrow {\n    opacity: 0.35;\n    transform: translate(1px, -2px);\n  }\n\n  .atv-personage-collaborator:hover .atv-personage-collaborator-action,\n  .atv-personage-collaborator:focus-within .atv-personage-collaborator-action {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateX(0);\n  }\n\n  .atv-personage-collaborator:hover .atv-personage-collaborator-arrow,\n  .atv-personage-collaborator:focus-within .atv-personage-collaborator-arrow {\n    opacity: 1;\n    transform: translate(0, 0);\n  }\n\n  .atv-personage-collaborator-action:hover {\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-personage-collaborator-action:focus-visible {\n  border-radius: 2px;\n  color: var(--atv-accent-bright);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-personage .atv-section {\n  /* Inter-group 56px (bottom) vs intra-group 28px (header margin) = 2:1.\n     The shared page-frame gutter aligns sections with the personage hero. */\n  padding: 36px var(--atv-page-frame-gutter) 56px;\n}\n\n.atv-personage .atv-section + .atv-section {\n  padding-top: 0;\n}\n\n.atv-personage .atv-section-h-row {\n  margin-bottom: 28px;\n}\n\n.atv-carousel.atv-personage-gallery-rail {\n  /* Compound selector outranks the shared `.atv-carousel` gap (see work rail). */\n  gap: 12px;\n  list-style: none;\n}\n\n.atv-personage-gallery-rail li {\n  min-width: 0;\n  height: 256px;\n  flex: 0 0 auto;\n  aspect-ratio: var(--atv-personage-gallery-aspect-ratio, 4 / 3);\n  scroll-snap-align: start;\n}\n\n.atv-personage-gallery-rail button {\n  display: block;\n  overflow: hidden;\n  width: 100%;\n  min-width: 0;\n  height: 100%;\n  padding: 0;\n  border: 0;\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-tertiary);\n  cursor: pointer;\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-personage-gallery-rail img {\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n}\n\n/* ---------- WorkRail (代表作品) ---------- */\n\n.atv-carousel.atv-personage-work-rail {\n  /* Compound selector outranks the shared `.atv-carousel` gap regardless of\n     manifest import order (layout.css is imported later than this file). */\n  gap: 20px;\n}\n\n.atv-personage-work-card {\n  /* Five cards fill the rail at 20px gaps; larger selections overflow into\n     the rail's own horizontal scroll instead of being clipped. */\n  flex: 0 0 max(140px, calc((100% - 80px) / 5));\n  color: inherit;\n  cursor: pointer;\n  scroll-snap-align: start;\n  text-decoration: none;\n  transition: transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-personage-work-card:active {\n  transform: scale(0.97);\n}\n\n.atv-personage-work-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-personage-work-poster img,\n.atv-personage-work-poster .atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n/* Index number badge — 1‑based order on the card poster */\n.atv-work-index {\n  position: absolute;\n  z-index: 1;\n  bottom: 0;\n  left: 0;\n  display: flex;\n  width: 28px;\n  height: 28px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 0 var(--atv-radius-xs) var(--atv-radius-xs) 0;\n  backdrop-filter: blur(2px);\n  background: rgb(0 0 0 / 60%);\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.01em;\n  line-height: 1;\n}\n\n.atv-personage-work-title {\n  margin-top: 10px;\n}\n\n.atv-personage-work-year {\n  display: block;\n  margin-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n}\n\n/* ---------- Timeline (Axis + Dots) ---------- */\n\n/* Vertical axis line — accent at top fades into the dark background toward\n   the past, so newer years read as more present. */\n.atv-timeline {\n  position: relative;\n  margin-top: 20px;\n  font-size: var(--atv-type-stat-lg);\n}\n\n.atv-timeline::before {\n  position: absolute;\n  z-index: 0;\n  top: calc(0.5em);\n  bottom: 10px;\n  left: 15px;\n  width: 1px;\n  background: linear-gradient(\n    to bottom,\n    var(--atv-accent-bright) 0%,\n    var(--atv-accent) 35%,\n    var(--atv-border-subtle) 100%\n  );\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-timeline-year-group {\n  position: relative;\n  padding-bottom: 24px;\n  padding-left: 44px;\n  font-size: var(--atv-type-stat-lg);\n}\n\n.atv-timeline-year-group:last-child {\n  padding-bottom: 0;\n}\n\n.atv-timeline-year-group::before {\n  position: absolute;\n  z-index: 1;\n  top: calc(0.5em - 5px);\n  left: 10px;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: var(--atv-accent-bright);\n  box-shadow:\n    0 0 10px var(--atv-accent),\n    0 0 24px color-mix(in srgb, var(--atv-accent) 25%, transparent);\n  content: \"\";\n}\n\n.atv-timeline-year-num {\n  display: block;\n  margin-bottom: 16px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-stat-lg);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.02em;\n  line-height: 1;\n}\n\n/* Card row */\n.atv-timeline-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n}\n\n.atv-timeline-card {\n  min-width: 120px;\n  max-width: 200px;\n  flex: 1 1 160px;\n  color: inherit;\n  cursor: pointer;\n  text-decoration: none;\n  transition: transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-timeline-card:active {\n  transform: scale(0.97);\n}\n\n.atv-timeline-card-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-timeline-card-poster img,\n.atv-timeline-card-poster .atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-timeline-card-title {\n  margin-top: 10px;\n}\n\n.atv-personage-awards-list {\n  padding: 0;\n  margin: 0;\n  list-style: none;\n}\n\n.atv-personage-awards-list li {\n  display: grid;\n  padding: 20px 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 24px;\n  grid-template-columns: minmax(84px, auto) 1fr;\n}\n\n.atv-personage-awards-list li:last-child {\n  border-bottom: none;\n}\n\n.atv-personage-award-year {\n  padding-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-title-xl);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: 0.02em;\n  line-height: 1;\n}\n\n.atv-personage-award-detail {\n  position: relative;\n  min-width: 0;\n  padding-left: 16px;\n  border-left: 2px solid var(--atv-accent);\n}\n\n.atv-personage-award-ceremony,\n.atv-personage-award-ceremony a {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-personage-award-ceremony a {\n  border-bottom: 1px solid transparent;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-personage-award-name {\n  margin: 6px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-personage-award-work {\n  margin: 6px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-personage-award-work a {\n  border-bottom: 1px solid transparent;\n  color: inherit;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-personage-award-ceremony a:hover,\n  .atv-personage-award-work a:hover {\n    border-bottom-color: var(--atv-accent-bright);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-personage-hero-inner {\n    gap: 24px;\n    grid-template-columns: 112px minmax(0, 1fr);\n  }\n\n  .atv-personage-identity h1 {\n    font-size: var(--atv-type-display-narrow);\n  }\n\n  .atv-personage-facts {\n    margin-top: 20px;\n  }\n\n  .atv-personage-biography {\n    grid-column: 1 / -1;\n  }\n\n  .atv-personage-collaborator {\n    padding: 14px 8px;\n    gap: 10px;\n    grid-template-columns: 20px 42px 1fr auto;\n  }\n\n  .atv-personage-collaborator-avatar,\n  .atv-personage-collaborator-avatar.is-fallback {\n    width: 42px;\n    height: 42px;\n  }\n\n  .atv-personage-gallery-rail li {\n    height: 160px;\n  }\n\n  .atv-personage-awards-list li {\n    padding: 16px 0;\n    gap: 10px;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-personage-award-year {\n    padding-top: 0;\n    font-size: var(--atv-type-body-sm);\n    font-weight: var(--atv-font-weight-semibold);\n  }\n\n  .atv-personage-award-detail {\n    padding-left: 12px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-personage-hero .atv-personage-portrait,\n  .atv-personage-hero .atv-personage-identity h1,\n  .atv-personage-hero .atv-personage-kicker,\n  .atv-personage-hero .atv-personage-original-name,\n  .atv-personage-hero .atv-personage-facts div,\n  .atv-personage-hero .atv-personage-biography {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n\n  .atv-personage-collaborator,\n  .atv-personage-collaborator-avatar,\n  .atv-personage-collaborator-name,\n  .atv-personage-collaborator-action,\n  .atv-personage-collaborator-arrow,\n  .atv-personage-award-ceremony a,\n  .atv-personage-award-work a,\n  .atv-personage-work-card,\n  .atv-timeline-card {\n    transition: none;\n  }\n\n  .atv-personage-collaborator:active,\n  .atv-personage-work-card:active,\n  .atv-timeline-card:active {\n    transform: none;\n  }\n}\n\nhtml:has(body.atv-enhanced .atv-movie-home) {\n  min-width: 0;\n}\n\nbody.atv-enhanced:has(.atv-movie-home) {\n  width: 100%;\n  min-width: 0;\n}\n\n.atv-movie-home {\n  min-height: 100dvh;\n  padding-bottom: 72px;\n}\n\n#atv-douban-root\n  .atv-movie-home\n  > :where(:not(.atv-stickynav))\n  a:not(.atv-section-more) {\n  color: var(--atv-text-primary);\n}\n\n#atv-douban-root .atv-movie-home .atv-movie-home-nav a,\n#atv-douban-root .atv-movie-home .atv-movie-home-review-meta a {\n  color: var(--atv-text-secondary);\n}\n\n#atv-douban-root .atv-movie-home .atv-movie-home-ticket {\n  color: var(--atv-accent-bright);\n}\n\n.atv-movie-home-header {\n  display: grid;\n  max-width: var(--atv-page-frame-width);\n  align-items: center;\n  justify-content: space-between;\n  padding: 28px var(--atv-page-frame-gutter) 18px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin: 0 auto;\n  gap: 14px 28px;\n  grid-template-areas: \"brand nav\";\n  grid-template-columns: auto minmax(0, 1fr);\n}\n\n.atv-movie-home-brand {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-xl);\n  font-weight: var(--atv-font-weight-bold);\n  grid-area: brand;\n  letter-spacing: -0.03em;\n}\n\n.atv-movie-home-nav {\n  min-width: 0;\n  grid-area: nav;\n}\n\n.atv-movie-home-nav ul {\n  display: flex;\n  padding: 0;\n  margin: 0;\n  gap: 6px 24px;\n  list-style: none;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n\n.atv-movie-home-nav ul::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-movie-home-nav a {\n  display: inline-block;\n  padding: 7px 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  transition:\n    color var(--atv-duration-hover) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n.atv-movie-home-nav a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-pagination {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  gap: 12px;\n}\n\n.atv-movie-home-pagination button {\n  display: grid;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  place-items: center;\n  transition:\n    background var(--atv-duration-hover) ease,\n    border-color var(--atv-duration-hover) ease,\n    color var(--atv-duration-hover) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-movie-home-pagination button:disabled {\n  cursor: default;\n  opacity: 0.4;\n}\n\n.atv-movie-home-pagination button:not(:disabled):active {\n  transform: scale(0.97);\n}\n\n.atv-movie-home-pagination button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-pagination .is-previous {\n  transform: rotate(180deg);\n}\n\n.atv-movie-home-page-count {\n  min-width: 44px;\n  color: var(--atv-text-primary);\n  font-variant-numeric: tabular-nums;\n  text-align: center;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-movie-home .atv-movie-home-nav a:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-movie-home-pagination button:not(:disabled):hover {\n    border-color: var(--atv-accent-border);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-movie-home-search {\n  position: relative;\n  width: 100%;\n}\n\n.atv-movie-home-search-suggestions {\n  position: absolute;\n  z-index: 20;\n  top: calc(100% + 10px);\n  right: 0;\n  left: 0;\n  overflow: hidden auto;\n  max-height: min(60vh, 420px);\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-md);\n  margin: 0;\n  background: var(--atv-bg-card);\n  box-shadow: var(--atv-shadow-popover);\n  overscroll-behavior: contain;\n  transform-origin: top right;\n}\n\n.atv-movie-home-search-option {\n  position: relative;\n  display: flex;\n  width: 100%;\n  min-width: 0;\n  min-height: 70px;\n  align-items: center;\n  padding: 8px 18px 8px 9px;\n  border: 0;\n  background: transparent;\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font: inherit;\n  text-align: left;\n  transition: background var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-movie-home-search-option + .atv-movie-home-search-option {\n  border-top: 1px solid var(--atv-border-subtle);\n}\n\n.atv-movie-home-search-option.is-active {\n  background: var(--atv-bg-elevated);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-movie-home-search-option:hover {\n    background: var(--atv-bg-elevated);\n  }\n}\n\n.atv-movie-home-search-option:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: -2px;\n}\n\n.atv-movie-home-search-thumbnail {\n  position: relative;\n  overflow: hidden;\n  width: 36px;\n  height: 54px;\n  flex: 0 0 auto;\n  border-radius: 4px;\n  background: var(--atv-bg-tertiary);\n}\n\n.atv-movie-home-search-thumbnail img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-movie-home-search-copy {\n  display: grid;\n  min-width: 0;\n  margin-left: 12px;\n  gap: 4px;\n}\n\n.atv-movie-home-search-title,\n.atv-movie-home-search-original {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-movie-home-search-title {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-movie-home-search-identity {\n  display: flex;\n  min-width: 0;\n  align-items: baseline;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 4px 8px;\n}\n\n.atv-movie-home-search-kind {\n  flex: none;\n  color: var(--atv-text-secondary);\n}\n\n.atv-movie-home-search-year,\n.atv-movie-home-search-episode {\n  flex: none;\n  font-variant-numeric: tabular-nums;\n}\n\n.atv-movie-home-search-original {\n  min-width: 0;\n}\n\n.atv-movie-home-search-marker {\n  position: absolute;\n  top: 11px;\n  bottom: 11px;\n  left: 52px;\n  width: 2px;\n  border-radius: 2px;\n  background: var(--atv-accent-bright);\n  box-shadow: 0 0 12px var(--atv-accent-glow);\n  opacity: 0;\n  transform: scaleY(0.3);\n  transform-origin: center;\n  transition:\n    opacity var(--atv-duration-hover) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-movie-home-search-option.is-active .atv-movie-home-search-marker {\n  opacity: 1;\n  transform: scaleY(1);\n}\n\n.atv-movie-home-search-suggestions.is-keyboard-navigating\n  .atv-movie-home-search-option,\n.atv-movie-home-search-suggestions.is-keyboard-navigating\n  .atv-movie-home-search-marker {\n  transition: none;\n}\n\n.atv-movie-home-search-status {\n  padding: 13px 14px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  line-height: 1.5;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-search-marker {\n    transition: none;\n  }\n}\n\n.atv-movie-home-hot-links {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n}\n\n.atv-movie-home-ticket:focus-visible,\n.atv-movie-home-ranking a:focus-visible,\n.atv-movie-home-lists a:focus-visible,\n.atv-movie-home-recommendations a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-grid {\n  display: grid;\n  align-items: start;\n  gap: clamp(24px, 2.4vw, 36px) clamp(18px, 2vw, 28px);\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n}\n\n.atv-movie-home-hot-pagination {\n  margin-top: 22px;\n}\n\n.atv-movie-home-movie {\n  min-width: 0;\n}\n\n.atv-movie-home-poster-frame {\n  position: relative;\n  overflow: hidden;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-secondary);\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-movie-home-poster {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.atv-movie-home-ticket {\n  position: absolute;\n  z-index: 1;\n  right: 10px;\n  bottom: 10px;\n  display: grid;\n  width: 40px;\n  height: 40px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 50%;\n  backdrop-filter: blur(8px);\n  background: rgb(12 10 9 / 78%);\n  color: var(--atv-accent-bright);\n  place-items: center;\n  transition:\n    background var(--atv-duration-hover) var(--atv-ease-out),\n    border-color var(--atv-duration-hover) var(--atv-ease-out),\n    color var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-movie-home-poster img,\n.atv-movie-home-poster-fallback,\n.atv-movie-home-poster .atv-poster-placeholder {\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  object-fit: cover;\n}\n\n.atv-movie-home-poster-fallback {\n  display: grid;\n  background: var(--atv-bg-secondary);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  place-items: center;\n}\n\n.atv-movie-home-movie-body {\n  padding-top: 12px;\n}\n\n.atv-movie-home-movie-title {\n  margin: 0;\n}\n\n.atv-movie-home-movie-title a {\n  display: block;\n}\n\n.atv-movie-home-ticket:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-movie-home .atv-movie-home-ticket:hover {\n    border-color: var(--atv-accent-border-strong);\n    background: rgb(12 10 9 / 88%);\n    color: var(--atv-accent-bright);\n    transform: scale(1.03);\n  }\n}\n\n.atv-movie-home-ticket:active {\n  transform: scale(0.97);\n}\n\n.atv-movie-home a:not(.atv-section-more):active {\n  opacity: 0.72;\n}\n\n.atv-movie-home-recommendations > a:active {\n  transform: scale(0.985);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .atv-movie-home a:not(.atv-section-more) {\n    transition: opacity var(--atv-duration-press) var(--atv-ease-out);\n  }\n\n  .atv-movie-home-recommendations > a {\n    transition:\n      opacity var(--atv-duration-press) var(--atv-ease-out),\n      transform var(--atv-duration-press) var(--atv-ease-out);\n  }\n}\n\n.atv-movie-home-new-badge {\n  position: absolute;\n  z-index: 1;\n  top: 8px;\n  left: 8px;\n  display: grid;\n  min-width: 22px;\n  height: 20px;\n  padding: 0 6px;\n  border-radius: var(--atv-radius-pill);\n  background: var(--atv-accent);\n  color: var(--atv-text-on-accent);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-bold);\n  place-items: center;\n}\n\n.atv-movie-home-episodes-badge {\n  position: absolute;\n  right: 58px;\n  bottom: 10px;\n  left: 10px;\n  overflow: hidden;\n  padding: 4px 7px;\n  border-radius: var(--atv-radius-xs);\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 68%);\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.25;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#atv-douban-root\n  .atv-movie-home\n  .atv-section-h-row:has(+ .atv-movie-home-recent-hot-controls) {\n  margin-bottom: 16px;\n}\n\n.atv-movie-home-recent-hot-controls {\n  min-width: 0;\n  margin-bottom: 20px;\n}\n\n.atv-movie-home-recent-hot-tabs {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  gap: clamp(10px, 1.3vw, 18px);\n  overflow-x: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n}\n\n.atv-movie-home-recent-hot-tabs::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-movie-home-recent-hot-tab {\n  position: relative;\n  flex: 0 0 auto;\n  padding: 0 0 7px;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-movie-home-recent-hot-tab:active {\n  transform: scale(0.97);\n}\n\n.atv-movie-home-recent-hot-tab[aria-pressed=\"true\"] {\n  color: var(--atv-accent-bright);\n}\n\n.atv-movie-home-recent-hot-tab[aria-pressed=\"true\"]::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 2px;\n  border-radius: 2px;\n  background: var(--atv-accent);\n  content: \"\";\n}\n\n.atv-movie-home-recent-hot-tab:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-recent-hot-panel {\n  min-width: 0;\n}\n\n.atv-movie-home-recent-hot-panel.is-loading .atv-movie-home-recent-hot-grid {\n  opacity: 0.82;\n}\n\n.atv-movie-home-recent-hot-skeleton {\n  display: grid;\n  gap: 28px 18px;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n}\n\n.atv-movie-home-recent-hot-skeleton-poster {\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-secondary);\n}\n\n.atv-movie-home-recent-hot-skeleton-title {\n  width: 72%;\n  height: 16px;\n  border-radius: 4px;\n  margin-top: 12px;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-movie-home-recent-hot-status,\n.atv-movie-home-recent-hot-empty {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-movie-home-recent-hot-status {\n  margin: 0 0 12px;\n}\n\n.atv-movie-home-recent-hot-empty {\n  padding: 24px 0;\n  margin: 0;\n}\n\n.atv-movie-home-recent-hot-grid {\n  display: grid;\n  align-items: start;\n  gap: 28px 18px;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-movie-home-recent-hot-pagination {\n  margin-top: 22px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-movie-home-recent-hot-tab:hover {\n    color: var(--atv-text-primary);\n  }\n\n  .atv-movie-home-recent-hot-tab[aria-pressed=\"true\"]:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-movie-home-recent-hot-pagination button:not(:disabled):hover {\n    border-color: var(--atv-accent-border);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-movie-home-recent-hot-grid {\n    gap: 24px 14px;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .atv-movie-home-recent-hot-skeleton {\n    gap: 24px 14px;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-recent-hot-tab,\n  .atv-movie-home-recent-hot-panel.is-loading .atv-movie-home-recent-hot-grid {\n    transition: none;\n  }\n}\n\n.atv-movie-home-ranking {\n  display: grid;\n  padding: 0;\n  margin: 0;\n  gap: 0 clamp(24px, 5vw, 64px);\n  grid-auto-flow: column;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  grid-template-rows: repeat(var(--atv-ranking-rows), auto);\n  list-style: none;\n}\n\n.atv-movie-home-ranking > li {\n  display: grid;\n  min-width: 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n}\n\n.atv-movie-home-ranking-entry {\n  display: grid;\n  min-height: 58px;\n  align-items: center;\n  padding: 10px 12px;\n  border-radius: var(--atv-radius-sm);\n  gap: 12px;\n  grid-template-columns: 32px minmax(0, 1fr);\n}\n\n.atv-movie-home-ranking-position {\n  color: var(--atv-text-tertiary);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-title-xl);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n  line-height: 1;\n  text-align: center;\n}\n\n.atv-movie-home-ranking\n  > li:nth-child(-n + 3)\n  .atv-movie-home-ranking-position {\n  color: var(--atv-text-emphasis);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-movie-home-ranking-title {\n  min-width: 0;\n  font-size: var(--atv-type-body-lg);\n  font-weight: var(--atv-font-weight-medium);\n  line-height: 1.4;\n  overflow-wrap: anywhere;\n}\n\n.atv-movie-home-lists {\n  display: grid;\n  padding: 0;\n  margin: 0;\n  gap: clamp(12px, 2vw, 24px);\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  list-style: none;\n}\n\n.atv-movie-home-lists > li {\n  display: grid;\n  min-width: 0;\n}\n\n.atv-movie-home-list-entry {\n  display: grid;\n  min-height: 104px;\n  align-content: center;\n  align-items: center;\n  padding: 18px clamp(16px, 2vw, 24px);\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-lg);\n  background: var(--atv-bg-card);\n  gap: 5px 16px;\n  grid-template-areas:\n    \"title arrow\"\n    \"recommendations arrow\";\n  grid-template-columns: minmax(0, 1fr) auto;\n}\n\n.atv-movie-home-list-title {\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  grid-area: title;\n  line-height: 1.35;\n  overflow-wrap: anywhere;\n}\n\n.atv-movie-home-list-recommendations {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  grid-area: recommendations;\n}\n\n.atv-movie-home-list-arrow {\n  color: var(--atv-text-tertiary);\n  grid-area: arrow;\n}\n\n.atv-movie-home-list-arrow:dir(rtl) {\n  transform: scaleX(-1);\n}\n\n.atv-movie-home-recommendations {\n  display: grid;\n  max-width: 900px;\n  gap: 28px;\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.atv-movie-home-recommendations > a {\n  display: grid;\n  min-width: 0;\n  align-items: center;\n  gap: clamp(20px, 3vw, 34px);\n  grid-template-columns: minmax(140px, 186px) minmax(0, 1fr);\n}\n\n.atv-movie-home-recommendations img {\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 3 / 2;\n  object-fit: cover;\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n  transition: transform var(--atv-duration-content) var(--atv-ease-out);\n}\n\n.atv-movie-home-recommendations > a > span {\n  min-width: 0;\n}\n\n.atv-movie-home-recommendations strong,\n.atv-movie-home-recommendations span > span {\n  display: block;\n}\n\n.atv-movie-home-recommendations strong {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.35;\n}\n\n.atv-movie-home-recommendations span > span {\n  margin-top: 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-movie-home-reviews {\n  display: grid;\n  align-items: start;\n  gap: 32px clamp(24px, 4vw, 48px);\n}\n\n.atv-movie-home-reviews:has(.atv-movie-home-review-list) {\n  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);\n}\n\n.atv-movie-home-review-list {\n  min-width: 0;\n  border-top: 1px solid var(--atv-border-subtle);\n}\n\n.atv-movie-home-review {\n  display: grid;\n  min-width: 0;\n  align-items: start;\n  padding: 18px 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 16px;\n  grid-template-columns: 64px minmax(0, 1fr);\n}\n\n.atv-movie-home-review.is-featured {\n  padding: clamp(18px, 2vw, 28px);\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-lg);\n  background: var(--atv-bg-card);\n  gap: clamp(16px, 2vw, 24px);\n  grid-template-columns: minmax(82px, 29%) minmax(0, 1fr);\n}\n\n.atv-movie-home-review:not(:has(.atv-movie-home-review-poster)) {\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.atv-movie-home-review-poster {\n  display: block;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  object-fit: cover;\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-movie-home-review-copy {\n  display: grid;\n  min-width: 0;\n  gap: 8px;\n  justify-items: start;\n}\n\n.atv-movie-home-review-header {\n  min-width: 0;\n  max-width: 100%;\n}\n\n.atv-movie-home-review-header h3 {\n  margin: 0;\n  line-height: 1.35;\n}\n\n.atv-movie-home-review-title {\n  display: block;\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: inherit;\n  overflow-wrap: anywhere;\n  text-align: start;\n  text-wrap: pretty;\n}\n\n.atv-movie-home-review.is-featured .atv-movie-home-review-title {\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-title-xl);\n  line-height: 1.3;\n}\n\n.atv-movie-home-review-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  margin: 6px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  gap: 2px 6px;\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: anywhere;\n}\n\n.atv-movie-home-review-stars {\n  display: inline-flex;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n  vertical-align: middle;\n}\n\n.atv-movie-home-review-stars svg {\n  width: 12px;\n  height: 12px;\n}\n\n.atv-movie-home-review-excerpt {\n  display: -webkit-box;\n  overflow: hidden;\n  max-width: 52ch;\n  margin: 0;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  -webkit-line-clamp: 2;\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: anywhere;\n}\n\n.atv-movie-home-review.is-featured .atv-movie-home-review-excerpt {\n  -webkit-line-clamp: 5;\n}\n\n.atv-movie-home-review-open {\n  display: inline-flex;\n  min-height: 28px;\n  align-items: center;\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-emphasis);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 6px;\n}\n\n.atv-movie-home-review.is-featured .atv-movie-home-review-open {\n  color: var(--atv-accent-bright);\n}\n\n@media (width > 960px) {\n  .atv-movie-home-review.is-featured:has(.atv-movie-home-review-poster) {\n    grid-template-areas:\n      \"poster header\"\n      \"excerpt excerpt\"\n      \"action action\";\n    grid-template-columns: clamp(112px, 39%, 174px) minmax(0, 1fr);\n  }\n\n  .atv-movie-home-review.is-featured:has(.atv-movie-home-review-poster)\n    .atv-movie-home-review-copy {\n    display: contents;\n  }\n\n  .atv-movie-home-review.is-featured:has(.atv-movie-home-review-poster)\n    .atv-movie-home-review-poster {\n    grid-area: poster;\n  }\n\n  .atv-movie-home-review.is-featured:has(.atv-movie-home-review-poster)\n    .atv-movie-home-review-header {\n    align-self: center;\n    grid-area: header;\n  }\n\n  .atv-movie-home-review.is-featured:has(.atv-movie-home-review-poster)\n    .atv-movie-home-review-excerpt {\n    grid-area: excerpt;\n  }\n\n  .atv-movie-home-review.is-featured:has(.atv-movie-home-review-poster)\n    .atv-movie-home-review-open {\n    grid-area: action;\n    justify-self: start;\n  }\n}\n\n.atv-movie-home-review-open:dir(rtl) svg {\n  transform: scaleX(-1);\n}\n\n@media (width <= 960px) {\n  .atv-movie-home-reviews:has(.atv-movie-home-review-list) {\n    grid-template-columns: minmax(0, 1fr);\n  }\n}\n\n@media (width <= 520px) {\n  .atv-movie-home-reviews {\n    gap: 22px;\n  }\n\n  .atv-movie-home-review {\n    gap: 12px;\n    grid-template-columns: 52px minmax(0, 1fr);\n  }\n\n  .atv-movie-home-review.is-featured {\n    padding: 14px;\n    gap: 13px;\n    grid-template-columns: 60px minmax(0, 1fr);\n  }\n\n  .atv-movie-home-review.is-featured:not(:has(.atv-movie-home-review-poster)) {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .atv-movie-home-review.is-featured .atv-movie-home-review-title {\n    font-size: var(--atv-type-title-lg);\n  }\n}\n\n.atv-movie-home-ranking-entry:focus-visible,\n.atv-movie-home-list-entry:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-movie-home-recommendations a:focus-visible,\n.atv-movie-home-review-title:focus-visible,\n.atv-movie-home-review-open:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-movie-home .atv-movie-home-ranking-entry:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  #atv-douban-root .atv-movie-home .atv-movie-home-list-entry:hover {\n    border-color: var(--atv-border-medium);\n    background: var(--atv-bg-elevated);\n  }\n\n  .atv-movie-home-list-entry:hover .atv-movie-home-list-arrow {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-movie-home-review-title,\n  .atv-movie-home-review-meta a,\n  .atv-movie-home-review-open {\n    transition: color var(--atv-duration-feedback) ease;\n  }\n\n  .atv-movie-home-recommendations a:hover strong,\n  .atv-movie-home-review-title:hover,\n  .atv-movie-home-review-open:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  #atv-douban-root .atv-movie-home .atv-movie-home-review-meta a:hover {\n    color: var(--atv-accent);\n  }\n\n  .atv-movie-home-recommendations > a:hover img {\n    transform: scale(1.02);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-review-title,\n  .atv-movie-home-review-meta a,\n  .atv-movie-home-review-open {\n    transition: none;\n  }\n\n  .atv-movie-home-recommendations img {\n    transition: none;\n  }\n}\n\n@media (width <= 1024px) {\n  .atv-movie-home-header {\n    grid-template-areas:\n      \"brand brand\"\n      \"nav nav\";\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  }\n\n  .atv-movie-home-recommendations {\n    grid-template-columns: 1fr;\n  }\n}\n\n@media (width <= 768px) {\n  .atv-movie-home {\n    padding-bottom: 40px;\n  }\n\n  .atv-movie-home-header {\n    padding: 22px var(--atv-page-frame-gutter) 16px;\n    gap: 12px;\n  }\n\n  .atv-movie-home .atv-section {\n    padding: 36px var(--atv-page-frame-gutter);\n  }\n\n  .atv-movie-home .atv-section + .atv-section {\n    padding-top: 0;\n  }\n\n  .atv-movie-home-grid {\n    gap: 24px 16px;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n\n  .atv-movie-home-ranking,\n  .atv-movie-home-lists {\n    grid-template-columns: 1fr;\n  }\n\n  .atv-movie-home-ranking {\n    grid-auto-flow: row;\n    grid-template-rows: none;\n  }\n\n  .atv-movie-home-ranking-entry {\n    padding-inline: 4px;\n  }\n\n  .atv-movie-home-recommendations > a {\n    gap: 16px;\n    grid-template-columns: 42% minmax(0, 1fr);\n  }\n\n  .atv-movie-home-recommendations > a > span {\n    padding: 0;\n  }\n}\n\n@media (width <= 380px) {\n  .atv-movie-home-grid {\n    gap: 14px;\n  }\n\n  .atv-movie-home-recommendations > a {\n    gap: 12px;\n    grid-template-columns: minmax(112px, 42%) minmax(0, 1fr);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-movie-home-poster img,\n  .atv-movie-home-poster,\n  .atv-movie-home-ticket,\n  .atv-movie-home-pagination button,\n  .atv-movie-home-nav a {\n    transition: none;\n  }\n}\n\n/* ---------- Subject celebrities / Credit Atlas ---------- */\n.atv-celebrities {\n  overflow: clip;\n  max-width: var(--atv-page-frame-width);\n  min-height: 100dvh;\n  padding: 0 var(--atv-page-frame-gutter) 96px;\n  margin: 0 auto;\n}\n\n.atv-celebrities-hero {\n  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);\n}\n\n.atv-celebrities-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-celebrities-kicker,\n.atv-credit-works > span {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-celebrities-hero h1 {\n  max-width: 980px;\n  margin: 10px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-subpage-title);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.025em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-celebrities-kicker {\n  margin-top: clamp(20px, 2.2vw, 28px);\n}\n\n.atv-celebrities-count {\n  margin: clamp(14px, 1.6vw, 20px) 0 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-credit-back {\n  display: inline-flex;\n  align-items: center;\n  padding: 8px 12px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-pill);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  transition:\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-credit-back:active,\n.atv-credit-person:active,\n.atv-credit-work:active {\n  transform: scale(0.97);\n}\n\n.atv-credit-back:focus-visible,\n.atv-credit-person:focus-visible,\n.atv-credit-work:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-credit-groups {\n  position: relative;\n}\n\n.atv-credit-groups::before {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: clamp(0px, 13.8vw, 176px);\n  width: 1px;\n  background: linear-gradient(\n    to bottom,\n    transparent,\n    var(--atv-border-subtle) 2%,\n    var(--atv-border-subtle) 98%,\n    transparent\n  );\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-credit-group {\n  position: relative;\n  display: grid;\n  padding: clamp(42px, 6vw, 76px) 0;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(28px, 5vw, 72px);\n  grid-template-columns: minmax(128px, 176px) minmax(0, 1fr);\n  scroll-margin-top: 76px;\n}\n\n.atv-credit-group::before {\n  position: absolute;\n  top: clamp(42px, 6vw, 76px);\n  left: clamp(0px, 13.8vw, 176px);\n  width: 3px;\n  height: 32px;\n  border-radius: 3px;\n  background: var(--atv-accent);\n  box-shadow: 0 0 20px var(--atv-accent-glow);\n  content: \"\";\n  transform: translateX(-1px);\n}\n\n.atv-credit-group-heading {\n  position: sticky;\n  top: 84px;\n  align-self: start;\n  padding-right: 24px;\n}\n\n.atv-credit-group-heading > h2 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-group);\n  letter-spacing: -0.03em;\n  line-height: var(--atv-line-height-display);\n}\n\n.atv-credit-group-heading > p {\n  margin: 8px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.08em;\n  line-height: 1.3;\n}\n\n.atv-credit-grid {\n  display: grid;\n  gap: 0 clamp(18px, 2.5vw, 32px);\n  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));\n}\n\n.atv-credit-card {\n  min-width: 0;\n  padding: 0 0 22px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 22px;\n}\n\n.atv-credit-identity {\n  min-width: 0;\n}\n\n.atv-credit-person {\n  display: grid;\n  min-width: 0;\n  align-items: center;\n  color: var(--atv-text-primary);\n  gap: 12px;\n  grid-template-columns: 56px minmax(0, 1fr);\n  transition: transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-credit-person:not(.is-static) {\n  cursor: pointer;\n}\n\n.atv-credit-avatar {\n  width: 56px;\n  height: 56px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  background: var(--atv-bg-tertiary);\n  object-fit: cover;\n}\n\n.atv-credit-avatar.is-empty {\n  background:\n    radial-gradient(circle at 68% 22%, rgb(76 217 122 / 25%), transparent 38%),\n    linear-gradient(145deg, #38383b, var(--atv-bg-tertiary));\n}\n\n.atv-credit-name {\n  display: grid;\n  overflow: hidden;\n  min-width: 0;\n  gap: 3px;\n}\n\n.atv-credit-name-primary,\n.atv-credit-name-original {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-credit-name-primary {\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.005em;\n  line-height: 1.25;\n}\n\n.atv-credit-name-original {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.025em;\n  line-height: 1.2;\n}\n\n.atv-credit-role {\n  display: grid;\n  margin: 9px 0 0 68px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.01em;\n  line-height: 1.45;\n  row-gap: 2px;\n}\n\n.atv-credit-role-title {\n  color: var(--atv-text-secondary);\n}\n\n.atv-credit-role-detail,\n.atv-credit-character-prefix,\n.atv-credit-character-original {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-credit-character {\n  display: grid;\n  min-width: 0;\n  column-gap: 4px;\n  grid-template-columns: auto minmax(0, 1fr);\n}\n\n.atv-credit-character-name,\n.atv-credit-character-original {\n  overflow-wrap: anywhere;\n}\n\n.atv-credit-character-original {\n  font-size: var(--atv-type-micro);\n  grid-column: 2;\n  letter-spacing: 0.025em;\n  line-height: 1.2;\n}\n\n.atv-credit-works {\n  display: grid;\n  margin: 14px 0 0 68px;\n  gap: 5px;\n}\n\n.atv-credit-works > span {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  letter-spacing: 0.08em;\n}\n\n.atv-credit-works > div {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 10px;\n}\n\n.atv-credit-work {\n  border-bottom: 1px solid transparent;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.4;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-credit-back:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-credit-person:not(.is-static):hover {\n    transform: translateX(3px);\n  }\n\n  .atv-credit-work:hover {\n    border-bottom-color: var(--atv-accent-bright);\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-celebrities-nav .atv-stickynav-jumps {\n  min-width: 0;\n  padding-bottom: 1px;\n  gap: 20px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n\n.atv-celebrities-nav .atv-stickynav-jumps::-webkit-scrollbar {\n  display: none;\n}\n\n@media (width <= 768px) {\n  .atv-celebrities-hero {\n    padding: 32px 0 24px;\n  }\n\n  .atv-celebrities-hero h1 {\n    font-size: var(--atv-type-display-narrow);\n  }\n\n  .atv-credit-groups::before,\n  .atv-credit-group::before {\n    display: none;\n  }\n\n  .atv-credit-group {\n    gap: 24px;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-credit-group-heading {\n    position: static;\n    padding-right: 0;\n  }\n\n  .atv-celebrities-nav {\n    gap: 16px;\n  }\n\n  .atv-celebrities-nav .atv-stickynav-title {\n    flex: 0 1 32%;\n  }\n\n  .atv-celebrities-nav .atv-stickynav-jumps {\n    flex: 1 1 auto;\n    gap: 16px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-credit-back,\n  .atv-credit-person,\n  .atv-credit-work {\n    transition: none;\n  }\n\n  .atv-credit-back:active,\n  .atv-credit-person:active,\n  .atv-credit-work:active {\n    transform: none;\n  }\n}\n\n/* ---------- Subject photo archive: frame and identity ---------- */\n.atv-photo-archive {\n  max-width: var(--atv-page-frame-width);\n  min-height: 100dvh;\n  padding: 0 var(--atv-page-frame-gutter) 96px;\n  margin: 0 auto;\n  background: var(--atv-bg-primary);\n}\n\n.atv-photo-archive-hero {\n  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);\n}\n\n.atv-photo-archive-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-photo-archive-back,\n.atv-photo-archive-upload,\n.atv-photo-archive-all {\n  display: inline-flex;\n  align-items: center;\n  border: 1px solid transparent;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  letter-spacing: 0.015em;\n  transition:\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-photo-archive-back {\n  padding: 8px 12px;\n  border-color: var(--atv-border-subtle);\n  border-radius: var(--atv-radius-pill);\n  background: transparent;\n}\n\n.atv-photo-archive-back:focus-visible,\n.atv-photo-archive-upload:focus-visible,\n.atv-photo-archive-all:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-photo-archive-back:active,\n.atv-photo-archive-upload:active,\n.atv-photo-archive-all:active {\n  transform: scale(0.97);\n}\n\n.atv-photo-archive-upload {\n  padding: 8px 12px;\n  border-color: var(--atv-accent-border);\n  border-radius: var(--atv-radius-pill);\n  appearance: none;\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-archive-intro {\n  padding-top: clamp(20px, 2.2vw, 28px);\n}\n\n.atv-photo-archive-intro > p {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  line-height: 1.2;\n  text-transform: uppercase;\n}\n\n.atv-photo-archive-intro h1 {\n  max-width: 980px;\n  margin: 10px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-subpage-title);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.025em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-photo-archive-index {\n  display: flex;\n  flex-wrap: wrap;\n  margin: clamp(18px, 2.4vw, 32px) 0 0;\n  gap: 16px clamp(22px, 4vw, 48px);\n}\n\n.atv-photo-archive-index a {\n  display: grid;\n  min-width: 0;\n  padding: 2px 0;\n  color: var(--atv-text-secondary);\n  gap: 5px;\n  text-decoration: none;\n}\n\n.atv-photo-archive-index a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 6px;\n}\n\n.atv-photo-archive-index-label {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.04em;\n}\n\n.atv-photo-archive-index-count {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-title-lg);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.02em;\n  line-height: 1;\n  white-space: nowrap;\n}\n\n.atv-photo-archive-index a:focus-visible .atv-photo-archive-index-label,\n.atv-photo-archive-index a:focus-visible .atv-photo-archive-index-count {\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-archive-index-label,\n.atv-photo-archive-index-count {\n  min-width: 0;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-archive-index a:hover .atv-photo-archive-index-label,\n  .atv-photo-archive-index a:hover .atv-photo-archive-index-count {\n    color: var(--atv-accent-bright);\n  }\n}\n\n/* The shared `.atv-stickynav-jumps` now shrinks and scrolls on its own\n   (sticky-nav.css); the archive page's local copies are gone. */\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-archive-back:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-photo-archive-all:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-photo-archive-upload:hover {\n    border-color: var(--atv-accent-border-strong);\n    background: color-mix(in srgb, var(--atv-accent) 18%, transparent);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-photo-archive {\n    padding-bottom: 64px;\n  }\n\n  .atv-photo-archive-hero {\n    padding: 32px 0 24px;\n  }\n\n  .atv-photo-archive-intro {\n    padding-top: 20px;\n  }\n\n  .atv-photo-archive-intro h1 {\n    font-size: var(--atv-type-display-narrow);\n  }\n\n  .atv-photo-archive-nav {\n    gap: 16px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-archive-back,\n  .atv-photo-archive-upload,\n  .atv-photo-archive-all {\n    transition: none;\n  }\n\n  .atv-photo-archive-back:active,\n  .atv-photo-archive-upload:active,\n  .atv-photo-archive-all:active {\n    transform: none;\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-photo-archive-upload {\n    border-color: var(--atv-border-emphasis);\n  }\n}\n\n/* ---------- Subject photo archive: contact sheets ---------- */\n.atv-photo-archive-group {\n  display: grid;\n  padding: clamp(38px, 6vw, 80px) 0;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(28px, 5vw, 72px);\n  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);\n  scroll-margin-top: 76px;\n}\n\n.atv-photo-archive-group-heading {\n  position: sticky;\n  top: 84px;\n  align-self: start;\n}\n\n.atv-photo-archive-group-heading h2 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-group);\n  letter-spacing: -0.035em;\n  line-height: var(--atv-line-height-display);\n}\n\n.atv-photo-archive-count {\n  margin: 10px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.04em;\n}\n\n.atv-photo-archive-all {\n  margin-top: 24px;\n  color: var(--atv-text-secondary);\n}\n\n.atv-photo-archive-grid {\n  padding: 0;\n  margin: 0;\n  column-gap: clamp(8px, 1.15vw, 16px);\n  column-width: clamp(118px, 11vw, 176px);\n  list-style: none;\n}\n\n.atv-photo-archive-item {\n  --atv-photo-archive-aspect-ratio: 1;\n\n  margin-bottom: clamp(8px, 1.15vw, 16px);\n  aspect-ratio: var(--atv-photo-archive-aspect-ratio);\n  break-inside: avoid;\n}\n\n.atv-photo-archive-tile {\n  position: relative;\n  display: block;\n  overflow: hidden;\n  height: 100%;\n  border-radius: var(--atv-radius-xs);\n  background: var(--atv-bg-card);\n  box-shadow: 0 12px 28px rgb(0 0 0 / 25%);\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n  transition:\n    box-shadow var(--atv-duration-hover) var(--atv-ease-out),\n    outline-color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-photo-archive-tile:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-photo-archive-tile:active {\n  transform: scale(0.97);\n}\n\n.atv-photo-archive-tile img {\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n  transition: transform 240ms var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-archive-tile:hover {\n    box-shadow: 0 22px 44px rgb(0 0 0 / 42%);\n    outline-color: var(--atv-border-strong);\n    transform: translateY(-3px);\n  }\n\n  .atv-photo-archive-tile:hover img {\n    transform: scale(1.035);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-photo-archive-group {\n    gap: 28px;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-photo-archive-group-heading {\n    position: static;\n    display: flex;\n    align-items: end;\n    justify-content: space-between;\n    gap: 24px;\n  }\n\n  .atv-photo-archive-all {\n    flex: 0 0 auto;\n    margin: 0 0 3px;\n  }\n\n  .atv-photo-archive-grid {\n    columns: auto 2;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-archive-tile,\n  .atv-photo-archive-tile img {\n    transition: none;\n  }\n\n  .atv-photo-archive-tile:active,\n  .atv-photo-archive-tile:hover,\n  .atv-photo-archive-tile:hover img {\n    transform: none;\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-photo-archive-tile {\n    border-color: var(--atv-border-emphasis);\n  }\n}\n\n.atv-photo-comments-panel {\n  display: grid;\n  min-width: 0;\n  min-height: 0;\n  border-left: 1px solid var(--atv-border-subtle);\n  background: var(--atv-bg-primary);\n  grid-template-rows: auto minmax(0, 1fr) auto;\n}\n\n.atv-comment-panel-disclosure {\n  opacity: 0;\n  transform: translateX(22px);\n  transition:\n    visibility 0s linear 340ms,\n    opacity 220ms var(--atv-ease-out),\n    transform 340ms var(--atv-ease-out);\n  visibility: hidden;\n}\n\n.atv-comment-panel-disclosure:dir(rtl) {\n  transform: translateX(-22px);\n}\n\n.atv-comment-panel-disclosure[data-panel-open=\"true\"] {\n  opacity: 1;\n  pointer-events: auto;\n  transform: translateX(0);\n  transition-delay: 0s;\n  visibility: visible;\n}\n\n@media (width <= 768px) {\n  .atv-comment-panel-disclosure,\n  .atv-comment-panel-disclosure:dir(rtl) {\n    transform: translateY(22px);\n  }\n\n  .atv-comment-panel-disclosure[data-panel-open=\"true\"] {\n    transform: translateY(0);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-comment-panel-disclosure,\n  .atv-comment-panel-disclosure:dir(rtl),\n  .atv-comment-panel-disclosure[data-panel-open=\"true\"] {\n    transform: none;\n    transition:\n      visibility 0s linear 120ms,\n      opacity 120ms linear;\n  }\n\n  .atv-comment-panel-disclosure[data-panel-open=\"true\"] {\n    transition-delay: 0s;\n  }\n}\n\n.atv-photo-comments-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 18px 24px 15px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 16px;\n}\n\n.atv-photo-comments-header > div {\n  min-width: 0;\n}\n\n.atv-photo-comments-header h2 {\n  overflow: hidden;\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.025em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comments-header > div > span {\n  display: block;\n  margin-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n}\n\n.atv-photo-social-actions {\n  display: flex;\n  min-width: 0;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 6px;\n}\n\n.atv-photo-social-action {\n  display: inline-flex;\n  min-height: 36px;\n  flex: 0 0 auto;\n  align-items: center;\n  padding: 0 11px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 5px;\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n.atv-photo-social-action.is-liked {\n  border-color: var(--atv-accent-border-strong);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-social-action.is-open {\n  border-color: var(--atv-accent-border-strong);\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-social-action-count {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-photo-social-action:disabled {\n  cursor: wait;\n  opacity: 0.55;\n}\n\n.atv-photo-social-action:not(:disabled):active {\n  transform: scale(0.97);\n}\n\n.atv-photo-social-action:focus-visible,\n.atv-photo-recommendation-buttons button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-social-message {\n  width: 100%;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-social-message.is-error {\n  color: var(--atv-danger);\n}\n\n.atv-photo-recommendation-composer {\n  display: grid;\n  min-width: 0;\n  gap: 9px;\n}\n\n.atv-photo-recommendation-composer textarea {\n  width: 100%;\n  min-height: 74px;\n  padding: 10px 12px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-card);\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  line-height: var(--atv-line-height-body);\n  resize: vertical;\n  transition: border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-photo-recommendation-composer textarea::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-photo-recommendation-composer textarea:focus-visible {\n  border-color: var(--atv-accent-border-strong);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n.atv-photo-recommendation-footer {\n  display: grid;\n  min-width: 0;\n  align-items: center;\n  gap: 10px;\n  grid-template-columns: auto minmax(0, 1fr) auto;\n}\n\n.atv-photo-recommendation-broadcast {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  gap: 6px;\n  white-space: nowrap;\n}\n\n.atv-photo-recommendation-broadcast input {\n  accent-color: var(--atv-accent-bright);\n}\n\n.atv-photo-recommendation-count {\n  overflow: hidden;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  text-align: right;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-recommendation-buttons {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.atv-photo-recommendation-buttons button {\n  min-height: 34px;\n  padding: 0 12px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    opacity var(--atv-duration-feedback) ease;\n}\n\n.atv-photo-recommendation-buttons button:last-child {\n  border-color: var(--atv-accent-border-strong);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent-bright);\n}\n\n.atv-photo-recommendation-buttons button:disabled {\n  cursor: wait;\n  opacity: 0.55;\n}\n\n.atv-photo-comments-list {\n  overflow: auto;\n  min-height: 0;\n  padding: 4px 24px 8px;\n  overscroll-behavior: contain;\n  scrollbar-color: var(--atv-border-strong) transparent;\n}\n\n.atv-photo-comments-dock {\n  display: grid;\n  min-width: 0;\n  padding: 12px 18px 16px;\n  border-top: 1px solid var(--atv-border-subtle);\n  background: var(--atv-bg-elevated);\n  gap: 8px;\n}\n\n.atv-photo-comments-dock-compact {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 9px;\n}\n\n.atv-photo-comment-entry {\n  display: flex;\n  overflow: hidden;\n  min-width: 0;\n  min-height: 42px;\n  flex: 1 1 auto;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 14px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-card);\n  color: var(--atv-text-tertiary);\n  cursor: text;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  gap: 10px;\n  text-align: start;\n}\n\n.atv-photo-comment-entry > span:first-child {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comment-entry > span:last-child {\n  flex: 0 0 auto;\n  color: var(--atv-text-tertiary);\n}\n\n.atv-photo-comment-entry:focus-visible {\n  border-color: var(--atv-accent-border-strong);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n.atv-photo-comment {\n  padding: 18px 0;\n}\n\n.atv-photo-comment:has(+ .atv-photo-comment) {\n  border-bottom: 1px solid var(--atv-border-subtle);\n}\n\n.atv-photo-comment-author-row {\n  display: flex;\n  align-items: center;\n  gap: 11px;\n}\n\n.atv-photo-comment-avatar {\n  display: block;\n  overflow: hidden;\n  width: 34px;\n  height: 34px;\n  flex: 0 0 auto;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-elevated);\n  object-fit: cover;\n}\n\n.atv-photo-comment-avatar.is-fallback {\n  display: grid;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  place-items: center;\n}\n\n.atv-photo-comment-author-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 3px;\n}\n\n.atv-photo-comment-author {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comment-time {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n}\n\n.atv-photo-comment-copy {\n  margin: 12px 0 0 45px;\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body-sm);\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: anywhere;\n  white-space: pre-wrap;\n}\n\n.atv-photo-comment-replies {\n  display: grid;\n  padding-left: 12px;\n  border-left: 2px solid var(--atv-border-subtle);\n  margin: 12px 0 0 45px;\n  gap: 10px;\n}\n\n.atv-photo-comment-reply {\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: anywhere;\n}\n\n.atv-photo-comment-reply-body {\n  overflow-wrap: anywhere;\n  white-space: pre-wrap;\n}\n\n.atv-photo-comment-reply-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  margin-top: 4px;\n  gap: 12px;\n}\n\n.atv-photo-comment-replies-more {\n  display: flex;\n  align-items: center;\n  margin: 8px 0 0 45px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n}\n\n.atv-photo-comment-replies-toggle {\n  padding: 2px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comment-replies-toggle:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-actions {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 8px;\n}\n\n.atv-photo-comment-reply-action {\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comment-reply-action:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-reply-meta .atv-photo-comment-reply-action {\n  padding: 0;\n  font-size: var(--atv-type-micro);\n}\n\n.atv-photo-comment-reply-context {\n  position: relative;\n  padding: 10px 84px 10px 12px;\n  border-radius: var(--atv-radius-sm);\n  border-left: 2px solid var(--atv-accent);\n  background: var(--atv-bg-card);\n}\n\n.atv-photo-comment-reply-context > div {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n}\n\n.atv-photo-comment-reply-context > div > span {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-comment-reply-context strong {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-photo-comment-reply-context p {\n  display: -webkit-box;\n  overflow: hidden;\n  margin: 5px 0 0;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  -webkit-line-clamp: 2;\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: anywhere;\n}\n\n.atv-photo-comment-reply-context button {\n  position: absolute;\n  top: 9px;\n  right: 10px;\n  padding: 3px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-micro);\n}\n\n.atv-photo-comment-reply-context button:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-reply a,\n.atv-photo-comment-reply strong {\n  margin-right: 6px;\n  color: var(--atv-text-tertiary);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comment-composer {\n  display: grid;\n  min-width: 0;\n  gap: 10px;\n}\n\n.atv-photo-comment-composer-heading {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 12px;\n}\n\n.atv-photo-comment-composer-heading button {\n  padding: 4px 0 4px 8px;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-comment-composer textarea {\n  width: 100%;\n  min-height: 88px;\n  padding: 12px 13px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-primary);\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-body-sm);\n  line-height: var(--atv-line-height-body);\n  resize: vertical;\n  transition: border-color var(--atv-duration-feedback) ease;\n}\n\n.atv-photo-comment-composer textarea::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-photo-comment-composer textarea:focus-visible {\n  border-color: var(--atv-accent-border-strong);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n.atv-photo-comment-composer-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.atv-photo-comment-share {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 7px;\n}\n\n.atv-photo-comment-share input {\n  accent-color: var(--atv-accent-bright);\n}\n\n.atv-photo-comment-composer-actions {\n  display: inline-flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 8px;\n}\n\n.atv-photo-comment-composer-actions button {\n  min-height: 38px;\n  padding: 0 16px;\n  border: 1px solid var(--atv-accent-border-strong);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease,\n    opacity var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-photo-comment-composer-actions button.is-secondary {\n  border-color: var(--atv-border-medium);\n  background: transparent;\n  color: var(--atv-text-secondary);\n}\n\n.atv-photo-comment-composer-actions button:disabled {\n  cursor: not-allowed;\n  opacity: 0.45;\n}\n\n.atv-photo-comment-composer-actions button:not(:disabled):active {\n  transform: scale(0.97);\n}\n\n.atv-photo-comment-composer-actions button:focus-visible,\n.atv-photo-comment-composer-heading button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-status {\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-photo-comment-login {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  gap: 16px;\n}\n\n.atv-photo-comment-login a,\n.atv-photo-comment-login button {\n  flex: 0 0 auto;\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comment-login button {\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comments-load-more {\n  display: grid;\n  min-height: 56px;\n  padding: 12px 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  place-items: center;\n}\n\n.atv-photo-comments-loading-row {\n  display: inline-flex;\n  align-items: center;\n  gap: 9px;\n}\n\n.atv-photo-comments-load-hint {\n  opacity: 0.7;\n}\n\n.atv-photo-comments-load-error {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n.atv-photo-comments-load-error button,\n.atv-photo-comments-load-fallback {\n  min-height: 34px;\n  padding: 0 12px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: 999px;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comments-load-error button:focus-visible,\n.atv-photo-comments-load-fallback:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comments-state {\n  display: flex;\n  min-height: 180px;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  gap: 12px;\n  text-align: center;\n}\n\n.atv-photo-comments-state p {\n  max-width: 30ch;\n  margin: 0;\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-photo-comments-state a {\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-comments-state.is-error {\n  color: var(--atv-text-secondary);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-comment-entry:hover {\n    border-color: var(--atv-border-medium);\n    background: var(--atv-bg-hover);\n    color: var(--atv-text-secondary);\n  }\n\n  .atv-photo-social-action:not(:disabled):hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-photo-social-action.is-liked:not(:disabled):hover,\n  .atv-photo-social-action.is-open:not(:disabled):hover {\n    border-color: var(--atv-accent-border-strong);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-photo-recommendation-buttons button:not(:disabled):hover {\n    border-color: var(--atv-border-strong);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-photo-recommendation-buttons button:last-child:not(:disabled):hover {\n    border-color: var(--atv-accent-bright);\n    background: var(--atv-accent-bright);\n    color: var(--atv-text-on-accent);\n  }\n\n  .atv-photo-comment-author:hover,\n  .atv-photo-comment-reply a:hover,\n  .atv-photo-comment-reply-action:hover,\n  .atv-photo-comment-replies-toggle:hover,\n  .atv-photo-comment-reply-context button:hover,\n  .atv-photo-comment-composer-heading button:hover {\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-photo-comment-composer-actions button:not(:disabled):hover {\n    border-color: var(--atv-accent-bright);\n    background: var(--atv-accent-bright);\n    color: var(--atv-text-on-accent);\n  }\n\n  .atv-photo-comment-composer-actions button.is-secondary:not(:disabled):hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-photo-comments-load-error button:hover,\n  .atv-photo-comments-load-fallback:hover {\n    border-color: var(--atv-accent-border-strong);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-photo-comments-panel {\n    border-top: 1px solid var(--atv-border-subtle);\n    border-left: 0;\n  }\n\n  .atv-photo-comments-header {\n    padding: 12px 16px 11px;\n  }\n\n  .atv-photo-comments-dock {\n    padding: 10px 12px 14px;\n  }\n\n  .atv-photo-comments-dock-compact {\n    gap: 6px;\n  }\n\n  .atv-photo-social-actions {\n    gap: 4px;\n  }\n\n  .atv-photo-social-action {\n    min-height: 38px;\n    padding: 0 7px;\n  }\n\n  .atv-photo-recommendation-footer {\n    grid-template-columns: auto minmax(0, 1fr);\n  }\n\n  .atv-photo-recommendation-buttons {\n    justify-content: flex-end;\n    grid-column: 1 / -1;\n  }\n\n  .atv-photo-comments-list {\n    padding-right: 18px;\n    padding-left: 18px;\n  }\n\n  .atv-photo-comment-composer textarea {\n    min-height: 70px;\n  }\n\n  .atv-photo-comment-composer-footer {\n    align-items: flex-end;\n  }\n\n  .atv-photo-comment-share {\n    font-size: var(--atv-type-micro);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-social-action,\n  .atv-photo-recommendation-composer textarea,\n  .atv-photo-recommendation-buttons button,\n  .atv-photo-comment-composer textarea,\n  .atv-photo-comment-composer-actions button {\n    transition: none;\n  }\n}\n\n@media (hover: none) and (pointer: coarse) {\n  .atv-photo-recommendation-composer textarea,\n  .atv-photo-comment-composer textarea {\n    font-size: 16px;\n  }\n}\n\n.atv-photo-viewer-overlay {\n  overflow: clip;\n  backdrop-filter: none;\n  background: var(--atv-scrim-overlay-solid);\n}\n\n.atv-photo-viewer-surface {\n  position: relative;\n  width: min(calc(100% - 40px), 1440px);\n  height: min(calc(100% - 40px), 940px);\n  pointer-events: none;\n}\n\n.atv-photo-viewer {\n  --atv-photo-viewer-panel-size: clamp(344px, 34%, 420px);\n  --atv-photo-viewer-edge: 12px;\n  --atv-photo-viewer-radius: var(--atv-radius-md);\n  --atv-photo-viewer-frame-width: min(\n    100cqw,\n    calc(100cqh * var(--atv-photo-viewer-ratio))\n  );\n\n  position: relative;\n  width: 100%;\n  height: 100%;\n  container-type: size;\n}\n\n.atv-photo-viewer-stage {\n  position: absolute;\n  display: grid;\n  min-width: 0;\n  min-height: 0;\n  container-type: size;\n  inset: 0;\n  place-items: center;\n}\n\n.atv-photo-viewer[data-responses-open=\"true\"] .atv-photo-viewer-stage {\n  inset-inline-end: var(--atv-photo-viewer-panel-size);\n}\n\n.atv-photo-viewer-frame {\n  position: relative;\n  display: grid;\n  overflow: hidden;\n  width: var(--atv-photo-viewer-frame-width);\n  border-radius: var(--atv-photo-viewer-radius);\n  aspect-ratio: var(--atv-photo-viewer-ratio);\n  box-shadow: var(--atv-shadow-lightbox);\n  pointer-events: auto;\n}\n\n.atv-photo-viewer-image {\n  display: block;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  grid-area: 1 / 1;\n  object-fit: contain;\n  transition: opacity var(--atv-duration-content) var(--atv-ease-out);\n}\n\n.atv-photo-viewer-image.is-full {\n  opacity: 0;\n}\n\n.atv-photo-viewer-frame[data-image-ready=\"true\"]\n  .atv-photo-viewer-image.is-full {\n  opacity: 1;\n}\n\n.atv-photo-viewer-frame[data-image-ready=\"true\"]\n  .atv-photo-viewer-image.is-preview {\n  transition: visibility 0s var(--atv-duration-content);\n  visibility: hidden;\n}\n\n.atv-photo-viewer-toolbar {\n  position: absolute;\n  z-index: 2;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  inset-block-start: calc(\n    (\n        100cqh - var(--atv-photo-viewer-frame-width) /\n          var(--atv-photo-viewer-ratio)\n      ) /\n      2 + var(--atv-photo-viewer-edge)\n  );\n  inset-inline-end: calc(\n    (100cqw - var(--atv-photo-viewer-frame-width)) / 2 +\n      var(--atv-photo-viewer-edge)\n  );\n}\n\n.atv-photo-viewer[data-responses-open=\"true\"] .atv-photo-viewer-toolbar {\n  inset-block-start: var(--atv-photo-viewer-edge);\n  inset-inline-end: var(--atv-photo-viewer-edge);\n}\n\n.atv-photo-viewer-toggle,\n.atv-modal-close.atv-photo-viewer-close {\n  flex: 0 0 auto;\n  pointer-events: auto;\n}\n\n.atv-modal-close.atv-photo-viewer-close {\n  position: static;\n  margin: 0;\n}\n\n.atv-photo-viewer-toggle[aria-expanded=\"true\"] {\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n}\n\n.atv-photo-viewer-panel-region {\n  position: absolute;\n  z-index: 1;\n  overflow: clip;\n  border-radius: var(--atv-photo-viewer-radius);\n  inset: 0;\n  pointer-events: none;\n}\n\n.atv-photo-viewer-panel {\n  position: absolute;\n  overflow: clip;\n  width: var(--atv-photo-viewer-panel-size);\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-photo-viewer-radius);\n  background: var(--atv-bg-primary);\n  inset-block: 0;\n  inset-inline-end: 0;\n}\n\n.atv-photo-viewer-panel > * {\n  opacity: 0;\n  transition: opacity 160ms var(--atv-ease-out);\n}\n\n.atv-photo-viewer[data-responses-open=\"true\"] .atv-photo-viewer-panel > * {\n  opacity: 1;\n  transition-delay: 70ms;\n}\n\n@media (width > 768px) {\n  .atv-photo-viewer-panel .atv-photo-comments-header {\n    padding-inline-end: 96px;\n  }\n}\n\n@media (width <= 768px) {\n  .atv-photo-viewer-surface {\n    width: calc(100% - 16px);\n    height: calc(100% - 16px);\n  }\n\n  .atv-photo-viewer {\n    --atv-photo-viewer-panel-size: 58%;\n    --atv-photo-viewer-edge: 8px;\n  }\n\n  .atv-photo-viewer[data-responses-open=\"true\"] .atv-photo-viewer-stage {\n    inset-block: 48px var(--atv-photo-viewer-panel-size);\n    inset-inline-end: 0;\n  }\n\n  .atv-photo-viewer-panel {\n    width: 100%;\n    height: var(--atv-photo-viewer-panel-size);\n    inset-block: auto 0;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-viewer-image {\n    transition-duration: 100ms;\n  }\n\n  .atv-photo-viewer-panel > *,\n  .atv-photo-viewer[data-responses-open=\"true\"] .atv-photo-viewer-panel > * {\n    opacity: 1;\n    transition: none;\n  }\n}\n\n.atv-review-reader-overlay {\n  overflow: clip;\n  backdrop-filter: none;\n  background: var(--atv-scrim-overlay-solid);\n}\n\n.atv-review-reader-surface {\n  position: relative;\n  width: min(calc(100% - 40px), 1440px);\n  height: min(88dvh, 880px);\n  pointer-events: none;\n}\n\n.atv-review-comments-layout {\n  --atv-review-reader-panel-width: clamp(350px, 34vw, 420px);\n  --atv-review-reader-padding: 28px;\n\n  position: relative;\n  display: grid;\n  width: 100%;\n  height: 100%;\n  container-type: size;\n  grid-template-columns: minmax(0, 1fr) minmax(0, min(100%, 850px)) minmax(\n      0,\n      1fr\n    );\n  grid-template-rows: auto minmax(0, 1fr);\n}\n\n.atv-review-comments-layout[data-comments-open=\"true\"] {\n  column-gap: 16px;\n  grid-template-columns: minmax(0, 1fr) var(--atv-review-reader-panel-width);\n}\n\n.atv-review-reader-header {\n  position: relative;\n  z-index: 2;\n  display: grid;\n  min-width: 0;\n  padding: 18px var(--atv-review-reader-padding) 14px;\n  border-radius: var(--atv-radius-md) var(--atv-radius-md) 0 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  background: var(--atv-bg-primary);\n  gap: 10px;\n  grid-column: 2;\n  grid-row: 1;\n  pointer-events: auto;\n}\n\n.atv-review-reader-heading {\n  display: flex;\n  min-width: 0;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.atv-review-reader-heading .atv-review-modal-header {\n  min-width: 0;\n  padding: 0;\n  margin: 0;\n}\n\n.atv-review-reader-heading .atv-review-modal-header::after {\n  display: none;\n}\n\n.atv-review-reader-heading .atv-review-modal-title {\n  line-height: 1.35;\n  overflow-wrap: anywhere;\n}\n\n.atv-review-comments-layout[data-comments-open=\"false\"]\n  .atv-review-reader-header {\n  padding-block: clamp(20px, 3vw, 34px) clamp(16px, 2.3vw, 26px);\n}\n\n.atv-review-comments-layout[data-comments-open=\"false\"]\n  .atv-review-modal-title {\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-title-group);\n  line-height: 1.26;\n  max-inline-size: 22em;\n}\n\n.atv-review-comments-layout[data-comments-open=\"false\"]\n  .atv-review-modal-byline {\n  margin-top: 18px;\n}\n\n.atv-review-comments-layout[data-comments-open=\"false\"]\n  .atv-review-modal-avatar {\n  width: 36px;\n  height: 36px;\n}\n\n.atv-review-comments-layout[data-comments-open=\"true\"] .atv-review-modal-title {\n  font-size: var(--atv-type-title-lg);\n}\n\n.atv-review-reader-tools {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 8px;\n}\n\n.atv-modal-close.atv-review-reader-close {\n  position: static;\n}\n\n.atv-review-reader-toggle[aria-expanded=\"true\"] {\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n}\n\n.atv-review-modal-review-pane {\n  min-width: 0;\n  min-height: 0;\n  padding: 22px var(--atv-review-reader-padding) 28px;\n  border-radius: 0 0 var(--atv-radius-md) var(--atv-radius-md);\n  background: var(--atv-bg-primary);\n  grid-column: 2;\n  grid-row: 2;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  pointer-events: auto;\n  scrollbar-color: var(--atv-border-medium) transparent;\n  scrollbar-width: thin;\n}\n\n.atv-review-comments-layout[data-comments-open=\"true\"]\n  .atv-review-modal-review-pane {\n  border-radius: var(--atv-radius-md);\n  grid-column: 1;\n  grid-row: 1 / -1;\n}\n\n.atv-review-reader-comments {\n  position: absolute;\n  overflow: clip;\n  width: var(--atv-review-reader-panel-width);\n  border: 0;\n  border-radius: 0 0 var(--atv-radius-md) var(--atv-radius-md);\n  grid-column: -2 / -1;\n  grid-row: 2;\n  grid-template-rows: minmax(0, 1fr) auto;\n  inset-block: 0;\n  inset-inline-end: 0;\n}\n\n.atv-review-comment-dock-row > :first-child {\n  min-width: 0;\n  flex: 1 1 auto;\n}\n\n@media (width <= 768px) {\n  .atv-review-reader-surface {\n    width: calc(100% - 16px);\n    height: calc(100dvh - 16px);\n  }\n\n  .atv-review-comments-layout {\n    --atv-review-reader-panel-width: 100%;\n    --atv-review-reader-padding: 16px;\n\n    grid-template-columns: minmax(0, 1fr);\n    grid-template-rows: auto minmax(0, 1fr) 0;\n  }\n\n  .atv-review-comments-layout[data-comments-open=\"true\"] {\n    gap: 0;\n    grid-template-columns: minmax(0, 1fr);\n    grid-template-rows: minmax(0, 35%) auto minmax(0, 1fr);\n  }\n\n  .atv-review-reader-header,\n  .atv-review-modal-review-pane {\n    grid-column: 1;\n  }\n\n  .atv-review-comments-layout[data-comments-open=\"true\"]\n    .atv-review-reader-header {\n    margin-top: 8px;\n    grid-row: 2;\n  }\n\n  .atv-review-comments-layout[data-comments-open=\"true\"]\n    .atv-review-modal-review-pane {\n    grid-row: 1;\n  }\n\n  .atv-review-reader-comments {\n    grid-row: 3;\n  }\n}\n\n.atv-photo-upload-overlay {\n  padding: 20px;\n}\n\n.atv-photo-upload-surface {\n  overflow: hidden;\n  width: min(88vw, 920px);\n  height: min(86dvh, 800px);\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-xl);\n  background: var(--atv-bg-primary);\n  box-shadow: var(--atv-shadow-modal);\n}\n\n.atv-photo-upload-layout {\n  position: relative;\n  display: grid;\n  width: 100%;\n  height: 100%;\n  grid-template-rows: auto minmax(0, 1fr);\n}\n\n.atv-photo-upload-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 16px 24px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  gap: 20px;\n}\n\n.atv-photo-upload-header > div {\n  min-width: 0;\n}\n\n.atv-photo-upload-header h2 {\n  margin: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-upload-header span {\n  display: block;\n  margin-top: 4px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-modal-close.atv-photo-upload-close {\n  position: absolute;\n  z-index: 4;\n  top: 16px;\n  right: 24px;\n  flex: 0 0 auto;\n  margin: 0;\n}\n\n.atv-photo-upload-frame {\n  position: relative;\n  overflow: hidden;\n  min-width: 0;\n  min-height: 0;\n  background: var(--atv-bg-primary);\n}\n\n.atv-photo-upload-frame iframe {\n  display: block;\n  width: 100%;\n  height: 100%;\n  border: 0;\n  background: var(--atv-bg-primary);\n  opacity: 0;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);\n  visibility: hidden;\n}\n\n.atv-photo-upload-frame.is-ready iframe {\n  opacity: 1;\n  visibility: visible;\n}\n\n.atv-photo-upload-frame-state {\n  position: absolute;\n  z-index: 2;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  animation: atv-fadein var(--atv-duration-feedback) var(--atv-ease-out) both;\n  background: var(--atv-bg-primary);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  gap: 12px;\n  inset: 0;\n  text-align: center;\n}\n\n.atv-photo-upload-initial-loading {\n  position: absolute;\n  z-index: 3;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: var(--atv-bg-primary);\n  gap: 14px;\n  inset: 0;\n  opacity: 1;\n  text-align: center;\n  transition:\n    opacity var(--atv-duration-feedback) var(--atv-ease-out),\n    visibility var(--atv-duration-feedback) linear;\n  visibility: visible;\n}\n\n.atv-photo-upload-initial-loading.is-dismissed {\n  opacity: 0;\n  pointer-events: none;\n  visibility: hidden;\n}\n\n.atv-photo-upload-loading-label {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-photo-upload-frame-state a {\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-photo-upload-frame-state a:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-photo-upload-frame-state a:hover {\n    color: var(--atv-text-primary);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-photo-upload-overlay {\n    align-items: flex-end;\n    padding: 0;\n  }\n\n  .atv-photo-upload-surface {\n    width: 100%;\n    height: min(92dvh, 800px);\n    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;\n  }\n\n  .atv-photo-upload-header {\n    padding: 13px 16px;\n  }\n\n  .atv-modal-close.atv-photo-upload-close {\n    top: 13px;\n    right: 16px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-photo-upload-frame iframe {\n    transition: none;\n  }\n\n  .atv-photo-upload-frame-state {\n    animation: none;\n  }\n\n  .atv-photo-upload-initial-loading {\n    transition: none;\n  }\n}\n\n/* ---------- Subject comments / Reading ledger ---------- */\n.atv-subject-comments {\n  max-width: var(--atv-page-frame-width);\n  min-height: 100dvh;\n  padding: 0 var(--atv-page-frame-gutter) 96px;\n  margin: 0 auto;\n}\n\n.atv-subject-comments-hero {\n  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);\n}\n\n.atv-subject-comments-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-subject-comments-back,\n.atv-subject-comments-write {\n  display: inline-flex;\n  align-items: center;\n  padding: 8px 12px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-pill);\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-subject-comments-write {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-comments-back:active,\n.atv-subject-comments-write:active,\n.atv-subject-comments-status:active,\n.atv-subject-comments-sort-option:active,\n.atv-subject-comments-score-option:active {\n  transform: scale(0.97);\n}\n\n.atv-subject-comments-back:focus-visible,\n.atv-subject-comments-write:focus-visible,\n.atv-subject-comments-status:focus-visible,\n.atv-subject-comments-sort-option:focus-visible,\n.atv-subject-comments-score-option:focus-visible,\n.atv-subject-comments-author:focus-visible,\n.atv-subject-comments-meta a:focus-visible,\n.atv-subject-comments-empty a:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-subject-comments-kicker,\n.atv-subject-comments-controls h2 {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-subject-comments-kicker {\n  margin-top: clamp(20px, 2.2vw, 28px);\n}\n\n.atv-subject-comments-hero h1 {\n  max-width: 980px;\n  margin: 10px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-subpage-title);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.025em;\n  line-height: var(--atv-line-height-display);\n  text-wrap: balance;\n}\n\n.atv-subject-comments-status-index {\n  display: grid;\n  width: fit-content;\n  max-width: min(100%, 600px);\n  border-top: 1px solid var(--atv-border-subtle);\n  margin-top: clamp(16px, 1.8vw, 26px);\n  grid-template-columns: repeat(\n    var(--atv-subject-comments-status-count),\n    minmax(160px, 1fr)\n  );\n}\n\n.atv-subject-comments-status {\n  position: relative;\n  display: grid;\n  min-height: 68px;\n  padding: 12px 18px;\n  border-right: 1px solid var(--atv-border-subtle);\n  border-bottom: 1px solid var(--atv-border-subtle);\n  color: var(--atv-text-secondary);\n  gap: 5px;\n  transition:\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-comments-status:first-child {\n  border-left: 1px solid var(--atv-border-subtle);\n}\n\n.atv-subject-comments-status span {\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.02em;\n}\n\n.atv-subject-comments-status strong {\n  color: inherit;\n  font-size: clamp(18px, 2vw, 24px);\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.035em;\n  line-height: 1;\n}\n\n.atv-subject-comments-status.is-active {\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-comments-status.is-active::after {\n  position: absolute;\n  top: -1px;\n  right: -1px;\n  left: -1px;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  content: \"\";\n}\n\n.atv-subject-comments-status[aria-disabled=\"true\"],\n.atv-subject-comments-sort-option[aria-disabled=\"true\"],\n.atv-subject-comments-score-option[aria-disabled=\"true\"] {\n  cursor: progress;\n  pointer-events: none;\n}\n\n.atv-subject-comments-layout {\n  display: grid;\n  justify-content: start;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(36px, 7vw, 104px);\n  grid-template-columns: minmax(142px, 176px) minmax(0, 780px);\n}\n\n.atv-subject-comments-controls {\n  position: sticky;\n  top: 84px;\n  display: grid;\n  align-self: start;\n  padding-top: clamp(32px, 4vw, 52px);\n  gap: 30px;\n}\n\n.atv-subject-comments-controls section {\n  min-width: 0;\n}\n\n.atv-subject-comments-control-options {\n  display: grid;\n  margin-top: 12px;\n  gap: 2px;\n}\n\n.atv-subject-comments-sort-option,\n.atv-subject-comments-score-option {\n  display: flex;\n  width: fit-content;\n  min-height: 30px;\n  align-items: center;\n  padding: 4px 8px;\n  border-radius: var(--atv-radius-sm);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-subject-comments-sort-option.is-active,\n.atv-subject-comments-score-option.is-active {\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-comments-stream {\n  position: relative;\n  min-width: 0;\n}\n\n.atv-subject-comments-stream::before {\n  position: absolute;\n  z-index: 1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  content: \"\";\n  opacity: 0;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition:\n    opacity var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-comments-stream.is-loading::before {\n  opacity: 1;\n  transform: scaleX(1);\n}\n\n.atv-subject-comments-results {\n  opacity: 1;\n  transition: opacity 160ms var(--atv-ease-out);\n}\n\n@starting-style {\n  .atv-subject-comments-results {\n    opacity: 0.72;\n  }\n}\n\n.atv-subject-comments-stream.is-loading .atv-subject-comments-results {\n  opacity: 0.72;\n}\n\n.atv-subject-comments-empty {\n  padding: clamp(44px, 7vw, 72px) 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  color: var(--atv-text-secondary);\n}\n\n.atv-subject-comments-empty p {\n  margin: 0 0 14px;\n}\n\n.atv-subject-comments-empty a {\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-subject-comments-navigation-failure {\n  display: flex;\n  min-height: 42px;\n  align-items: center;\n  padding: 8px 0;\n  border-bottom: 1px solid\n    color-mix(in srgb, var(--atv-rating-gold) 24%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 12px;\n}\n\n.atv-subject-comments-navigation-failure span {\n  margin-right: auto;\n}\n\n.atv-subject-comments-navigation-failure button {\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-bold);\n  transition: color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-comments-navigation-failure button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-subject-comments-item {\n  --atv-subject-comments-avatar-size: 42px;\n  --atv-subject-comments-track-gap: 12px;\n\n  padding: clamp(24px, 2.5vw, 36px) 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n}\n\n.atv-subject-comments-item-header {\n  display: grid;\n  min-width: 0;\n  gap: 8px var(--atv-subject-comments-track-gap);\n  grid-template-columns: var(--atv-subject-comments-avatar-size) minmax(0, 1fr);\n}\n\n.atv-subject-comments-author {\n  display: inline-flex;\n  min-width: 0;\n  max-width: 100%;\n  align-items: center;\n  color: var(--atv-text-primary);\n  gap: var(--atv-subject-comments-track-gap);\n  grid-column: 1 / -1;\n  justify-self: start;\n}\n\n.atv-subject-comments-author.is-static {\n  cursor: default;\n}\n\n.atv-subject-comments-avatar {\n  width: var(--atv-subject-comments-avatar-size);\n  height: var(--atv-subject-comments-avatar-size);\n  flex: 0 0 auto;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  object-fit: cover;\n}\n\n.atv-subject-comments-avatar.is-fallback {\n  display: grid;\n  background: var(--atv-bg-tertiary);\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-bold);\n  place-items: center;\n}\n\n.atv-subject-comments-author-name {\n  overflow: hidden;\n  font-optical-sizing: auto;\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.01em;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-subject-comments-meta {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  justify-content: flex-start;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 8px;\n  grid-column: 2;\n  letter-spacing: 0.02em;\n}\n\n.atv-subject-comments-meta a {\n  color: inherit;\n}\n\n.atv-subject-comments-rating {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-rating-gold);\n  line-height: 1;\n}\n\n.atv-subject-comments-stars {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n}\n\n.atv-subject-comments-stars svg {\n  width: 12px;\n  height: 12px;\n}\n\n.atv-subject-comments-time,\n.atv-subject-comments-location {\n  overflow: hidden;\n  max-width: 22ch;\n  font-variant-numeric: tabular-nums;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-subject-comments-time::before,\n.atv-subject-comments-location::before {\n  padding-right: 8px;\n  color: var(--atv-text-tertiary);\n  content: \"·\";\n}\n\n.atv-subject-comments-reading-row {\n  display: grid;\n  margin-top: 18px;\n  column-gap: var(--atv-subject-comments-track-gap);\n  grid-template-columns: var(--atv-subject-comments-avatar-size) minmax(\n      0,\n      1fr\n    ) 82px;\n}\n\n.atv-subject-comments-content {\n  max-width: 62ch;\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-optical-sizing: auto;\n  font-size: clamp(15px, 1.35vw, 17px);\n  grid-column: 2;\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: anywhere;\n}\n\n.atv-subject-comments-consensus {\n  display: grid;\n  grid-column: 3;\n  place-self: end end;\n}\n\n.atv-subject-comments-vote-status {\n  max-width: 200px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.4;\n  text-align: right;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-subject-comments-back:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-subject-comments-write:hover {\n    border-color: var(--atv-accent-border-strong);\n    background: color-mix(in srgb, var(--atv-accent) 18%, transparent);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-subject-comments-status:hover {\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-subject-comments-status.is-active:hover {\n    background: var(--atv-accent-active);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-subject-comments-sort-option:hover,\n  .atv-subject-comments-score-option:hover {\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-subject-comments {\n    padding-bottom: 72px;\n  }\n\n  .atv-subject-comments-hero {\n    padding: 32px 0 24px;\n  }\n\n  .atv-subject-comments-status-index {\n    width: 100%;\n    grid-template-columns: repeat(\n      var(--atv-subject-comments-status-count),\n      minmax(0, 1fr)\n    );\n  }\n\n  .atv-subject-comments-hero h1 {\n    font-size: var(--atv-type-display-narrow);\n  }\n\n  .atv-subject-comments-status {\n    min-height: 72px;\n    padding: 14px 12px;\n  }\n\n  .atv-subject-comments-layout {\n    display: block;\n  }\n\n  .atv-subject-comments-controls {\n    position: relative;\n    top: auto;\n    padding: 22px 0;\n    border-bottom: 1px solid var(--atv-border-subtle);\n    gap: 18px;\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .atv-subject-comments-controls section {\n    min-width: 0;\n  }\n\n  .atv-subject-comments-control-options {\n    display: flex;\n    flex-wrap: wrap;\n    margin-top: 8px;\n    gap: 4px;\n  }\n\n  .atv-subject-comments-sort-option,\n  .atv-subject-comments-score-option {\n    max-width: 100%;\n    overflow-wrap: anywhere;\n    text-align: left;\n    white-space: normal;\n  }\n\n  .atv-subject-comments-item {\n    padding: 28px 0;\n  }\n\n  .atv-subject-comments-item-header {\n    display: grid;\n    align-items: start;\n    gap: 10px;\n    grid-template-columns: var(--atv-subject-comments-avatar-size) minmax(\n        0,\n        1fr\n      );\n  }\n\n  .atv-subject-comments-meta {\n    flex-wrap: wrap;\n    justify-content: flex-start;\n    margin-left: 0;\n  }\n\n  .atv-subject-comments-reading-row {\n    display: block;\n    margin-top: 18px;\n  }\n\n  .atv-subject-comments-content {\n    max-width: none;\n    grid-column: auto;\n  }\n\n  .atv-subject-comments-consensus {\n    display: flex;\n    align-items: center;\n    margin-top: 14px;\n    margin-left: auto;\n    gap: 8px;\n    grid-column: auto;\n    justify-self: end;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-comments-back,\n  .atv-subject-comments-write,\n  .atv-subject-comments-status,\n  .atv-subject-comments-sort-option,\n  .atv-subject-comments-score-option {\n    transition: none;\n  }\n\n  .atv-subject-comments-results,\n  .atv-subject-comments-stream::before,\n  .atv-subject-comments-navigation-failure button {\n    transition: none;\n  }\n}\n\n.atv-subject-reviews {\n  max-width: var(--atv-page-frame-width);\n  min-height: 100dvh;\n  padding: 0 var(--atv-page-frame-gutter) 96px;\n  margin: 0 auto;\n  scroll-margin-top: 84px;\n}\n\n.atv-skip-link {\n  position: fixed;\n  z-index: 999;\n  top: 12px;\n  left: 12px;\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.atv-skip-link:focus-visible,\n.atv-skip-link:focus {\n  width: auto;\n  height: auto;\n  padding: 8px 16px;\n  border-radius: var(--atv-radius-sm);\n  backdrop-filter: blur(12px);\n  background: var(--atv-bg-elevated);\n  clip-path: none;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n  text-decoration: none;\n  white-space: normal;\n}\n\n.atv-subject-reviews-hero {\n  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);\n}\n\n.atv-subject-reviews-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.atv-subject-reviews-back,\n.atv-subject-reviews-write {\n  display: inline-flex;\n  align-items: center;\n  padding: 8px 12px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-pill);\n  background: transparent;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n#atv-douban-root .atv-subject-reviews-write {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-reviews-back:active,\n.atv-subject-reviews-write:active,\n.atv-subject-reviews-option:active {\n  transform: scale(0.97);\n}\n\n.atv-subject-reviews-back:focus-visible,\n.atv-subject-reviews-write:focus-visible,\n.atv-subject-reviews-option:focus-visible,\n.atv-subject-reviews-failure button:focus-visible,\n.atv-subject-reviews-empty a:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-subject-reviews-kicker,\n.atv-subject-reviews-controls h2 {\n  margin: 0;\n  color: var(--atv-accent-bright);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-subject-reviews-kicker {\n  margin-top: clamp(20px, 2.2vw, 28px);\n}\n\n.atv-subject-reviews-hero h1 {\n  max-width: 980px;\n  margin: 10px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-subpage-title);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.025em;\n  line-height: var(--atv-line-height-display);\n  overflow-wrap: anywhere;\n  text-wrap: balance;\n}\n\n.atv-subject-reviews-layout {\n  display: grid;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: clamp(36px, 7vw, 104px);\n  grid-template-columns: minmax(142px, 176px) 1fr;\n}\n\n.atv-subject-reviews-controls {\n  position: sticky;\n  top: 84px;\n  display: grid;\n  align-self: start;\n  padding-top: clamp(32px, 4vw, 52px);\n  gap: 30px;\n}\n\n.atv-subject-reviews-controls section > div {\n  display: grid;\n  margin-top: 12px;\n  gap: 2px;\n}\n\n.atv-subject-reviews-option {\n  display: flex;\n  width: fit-content;\n  min-height: 30px;\n  align-items: center;\n  padding: 4px 8px;\n  border-radius: var(--atv-radius-sm);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    background-color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-reviews-option.is-active {\n  background: var(--atv-accent-active);\n  color: var(--atv-accent-bright);\n}\n\n.atv-subject-reviews-option[aria-disabled=\"true\"] {\n  cursor: progress;\n  pointer-events: none;\n}\n\n.atv-subject-reviews-stream {\n  position: relative;\n  min-width: 0;\n}\n\n.atv-subject-reviews-stream::before {\n  position: absolute;\n  z-index: 1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 2px;\n  background: var(--atv-accent-bright);\n  content: \"\";\n  opacity: 0;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition:\n    opacity var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-subject-reviews-stream.is-loading::before {\n  opacity: 1;\n  transform: scaleX(1);\n}\n\n.atv-subject-reviews-results {\n  opacity: 1;\n  transition: opacity 160ms var(--atv-ease-out);\n}\n\n.atv-subject-reviews-stream.is-loading .atv-subject-reviews-results {\n  opacity: 0.72;\n}\n\n.atv-subject-reviews-failure {\n  display: flex;\n  min-height: 42px;\n  align-items: center;\n  padding: 8px 0;\n  border-bottom: 1px solid\n    color-mix(in srgb, var(--atv-rating-gold) 24%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 12px;\n}\n\n.atv-subject-reviews-failure span {\n  margin-right: auto;\n}\n\n.atv-subject-reviews-failure button {\n  padding: 4px 0;\n  border: 0;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-bold);\n}\n\n.atv-subject-reviews-empty {\n  padding: clamp(44px, 7vw, 72px) 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  color: var(--atv-text-secondary);\n}\n\n.atv-subject-reviews-empty p {\n  margin: 0 0 14px;\n}\n\n.atv-subject-reviews-empty a {\n  color: var(--atv-accent-bright);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-card.is-directory {\n  position: relative;\n  display: grid;\n  padding: clamp(27px, 3.2vw, 36px) clamp(20px, 2.5vw, 32px)\n    clamp(31px, 3.6vw, 40px);\n  border-radius: 0;\n  background: transparent;\n  column-gap: clamp(24px, 3.8vw, 48px);\n  grid-template-columns: minmax(146px, 168px) minmax(0, 1fr);\n}\n\n.atv-review-card.is-directory::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 1px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    rgb(255 255 255 / 8%) 20%,\n    rgb(255 255 255 / 8%) 80%,\n    transparent\n  );\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-review-card.is-directory:focus-visible,\n.atv-review-card.is-directory:has(.atv-review-open-button:focus-visible) {\n  background: var(--atv-bg-hover);\n  outline: 1px solid var(--atv-border-medium);\n  outline-offset: 2px;\n}\n\n.atv-review-card.is-directory:has(.atv-review-open-button:active) {\n  transform: scale(0.99);\n}\n\n.atv-review-directory-identity {\n  position: relative;\n  z-index: 1;\n  display: flex;\n  min-width: 0;\n  padding-top: 3px;\n  gap: 10px;\n  pointer-events: none;\n}\n\n.atv-review-card.is-directory .atv-review-avatar {\n  width: 32px;\n  height: 32px;\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-review-card.is-directory .atv-review-meta {\n  gap: 4px;\n}\n\n.atv-review-card.is-directory .atv-review-author {\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-card.is-directory .atv-review-directory-meta-line {\n  width: fit-content;\n  min-height: 14px;\n}\n\n.atv-review-card.is-directory .atv-review-stars {\n  gap: 1px;\n}\n\n.atv-review-card.is-directory .atv-review-stars svg {\n  width: 11px;\n  height: 11px;\n}\n\n.atv-review-card.is-directory .atv-review-time {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  line-height: 1.38;\n}\n\n.atv-review-directory-reading {\n  position: relative;\n  z-index: 1;\n  min-width: 0;\n  pointer-events: none;\n}\n\n.atv-review-card.is-directory .atv-review-title {\n  margin: 0 0 8px;\n  font-size: clamp(18px, 1.7vw, 21px);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.018em;\n  -webkit-line-clamp: 2;\n  line-height: 1.28;\n  overflow-wrap: anywhere;\n}\n\n.atv-review-card.is-directory .atv-review-excerpt {\n  max-width: 672px;\n  margin: 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  -webkit-line-clamp: 4;\n  line-height: 1.76;\n}\n\n.atv-review-card.is-directory .atv-review-foot {\n  max-width: 672px;\n  min-height: 28px;\n  justify-content: flex-start;\n  padding-top: 0;\n  border-top: 0;\n  margin-top: 16px;\n  gap: 12px;\n}\n\n.atv-review-card.is-directory .atv-review-readmore {\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.03em;\n  opacity: 0.9;\n  transform: none;\n}\n\n.atv-review-card.is-directory:has(.atv-review-open-button:focus-visible)\n  .atv-review-readmore {\n  opacity: 1;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-subject-reviews-back:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  #atv-douban-root .atv-subject-reviews-write:hover {\n    border-color: var(--atv-accent-border-strong);\n    background: color-mix(in srgb, var(--atv-accent) 18%, transparent);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-subject-reviews-option:hover {\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-primary);\n  }\n\n  .atv-subject-reviews-option.is-active:hover {\n    background: var(--atv-accent-active);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-review-card.is-directory:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-review-card.is-directory:hover .atv-review-readmore {\n    opacity: 1;\n  }\n}\n\n.atv-review-meta-line {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.atv-review-spoiler-note {\n  width: fit-content;\n  max-width: 100%;\n  padding: 8px 12px 8px 10px;\n  border-radius: 0 6px 6px 0;\n  border-left: 2px solid var(--atv-content-caution);\n  margin: 0 0 12px;\n  animation: atv-spoiler-fadein 250ms var(--atv-ease-out) both;\n  background: var(--atv-caution-surface);\n  color: var(--atv-content-caution);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.03em;\n  line-height: 1.45;\n  pointer-events: none;\n}\n\n.atv-review-spoiler-note.is-compact {\n  padding: 0 0 0 8px;\n  border-radius: 0;\n  margin-bottom: 8px;\n  background: none;\n  font-size: var(--atv-type-caption-sm);\n  letter-spacing: 0.02em;\n}\n\n@keyframes atv-spoiler-fadein {\n  from {\n    opacity: 0;\n    transform: translateY(-4px) scale(0.97);\n  }\n\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n@media (width <= 768px) {\n  .atv-review-spoiler-note {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n\n  .atv-subject-reviews {\n    padding-bottom: 72px;\n  }\n\n  .atv-subject-reviews-hero {\n    padding: 32px 0 24px;\n  }\n\n  .atv-subject-reviews-layout {\n    display: block;\n  }\n\n  .atv-subject-reviews-controls {\n    position: relative;\n    top: auto;\n    padding: 22px 0;\n    border-bottom: 1px solid var(--atv-border-subtle);\n    gap: 18px;\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .atv-subject-reviews-controls section {\n    min-width: 0;\n  }\n\n  .atv-subject-reviews-controls section > div {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 4px;\n  }\n\n  .atv-subject-reviews-option {\n    max-width: 100%;\n    overflow-wrap: anywhere;\n    text-align: left;\n    white-space: normal;\n  }\n\n  .atv-subject-reviews-stream {\n    padding-top: 0;\n  }\n\n  .atv-review-card.is-directory .atv-review-actions {\n    margin-left: auto;\n  }\n\n  .atv-review-card.is-directory {\n    display: block;\n    padding: 26px 20px 28px;\n  }\n\n  .atv-review-directory-identity {\n    margin-bottom: 16px;\n  }\n\n  .atv-subject-reviews-hero h1 {\n    font-size: var(--atv-type-display-narrow);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-subject-reviews-back,\n  .atv-subject-reviews-write,\n  .atv-subject-reviews-option,\n  .atv-subject-reviews-results,\n  .atv-subject-reviews-stream::before {\n    transition: none;\n  }\n\n  .atv-review-spoiler-note {\n    animation: none;\n    opacity: 1;\n    transform: none;\n  }\n}\n\n/* Shared SafeImage implementation styles.\n   Page modules own crop, geometry, and motion around this primitive. */\n\n.atv-safe-image-container {\n  width: 100%;\n  height: 100%;\n}\n\n.atv-safe-image-container > img {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.atv-safe-image-fallback {\n  width: 100%;\n  height: 100%;\n  min-height: 48px;\n  background: var(--atv-bg-tertiary);\n}\n\n/* ── Ratings Panel ──────────────────────────────── */\n\n/* Unified card for Douban, IMDb, Metacritic and Rotten Tomatoes */\n\n.atv-rating-panel {\n  --atv-rating-logo-row-height: 28px;\n  --atv-rating-score-row-height: 44px;\n  --atv-rating-label-row-height: 20px;\n\n  display: flex;\n  width: 100%;\n  min-width: 320px;\n  flex-wrap: wrap;\n  align-items: stretch;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  margin-bottom: 28px;\n  container-type: inline-size;\n  gap: 0;\n}\n\n.atv-rating-panel-douban,\n.atv-rating-panel-imdb,\n.atv-rating-panel-rt,\n.atv-rating-panel-mc {\n  display: grid;\n  min-width: 0;\n  flex: 1 1 0;\n  padding: 16px 11px;\n  grid-template-rows:\n    var(--atv-rating-logo-row-height)\n    var(--atv-rating-score-row-height)\n    var(--atv-rating-label-row-height)\n    minmax(14px, 1fr);\n  place-items: center center;\n  text-align: center;\n  transition: background var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-rating-panel-douban:hover,\n  .atv-rating-panel-imdb:hover,\n  .atv-rating-panel-rt:hover,\n  .atv-rating-panel-mc:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-rating-panel-logo:hover {\n    opacity: 1;\n  }\n\n  .atv-rating-source:hover {\n    color: var(--atv-text-primary);\n  }\n}\n\n.atv-rating-panel-douban {\n  border-right: 1px solid var(--atv-border-subtle);\n}\n\n.atv-rating-panel-imdb {\n  border-right: 1px solid var(--atv-border-subtle);\n}\n\n.atv-rating-panel-mc {\n  border-right: 1px solid var(--atv-border-subtle);\n}\n\n.atv-rating-panel-rt > .atv-rating-dual-grid,\n.atv-rating-panel-mc > .atv-rating-dual-grid {\n  grid-row: 2 / 5;\n}\n\n.atv-rating-panel-logo {\n  display: inline-flex;\n  align-items: center;\n  align-self: center;\n  opacity: 0.85;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-rating-panel-logo svg {\n  display: block;\n}\n\n.atv-rating-panel .atv-rating-panel-score {\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-stat);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.03em;\n  line-height: 1;\n}\n\n/* ── Shared Metacritic and RT dual-score rhythm ──── */\n\n.atv-rating-dual-grid {\n  display: grid;\n  width: 100%;\n  min-width: 0;\n  align-items: stretch;\n  gap: 8px;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n\n.atv-rating-dual-grid.is-single {\n  grid-template-columns: minmax(0, 1fr);\n}\n\n.atv-rating-dual-side {\n  display: grid;\n  min-width: 0;\n  grid-template-rows: 44px 20px minmax(14px, 1fr);\n  justify-items: center;\n  text-align: center;\n}\n\n.atv-rating-dual-reading {\n  display: flex;\n  min-width: 0;\n  align-items: baseline;\n  align-self: center;\n  gap: 2px;\n  white-space: nowrap;\n}\n\n.atv-rating-dual-label {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  align-self: start;\n  justify-content: center;\n}\n\n.atv-rating-dual-count {\n  min-height: 14px;\n  align-self: start;\n}\n\n.atv-mc-score-label,\n.atv-rt-score-label {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  white-space: nowrap;\n}\n\n.atv-mc-score-scale,\n.atv-rt-score-scale {\n  color: var(--atv-text-secondary);\n  font-size: 10px;\n  line-height: 1;\n}\n\n.atv-mc-rating-count,\n.atv-rt-count-value {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  overflow-wrap: anywhere;\n  white-space: normal;\n}\n\n.atv-rating-stars {\n  display: inline-flex;\n  align-self: start;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-rating-stars svg {\n  display: block;\n}\n\n.atv-rt-score-value.is-fresh {\n  color: var(--atv-text-primary);\n}\n\n.atv-rt-critics .atv-rt-score-value.is-rotten {\n  color: rgb(255 107 91 / 85%);\n}\n\n.atv-rt-audience .atv-rt-score-value.is-rotten {\n  color: rgb(255 167 38 / 85%);\n}\n\n/* ── Shared count text (Douban / IMDb) ──────────── */\n\n.atv-rating-panel-count {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  overflow-wrap: anywhere;\n  white-space: normal;\n}\n\n@media (width <= 768px) {\n  .atv-rating-panel {\n    --atv-rating-logo-row-height: 24px;\n    --atv-rating-score-row-height: 38px;\n    --atv-rating-label-row-height: 18px;\n  }\n}\n\n.atv-rating-source {\n  display: inline-flex;\n  color: inherit;\n  text-decoration: none;\n}\n\n@media (width <= 768px) {\n  .atv-rating-panel-douban,\n  .atv-rating-panel-imdb,\n  .atv-rating-panel-rt,\n  .atv-rating-panel-mc {\n    padding: 12px 14px 10px;\n  }\n\n  .atv-rating-dual-side {\n    grid-template-rows:\n      var(--atv-rating-score-row-height)\n      var(--atv-rating-label-row-height)\n      minmax(14px, 1fr);\n  }\n\n  .atv-rating-panel {\n    width: 100%;\n    min-width: 0;\n    max-width: 100%;\n  }\n}\n\n@container (width <= 640px) {\n  .atv-rating-panel-douban,\n  .atv-rating-panel-imdb {\n    flex-basis: 50%;\n  }\n\n  .atv-rating-panel-mc,\n  .atv-rating-panel-rt {\n    flex-basis: 100%;\n    border-top: 1px solid var(--atv-border-subtle);\n    border-right: 0;\n  }\n}\n\n.atv-rating-empty {\n  padding: 10px 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.03em;\n}\n\n/* ── Skeleton (loading) ─────────────────────────── */\n\n.atv-rating-panel-skeleton {\n  width: 120px;\n  height: 22px;\n  border-radius: 4px;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-actions {\n  display: flex;\n  flex-wrap: wrap;\n  margin-bottom: 26px;\n  gap: 12px;\n}\n\n.atv-btn {\n  display: inline-flex;\n  height: 44px;\n  align-items: center;\n  padding: 0 22px;\n  border: none;\n  border-radius: var(--atv-radius-pill);\n  appearance: none;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 8px;\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-btn:active {\n  transform: scale(0.97);\n}\n\n.atv-btn-primary {\n  background: var(--atv-accent);\n  box-shadow: 0 8px 24px var(--atv-accent-glow);\n  color: var(--atv-text-on-accent);\n}\n\n.atv-btn-secondary {\n  border: 1px solid var(--atv-border-medium);\n  backdrop-filter: blur(10px);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n}\n\n.atv-btn.is-active {\n  border: 1px solid var(--atv-accent);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-btn.is-active:hover {\n    border-color: var(--atv-accent-bright);\n    background: var(--atv-bg-hover-strong);\n  }\n\n  .atv-hero-more:hover {\n    color: var(--atv-accent);\n  }\n}\n\n.atv-hero-summary {\n  margin-top: 16px;\n}\n\n.atv-hero-teaser {\n  display: -webkit-box;\n  overflow: hidden;\n  max-width: 660px;\n  margin: 0 0 12px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body);\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: break-word;\n  white-space: pre-wrap;\n}\n\n.atv-hero-teaser.is-clamped {\n  -webkit-line-clamp: 3;\n}\n\n.atv-hero-more {\n  display: inline-flex;\n  align-items: center;\n  padding: 0;\n  border: none;\n  appearance: none;\n  background: none;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 6px;\n  letter-spacing: 0.02em;\n}\n\n.atv-hero-more svg {\n  transition: transform var(--atv-duration-hover) var(--atv-ease-in-out);\n}\n\n.atv-hero-more.is-open svg {\n  transform: rotate(180deg);\n}\n\n/* ---------- Subject interest panel ---------- */\n.atv-interest-panel {\n  display: flex;\n  width: 100%;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.atv-interest-panel-header {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px;\n}\n\n.atv-interest-badge {\n  cursor: pointer;\n}\n\n.atv-interest-badge svg {\n  color: var(--atv-accent);\n}\n\n.atv-interest-panel-stars {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n\n.atv-interest-panel-stars svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n}\n\n.atv-interest-panel-date {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-panel-comment {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  padding: 6px 0 2px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-style: italic;\n  gap: 8px;\n  line-height: 1.6;\n}\n\n.atv-interest-panel-tags {\n  min-width: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  letter-spacing: 0.02em;\n}\n\n.atv-useful-badge {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-style: normal;\n  gap: 3px;\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n}\n\n/* ---------- Section ---------- */\n.atv-search-trigger {\n  display: inline-flex;\n  height: 34px;\n  flex: 0 0 auto;\n  align-items: center;\n  padding: 0 13px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-pill);\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 7px;\n  letter-spacing: 0.01em;\n  transition:\n    background var(--atv-duration-hover) var(--atv-ease-out),\n    border-color var(--atv-duration-hover) var(--atv-ease-out),\n    color var(--atv-duration-hover) var(--atv-ease-out),\n    opacity 120ms var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n#atv-douban-root .atv-search-trigger > span {\n  font: inherit;\n  letter-spacing: inherit;\n}\n\n.atv-search-trigger:active {\n  transform: scale(0.97);\n}\n\n.atv-search-trigger:focus-visible {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-hover-strong);\n  color: var(--atv-text-primary);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-search-trigger:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-search-trigger {\n    transition: none;\n  }\n}\n\n.atv-section {\n  max-width: var(--atv-page-frame-width);\n  padding: 52px var(--atv-page-frame-gutter);\n  margin: 0 auto;\n  contain-intrinsic-size: auto 400px;\n  content-visibility: auto;\n  scroll-margin-top: 64px;\n}\n\n.atv-section + .atv-section {\n  padding-top: 0;\n}\n\n.atv-section-h {\n  display: flex;\n  align-items: center;\n  margin: 0 0 24px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-xl);\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: -0.02em;\n}\n\n.atv-section-h-row {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  margin-bottom: 24px;\n  gap: 16px;\n}\n\n.atv-section-h-row .atv-section-h {\n  margin-bottom: 0;\n}\n\n.atv-section-h-actions {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n}\n\n.atv-section-more {\n  display: inline-flex;\n  flex: 0 0 auto;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 4px;\n  letter-spacing: 0.02em;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-section-more:hover {\n    color: var(--atv-accent-bright);\n    transform: translateX(3px);\n  }\n}\n\n.atv-section-more:focus-visible {\n  color: var(--atv-accent-bright);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n/* ---------- Section reveal on scroll ---------- */\n\n/* Below-the-fold sections start offset and fade in once they enter the\n   viewport. The motion here is opacity + a small translateY only. */\n.atv-section-reveal {\n  opacity: 0;\n  transform: translateY(8px);\n}\n\n.atv-section-reveal.is-revealed {\n  opacity: 1;\n  transform: none;\n  transition:\n    opacity var(--atv-duration-reveal) var(--atv-ease-out),\n    transform var(--atv-duration-reveal) var(--atv-ease-out);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-section-reveal,\n  .atv-section-reveal.is-revealed {\n    opacity: 1;\n    transform: none;\n    transition: none;\n  }\n}\n\n/* ---------- Carousel ---------- */\n.atv-carousel {\n  display: flex;\n  padding: 4px 4px 16px;\n  margin: 0 -4px;\n  contain: paint layout;\n  gap: 16px;\n  overflow-x: auto;\n  scroll-behavior: smooth;\n  scrollbar-width: none;\n}\n\n.atv-carousel::-webkit-scrollbar {\n  display: none;\n}\n\n/* ---------- Compact circular pagination ---------- */\n.atv-pagination {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 32px 0 0;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  gap: 12px;\n}\n\n.atv-pagination-control {\n  display: grid;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  place-items: center;\n  text-decoration: none;\n  transition:\n    background-color var(--atv-duration-hover) var(--atv-ease-out),\n    border-color var(--atv-duration-hover) var(--atv-ease-out),\n    color var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-pagination-control.is-disabled,\n.atv-pagination-control[aria-disabled=\"true\"] {\n  cursor: default;\n  opacity: 0.4;\n  pointer-events: none;\n}\n\n.atv-pagination-control:not(.is-disabled, [aria-disabled=\"true\"]):active {\n  transform: scale(0.97);\n}\n\n.atv-pagination-control:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-pagination-control .is-previous {\n  transform: rotate(180deg);\n}\n\n.atv-pagination-indicator {\n  min-width: 44px;\n  color: var(--atv-text-primary);\n  font-variant-numeric: tabular-nums;\n  text-align: center;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-pagination-control:not(.is-disabled, [aria-disabled=\"true\"]):hover {\n    border-color: var(--atv-accent-border);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent-bright);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-pagination-control {\n    transition: none;\n  }\n\n  .atv-pagination-control:not(.is-disabled, [aria-disabled=\"true\"]):active {\n    transform: none;\n  }\n}\n\n/* ---------- Page scrollbar ---------- */\n:root {\n  color-scheme: dark;\n}\n\n::-webkit-scrollbar {\n  width: 5px;\n  height: 5px;\n}\n\n::-webkit-scrollbar-track {\n  background: var(--atv-bg-secondary);\n}\n\n::-webkit-scrollbar-thumb {\n  border-radius: 3px;\n  background: #3a3a3c;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: #48484a;\n}\n\n::-webkit-scrollbar-corner {\n  background: transparent;\n}\n\n* {\n  scrollbar-color: #3a3a3c var(--atv-bg-secondary);\n  scrollbar-width: thin;\n}\n\n/* ---------- Series ---------- */\n.atv-series-card {\n  min-width: 0;\n  flex: 0 0 158px;\n  cursor: pointer;\n  scroll-snap-align: start;\n}\n\n/* ── Active season (user is currently on this season's page) ── */\n.atv-series-card.is-active .atv-series-poster {\n  box-shadow:\n    inset 0 0 0 2px var(--atv-accent),\n    0 0 20px var(--atv-accent-glow);\n}\n\n.atv-series-card.is-active .atv-series-info::after {\n  width: 20px;\n  opacity: 1;\n}\n\n/* ── Poster ── */\n.atv-series-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n/* Poster bottom gradient overlay (Apple TV+ style depth) */\n.atv-series-poster::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 45%;\n  background: linear-gradient(to top, rgb(0 0 0 / 55%) 0%, transparent 100%);\n  content: \"\";\n  pointer-events: none;\n}\n\n.atv-series-poster img {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n/* ── Info row ── */\n.atv-series-info {\n  position: relative;\n  margin-top: 10px;\n}\n\n.atv-series-info::after {\n  display: block;\n  width: 100%;\n  height: 2px;\n  border-radius: 1px;\n  margin-top: 4px;\n  background: var(--atv-accent);\n  content: \"\";\n  opacity: 0;\n  transform: scaleX(0);\n  transform-origin: left;\n  transition: opacity var(--atv-duration-hover) ease;\n}\n\n/* ---------- Cast ---------- */\n.atv-cast-card {\n  min-width: 0;\n  flex: 0 0 160px;\n  cursor: pointer;\n  scroll-snap-align: start;\n  text-align: center;\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-cast-avatar {\n  width: 160px;\n  height: 160px;\n  border: 2px solid transparent;\n  border-radius: 50%;\n  background-color: var(--atv-bg-tertiary);\n  background-position: center top;\n  background-size: cover;\n}\n\n.atv-cast-name {\n  overflow: hidden;\n  margin-top: 16px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.3;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-cast-role {\n  display: -webkit-box;\n  overflow: hidden;\n  margin-top: 4px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-regular);\n  -webkit-line-clamp: 2;\n  line-height: 1.35;\n}\n\n/* ---------- Photos ---------- */\n.atv-photos {\n  gap: 12px;\n}\n\n.atv-photo-tile {\n  display: flex;\n  overflow: hidden;\n  height: 225px;\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  border-radius: var(--atv-radius-md);\n  appearance: none;\n  aspect-ratio: var(--atv-photo-aspect-ratio, 16 / 9);\n  background: var(--atv-bg-tertiary);\n  cursor: pointer;\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n  scroll-snap-align: start;\n}\n\n.atv-photo-tile-content {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.atv-photo-tile img {\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n}\n\n.atv-photo-rail-reserve {\n  height: 225px;\n  flex: 0 0 100%;\n}\n\n/* ---------- Recommendations ---------- */\n.atv-recs {\n  display: grid;\n  gap: 24px;\n  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));\n}\n\n.atv-rec-card {\n  cursor: pointer;\n  transition: transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-rec-card:active {\n  transform: scale(0.97);\n}\n\n.atv-rec-poster {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  border-radius: var(--atv-radius-sm);\n  aspect-ratio: 2 / 3;\n  background: var(--atv-bg-tertiary);\n  outline: 1px solid var(--atv-artwork-outline);\n  outline-offset: -1px;\n}\n\n.atv-rec-poster img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-rec-title {\n  margin-top: 12px;\n}\n\n/* ---------- Info grid ---------- */\n.atv-info-grid {\n  display: grid;\n  gap: 20px 48px;\n  grid-template-columns: 140px 1fr;\n}\n\n/* ---------- Labels ---------- */\n.atv-info-label {\n  padding-top: 3px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n}\n\n/* ---------- Values ---------- */\n.atv-info-value {\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-regular);\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: break-word;\n}\n\n/* Links inside values — subtle underline that glows on hover */\n.atv-info-value a {\n  border-bottom: 1px solid var(--atv-border-medium);\n  color: inherit;\n  text-decoration: none;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n/* Separator between linked items: a thin middle-dot */\n.atv-info-sep {\n  margin: 0 2px;\n  color: rgb(255 255 255 / 18%);\n}\n\n/* ---------- Awards (gold accent row) ---------- */\n.atv-info-label-award {\n  color: var(--atv-rating-gold);\n}\n\n.atv-info-label-award a {\n  border-bottom: 1px solid transparent;\n  color: inherit;\n  text-decoration: none;\n  transition: border-color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-info-value a:hover {\n    border-color: var(--atv-accent-bright);\n    color: var(--atv-accent-bright);\n  }\n\n  .atv-info-label-award a:hover {\n    border-color: var(--atv-rating-gold);\n  }\n}\n\n/* ---------- Mobile (<=768px) ----------\n   Single column: label sits close to its value (4px), 12px label padding\n   separates value→label pairs (16px). The pairing depends on the label\n   describing the value BELOW it, so keep the two close. */\n@media (width <= 768px) {\n  .atv-info-grid {\n    grid-template-columns: 1fr;\n    row-gap: 4px;\n  }\n\n  .atv-info-grid > :first-child {\n    padding-top: 0;\n  }\n\n  .atv-info-label {\n    padding-top: 12px;\n  }\n}\n/* ---------- Streaming ---------- */\n.atv-stream-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 12px;\n}\n\n.atv-stream-card {\n  --atv-stream-brand: var(--atv-accent-bright);\n\n  position: relative;\n  display: inline-flex;\n  max-width: 240px;\n  height: 52px;\n  align-items: center;\n  padding: 0 20px 0 14px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-md);\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n  cursor: pointer;\n  font-family: inherit;\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 11px;\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    background var(--atv-duration-feedback) ease,\n    border-color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n/* Center-glow overlay — subtle brand bloom from card center */\n.atv-stream-card::after {\n  position: absolute;\n  border-radius: inherit;\n  background: radial-gradient(\n    circle at center,\n    var(--atv-stream-brand, var(--atv-accent-bright)) 0%,\n    transparent 70%\n  );\n  content: \"\";\n  inset: 0;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity var(--atv-duration-feedback) ease;\n}\n\n/* ── Combined SVG cards ── */\n.atv-stream-card-combined {\n  height: 52px;\n  padding: 0 16px;\n  gap: 0;\n}\n\n.atv-stream-card-combined svg {\n  display: block;\n  width: auto;\n  max-width: 160px;\n  height: 32px;\n}\n\n.atv-stream-logo.is-catalog svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n  fill: currentcolor;\n}\n\n.atv-stream-logo.is-intrinsic svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n  fill: initial;\n}\n\n.atv-stream-vendor-icon {\n  display: block;\n  width: 32px;\n  height: 32px;\n  flex: 0 0 auto;\n  object-fit: contain;\n}\n\n.atv-stream-logo {\n  display: inline-flex;\n  overflow: hidden;\n  width: 32px;\n  height: 32px;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 9px;\n  background:\n    linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 0%)),\n    var(--atv-bg-elevated);\n  box-shadow:\n    inset 0 1px 0 rgb(255 255 255 / 12%),\n    0 8px 18px rgb(0 0 0 / 18%);\n  color: var(--atv-stream-brand, var(--atv-accent-bright));\n}\n\n.atv-stream-logo-fallback {\n  display: inline-flex;\n  width: 100%;\n  height: 100%;\n  align-items: center;\n  justify-content: center;\n  color: currentcolor;\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-bold);\n  line-height: 1;\n  text-transform: uppercase;\n}\n\n.atv-stream-name {\n  overflow: hidden;\n  min-width: 0;\n  text-overflow: ellipsis;\n  transition: color var(--atv-duration-feedback) ease;\n  white-space: nowrap;\n}\n\n.atv-stream-card:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n/* ---------- Comments ---------- */\n.atv-comments {\n  display: grid;\n  align-items: stretch;\n  gap: 16px;\n  grid-auto-rows: 1fr;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n\n.atv-comment-card {\n  display: flex;\n  flex-direction: column;\n  padding: 16px 20px;\n  border: none;\n  border-radius: var(--atv-radius-sm);\n  background: var(--atv-bg-card);\n  transition:\n    transform var(--atv-duration-hover) var(--atv-ease-out),\n    background var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-comment-top {\n  display: flex;\n  align-items: center;\n  margin-bottom: 14px;\n  gap: 12px;\n}\n\n.atv-comment-avatar {\n  display: flex;\n  overflow: hidden;\n  width: 36px;\n  height: 36px;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background-color: var(--atv-bg-tertiary);\n  background-position: center;\n  background-size: cover;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-comment-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.atv-comment-author,\na.atv-comment-author {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  a.atv-comment-author:hover {\n    background: none;\n    color: var(--atv-text-primary);\n  }\n}\n\n.atv-comment-stars {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-comment-stars svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-comment-body {\n  position: relative;\n  display: flex;\n  width: 100%;\n  flex: 1 1 auto;\n  flex-direction: column;\n  padding: 0;\n  border: none;\n  margin: 0 0 14px;\n  appearance: none;\n  background: none;\n  color: var(--atv-text-emphasis);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-body);\n  line-height: var(--atv-line-height-body);\n  overflow-wrap: break-word;\n  text-align: left;\n}\n\n.atv-comment-body-text {\n  display: -webkit-box;\n  overflow: hidden;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n  overflow-wrap: break-word;\n}\n\n.atv-comment-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n  gap: 12px;\n  letter-spacing: 0.02em;\n}\n\n.atv-comment-votes {\n  display: inline-flex;\n  align-items: center;\n  padding: 4px 10px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  background: none;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font-family: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 5px;\n  letter-spacing: 0.02em;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-comment-votes:hover {\n    border-color: var(--atv-accent-border);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent);\n  }\n}\n\n.atv-comment-votes:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);\n  outline-offset: 3px;\n}\n\n.atv-comment-votes:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-votes.is-voted {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n}\n\n.atv-comment-votes svg {\n  display: block;\n  width: 13px;\n  height: 13px;\n}\n\n.atv-vote-count {\n  font-variant-numeric: tabular-nums;\n}\n\n/* ---------- Comment Expand Overlay ---------- */\n.atv-comment-foot-right {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.atv-comment-expand {\n  display: none;\n  width: 24px;\n  height: 24px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-xs);\n  appearance: none;\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 30%);\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-comment-card.has-overflow .atv-comment-expand {\n  display: inline-flex;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-comment-expand:hover {\n    border-color: var(--atv-accent);\n    background: var(--atv-accent-active);\n    color: var(--atv-accent);\n  }\n}\n\n.atv-comment-expand:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-expand svg {\n  display: block;\n  width: 12px;\n  height: 12px;\n}\n\n/* ── Overlay ── */\n.atv-comment-overlay {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100%;\n  max-width: none;\n  height: 100%;\n  max-height: none;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  border: none;\n  margin: 0;\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n  overscroll-behavior: contain;\n}\n\n.atv-comment-overlay-inner {\n  position: relative;\n  width: 100%;\n  max-width: 580px;\n  max-height: 85dvh;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-xl);\n  background: var(--atv-bg-secondary);\n  box-shadow: var(--atv-shadow-modal);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.atv-modal-close.atv-comment-overlay-close {\n  position: absolute;\n  z-index: 2;\n  top: 16px;\n  right: 16px;\n}\n\n.atv-comment-overlay-top {\n  display: flex;\n  align-items: center;\n  padding: 28px 28px 0;\n  gap: 14px;\n}\n\n.atv-comment-overlay-avatar {\n  display: flex;\n  overflow: hidden;\n  width: 42px;\n  height: 42px;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background-color: var(--atv-bg-tertiary);\n  background-position: center;\n  background-size: cover;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-comment-overlay-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.atv-comment-overlay-author,\na.atv-comment-overlay-author {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  a.atv-comment-overlay-author:hover {\n    background: none;\n    color: var(--atv-text-primary);\n  }\n}\n\n.atv-comment-overlay-stars {\n  display: inline-flex;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-comment-overlay-stars svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.atv-comment-overlay-body {\n  padding: 20px 28px;\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body);\n  line-height: var(--atv-line-height-body-loose);\n  overflow-wrap: break-word;\n  white-space: pre-wrap;\n}\n\n.atv-comment-overlay-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 28px 28px;\n}\n\n.atv-comment-overlay-time {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n}\n\n.atv-comment-overlay-votes {\n  display: inline-flex;\n  align-items: center;\n  padding: 6px 14px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-pill);\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 5px;\n  letter-spacing: 0.02em;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-comment-overlay-votes:hover {\n    border-color: var(--atv-accent-border);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent);\n  }\n}\n\n.atv-comment-overlay-votes:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);\n  outline-offset: 3px;\n}\n\n.atv-comment-overlay-votes:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-overlay-votes.is-voted {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n}\n\n.atv-comment-overlay-votes svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-modal-overlay {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100%;\n  max-width: none;\n  height: 100%;\n  max-height: none;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: none;\n  margin: 0;\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n  overscroll-behavior: contain;\n}\n\n.atv-modal-img {\n  max-width: 90vw;\n  max-height: 90dvh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: var(--atv-shadow-lightbox);\n  object-fit: contain;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-image-modal-frame {\n  position: relative;\n  display: grid;\n  max-width: 90vw;\n  max-height: 90dvh;\n  place-items: center;\n}\n\n.atv-image-modal-frame > .atv-modal-img,\n.atv-image-modal-frame > .atv-modal-preview,\n.atv-image-modal-frame > .atv-image-modal-loading {\n  grid-area: 1 / 1;\n}\n\n.atv-modal-preview {\n  max-width: 90vw;\n  max-height: 90dvh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: var(--atv-shadow-lightbox);\n  object-fit: contain;\n  transition:\n    filter var(--atv-duration-feedback) var(--atv-ease-out),\n    opacity var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-image-modal-frame.is-loading > .atv-modal-preview {\n  filter: blur(10px) saturate(0.82);\n  opacity: 0.72;\n  transform: scale(1.02);\n}\n\n.atv-image-modal-frame.is-loading > .atv-modal-img {\n  opacity: 0;\n}\n\n.atv-image-modal-frame.is-preview > .atv-modal-img {\n  opacity: 0;\n  pointer-events: none;\n}\n\n.atv-image-modal-frame.is-loaded > .atv-modal-preview {\n  opacity: 0;\n  pointer-events: none;\n}\n\n.atv-image-modal-loading {\n  z-index: 1;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  gap: 10px;\n  text-shadow: 0 1px 8px rgb(0 0 0 / 65%);\n}\n\n.atv-modal-accent-bar {\n  position: absolute;\n  z-index: 1;\n  top: 0;\n  right: 0;\n  left: 0;\n  height: 3px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--atv-accent) 15%,\n    var(--atv-accent) 85%,\n    transparent\n  );\n  opacity: 1;\n}\n\n.atv-modal-close {\n  position: fixed;\n  z-index: 10001;\n  top: 24px;\n  right: 24px;\n}\n\n.atv-modal-icon-button,\n.atv-modal-close {\n  display: flex;\n  width: 32px;\n  height: 32px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 50%;\n  appearance: none;\n  background: var(--atv-bg-hover);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n  touch-action: manipulation;\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-modal-close.atv-image-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 12px;\n  right: 12px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-modal-icon-button:hover,\n  .atv-modal-close:hover {\n    border-color: transparent;\n    background: var(--atv-bg-hover-strong);\n    color: var(--atv-text-primary);\n  }\n}\n\n.atv-modal-icon-button:active,\n.atv-modal-close:active {\n  background: var(--atv-bg-hover-strong);\n  transform: scale(0.97);\n}\n\n.atv-modal-icon-button:focus-visible,\n.atv-modal-close:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n.atv-modal-icon-button svg,\n.atv-modal-close svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-modal-img,\n  .atv-modal-preview,\n  .atv-modal-icon-button,\n  .atv-modal-close {\n    transition: none;\n  }\n}\n\n.atv-comment-overlay,\n.atv-review-modal {\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n}\n\n.atv-footer-spacer {\n  height: 64px;\n}\n\n/* ---------- Login Prompt Modal ---------- */\ndialog::backdrop {\n  background: transparent;\n}\n\n.atv-login-modal {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100%;\n  max-width: none;\n  height: 100%;\n  max-height: none;\n  align-items: center;\n  justify-content: center;\n  padding: max(24px, env(safe-area-inset-top))\n    max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))\n    max(24px, env(safe-area-inset-left));\n  border: none;\n  margin: 0;\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n  overscroll-behavior: contain;\n}\n\n.atv-login-modal-inner {\n  position: relative;\n  overflow: auto;\n  width: min(100%, 424px);\n  max-height: min(736px, calc(100dvh - 48px));\n  box-sizing: border-box;\n  padding: 30px 22px 22px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-xl);\n  background: var(--atv-bg-secondary);\n  box-shadow:\n    inset 0 1px 0 var(--atv-border-subtle),\n    var(--atv-shadow-modal);\n  color: var(--atv-text-primary);\n  scrollbar-width: none;\n  text-align: center;\n}\n\n.atv-login-modal-inner::-webkit-scrollbar {\n  display: none;\n}\n\n.atv-modal-close.atv-login-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 12px;\n  right: 12px;\n}\n\n.atv-login-modal-title {\n  margin: 0 42px 6px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.35;\n  text-wrap: balance;\n}\n\n.atv-login-modal-desc {\n  max-width: 300px;\n  margin: 0 auto 14px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  line-height: 1.55;\n  text-wrap: pretty;\n}\n\n.atv-login-modal-status {\n  min-height: 20px;\n  margin: 8px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.5;\n}\n\n.atv-login-modal-status[hidden] {\n  display: none;\n}\n\n.atv-login-modal-native {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  box-sizing: border-box;\n  padding: 10px;\n  border-radius: var(--atv-radius-lg);\n  margin-top: 10px;\n}\n\n.atv-login-modal-native::before {\n  position: absolute;\n  z-index: 2;\n  border-radius: var(--atv-radius-sm);\n  background: var(--atv-bg-hover);\n  content: \"\";\n  inset: 10px;\n  opacity: 1;\n  pointer-events: none;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-login-modal-native:empty {\n  min-height: 360px;\n}\n\n.atv-login-modal-native[aria-busy=\"true\"] {\n  min-height: 360px;\n}\n\n.atv-login-modal-native.is-ready::before {\n  opacity: 0;\n}\n\n.atv-login-modal-native > iframe,\n.atv-login-modal-iframe {\n  position: relative;\n  z-index: 1;\n  display: block !important;\n  overflow: hidden !important;\n  width: 340px !important;\n  max-width: 100% !important;\n  height: 448px !important;\n  max-height: calc(100dvh - 168px) !important;\n  box-sizing: border-box !important;\n  border: 0 !important;\n  border-radius: var(--atv-radius-sm) !important;\n  margin: 0 auto !important;\n  background: #fff !important;\n  box-shadow: none !important;\n\n  /* Cross-origin iframe dark-mode override (first-principles):\n     invert(0.89) maps white #fff → #1c1c1c, which matches\n     --atv-bg-secondary: #1c1c1e within 2 RGB points — no more\n     pure-black void. Text #333 → #bbb, borders #e0 → #343434.\n     hue-rotate(180deg) counter-rotates the color shift from\n     invert so green stays green-ish and blue stays blue-ish.\n     invert(0.89) is the precise value calculated to hit the\n     existing modal surface color while keeping text readable. */\n  filter: invert(0.89) hue-rotate(180deg) !important;\n  opacity: 0;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-login-modal-native.is-ready > iframe {\n  opacity: 1;\n}\n\n.atv-login-modal-close:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n@media (width <= 768px) {\n  .atv-login-modal {\n    align-items: flex-end;\n    padding: 0;\n  }\n\n  .atv-login-modal-inner {\n    width: 100%;\n    max-width: none;\n    max-height: 92dvh;\n    padding: 28px 20px max(20px, env(safe-area-inset-bottom));\n    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-login-modal,\n  .atv-login-modal-inner,\n  .atv-login-modal.is-open .atv-login-modal-inner {\n    transform: none;\n    transition: none;\n  }\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  .atv-login-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-login-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n/* ---------- Interest Modal ---------- */\n.atv-interest-modal {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100%;\n  max-width: none;\n  height: 100%;\n  max-height: none;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  border: none;\n  margin: 0;\n  -webkit-backdrop-filter: blur(16px) saturate(1.15);\n  backdrop-filter: blur(16px) saturate(1.15);\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n  overscroll-behavior: contain;\n}\n\n.atv-interest-modal-inner {\n  position: relative;\n  width: 100%;\n  max-width: 456px;\n  max-height: 90dvh;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-xl);\n  background: var(--atv-bg-secondary);\n  box-shadow: var(--atv-shadow-modal);\n  color-scheme: dark;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.atv-interest-modal-header {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  justify-content: flex-start;\n  padding: 28px 56px 0 24px;\n}\n\n.atv-interest-modal-header-title {\n  margin: 3px 0 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n  line-height: 1.35;\n}\n\n.atv-interest-modal-eyebrow {\n  margin: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n}\n\n.atv-modal-close.atv-interest-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 14px;\n  right: 14px;\n}\n\n.atv-interest-modal-body {\n  padding: 24px 20px 0;\n}\n\n.atv-interest-modal-statuses {\n  position: relative;\n  display: grid;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 24px;\n  gap: 0;\n  grid-template-columns: repeat(var(--atv-interest-status-count), 1fr);\n}\n\n.atv-interest-modal-status-indicator {\n  position: absolute;\n  bottom: -1px;\n  left: 0;\n  width: calc(100% / var(--atv-interest-status-count));\n  height: 2px;\n  border-radius: 2px 2px 0 0;\n  background: var(--atv-accent);\n  pointer-events: none;\n  transform: translateX(calc(var(--atv-interest-status-index) * 100%));\n  transition: transform var(--atv-duration-feedback) var(--atv-ease-in-out);\n}\n\n.atv-interest-modal-status {\n  position: relative;\n  z-index: 1;\n  display: inline-flex;\n  height: 42px;\n  flex: 1;\n  align-items: center;\n  justify-content: center;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--atv-radius-sm) var(--atv-radius-sm) 0 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-interest-modal-status:hover {\n    color: var(--atv-text-secondary);\n  }\n}\n\n.atv-interest-modal-status:active {\n  transform: scale(0.97);\n}\n\n.atv-interest-modal-status.is-active {\n  color: var(--atv-text-primary);\n}\n\n.atv-interest-modal-rating {\n  min-width: 0;\n  padding: 0 0 20px;\n  border: 0;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 20px;\n}\n\n.atv-interest-modal-rating-header {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  margin-bottom: 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-interest-modal-rating-header > span:last-child {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-modal-stars {\n  display: flex;\n  gap: 4px;\n}\n\n.atv-interest-modal-star {\n  display: flex;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  border: none;\n  appearance: none;\n  background: none;\n  color: var(--atv-rating-empty);\n  cursor: pointer;\n  transition:\n    color var(--atv-duration-feedback) ease,\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-interest-modal-star.is-full {\n  color: var(--atv-rating-gold);\n}\n\n.atv-interest-modal-star svg {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.atv-interest-modal-comment {\n  display: block;\n  width: 100%;\n  min-height: 78px;\n  box-sizing: border-box;\n  padding: 10px 14px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  margin-bottom: 10px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-primary);\n  font-family: inherit;\n  font-size: var(--atv-type-caption);\n  line-height: 1.5;\n  resize: none;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    box-shadow var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-interest-modal-comment::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-interest-modal-comment:focus {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-elevated);\n  outline: none;\n}\n\n.atv-interest-modal-comment:focus-visible {\n  border-color: var(--atv-accent-bright);\n  box-shadow: 0 0 0 2px var(--atv-accent-outline);\n}\n\n.atv-interest-modal-submit {\n  display: flex;\n  width: 100%;\n  height: 44px;\n  align-items: center;\n  justify-content: center;\n  padding: 0 24px;\n  border: none;\n  border-radius: var(--atv-radius-md);\n  margin-bottom: 0;\n  appearance: none;\n  background: var(--atv-accent);\n  color: var(--atv-text-on-accent);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-interest-modal-submit:hover {\n    background: var(--atv-accent-bright);\n  }\n}\n\n.atv-interest-modal-submit:active {\n  transform: scale(0.97);\n}\n\n.atv-interest-modal-submit:disabled {\n  cursor: not-allowed;\n  opacity: 0.5;\n}\n\n.atv-interest-modal-remove {\n  display: flex;\n  width: 100%;\n  height: 36px;\n  align-items: center;\n  justify-content: center;\n  padding: 0 24px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  margin: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n  -webkit-tap-highlight-color: transparent;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-interest-modal-remove:hover {\n    border-color: var(--atv-border-medium);\n    background: var(--atv-bg-elevated);\n    color: var(--atv-text-secondary);\n  }\n}\n\n.atv-interest-modal-remove:active {\n  background: var(--atv-bg-elevated);\n  transform: scale(0.97);\n}\n\n.atv-interest-modal-error {\n  border-radius: var(--atv-radius-sm);\n  color: var(--atv-danger);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  text-align: center;\n}\n\n.atv-interest-modal-error:empty {\n  display: none;\n}\n\n.atv-interest-modal-error:not(:empty) {\n  padding: 8px 16px;\n  margin-top: 8px;\n  background: color-mix(in srgb, var(--atv-danger) 8%, transparent);\n}\n\n.atv-interest-modal-field-header {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  margin: 0 0 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.01em;\n}\n\n.atv-interest-modal-field-header > span:last-child {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-modal-tags {\n  padding-bottom: 20px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  margin-bottom: 20px;\n}\n\n.atv-interest-modal-tag-input-wrap {\n  display: flex;\n  min-height: 42px;\n  flex-wrap: wrap;\n  align-items: center;\n  padding: 5px 8px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  background: var(--atv-bg-elevated);\n  gap: 5px;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    box-shadow var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-interest-modal-tag-input-wrap:focus-within {\n  border-color: var(--atv-border-strong);\n  background: var(--atv-bg-elevated);\n}\n\n.atv-interest-modal-tag-input-wrap:has(\n  .atv-interest-modal-tag-input:focus-visible\n) {\n  border-color: var(--atv-accent-bright);\n  box-shadow: 0 0 0 2px var(--atv-accent-outline);\n}\n\n.atv-interest-modal-tag-input {\n  min-width: 84px;\n  flex: 1 1 84px;\n  padding: 4px 2px;\n  border: 0;\n  background: transparent;\n  color: var(--atv-text-primary);\n  font: inherit;\n  font-size: var(--atv-type-caption);\n  outline: 0;\n}\n\n.atv-interest-modal-tag-input::placeholder {\n  color: var(--atv-text-tertiary);\n}\n\n.atv-interest-modal-tag {\n  display: inline-flex;\n  min-height: 26px;\n  align-items: center;\n  padding: 3px 9px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-pill);\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1;\n  transition:\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-interest-modal-tag:active {\n  transform: scale(0.97);\n}\n\n.atv-interest-modal-tag.is-current {\n  border-color: color-mix(in srgb, var(--atv-accent) 45%, transparent);\n  background: color-mix(in srgb, var(--atv-accent) 16%, transparent);\n  color: #c3f6d0;\n}\n\n.atv-interest-modal-tag.is-selected {\n  border-color: color-mix(in srgb, var(--atv-accent) 38%, transparent);\n  background: color-mix(in srgb, var(--atv-accent) 12%, transparent);\n  color: var(--atv-text-primary);\n}\n\n.atv-interest-modal-tag-suggestions {\n  display: grid;\n  margin-top: 10px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  gap: 6px;\n  grid-template-columns: 48px minmax(0, 1fr);\n}\n\n.atv-interest-modal-tag-suggestions > span {\n  padding-top: 5px;\n  letter-spacing: 0.02em;\n}\n\n.atv-interest-modal-tag-suggestions > div {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.atv-interest-modal-tag-skeleton {\n  display: flex;\n  height: 90px;\n  flex-wrap: wrap;\n  align-content: center;\n  padding: 12px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  margin-bottom: 18px;\n  background: var(--atv-bg-hover);\n  gap: 8px;\n}\n\n.atv-interest-modal-tag-skeleton span {\n  display: block;\n  height: 22px;\n  border-radius: var(--atv-radius-pill);\n  background: var(--atv-bg-elevated);\n}\n\n.atv-interest-modal-tag-skeleton span:nth-child(1) {\n  width: 78px;\n}\n\n.atv-interest-modal-tag-skeleton span:nth-child(2) {\n  width: 54px;\n}\n\n.atv-interest-modal-tag-skeleton span:nth-child(3) {\n  width: 96px;\n}\n\n.atv-interest-modal-source-error {\n  display: flex;\n  min-height: 90px;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px;\n  border: 1px solid color-mix(in srgb, var(--atv-danger) 22%, transparent);\n  border-radius: var(--atv-radius-sm);\n  margin-bottom: 18px;\n  background: color-mix(in srgb, var(--atv-danger) 8%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 12px;\n}\n\n.atv-interest-modal-source-error button {\n  padding: 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-interest-modal-visibility {\n  display: grid;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  gap: 10px;\n}\n\n.atv-interest-modal-visibility legend {\n  padding: 0;\n  margin-bottom: 10px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-interest-modal-visibility-option,\n.atv-interest-modal-broadcast-option {\n  display: flex;\n  align-items: center;\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font-size: var(--atv-type-caption);\n  gap: 8px;\n}\n\n.atv-interest-modal-visibility input {\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  accent-color: var(--atv-accent);\n}\n\n.atv-interest-modal-broadcast-option {\n  padding-left: 24px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-interest-modal-visibility-note {\n  padding-left: 24px;\n  margin: -3px 0 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-interest-modal-footer {\n  position: sticky;\n  z-index: 1;\n  bottom: 0;\n  padding: 16px 20px 20px;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin: 20px -20px 0;\n  background: var(--atv-bg-secondary);\n  box-shadow: 0 -12px 24px rgb(0 0 0 / 22%);\n}\n\n.atv-interest-modal-actions {\n  display: grid;\n  gap: 8px;\n}\n\n.atv-interest-modal-removal-confirmation {\n  display: grid;\n  padding: 12px;\n  border: 1px solid color-mix(in srgb, var(--atv-danger) 22%, transparent);\n  border-radius: var(--atv-radius-sm);\n  background: color-mix(in srgb, var(--atv-danger) 8%, transparent);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 10px;\n}\n\n.atv-interest-modal-removal-confirmation > div {\n  display: grid;\n  gap: 8px;\n  grid-template-columns: 1fr 1fr;\n}\n\n.atv-interest-modal-removal-confirmation button {\n  height: 34px;\n  border: 1px solid var(--atv-border-medium);\n  border-radius: var(--atv-radius-pill);\n  appearance: none;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  transition: transform var(--atv-duration-press) var(--atv-ease-out);\n}\n\n.atv-interest-modal-removal-confirmation button:active {\n  transform: scale(0.97);\n}\n\n.atv-interest-modal-removal-confirmation button:last-child {\n  border-color: color-mix(in srgb, var(--atv-danger) 35%, transparent);\n  background: color-mix(in srgb, var(--atv-danger) 18%, transparent);\n  color: #ff9f99;\n}\n\n@media (width <= 768px) {\n  .atv-interest-modal {\n    align-items: flex-end;\n    padding: 0;\n  }\n\n  .atv-interest-modal-inner {\n    max-width: none;\n    max-height: 92dvh;\n    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;\n  }\n\n  .atv-interest-modal-footer {\n    padding-bottom: max(20px, env(safe-area-inset-bottom));\n  }\n}\n\n.atv-interest-modal button:focus-visible,\n.atv-interest-modal-visibility input:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-interest-modal-star:hover {\n    transform: scale(1.15);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-interest-modal {\n    transition: none;\n  }\n\n  .atv-interest-modal-star:hover,\n  .atv-interest-modal-submit:active {\n    transform: none;\n    transition: none;\n  }\n\n  .atv-interest-modal-status-indicator {\n    opacity: 0;\n    transform: none;\n  }\n\n  .atv-interest-modal-status.is-active {\n    background: var(--atv-bg-hover-strong);\n  }\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  .atv-interest-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-interest-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n}\n\n/* Prevent iOS zoom on focus for native inputs */\n@media (hover: none) and (pointer: coarse) {\n  .atv-interest-modal-comment,\n  .atv-interest-modal-tag-input {\n    font-size: 16px;\n  }\n}\n/* ---------- Trailer Tile ---------- */\n.atv-trailer-tile {\n  position: relative;\n  overflow: hidden;\n  flex: 0 0 400px;\n  border-radius: var(--atv-radius-md);\n  aspect-ratio: 16 / 9;\n  background: var(--atv-bg-tertiary);\n  background-position: center;\n  background-size: cover;\n  cursor: pointer;\n  scroll-snap-align: start;\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-trailer-play-overlay {\n  position: absolute;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgb(0 0 0 / 12%);\n  inset: 0;\n}\n\n.atv-trailer-play-btn {\n  display: flex;\n  width: 56px;\n  height: 56px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgb(0 0 0 / 60%);\n}\n\n.atv-trailer-play-btn svg {\n  display: block;\n  width: 24px;\n  height: 24px;\n  margin-left: 3px;\n  color: var(--atv-text-primary);\n}\n\n.atv-trailer-label {\n  position: absolute;\n  bottom: 12px;\n  left: 12px;\n  padding: 4px 10px;\n  border-radius: 6px;\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 60%);\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n/* ---------- Video Modal ---------- */\n.atv-modal-overlay.is-video {\n  backdrop-filter: none;\n  background: var(--atv-scrim-overlay-solid);\n}\n\n.atv-video-player-surface {\n  position: relative;\n  width: min(94vw, 1120px, calc(88dvh * 16 / 9));\n}\n\n.atv-video-player {\n  position: relative;\n  display: grid;\n  overflow: hidden;\n  width: 100%;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  aspect-ratio: 16 / 9;\n  background: #000;\n  box-shadow: var(--atv-shadow-lightbox);\n  place-items: center;\n}\n\n.atv-video-player:fullscreen {\n  width: 100%;\n  height: 100%;\n  border: 0;\n  border-radius: 0;\n}\n\n.atv-modal-video {\n  display: block;\n  width: 100%;\n  height: 100%;\n  min-height: 0;\n  grid-area: 1 / 1;\n  object-fit: contain;\n}\n\n.atv-video-player-header,\n.atv-video-player-controls {\n  position: absolute;\n  z-index: 2;\n  inset-inline: 0;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);\n}\n\n.atv-video-player-header {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 16px 24px;\n  background: linear-gradient(to bottom, rgb(0 0 0 / 82%), transparent);\n  gap: 12px;\n  inset-block-start: 0;\n  pointer-events: none;\n}\n\n.atv-video-player-title {\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-modal-close.atv-video-player-close {\n  position: static;\n  flex: 0 0 auto;\n  pointer-events: auto;\n}\n\n.atv-video-player-screen {\n  position: absolute;\n  z-index: 1;\n  display: grid;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  cursor: pointer;\n  inset: 0;\n  place-items: center;\n}\n\n.atv-video-player-screen[data-paused=\"true\"] {\n  background: rgb(0 0 0 / 18%);\n}\n\n.atv-video-player-screen:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: -4px;\n}\n\n.atv-video-player-screen > span {\n  display: grid;\n  width: 58px;\n  height: 58px;\n  border: 1px solid var(--atv-border-strong);\n  border-radius: 50%;\n  background: rgb(12 10 9 / 80%);\n  color: var(--atv-text-primary);\n  place-items: center;\n}\n\n.atv-video-player-screen svg {\n  width: 21px;\n  height: 21px;\n  margin-inline-start: 2px;\n}\n\n.atv-video-player-controls {\n  display: grid;\n  padding: 22px 16px 10px;\n  background: linear-gradient(to top, rgb(0 0 0 / 92%), transparent);\n  gap: 2px;\n  inset-block-end: 0;\n}\n\n.atv-video-player-actions {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 8px;\n}\n\n.atv-video-player-time {\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.atv-video-player-time > span {\n  color: var(--atv-text-secondary);\n}\n\n.atv-video-player-audio {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-inline-start: auto;\n}\n\n.atv-video-player-seek,\n.atv-video-player-volume {\n  width: 100%;\n  height: 24px;\n  border-radius: var(--atv-radius-pill);\n  margin: 0;\n  appearance: none;\n  background: linear-gradient(\n      to right,\n      var(--atv-accent) 0 var(--atv-video-progress),\n      rgb(255 255 255 / 30%) var(--atv-video-progress) 100%\n    )\n    center / 100% 4px no-repeat;\n  cursor: pointer;\n}\n\n.atv-video-player-seek::-webkit-slider-thumb,\n.atv-video-player-volume::-webkit-slider-thumb {\n  width: 12px;\n  height: 12px;\n  border: 0;\n  border-radius: 50%;\n  appearance: none;\n  background: var(--atv-text-primary);\n}\n\n.atv-video-player-seek::-moz-range-thumb,\n.atv-video-player-volume::-moz-range-thumb {\n  width: 12px;\n  height: 12px;\n  border: 0;\n  border-radius: 50%;\n  background: var(--atv-text-primary);\n}\n\n.atv-video-player-seek:focus-visible,\n.atv-video-player-volume:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-video-player-seek:disabled {\n  cursor: default;\n}\n\n.atv-video-player-volume {\n  width: 64px;\n}\n\n.atv-video-player[data-controls-visible=\"false\"]:not(:has(:focus-visible))\n  :is(.atv-video-player-header, .atv-video-player-controls):not(:hover) {\n  opacity: 0;\n  pointer-events: none;\n}\n\n.atv-video-player[data-controls-visible=\"false\"]:not(:has(:focus-visible))\n  .atv-video-player-header:not(:hover)\n  .atv-video-player-close {\n  pointer-events: none;\n}\n\n.atv-video-player-error {\n  z-index: 1;\n  padding: 20px;\n  color: var(--atv-text-primary);\n  grid-area: 1 / 1;\n  text-align: center;\n}\n\n.atv-video-player-buffering {\n  z-index: 2;\n  display: grid;\n  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 85%));\n  grid-area: 1 / 1;\n  place-items: center;\n  pointer-events: none;\n}\n\n.atv-video-player-error a {\n  color: var(--atv-accent-bright);\n  text-decoration: underline;\n}\n\n@media (width <= 480px) {\n  .atv-video-player-header {\n    padding: 6px 8px 14px;\n  }\n\n  .atv-video-player-controls {\n    padding: 12px 8px 6px;\n  }\n\n  .atv-video-player-volume {\n    display: none;\n  }\n\n  .atv-video-player-screen > span {\n    width: 42px;\n    height: 42px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-video-player-header,\n  .atv-video-player-controls {\n    transition: none;\n  }\n}\n\n/* ---------- Reviews ---------- */\n.atv-reviews {\n  display: grid;\n  gap: 20px;\n  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));\n}\n\n/* Two 400px columns + 20px gap + 48px section padding fit from 868px up;\n   below that a single column avoids the lone-wide-card band. */\n@media (width <= 868px) {\n  .atv-reviews {\n    grid-template-columns: 1fr;\n  }\n}\n\n.atv-review-card {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  padding: 20px;\n  border: none;\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-card);\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n  -webkit-tap-highlight-color: transparent;\n  text-align: left;\n  touch-action: manipulation;\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    background var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-review-open-button {\n  position: absolute;\n  z-index: 0;\n  padding: 0;\n  border: 0;\n  border-radius: inherit;\n  appearance: none;\n  background: transparent;\n  cursor: pointer;\n  inset: 0;\n}\n\n.atv-review-content {\n  position: relative;\n  z-index: 1;\n  display: contents;\n}\n\n.atv-review-card:active {\n  box-shadow: none;\n  transform: scale(0.97);\n}\n\n.atv-review-card:focus-visible {\n  background: var(--atv-bg-elevated);\n  box-shadow: 0 0 0 5px rgb(65 190 93 / 12%);\n  outline: 2px solid var(--atv-accent);\n  outline-offset: 4px;\n}\n\n.atv-review-open-button:focus-visible {\n  outline: 2px solid var(--atv-accent);\n  outline-offset: 4px;\n}\n\n.atv-review-top {\n  display: flex;\n  align-items: center;\n  margin-bottom: 12px;\n  gap: 10px;\n  pointer-events: none;\n}\n\n.atv-review-avatar {\n  display: flex;\n  width: 36px;\n  height: 36px;\n  flex-shrink: 0;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-tertiary);\n  background-position: center;\n  background-size: cover;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-meta {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 3px;\n  pointer-events: none;\n}\n\n.atv-review-author {\n  position: relative;\n  z-index: 2;\n  overflow: hidden;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  pointer-events: auto;\n  text-decoration: none;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-review-author:hover {\n    color: var(--atv-accent);\n  }\n}\n\n.atv-review-stars {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-review-stars svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-review-title {\n  display: -webkit-box;\n  overflow: hidden;\n  margin-bottom: 8px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.01em;\n  -webkit-line-clamp: 2;\n  line-height: 1.35;\n  pointer-events: none;\n}\n\n.atv-review-excerpt {\n  display: -webkit-box;\n  overflow: hidden;\n  flex: 1;\n  margin-bottom: 14px;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  -webkit-line-clamp: 4;\n  line-height: 1.7;\n  pointer-events: none;\n}\n\n.atv-review-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-top: 14px;\n  border-top: 1px solid var(--atv-border-subtle);\n  gap: 8px;\n  pointer-events: none;\n}\n\n.atv-review-time,\n.atv-review-reply {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n}\n\n.atv-review-time + .atv-review-reply::before {\n  margin-right: 8px;\n  content: \"·\";\n  opacity: 0.65;\n}\n\n.atv-review-readmore {\n  color: var(--atv-accent);\n  font-size: var(--atv-type-micro);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: 0.04em;\n  opacity: 0;\n  pointer-events: none;\n  transform: translateX(-3px);\n  transition:\n    opacity var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-review-card:focus-visible .atv-review-readmore {\n  opacity: 1;\n  transform: translateX(0);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-review-card:hover .atv-review-readmore {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}\n\n.atv-review-card:has(.atv-review-open-button:focus-visible) {\n  background: var(--atv-bg-elevated);\n  box-shadow: 0 0 0 5px rgb(65 190 93 / 12%);\n}\n\n.atv-review-card:has(.atv-review-open-button:focus-visible)\n  .atv-review-readmore {\n  opacity: 1;\n  transform: translateX(0);\n}\n\n.atv-review-actions {\n  position: relative;\n  z-index: 2;\n  display: flex;\n  margin-left: auto;\n  gap: 6px;\n  pointer-events: auto;\n}\n\n.atv-vote-btn {\n  display: inline-flex;\n  align-items: center;\n  padding: 5px 12px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  appearance: none;\n  background: var(--atv-bg-hover);\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-medium);\n  gap: 5px;\n  line-height: 1;\n  transition:\n    color var(--atv-duration-feedback) var(--atv-ease-out),\n    background var(--atv-duration-feedback) var(--atv-ease-out),\n    border-color var(--atv-duration-feedback) var(--atv-ease-out),\n    transform var(--atv-duration-press) var(--atv-ease-out);\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-vote-btn:hover {\n    border-color: var(--atv-accent);\n    background: var(--atv-accent-hover);\n    color: var(--atv-accent);\n  }\n\n  .atv-vote-btn.down:hover {\n    border-color: var(--atv-danger);\n    background: color-mix(in srgb, var(--atv-danger) 6%, transparent);\n    color: var(--atv-danger);\n  }\n}\n\n.atv-vote-btn:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);\n  outline-offset: 3px;\n}\n\n.atv-vote-btn:active {\n  transform: scale(0.97);\n}\n\n.atv-vote-btn.is-lg {\n  padding: 8px 20px;\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-vote-btn svg {\n  display: block;\n  width: 11px;\n  height: 11px;\n  transform-box: fill-box;\n  transform-origin: center;\n}\n\n.atv-vote-btn.down svg {\n  transform: rotate(180deg);\n}\n\n.atv-vote-btn.is-voted {\n  border-color: var(--atv-accent-border);\n  background: var(--atv-accent-hover);\n  color: var(--atv-accent);\n  cursor: default;\n}\n\n.atv-vote-btn.down.is-voted {\n  border-color: color-mix(in srgb, var(--atv-danger) 22%, transparent);\n  background: color-mix(in srgb, var(--atv-danger) 6%, transparent);\n  color: var(--atv-danger);\n}\n\n/* ---------- Review Modal ---------- */\n.atv-review-modal {\n  position: fixed;\n  z-index: 10000;\n  display: flex;\n  width: 100%;\n  max-width: none;\n  height: 100%;\n  max-height: none;\n  align-items: center;\n  justify-content: center;\n  padding: 48px;\n  border: none;\n  margin: 0;\n  background: var(--atv-scrim-overlay);\n  inset: 0;\n  overscroll-behavior: contain;\n}\n\n.atv-review-modal .atv-modal-close {\n  position: absolute;\n  z-index: 2;\n  top: 16px;\n  right: 16px;\n}\n\n.atv-review-modal-scroll {\n  position: relative;\n  width: 100%;\n  max-width: 800px;\n  max-height: 85dvh;\n  padding: 0 56px 32px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-xl);\n  background: var(--atv-bg-secondary);\n  box-shadow: var(--atv-shadow-modal);\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  scrollbar-color: var(--atv-border-medium) transparent;\n  scrollbar-width: thin;\n}\n\n.atv-review-modal-scroll::before {\n  position: sticky;\n  z-index: 1;\n  top: 0;\n  display: block;\n  height: 3px;\n  margin: 0 -56px 45px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    var(--atv-accent) 15%,\n    var(--atv-accent) 85%,\n    transparent\n  );\n  content: \"\";\n}\n\n.atv-review-modal-header {\n  position: relative;\n  padding-bottom: 18px;\n  margin-bottom: 20px;\n}\n\n.atv-review-modal-header::after {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  height: 1px;\n  background: linear-gradient(\n    to right,\n    transparent,\n    rgb(255 255 255 / 5%) 20%,\n    rgb(255 255 255 / 5%) 80%,\n    transparent\n  );\n  content: \"\";\n}\n\n.atv-review-modal-title {\n  margin-bottom: 0;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-xl);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: -0.02em;\n  line-height: 1.32;\n  text-wrap: balance;\n}\n\n.atv-review-modal-title:focus {\n  outline: none;\n}\n\n.atv-review-modal-byline {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  margin-top: 14px;\n  gap: 10px;\n}\n\n.atv-review-modal-avatar {\n  display: flex;\n  width: 32px;\n  height: 32px;\n  flex-shrink: 0;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: 50%;\n  background: var(--atv-bg-tertiary);\n  background-position: center;\n  background-size: cover;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-modal-byline-text {\n  display: grid;\n  min-width: 0;\n  gap: 3px;\n}\n\n.atv-review-modal-byline-primary {\n  display: flex;\n  min-width: 0;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n  line-height: 1.25;\n}\n\n.atv-review-modal-byline-name {\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  text-decoration: none;\n  transition: color var(--atv-duration-feedback) ease;\n}\n\n.atv-review-modal-byline-primary .atv-review-modal-stars {\n  gap: 1.5px;\n}\n\n.atv-review-modal-byline-primary .atv-review-modal-stars svg {\n  width: 12px;\n  height: 12px;\n}\n\n.atv-review-modal-byline-primary .atv-review-spoiler-note.is-compact {\n  padding: 1px 7px;\n  border: 0;\n  border-radius: 999px;\n  margin: 0;\n  background: var(--atv-caution-surface);\n  font-size: var(--atv-type-micro);\n  letter-spacing: 0.01em;\n  line-height: 1.45;\n}\n\n.atv-review-modal-byline-secondary {\n  display: flex;\n  min-width: 0;\n  flex-wrap: wrap;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  gap: 6px;\n  line-height: 1.25;\n}\n\n.atv-review-modal-byline-time {\n  color: inherit;\n}\n\n.atv-review-comments-count {\n  color: inherit;\n}\n\n.atv-review-modal-byline-time + .atv-review-comments-count::before {\n  margin-right: 6px;\n  content: \"·\";\n  opacity: 0.65;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  a.atv-review-modal-byline-name:hover {\n    color: var(--atv-accent-bright);\n  }\n}\n\n.atv-review-modal-body {\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body-lg);\n  line-height: var(--atv-line-height-body-loose);\n}\n\n.atv-review-modal-body h2 {\n  margin-bottom: 16px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-lg);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-review-modal-body h2 a {\n  background: transparent;\n  color: inherit;\n  text-decoration: none;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-review-modal-body h2 a:hover {\n    background: transparent;\n    color: var(--atv-accent);\n  }\n}\n\n.atv-review-modal-body p {\n  margin-bottom: 16px;\n}\n\n.atv-review-modal-body blockquote {\n  padding: 16px 20px;\n  border-radius: 0 var(--atv-radius-sm) var(--atv-radius-sm) 0;\n  border-left: 3px solid var(--atv-accent);\n  margin: 20px 0;\n  background: var(--atv-bg-hover);\n  color: var(--atv-text-emphasis);\n}\n\n.atv-review-modal-body blockquote p {\n  margin-bottom: 8px;\n}\n\n.atv-review-modal-body blockquote p:last-child {\n  margin-bottom: 0;\n}\n\n.atv-review-modal-body blockquote cite,\n.atv-review-modal-body blockquote footer {\n  display: block;\n  margin-top: 8px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-style: normal;\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-review-modal-body blockquote cite::before,\n.atv-review-modal-body blockquote footer::before {\n  content: \"\\2014\\00a0\";\n}\n\n.atv-review-modal-body blockquote blockquote {\n  border-left-color: var(--atv-border-strong);\n  margin-left: 0;\n  background: var(--atv-bg-elevated);\n}\n\n.atv-review-comments-composer-message {\n  margin: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body-sm);\n}\n\n.atv-review-comment-composer-options {\n  display: inline-flex;\n  min-width: 0;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px;\n}\n\n.atv-review-comment-image-button {\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-accent-bright);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-comment-image-button:disabled {\n  cursor: not-allowed;\n  opacity: 0.45;\n}\n\n.atv-review-comment-image-button:focus-visible {\n  border-radius: 2px;\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-review-comment-image-preview {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 9px;\n}\n\n.atv-review-comment-image-preview img {\n  width: 38px;\n  height: 38px;\n  flex: 0 0 auto;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  object-fit: cover;\n}\n\n.atv-review-comment-image-preview span {\n  overflow: hidden;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.atv-review-comment-image-preview button {\n  flex: 0 0 auto;\n  padding: 4px 0;\n  border: 0;\n  appearance: none;\n  background: transparent;\n  color: var(--atv-text-tertiary);\n  cursor: pointer;\n  font: inherit;\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-review-comment-image-preview button:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 3px;\n}\n\n.atv-photo-comment-status.is-error {\n  color: var(--atv-danger);\n}\n\n@media (width <= 520px) {\n  .atv-photo-comment-composer-footer {\n    flex-direction: column;\n    align-items: stretch;\n  }\n\n  .atv-photo-comment-composer-actions {\n    justify-content: flex-end;\n  }\n}\n\n.atv-review-comments-list {\n  --atv-review-thread-indent: 45px;\n}\n\n.atv-review-comments-list .atv-photo-comment {\n  padding-block: 18px;\n}\n\n.atv-review-comments-list .atv-photo-comment-author-row {\n  align-items: flex-start;\n  color: var(--atv-text-primary);\n}\n\n.atv-review-comments-list .atv-photo-comment-author-meta {\n  align-self: center;\n}\n\n.atv-review-comments-list .atv-photo-comment-copy {\n  margin: 10px 0 0;\n  margin-inline-start: var(--atv-review-thread-indent);\n}\n\n.atv-review-comments-list .atv-photo-comment-replies {\n  padding: 2px 0;\n  border: 0;\n  margin: 14px 0 0;\n  border-inline-start: 1px solid var(--atv-border-subtle);\n  gap: 16px;\n  margin-inline-start: var(--atv-review-thread-indent);\n  padding-inline-start: 14px;\n}\n\n.atv-review-comments-list .atv-photo-comment-reply {\n  display: grid;\n  min-width: 0;\n  align-items: start;\n  gap: 8px;\n  grid-template-columns: auto minmax(0, 1fr);\n}\n\n.atv-review-comments-list .atv-photo-comment-reply > .atv-photo-comment-avatar {\n  width: 24px;\n  height: 24px;\n  font-size: var(--atv-type-caption-sm);\n}\n\n.atv-review-reply-content {\n  display: grid;\n  min-width: 0;\n  gap: 3px;\n}\n\n.atv-review-comments-list .atv-photo-comment-reply-meta {\n  min-width: 0;\n  margin: 0;\n  color: var(--atv-text-primary);\n  gap: 0 9px;\n}\n\n.atv-review-comments-list .atv-photo-comment-time {\n  font-size: var(--atv-type-caption-sm);\n  white-space: nowrap;\n}\n\n.atv-review-comments-list .atv-photo-comment-reply-action {\n  min-height: 24px;\n  flex: 0 0 auto;\n  padding: 0 6px;\n  font-size: var(--atv-type-caption-sm);\n  margin-inline-start: auto;\n}\n\n.atv-review-reply-author {\n  min-width: 0;\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-comments-list .atv-photo-comment-reply-body {\n  margin: 0;\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body-sm);\n  line-height: var(--atv-line-height-body);\n}\n\n.atv-review-reply-quote {\n  padding: 7px 10px;\n  border-radius: var(--atv-radius-sm);\n  margin: 1px 0 3px;\n  background: var(--atv-bg-elevated);\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: var(--atv-line-height-body);\n  white-space: pre-wrap;\n}\n\n.atv-review-reply-quote strong {\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-comments-list .atv-photo-comment-replies-more {\n  margin: 10px 0 0;\n  margin-inline-start: var(--atv-review-thread-indent);\n  padding-inline-start: 15px;\n}\n\n.atv-review-comments-list .atv-photo-comment-replies-toggle {\n  min-height: 24px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n}\n\n@media (width <= 520px) {\n  .atv-review-comments-list {\n    --atv-review-thread-indent: 8px;\n  }\n\n  .atv-review-comments-list .atv-photo-comment-copy {\n    margin-inline-start: 0;\n  }\n}\n\n.atv-review-comment-votes {\n  display: inline-flex;\n  min-width: 0;\n  flex: 0 0 auto;\n  align-items: center;\n  padding: 0;\n  border: 0;\n  margin: 0;\n  gap: 7px;\n}\n\n.atv-review-comment-votes .atv-vote-btn {\n  padding: 7px 9px;\n}\n\n.atv-review-comment-votes output {\n  max-width: 116px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-micro);\n  white-space: normal;\n}\n\n.atv-review-comment-reply > .atv-photo-comment-replies {\n  padding-left: 8px;\n  margin: 8px 0 0 10px;\n  gap: 5px;\n}\n\n/* ---------- Group discussions ---------- */\n.atv-discussion-board {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.atv-discussion-row {\n  position: relative;\n  display: flex;\n  overflow: hidden;\n  flex-direction: column;\n  padding: 18px 20px;\n  border: none;\n  border-radius: var(--atv-radius-sm);\n  background: var(--atv-bg-card);\n  gap: 6px;\n  isolation: isolate;\n  transition:\n    transform var(--atv-duration-press) var(--atv-ease-out),\n    background var(--atv-duration-hover) ease;\n}\n\n/* Accent bar — reveals on hover/focus */\n.atv-discussion-row::before {\n  position: absolute;\n  top: 14px;\n  bottom: 14px;\n  left: 0;\n  width: 3px;\n  border-radius: 0 3px 3px 0;\n  background: var(--atv-accent);\n  content: \"\";\n  opacity: 0;\n  transform: scaleY(0);\n  transform-origin: top;\n  transition:\n    opacity var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n/* Entire row is clickable */\n.atv-discussion-topic-link {\n  position: absolute;\n  z-index: 1;\n  border-radius: inherit;\n  inset: 0;\n}\n\n.atv-discussion-topic-link:focus-visible {\n  outline: 2px solid var(--atv-accent);\n  outline-offset: -3px;\n}\n\n/* ---------- Copy (title + metadata) ---------- */\n.atv-discussion-copy {\n  position: relative;\n  z-index: 2;\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n  pointer-events: none;\n}\n\n/* Title + arrow in one row */\n.atv-discussion-title-row {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n}\n\n.atv-discussion-title {\n  display: -webkit-box;\n  overflow: hidden;\n  min-width: 0;\n  flex: 1;\n  margin: 0;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-emphasis);\n  font-size: var(--atv-type-body);\n  font-weight: var(--atv-font-weight-medium);\n  letter-spacing: -0.015em;\n  -webkit-line-clamp: 2;\n  line-height: 1.5;\n  overflow-wrap: break-word;\n  transition: color var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n/* Arrow — always in flow, hidden until hover */\n.atv-discussion-arrow {\n  flex-shrink: 0;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-body);\n  line-height: 1.5;\n  opacity: 0;\n  transform: translateX(-6px);\n  transition:\n    opacity var(--atv-duration-hover) var(--atv-ease-out),\n    transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n/* ---------- Metadata row ---------- */\n.atv-discussion-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  gap: 0;\n  line-height: 1.35;\n}\n\n.atv-discussion-author {\n  display: block;\n  overflow: hidden;\n  width: fit-content;\n  max-width: 100%;\n  color: inherit;\n  font-size: inherit;\n  line-height: inherit;\n  pointer-events: auto;\n  text-decoration: none;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  a.atv-discussion-author:hover {\n    text-decoration: underline;\n  }\n}\n\na.atv-discussion-author:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 2px;\n  text-decoration: underline;\n}\n\n/* Activity wraps replies + time inline */\n.atv-discussion-activity {\n  display: inline;\n  color: inherit;\n  font-size: inherit;\n  line-height: inherit;\n  pointer-events: none;\n}\n\n/* Replies — plain text, no pill */\n.atv-discussion-replies {\n  font-variant-numeric: tabular-nums;\n  letter-spacing: 0.01em;\n  white-space: nowrap;\n}\n\n/* Time — date + time on one line */\n.atv-discussion-time {\n  display: inline-flex;\n  align-items: center;\n  font-variant-numeric: tabular-nums;\n  gap: 3px;\n  white-space: nowrap;\n}\n\n/* ---------- Dot separators ---------- */\n.atv-discussion-author + .atv-discussion-activity::before {\n  margin: 0 7px;\n  color: rgb(255 255 255 / 20%);\n  content: \"·\";\n}\n\n.atv-discussion-replies + .atv-discussion-time::before {\n  margin: 0 7px;\n  color: rgb(255 255 255 / 20%);\n  content: \"·\";\n}\n\n/* ---------- Interactive states ---------- */\n\n/* Row hover → accent bar reveals, bg lifts */\n.atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)::before,\n.atv-discussion-row:has(.atv-discussion-author:focus-visible)::before {\n  opacity: 1;\n  transform: scaleY(1);\n}\n\n.atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)\n  .atv-discussion-title,\n.atv-discussion-row:has(.atv-discussion-author:focus-visible)\n  .atv-discussion-title {\n  color: var(--atv-text-primary);\n}\n\n.atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)\n  .atv-discussion-arrow,\n.atv-discussion-row:has(.atv-discussion-author:focus-visible)\n  .atv-discussion-arrow {\n  opacity: 1;\n  transform: translateX(0);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-discussion-row:hover .atv-discussion-title {\n    color: var(--atv-text-primary);\n  }\n\n  .atv-discussion-row:hover .atv-discussion-arrow {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}\n\n/* ---------- Mobile (<=768px) ---------- */\n@media (width <= 768px) {\n  .atv-discussion-board {\n    gap: 6px;\n  }\n\n  .atv-discussion-row {\n    padding: 14px 16px;\n    gap: 5px;\n  }\n\n  .atv-discussion-copy {\n    gap: 5px;\n  }\n\n  .atv-discussion-title-row {\n    gap: 8px;\n  }\n\n  .atv-discussion-title {\n    overflow-wrap: anywhere;\n  }\n\n  .atv-discussion-arrow {\n    font-size: var(--atv-type-body-sm);\n    line-height: 1.45;\n  }\n\n  .atv-discussion-meta {\n    flex-wrap: wrap;\n    row-gap: 2px;\n  }\n}\n\n/* ---------- Reduced motion ---------- */\n@media (prefers-reduced-motion: reduce) {\n  .atv-discussion-row::before,\n  .atv-discussion-title,\n  .atv-discussion-arrow,\n  .atv-discussion-row {\n    transition: none;\n  }\n\n  .atv-discussion-row::before {\n    opacity: 0;\n    transform: none;\n  }\n\n  .atv-discussion-row:hover::before,\n  .atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)::before,\n  .atv-discussion-row:has(.atv-discussion-author:focus-visible)::before {\n    opacity: 1;\n  }\n\n  .atv-discussion-arrow {\n    opacity: 0;\n    transform: none;\n  }\n\n  .atv-discussion-row:hover .atv-discussion-arrow {\n    opacity: 1;\n  }\n\n  .atv-discussion-row:active {\n    transform: none;\n  }\n}\n/* ── Review content images (Douban image-container) ── */\n.atv-review-modal-body .image-container {\n  margin: 24px 0;\n  clear: both;\n}\n\n.atv-review-modal-body .image-container.image-float-left {\n  max-width: 50%;\n  margin: 8px 24px 8px 0;\n  float: left;\n}\n\n.atv-review-modal-body .image-container.image-float-right {\n  max-width: 50%;\n  margin: 8px 0 8px 24px;\n  float: right;\n}\n\n.atv-review-modal-body .image-wrapper {\n  overflow: hidden;\n  border-radius: var(--atv-radius-sm);\n  line-height: 0;\n}\n\n.atv-review-modal-body .image-wrapper img {\n  display: block;\n  width: auto;\n  max-width: 100%;\n  height: auto;\n  margin: 0 auto;\n}\n\n.atv-review-modal-body .image-caption-wrapper {\n  margin-top: 8px;\n  text-align: center;\n}\n\n.atv-review-modal-body .image-caption {\n  display: inline-block;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-style: italic;\n  font-weight: var(--atv-font-weight-regular);\n  letter-spacing: 0.02em;\n  line-height: 1.6;\n}\n\n/* ── Review content subject reference (Douban subject-container) ── */\n.atv-review-modal-body .subject-container {\n  overflow: hidden;\n  padding-left: 2px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-md);\n  border-left: 2px solid var(--atv-accent);\n  margin: 24px 0;\n  background: linear-gradient(\n    105deg,\n    var(--atv-accent-hover),\n    color-mix(in srgb, var(--atv-bg-card) 94%, transparent) 42%\n  );\n}\n\n.atv-review-modal-body .subject-wrapper > a,\n.atv-review-modal-body .subject-wrapper > a:link,\n.atv-review-modal-body .subject-wrapper > a:visited {\n  display: grid;\n  padding: 12px;\n  border-bottom: 0;\n  background: transparent;\n  color: inherit;\n  gap: 12px;\n  grid-template-columns: 56px minmax(0, 1fr);\n  text-decoration: none;\n  transition: none;\n}\n\n.atv-review-modal-body .subject-wrapper > a:hover,\n.atv-review-modal-body .subject-wrapper > a:active {\n  border-bottom: 0;\n  background: var(--atv-bg-hover);\n  color: inherit;\n}\n\n.atv-review-modal-body .subject-wrapper > a:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: -2px;\n}\n\n.atv-review-modal-body .subject-cover {\n  overflow: hidden;\n  width: 56px;\n  height: 84px;\n  border-radius: 5px;\n  background: var(--atv-bg-tertiary);\n  box-shadow: 0 8px 20px rgb(0 0 0 / 30%);\n}\n\n.atv-review-modal-body .subject-cover img {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.atv-review-modal-body .subject-info {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  justify-content: center;\n}\n\n.atv-review-modal-body .subject-title {\n  display: flex;\n  min-width: 0;\n  flex-wrap: wrap;\n  align-items: baseline;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  gap: 4px;\n  letter-spacing: 0.01em;\n  line-height: 1.35;\n}\n\n.atv-review-modal-body .title-tail {\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-medium);\n}\n\n.atv-review-modal-body .subject-rating {\n  display: flex;\n  align-items: center;\n  margin-top: 7px;\n  gap: 1px;\n  line-height: 1;\n}\n\n.atv-review-modal-body .rating-star1::before,\n.atv-review-modal-body .rating-star2::before,\n.atv-review-modal-body .rating-star0::before {\n  content: \"★\";\n  font-size: var(--atv-type-caption);\n}\n\n.atv-review-modal-body .rating-star1::before {\n  color: var(--atv-rating-gold);\n}\n\n.atv-review-modal-body .rating-star2::before {\n  background: linear-gradient(\n    90deg,\n    var(--atv-rating-gold) 50%,\n    var(--atv-rating-empty) 50%\n  );\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n}\n\n.atv-review-modal-body .rating-star0::before {\n  color: var(--atv-rating-empty);\n}\n\n.atv-review-modal-body .rating-score {\n  margin-left: 6px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-semibold);\n}\n\n.atv-review-modal-body .subject-summary {\n  margin-top: 7px;\n  color: var(--atv-text-tertiary);\n  font-size: var(--atv-type-caption-sm);\n  line-height: 1.55;\n}\n\n.atv-review-modal-body .subject-caption-wrapper {\n  padding: 0 12px 12px 80px;\n}\n\n.atv-review-modal-body .subject-caption {\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption-sm);\n  font-style: italic;\n  line-height: 1.55;\n}\n\n/* ── Review content links (Douban a.link / generic) ── */\n.atv-review-modal-body a:link,\n.atv-review-modal-body a:visited {\n  border-bottom: 1px solid var(--atv-accent-border);\n  background: transparent;\n  color: var(--atv-accent);\n  overflow-wrap: break-word;\n  text-decoration: none;\n  transition:\n    border-color var(--atv-duration-feedback) ease,\n    color var(--atv-duration-feedback) ease;\n}\n\n.atv-review-modal-body a:hover,\n.atv-review-modal-body a:active {\n  border-bottom-color: var(--atv-accent-bright);\n  background: transparent;\n  color: var(--atv-accent-bright);\n}\n\n/* ============================================\n   7. Review Content Typography — All Elements\n      Target ALL HTML tags that may appear inside\n      Douban review rich-text content.\n   ============================================ */\n\n/* --- Headings --- */\n.atv-review-modal-body h3 {\n  margin: 28px 0 12px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title-md);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-review-modal-body h4 {\n  margin: 24px 0 10px;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n.atv-review-modal-body h5,\n.atv-review-modal-body h6 {\n  margin: 20px 0 8px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-semibold);\n  line-height: 1.4;\n}\n\n/* --- Horizontal Rule --- */\n.atv-review-modal-body hr {\n  height: 0;\n  border: none;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin: 28px 0;\n}\n\n/* --- Lists --- */\n.atv-review-modal-body ul,\n.atv-review-modal-body ol {\n  padding-left: 24px;\n  margin: 0 0 16px;\n  line-height: 1.7;\n}\n\n.atv-review-modal-body ul {\n  list-style: disc;\n}\n\n.atv-review-modal-body ol {\n  list-style: decimal;\n}\n\n.atv-review-modal-body li {\n  margin-bottom: 6px;\n  line-height: 1.7;\n}\n\n.atv-review-modal-body li:last-child {\n  margin-bottom: 0;\n}\n\n/* --- Inline Text Semantics --- */\n.atv-review-modal-body strong,\n.atv-review-modal-body b {\n  color: var(--atv-text-primary);\n  font-weight: var(--atv-font-weight-bold);\n}\n\n.atv-review-modal-body em,\n.atv-review-modal-body i {\n  font-style: italic;\n}\n\n.atv-review-modal-body small {\n  color: var(--atv-text-tertiary);\n  font-size: 0.85em;\n}\n\n.atv-review-modal-body q {\n  font-style: italic;\n}\n\n.atv-review-modal-body q::before {\n  content: \"\\201C\";\n}\n\n.atv-review-modal-body q::after {\n  content: \"\\201D\";\n}\n\n.atv-review-modal-body u {\n  text-decoration: underline;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 2px;\n}\n\n.atv-review-modal-body s,\n.atv-review-modal-body del {\n  color: var(--atv-text-tertiary);\n  text-decoration: line-through;\n}\n\n.atv-review-modal-body sup {\n  font-size: 0.75em;\n  line-height: 1;\n  vertical-align: super;\n}\n\n.atv-review-modal-body sub {\n  font-size: 0.75em;\n  line-height: 1;\n  vertical-align: sub;\n}\n\n/* --- Code --- */\n.atv-review-modal-body code {\n  padding: 2px 6px;\n  border-radius: 4px;\n  background: var(--atv-bg-elevated);\n  font-family: var(--atv-font-mono);\n  font-size: 0.9em;\n  overflow-wrap: break-word;\n}\n\n.atv-review-modal-body pre {\n  padding: 16px 20px;\n  border: 1px solid var(--atv-border-subtle);\n  border-radius: var(--atv-radius-sm);\n  margin: 0 0 20px;\n  background: var(--atv-bg-card);\n  line-height: 1.6;\n  -webkit-overflow-scrolling: touch;\n  overflow-x: auto;\n}\n\n.atv-review-modal-body pre code {\n  padding: 0;\n  background: none;\n  font-size: var(--atv-type-body-sm);\n  word-break: normal;\n}\n\n/* --- Tables --- */\n.atv-review-modal-body table {\n  width: 100%;\n  margin: 20px 0;\n  border-collapse: collapse;\n  line-height: 1.6;\n}\n\n.atv-review-modal-body thead {\n  border-bottom: 2px solid var(--atv-border-medium);\n}\n\n.atv-review-modal-body th {\n  padding: 10px 14px;\n  color: var(--atv-text-primary);\n  font-weight: var(--atv-font-weight-semibold);\n  text-align: left;\n  white-space: nowrap;\n}\n\n.atv-review-modal-body td {\n  padding: 10px 14px;\n  border-bottom: 1px solid var(--atv-border-subtle);\n  color: var(--atv-text-emphasis);\n}\n\n.atv-review-modal-body tbody tr:last-child td {\n  border-bottom: none;\n}\n\n.atv-review-modal-body .review-content,\n.atv-review-modal-body .review-content p,\n.atv-review-modal-body .review-content div,\n.atv-review-modal-body .review-content span {\n  color: var(--atv-text-emphasis);\n}\n\n.atv-review-modal-body .spoiler-tip {\n  margin-bottom: 12px;\n  color: var(--atv-content-caution);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: 0.03em;\n}\n\n.atv-review-modal-body .main-hd {\n  display: flex;\n  align-items: center;\n  margin-bottom: 16px;\n  gap: 10px;\n}\n\n.atv-review-modal-body .main-hd a.name {\n  color: var(--atv-accent);\n  font-size: var(--atv-type-body-sm);\n  font-weight: var(--atv-font-weight-medium);\n  text-decoration: none;\n}\n\n.atv-review-modal-body .main-hd a.name:hover {\n  text-decoration: underline;\n}\n\n.atv-review-modal-footer {\n  display: flex;\n  align-items: center;\n  padding-top: 20px;\n  border-top: 1px solid var(--atv-border-subtle);\n  margin-top: 28px;\n}\n\n.atv-review-modal-votes {\n  display: flex;\n  gap: 14px;\n}\n\n.atv-review-modal-stars {\n  display: inline-flex;\n  align-items: center;\n  color: var(--atv-rating-gold);\n  gap: 2px;\n}\n\n.atv-review-modal-stars svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.atv-review-modal-body.is-loading {\n  position: relative;\n  min-height: 140px;\n  color: transparent;\n}\n\n.atv-review-modal-body.is-loading::before,\n.atv-review-modal-body.is-loading::after {\n  display: block;\n  height: 14px;\n  border-radius: 4px;\n  background: var(--atv-bg-elevated);\n  content: \"\";\n}\n\n.atv-review-modal-body.is-loading::before {\n  width: 92%;\n  margin-bottom: 14px;\n}\n\n.atv-review-modal-body.is-loading::after {\n  width: 68%;\n}\n\n.atv-review-modal-body.is-error {\n  display: flex;\n  min-height: 140px;\n  align-items: center;\n  justify-content: center;\n  color: var(--atv-text-tertiary);\n  text-align: center;\n}\n\n.atv-review-modal-error {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 14px;\n}\n\n.atv-review-modal-error p {\n  margin: 0;\n}\n\n.atv-review-modal .atv-modal-close:focus-visible {\n  outline: 2px solid var(--atv-accent);\n  outline-offset: 3px;\n}\n\n/* ---------- Responsive ---------- */\n@media (width <= 1024px) {\n  .atv-hero {\n    min-height: 64vh;\n    padding: 104px 0 48px;\n  }\n\n  .atv-hero-inner {\n    flex-direction: column;\n    align-items: flex-start;\n    gap: 28px;\n  }\n\n  .atv-poster-card {\n    width: 220px;\n  }\n\n  .atv-section {\n    padding: 44px var(--atv-page-frame-gutter);\n  }\n\n  /* Tablet two-column info grid — bounded to 769–1024px so the phone\n   single-column rule in details.css stays the sole source below 768px\n   (responsive.css is imported after details.css and would otherwise win). */\n  @media (width > 768px) and (width <= 1024px) {\n    .atv-info-grid {\n      column-gap: 24px;\n      grid-template-columns: 160px 1fr;\n    }\n  }\n}\n\n@media (width <= 768px) {\n  .atv-hero {\n    min-height: 56vh;\n    padding: 88px 0 40px;\n  }\n\n  .atv-poster-card {\n    width: 180px;\n  }\n\n  .atv-section {\n    padding: 36px var(--atv-page-frame-gutter);\n  }\n\n  .atv-recs {\n    gap: 18px;\n    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));\n  }\n\n  .atv-cast-card {\n    flex-basis: 120px;\n  }\n\n  .atv-cast-avatar {\n    width: 120px;\n    height: 120px;\n  }\n\n  .atv-series-card {\n    flex-basis: 120px;\n  }\n\n  .atv-photo-tile:not(.atv-trailer-tile),\n  .atv-photo-rail-reserve {\n    height: 157.5px;\n  }\n\n  .atv-comments {\n    grid-auto-rows: auto;\n    grid-template-columns: 1fr;\n  }\n\n  .atv-comment-overlay {\n    align-items: flex-end;\n    padding: 0;\n  }\n\n  .atv-comment-overlay-inner {\n    max-width: none;\n    max-height: 92dvh;\n    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;\n  }\n\n  .atv-comment-overlay-top {\n    padding: 24px 20px 0;\n  }\n\n  .atv-comment-overlay-body {\n    padding: 16px 20px;\n    font-size: var(--atv-type-body-sm);\n  }\n\n  .atv-comment-overlay-foot {\n    padding: 0 20px max(24px, env(safe-area-inset-bottom));\n  }\n\n  .atv-review-modal-scroll {\n    max-width: 100vw;\n    max-height: 92dvh;\n    padding: 0 18px max(22px, env(safe-area-inset-bottom));\n    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;\n  }\n\n  .atv-review-modal-scroll::before {\n    margin: 0 -18px 21px;\n  }\n\n  .atv-review-modal {\n    align-items: flex-end;\n    padding: 0;\n    overscroll-behavior: contain;\n  }\n\n  .atv-review-modal .atv-modal-close {\n    top: 14px;\n    right: 14px;\n  }\n\n  .atv-review-modal-body blockquote {\n    padding: 12px 14px;\n    margin: 16px 0;\n  }\n\n  .atv-review-modal-body blockquote blockquote {\n    padding: 10px 12px;\n  }\n\n  .atv-review-modal-body .image-container {\n    margin: 16px 0;\n  }\n\n  .atv-review-modal-body .image-container.image-float-left,\n  .atv-review-modal-body .image-container.image-float-right {\n    max-width: 100%;\n    margin: 16px 0;\n    float: none;\n  }\n\n  .atv-review-modal-body .subject-wrapper > a {\n    padding: 10px;\n    gap: 10px;\n    grid-template-columns: 44px minmax(0, 1fr);\n  }\n\n  .atv-review-modal-body .subject-cover {\n    width: 44px;\n    height: 66px;\n  }\n\n  .atv-review-modal-body .subject-title {\n    font-size: var(--atv-type-body);\n  }\n\n  .atv-review-modal-body .subject-caption-wrapper {\n    padding: 0 10px 10px 66px;\n  }\n\n  /* Review content typography — responsive */\n  .atv-review-modal-body h3 {\n    margin-top: 22px;\n  }\n\n  .atv-review-modal-body h4 {\n    margin-top: 18px;\n  }\n\n  .atv-review-modal-body hr {\n    margin: 22px 0;\n  }\n\n  .atv-review-modal-body pre {\n    padding: 12px 16px;\n  }\n\n  .atv-review-modal-body th,\n  .atv-review-modal-body td {\n    padding: 8px 10px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-section {\n    animation: none;\n  }\n\n  .atv-trailer-tile,\n  .atv-trailer-tile:hover {\n    filter: none;\n    transform: none;\n  }\n\n  .atv-trailer-play-overlay {\n    transition: none;\n  }\n\n  .atv-trailer-play-btn {\n    transition: none;\n  }\n\n  .atv-trailer-tile:hover .atv-trailer-play-btn {\n    box-shadow: none;\n    transform: none;\n  }\n\n  .atv-modal-overlay.is-open .atv-modal-video {\n    transform: none;\n  }\n\n  .atv-review-card,\n  .atv-review-card:hover,\n  .atv-review-card:active {\n    box-shadow: none;\n    transform: none;\n    transition: none;\n  }\n\n  .atv-review-modal-scroll {\n    transform: none;\n    transition: none;\n  }\n\n  .atv-review-modal.is-open .atv-review-modal-scroll {\n    transform: none;\n  }\n\n  .atv-review-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    transition: none;\n  }\n\n  /* Modal overlay fades */\n  .atv-modal-overlay,\n  .atv-comment-overlay {\n    transition: none;\n  }\n\n  /* Accent edge glow */\n  .atv-modal-accent-bar {\n    transform: scaleX(1);\n    transition: none;\n  }\n\n  .atv-review-modal-scroll::before {\n    opacity: 1;\n  }\n}\n\n@media (width <= 768px) {\n  .atv-trailer-tile {\n    height: 157.5px;\n    flex-basis: 280px;\n  }\n}\n\n/* Cross-experience motion policy: pointer capability and motion preferences. */\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-btn-primary:hover {\n    background: var(--atv-accent-bright);\n    transform: translateY(-1px);\n  }\n\n  .atv-btn-secondary:hover {\n    background: var(--atv-bg-hover-strong);\n    transform: translateY(-1px);\n  }\n\n  .atv-comment-card:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-review-card:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-review-card:hover .atv-review-readmore {\n    opacity: 1;\n    transform: translateX(0);\n  }\n\n  .atv-stream-card:not(.atv-stream-card-combined):hover::after {\n    opacity: 0.18;\n  }\n\n  .atv-stream-card:hover {\n    border-color: var(--atv-border-strong);\n    background: var(--atv-bg-hover-strong);\n  }\n\n  .atv-discussion-row:hover {\n    background: var(--atv-bg-hover);\n  }\n\n  .atv-discussion-row:hover::before {\n    opacity: 1;\n    transform: scaleY(1);\n  }\n\n  .atv-discussion-row:hover .atv-discussion-arrow {\n    opacity: 1;\n    transform: translateX(0);\n  }\n}\n\n.atv-hero-teaser-content {\n  display: block;\n}\n\n/* Shared affordance for every control that opens the image-preview modal. */\n.atv-image-preview-trigger {\n  box-shadow: 0 16px 40px rgb(0 0 0 / 46%);\n  transition:\n    transform var(--atv-duration-hover) var(--atv-ease-out),\n    box-shadow var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n.atv-image-preview-trigger:not(.atv-poster-frame) {\n  will-change: transform;\n}\n\n.atv-image-preview-trigger:focus-visible {\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-image-preview-trigger:not(.atv-poster-frame):hover {\n    box-shadow: 0 24px 64px rgb(0 0 0 / 56%);\n    transform: translateY(-3px);\n  }\n}\n\n.atv-image-preview-trigger:active {\n  transform: scale(0.97);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-image-preview-trigger {\n    transition: none;\n    will-change: auto;\n  }\n\n  .atv-carousel {\n    scroll-behavior: auto;\n  }\n\n  .atv-modal-accent-bar {\n    opacity: 1;\n  }\n\n  .atv-review-modal-scroll::before {\n    opacity: 1;\n  }\n\n  .atv-btn-primary:hover,\n  .atv-btn-secondary:hover,\n  .atv-btn:active,\n  .atv-modal-close:active,\n  .atv-image-preview-trigger:hover,\n  .atv-image-preview-trigger:active,\n  .atv-comment-card:hover,\n  .atv-comment-votes:active,\n  .atv-comment-overlay-votes:active,\n  .atv-comment-expand:active,\n  .atv-review-card:hover,\n  .atv-review-card:hover .atv-review-readmore,\n  .atv-review-card:focus-visible .atv-review-readmore,\n  .atv-review-card:has(.atv-review-open-button:focus-visible)\n    .atv-review-readmore,\n  .atv-vote-btn:active,\n  .atv-stream-card:hover,\n  .atv-discussion-row:hover::before,\n  .atv-discussion-row:has(.atv-discussion-topic-link:focus-visible)::before,\n  .atv-discussion-row:has(.atv-discussion-author:focus-visible)::before,\n  .atv-discussion-row:active,\n  .atv-series-card:hover,\n  .atv-cast-card:hover,\n  .atv-trailer-tile:hover,\n  .atv-rec-card:active,\n  .atv-hero-more.is-open svg {\n    transform: none;\n  }\n}\n\n/* ---------- Accessibility: reduced transparency ---------- */\n@media (prefers-reduced-transparency: reduce) {\n  .atv-stickynav.is-visible:not(.is-scrolling) {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-bg-primary);\n  }\n\n  .atv-modal-overlay,\n  .atv-comment-overlay,\n  .atv-review-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n\n  .atv-btn-secondary {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n  }\n\n  .atv-chip {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n  }\n\n  .atv-trailer-label {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay);\n  }\n\n  .atv-comment-expand {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n  }\n}\n\n/* ---------- Accessibility: high contrast ---------- */\n@media (prefers-contrast: more) {\n  .atv-modal-overlay,\n  .atv-comment-overlay,\n  .atv-review-modal {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay-solid);\n  }\n\n  .atv-comment-card,\n  .atv-review-card {\n    background: var(--atv-bg-card);\n  }\n\n  .atv-review-card,\n  .atv-stream-card,\n  .atv-chip,\n  .atv-comment-votes {\n    border-color: var(--atv-border-strong);\n  }\n\n  .atv-discussion-row {\n    border: 1px solid var(--atv-border-strong);\n    border-radius: var(--atv-radius-sm);\n    background: var(--atv-bg-card);\n  }\n\n  .atv-chip {\n    color: var(--atv-text-primary);\n  }\n\n  .atv-comment-expand {\n    border-color: var(--atv-border-strong);\n    background: rgb(0 0 0 / 50%);\n  }\n\n  .atv-btn-secondary {\n    border-color: var(--atv-border-emphasis);\n    background: var(--atv-bg-hover-strong);\n  }\n\n  .atv-trailer-label {\n    background: rgb(0 0 0 / 85%);\n  }\n}\n\n/* ---------- Card press states ---------- */\n.atv-poster-card:active {\n  transform: scale(0.97);\n}\n\n.atv-stream-card:active {\n  transform: scale(0.97);\n}\n\n.atv-photo-tile:active {\n  transform: scale(0.97);\n}\n\n.atv-cast-card:active {\n  transform: scale(0.97);\n}\n\n.atv-series-card:active {\n  transform: scale(0.97);\n}\n\n.atv-comment-card:active {\n  transform: scale(0.97);\n}\n\n.atv-discussion-row:active {\n  transform: scale(0.97);\n}\n\n/* Shared film and TV artwork hover treatment across modules. */\n.atv-poster-frame img {\n  transition: transform var(--atv-duration-hover) var(--atv-ease-out);\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-poster-frame:hover img {\n    transform: scale(1.025);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-poster-frame img {\n    transition: none;\n  }\n\n  .atv-poster-frame:hover img {\n    transform: none;\n  }\n}\n\n/* One rating badge treatment for every film and TV poster module. */\n.atv-poster-rating-badge {\n  position: absolute;\n  z-index: 1;\n  top: 8px;\n  right: 8px;\n  display: flex;\n  min-width: 28px;\n  height: 22px;\n  align-items: center;\n  justify-content: center;\n  padding: 0 7px;\n  border-radius: 20px;\n  backdrop-filter: blur(4px);\n  background: rgb(0 0 0 / 65%);\n  color: var(--atv-text-primary);\n  font-family: var(--atv-font-display);\n  font-size: var(--atv-type-micro);\n  font-variant-numeric: tabular-nums;\n  font-weight: var(--atv-font-weight-bold);\n  letter-spacing: 0.02em;\n  line-height: 1;\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  .atv-poster-rating-badge {\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    background: var(--atv-scrim-overlay);\n  }\n}\n\n@media (prefers-contrast: more) {\n  .atv-poster-rating-badge {\n    background: rgb(0 0 0 / 85%);\n  }\n}\n\n/* Shared title hierarchy for film and TV poster cards. */\n.atv-poster-title {\n  display: -webkit-box;\n  overflow: hidden;\n  -webkit-box-orient: vertical;\n  color: var(--atv-text-primary);\n  font-size: var(--atv-type-title);\n  font-weight: var(--atv-font-weight-semibold);\n  letter-spacing: normal;\n  -webkit-line-clamp: 2;\n  line-height: 1.35;\n  overflow-wrap: break-word;\n  text-wrap: pretty;\n}\n\n.atv-poster-title-interactive {\n  text-decoration: none;\n  transition: color var(--atv-duration-feedback) ease;\n}\n\n.atv-poster-title-original {\n  margin-top: 4px;\n  color: var(--atv-text-secondary);\n  font-size: var(--atv-type-caption);\n  font-weight: var(--atv-font-weight-regular);\n  line-height: 1.4;\n}\n\n.atv-poster-title-card:focus-visible {\n  border-radius: var(--atv-radius-sm);\n  outline: 2px solid var(--atv-accent-bright);\n  outline-offset: 4px;\n}\n\n.atv-poster-title-card:focus-visible .atv-poster-title-interactive {\n  color: var(--atv-accent-bright);\n  text-decoration-color: currentcolor;\n  text-decoration-line: underline;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .atv-poster-title-interactive:hover {\n    color: var(--atv-accent-bright);\n    text-decoration-color: currentcolor;\n    text-decoration-line: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 3px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .atv-poster-title-interactive {\n    transition: none;\n  }\n}\n";
 	var n;
 	var t$1;
 	var u$2;
@@ -490,12 +490,15 @@
 				const id = fullTextHref ? new URL(fullTextHref).pathname.match(/^\/review\/(?<reviewId>\d+)\/?$/u)?.groups?.reviewId : null;
 				const summary = item.querySelector(".review-content")?.childNodes[0]?.textContent?.trim() ?? "";
 				const poster = imageOf(item.querySelector(".review-hd") ?? item);
+				const rating = item.querySelector(".review-meta > [class*='allstar']");
+				const stars = Number(rating?.className.match(/(?:^|\s)allstar(?<stars>[1-5])0(?=\s|$)/u)?.groups?.stars ?? 0);
 				return href && title && author && subject && fullTextHref && id && summary ? {
 					author,
 					fullTextHref,
 					href,
 					id,
 					poster,
+					stars,
 					subject,
 					summary,
 					title
@@ -1722,10 +1725,21 @@
 			title: "热门片单",
 			children: a("ul", {
 				class: "atv-movie-home-lists",
-				children: lists.items.map((item) => a("li", { children: [a("a", {
+				children: lists.items.map((item) => a("li", { children: a("a", {
+					class: "atv-movie-home-list-entry",
 					href: item.href,
-					children: item.title
-				}), a("span", { children: item.recommendations })] }, item.href))
+					children: [
+						a("span", {
+							class: "atv-movie-home-list-title",
+							children: item.title
+						}),
+						a("span", {
+							class: "atv-movie-home-list-recommendations",
+							children: item.recommendations
+						}),
+						a(IconArrow, { class: "atv-movie-home-list-arrow" })
+					]
+				}) }, item.href))
 			})
 		});
 	};
@@ -1738,15 +1752,20 @@
 				text: "更多榜单 →"
 			},
 			title: "一周口碑榜",
-			children: a("div", {
-				class: "atv-movie-home-ranking-stage",
-				children: a("ol", {
-					class: "atv-movie-home-ranking",
-					children: ranking.items.map((item) => a("li", { children: [a("span", { children: item.rank }), a("a", {
-						href: item.href,
+			children: a("ol", {
+				class: "atv-movie-home-ranking",
+				style: { "--atv-ranking-rows": Math.ceil(ranking.items.length / 2) },
+				children: ranking.items.map((item) => a("li", { children: a("a", {
+					class: "atv-movie-home-ranking-entry",
+					href: item.href,
+					children: [a("span", {
+						class: "atv-movie-home-ranking-position",
+						children: item.rank
+					}), a("span", {
+						class: "atv-movie-home-ranking-title",
 						children: item.title
-					})] }, item.href))
-				})
+					})]
+				}) }, item.href))
 			})
 		});
 	};
@@ -2142,7 +2161,9 @@
 		const handleVote = (direction) => {
 			if (!onVote) return;
 			if (canVote && !canVote()) {
-				onAuthenticationRequired?.(review, direction);
+				onAuthenticationRequired?.(review, direction, () => {
+					vote(direction);
+				});
 				return;
 			}
 			vote(direction);
@@ -2249,68 +2270,20 @@
 			...voteState ? { state: voteState } : {}
 		})
 	});
-	var CompactReviewCard = ({ canVote, onAuthenticationRequired, onOpen, onVote, onVoteStateChange, review, voteState }) => a("article", {
-		class: "atv-review-card is-compact",
-		"data-rid": review.id || void 0,
-		children: [a("button", {
-			"aria-label": `展开阅读：${review.title}`,
-			class: "atv-review-open-button",
-			onClick: () => onOpen(review),
-			type: "button"
-		}), a("div", {
-			class: "atv-review-content",
-			children: [
-				a(ReviewIdentity, { review }),
-				a("div", {
-					class: "atv-review-title",
-					children: review.title
-				}),
-				review.spoiler ? a(SpoilerNote, { compact: true }) : null,
-				a("div", {
-					class: "atv-review-excerpt",
-					children: review.content
-				}),
-				a("div", {
-					class: "atv-review-foot",
-					children: [
-						a("span", {
-							class: "atv-review-time",
-							children: review.time || ""
-						}),
-						a("span", {
-							class: "atv-review-readmore",
-							children: "展开阅读"
-						}),
-						a(ReviewActions, {
-							...canVote ? { canVote } : {},
-							...onAuthenticationRequired ? { onAuthenticationRequired } : {},
-							...onVote ? { onVote } : {},
-							...onVoteStateChange ? { onVoteStateChange } : {},
-							review,
-							...voteState ? { voteState } : {}
-						})
-					]
-				})
-			]
-		})]
-	});
-	var DirectoryReviewCard = ({ canVote, onAuthenticationRequired, onOpen, onVote, onVoteStateChange, reply, review, voteState }) => a("article", {
-		class: "atv-review-card is-directory",
-		"data-rid": review.id || void 0,
-		children: [
-			a("button", {
+	var CompactReviewCard = ({ canVote, onAuthenticationRequired, onOpen, onVote, onVoteStateChange, reply, review, voteState }) => {
+		const resolvedReply = reply ?? review.reply ?? null;
+		return a("article", {
+			class: "atv-review-card is-compact",
+			"data-rid": review.id || void 0,
+			children: [a("button", {
 				"aria-label": `展开阅读：${review.title}`,
 				class: "atv-review-open-button",
 				onClick: () => onOpen(review),
 				type: "button"
-			}),
-			a(ReviewIdentity, {
-				directory: true,
-				review
-			}),
-			a("div", {
-				class: "atv-review-directory-reading",
+			}), a("div", {
+				class: "atv-review-content",
 				children: [
+					a(ReviewIdentity, { review }),
 					a("div", {
 						class: "atv-review-title",
 						children: review.title
@@ -2323,18 +2296,18 @@
 					a("div", {
 						class: "atv-review-foot",
 						children: [
+							review.time ? a("span", {
+								class: "atv-review-time",
+								children: review.time
+							}) : null,
+							resolvedReply ? a("span", {
+								class: "atv-review-reply",
+								children: resolvedReply.label
+							}) : null,
 							a("span", {
 								class: "atv-review-readmore",
 								children: "展开阅读"
 							}),
-							reply ? a("a", {
-								class: "atv-review-reply",
-								href: reply.href,
-								onClick: (event) => event.stopPropagation(),
-								rel: "noopener",
-								target: "_blank",
-								children: reply.label
-							}) : null,
 							a(ReviewActions, {
 								...canVote ? { canVote } : {},
 								...onAuthenticationRequired ? { onAuthenticationRequired } : {},
@@ -2346,9 +2319,63 @@
 						]
 					})
 				]
-			})
-		]
-	});
+			})]
+		});
+	};
+	var DirectoryReviewCard = ({ canVote, onAuthenticationRequired, onOpen, onVote, onVoteStateChange, reply, review, voteState }) => {
+		const resolvedReply = reply ?? review.reply ?? null;
+		return a("article", {
+			class: "atv-review-card is-directory",
+			"data-rid": review.id || void 0,
+			children: [
+				a("button", {
+					"aria-label": `展开阅读：${review.title}`,
+					class: "atv-review-open-button",
+					onClick: () => onOpen(review),
+					type: "button"
+				}),
+				a(ReviewIdentity, {
+					directory: true,
+					review
+				}),
+				a("div", {
+					class: "atv-review-directory-reading",
+					children: [
+						a("div", {
+							class: "atv-review-title",
+							children: review.title
+						}),
+						review.spoiler ? a(SpoilerNote, { compact: true }) : null,
+						a("div", {
+							class: "atv-review-excerpt",
+							children: review.content
+						}),
+						a("div", {
+							class: "atv-review-foot",
+							children: [
+								a("span", {
+									class: "atv-review-readmore",
+									children: "展开阅读"
+								}),
+								resolvedReply ? a("span", {
+									class: "atv-review-reply",
+									children: resolvedReply.label
+								}) : null,
+								a(ReviewActions, {
+									...canVote ? { canVote } : {},
+									...onAuthenticationRequired ? { onAuthenticationRequired } : {},
+									...onVote ? { onVote } : {},
+									...onVoteStateChange ? { onVoteStateChange } : {},
+									review,
+									...voteState ? { voteState } : {}
+								})
+							]
+						})
+					]
+				})
+			]
+		});
+	};
 	var ReviewCard = ({ layout = "compact", ...props }) => layout === "directory" ? a(DirectoryReviewCard, { ...props }) : a(CompactReviewCard, { ...props });
 	/*! @license DOMPurify 3.5.0 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.0/LICENSE */
 	function _OverloadYield(e, d) {
@@ -4604,7 +4631,7 @@
 		...rest,
 		children: html ? null : children
 	});
-	var ModalCloseButton = ({ ariaLabel, className = "atv-modal-close", onClick, size = 22 }) => {
+	var ModalCloseButton = ({ ariaLabel, className = "atv-modal-close", onClick, size = 16 }) => {
 		return a("button", {
 			"aria-label": ariaLabel,
 			class: className === "atv-modal-close" ? className : `atv-modal-close ${className}`,
@@ -8998,12 +9025,17 @@
 		},
 		modalBackdrop: {
 			bounce: 0,
-			duration: .4,
+			duration: .28,
 			type: "spring"
 		},
 		modalSurface: {
 			bounce: 0,
-			duration: .35,
+			duration: .24,
+			type: "spring"
+		},
+		photoFrame: {
+			bounce: 0,
+			duration: .34,
 			type: "spring"
 		},
 		ratingEntrance: {
@@ -9047,8 +9079,8 @@
 		reducedMotionProperties: { opacity: [0, 1] },
 		springConfig
 	});
-	var ENTERING_SURFACE_TRANSFORM = "scale(0.92) translateY(8px)";
-	var EXITING_SURFACE_TRANSFORM = "scale(0.92) translateY(100dvh)";
+	var ENTERING_SURFACE_TRANSFORM = "scale(0.96) translateY(8px)";
+	var EXITING_SURFACE_TRANSFORM = "scale(0.96) translateY(8px)";
 	var reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 	var prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 	var finishClosingAnimation = async (animationId, animations, animationIdRef, finishClose) => {
@@ -9072,7 +9104,7 @@
 		"textarea:not([disabled])",
 		"[tabindex]:not([tabindex='-1'])"
 	].join(", ");
-	var focusableElements = (root) => [...root.querySelectorAll(focusableSelector)].filter((node) => !node.hasAttribute("disabled") && node.getAttribute("aria-hidden") !== "true");
+	var focusableElements = (root) => [...root.querySelectorAll(focusableSelector)].filter((node) => !node.hasAttribute("disabled") && !node.closest("[inert]") && node.getAttribute("aria-hidden") !== "true");
 	var trapFocus = (event, root) => {
 		if (event.key !== "Tab") return;
 		const focusable = focusableElements(root);
@@ -9095,13 +9127,19 @@
 			first.focus();
 		}
 	};
-	var useModalAccessibility = ({ onClose, overlayRef, surfaceRef }) => {
+	var useModalAccessibility = ({ onClose, onEscape, overlayRef, surfaceRef }) => {
+		const escapeHandlerRef = T(onEscape);
+		A(() => {
+			escapeHandlerRef.current = onEscape;
+		}, [onEscape]);
 		A(() => {
 			const previousOverflow = document.body.style.overflow;
 			document.body.style.overflow = "hidden";
 			const onKeydown = (event) => {
+				const activeDialog = [...document.querySelectorAll("dialog[open][aria-modal=\"true\"]")].at(-1);
+				if (activeDialog && activeDialog !== overlayRef.current) return;
 				if (event.key === "Escape") {
-					onClose();
+					if (!escapeHandlerRef.current?.()) onClose();
 					return;
 				}
 				const surface = surfaceRef.current;
@@ -9113,7 +9151,11 @@
 				document.removeEventListener("keydown", onKeydown);
 				document.body.style.overflow = previousOverflow;
 			};
-		}, [onClose, surfaceRef]);
+		}, [
+			onClose,
+			overlayRef,
+			surfaceRef
+		]);
 		A(() => {
 			const overlay = overlayRef.current;
 			if (!overlay) return;
@@ -9124,7 +9166,7 @@
 			return () => overlay.removeEventListener("click", onClick);
 		}, [onClose, overlayRef]);
 	};
-	var ModalShell = ({ ariaDescribedBy, ariaLabel, ariaLabelledBy, children, className, id, onClose, surfaceClassName }) => {
+	var ModalShell = ({ ariaDescribedBy, ariaLabel, ariaLabelledBy, children, className, id, onClose, onEscape, surfaceMotion = "scale", surfaceClassName }) => {
 		const overlayRef = T(null);
 		const surfaceRef = T(null);
 		const realOnCloseRef = T(onClose);
@@ -9166,14 +9208,14 @@
 			const surfaceAnimation = animateWithReducedMotion(surface, {
 				properties: {
 					opacity: opening ? 1 : 0,
-					transform: opening ? "scale(1) translateY(0)" : EXITING_SURFACE_TRANSFORM
+					...surfaceMotion === "scale" ? { transform: opening ? "scale(1) translateY(0)" : EXITING_SURFACE_TRANSFORM } : {}
 				},
 				reducedMotionProperties: { opacity: opening ? 1 : 0 },
 				springConfig: springConfigs.modalSurface
 			});
 			animationsRef.current = [backdropAnimation, surfaceAnimation];
 			if (!opening) finishClosingAnimation(animationId, [backdropAnimation, surfaceAnimation], animationIdRef, finishClose);
-		}, [finishClose]);
+		}, [finishClose, surfaceMotion]);
 		F(() => {
 			if (previousSessionRef.current === session) return;
 			previousSessionRef.current = session;
@@ -9199,6 +9241,7 @@
 		}, [animateModal]);
 		useModalAccessibility({
 			onClose: handleClose,
+			...onEscape ? { onEscape } : {},
 			overlayRef,
 			surfaceRef
 		});
@@ -9224,7 +9267,7 @@
 					role: "none",
 					style: {
 						opacity: 0,
-						transform: reducedMotion ? "none" : ENTERING_SURFACE_TRANSFORM
+						transform: reducedMotion || surfaceMotion === "fade" ? "none" : ENTERING_SURFACE_TRANSFORM
 					},
 					tabindex: -1,
 					children
@@ -9232,6 +9275,11 @@
 			})
 		});
 	};
+	var LoadingSpinner = ({ size = "panel" }) => a("span", {
+		"aria-hidden": "true",
+		class: "atv-loading-spinner",
+		"data-size": size
+	});
 	var MODAL_ID$1 = "atv-poster-modal";
 	var PosterModalContent = ({ alt, previewSrc, src }) => {
 		const close = useModalClose();
@@ -9263,10 +9311,10 @@
 				imageState === "loading" ? a("output", {
 					"aria-live": "polite",
 					class: "atv-image-modal-loading",
-					children: [a("span", {
-						"aria-hidden": "true",
-						class: "atv-spinner"
-					}), a("span", { children: "加载图片中…" })]
+					children: [a(LoadingSpinner, { size: "media" }), a("span", {
+						class: "atv-screen-reader-only",
+						children: "加载图片中…"
+					})]
 				}) : null
 			]
 		});
@@ -9283,59 +9331,62 @@
 			src
 		}, src)
 	});
-	var ReviewModalHeader = ({ review }) => {
-		const name = reviewDisplayName(review.name);
-		return a("div", {
-			class: "atv-review-modal-header",
-			children: [a("div", {
-				class: "atv-review-modal-header-primary",
-				children: [a("div", {
-					class: "atv-review-modal-title",
-					id: "atv-review-modal-title",
-					tabindex: -1,
-					children: review.title
-				}), review.stars > 0 ? a(Stars, {
-					className: "atv-review-modal-stars",
-					outOfFive: true,
-					score: review.stars
-				}) : null]
-			}), a("div", {
-				class: "atv-review-modal-header-meta",
-				children: [a("div", {
-					class: "atv-review-modal-byline",
-					children: [a("div", {
-						class: "atv-review-modal-avatar",
-						style: review.avatar ? { backgroundImage: `url("${review.avatar}")` } : void 0,
-						children: review.avatar ? null : name.slice(0, 1).toUpperCase()
-					}), a("div", {
-						class: "atv-review-modal-byline-text",
-						children: [a("span", {
-							class: "atv-review-modal-byline-name",
-							children: name
-						}), review.time ? a("span", {
-							class: "atv-review-modal-byline-time",
-							children: ["· ", review.time]
-						}) : null]
-					})]
-				}), review.spoiler ? a(SpoilerNote, { compact: true }) : null]
-			})]
+	var modalEndTransform = (from, to, direction) => {
+		return `translate(${direction === "rtl" ? from.left - to.left : from.right - to.right}px, ${from.top - to.top}px)`;
+	};
+	var animateModalPosition = (element, from, transform, reducedMotion) => {
+		if (!element) return null;
+		element.style.transform = "";
+		const to = element.getBoundingClientRect();
+		if (reducedMotion || !from?.width || !from.height || !to.width || !to.height) return null;
+		const { direction } = getComputedStyle(element);
+		return animateWithReducedMotion(element, {
+			properties: { transform: [transform(from, to, direction), transform(to, to, direction)] },
+			springConfig: springConfigs.photoFrame
 		});
 	};
+	var modalStartTransform = (from, to, direction) => {
+		return `translate(${direction === "rtl" ? from.right - to.right : from.left - to.left}px, ${from.top - to.top}px)`;
+	};
+	var ModalCommentToggle = ({ buttonRef, className, controls, expanded, label, onToggle }) => a("button", {
+		"aria-controls": controls,
+		"aria-expanded": expanded,
+		"aria-label": label,
+		class: `atv-modal-icon-button ${className}`,
+		onClick: onToggle,
+		ref: buttonRef,
+		title: label,
+		type: "button",
+		children: a("svg", {
+			"aria-hidden": "true",
+			width: "17",
+			height: "17",
+			viewBox: "0 0 20 20",
+			fill: "none",
+			children: a("path", {
+				d: "M16.75 9.1c0 3.02-2.98 5.47-6.65 5.47-.56 0-1.1-.05-1.61-.16l-3.28 1.53.54-2.68A5.12 5.12 0 0 1 3.45 9.1c0-3.03 2.98-5.48 6.65-5.48s6.65 2.45 6.65 5.48Z",
+				stroke: "currentColor",
+				"stroke-width": "1.4",
+				"stroke-linejoin": "round"
+			})
+		})
+	});
 	var ReviewCommentRepliesPagination = ({ comment, onLoadReplies }) => {
 		if (comment.nextReplyStart >= comment.totalReplies) return null;
+		const remaining = comment.totalReplies - comment.nextReplyStart;
 		if (comment.repliesLoading) return a("div", {
-			class: "atv-photo-comments-load-more",
+			class: "atv-photo-comment-replies-more",
 			children: a("output", {
 				"aria-live": "polite",
 				class: "atv-photo-comments-loading-row",
-				children: [a("span", {
-					"aria-hidden": "true",
-					class: "atv-spinner"
-				}), a("span", { children: "正在载入更多回复…" })]
+				children: [a(LoadingSpinner, { size: "inline" }), a("span", {
+					class: "atv-screen-reader-only",
+					children: "正在载入更多回复…"
+				})]
 			})
 		});
 		if (comment.repliesError) return a("div", {
-			class: "atv-photo-comments-load-more",
+			class: "atv-photo-comment-replies-more",
 			children: a("div", {
 				"aria-live": "assertive",
 				class: "atv-photo-comments-load-error",
@@ -9348,84 +9399,110 @@
 			})
 		});
 		return a("div", {
-			class: "atv-photo-comments-load-more",
+			class: "atv-photo-comment-replies-more",
 			children: a("button", {
-				class: "atv-photo-comments-load-fallback",
+				class: "atv-photo-comment-replies-toggle",
 				onClick: () => onLoadReplies(comment.id),
 				type: "button",
-				children: "加载更多回复"
+				children: comment.replies.length === 0 ? `展开 ${remaining} 条回复` : `展开更多回复（剩余 ${remaining} 条）`
 			})
 		});
 	};
+	var ReviewCommentAvatar = ({ name, src }) => src ? a("img", {
+		alt: "",
+		class: "atv-photo-comment-avatar",
+		loading: "lazy",
+		src
+	}) : a("span", {
+		"aria-hidden": "true",
+		class: "atv-photo-comment-avatar is-fallback",
+		children: name.slice(0, 1).toUpperCase()
+	});
 	var ReviewCommentItem = ({ comment, isReply = false, onLoadReplies, onReply, rootCommentId }) => {
 		const name = reviewDisplayName(comment.author.name);
 		const replies = [...comment.replies, ...comment.pendingReplies];
-		if (isReply) return a("div", {
-			class: "atv-photo-comment-reply",
-			children: [
-				comment.author.url ? a("a", {
-					href: comment.author.url,
-					rel: "noopener noreferrer",
-					target: "_blank",
-					children: name
-				}) : a("strong", { children: name }),
-				a("span", { children: comment.text }),
-				comment.createdAt ? a("time", {
-					class: "atv-photo-comment-time",
-					children: comment.createdAt
-				}) : null,
-				a("button", {
-					"aria-label": `回应${name}`,
-					class: "atv-photo-comment-reply-action",
-					onClick: () => onReply(comment, rootCommentId),
-					type: "button",
-					children: "回应"
-				}),
-				replies.length > 0 ? a("div", {
-					class: "atv-photo-comment-replies",
-					children: replies.map((reply) => a(ReviewCommentItem, {
-						comment: reply,
-						isReply: true,
-						onLoadReplies,
-						onReply,
-						rootCommentId
-					}, reply.id))
-				}) : null,
-				a(ReviewCommentRepliesPagination, {
-					comment,
-					onLoadReplies
-				})
-			]
-		});
+		if (isReply) {
+			const quote = comment.reference;
+			return a("div", {
+				class: "atv-photo-comment-reply",
+				children: [a(ReviewCommentAvatar, {
+					name,
+					src: comment.author.avatar
+				}), a("div", {
+					class: "atv-review-reply-content",
+					children: [
+						a("div", {
+							class: "atv-photo-comment-reply-meta",
+							children: [
+								comment.author.url ? a("a", {
+									class: "atv-review-reply-author",
+									href: comment.author.url,
+									rel: "noopener noreferrer",
+									target: "_blank",
+									children: name
+								}) : a("strong", {
+									class: "atv-review-reply-author",
+									children: name
+								}),
+								comment.createdAt ? a("time", {
+									class: "atv-photo-comment-time",
+									children: comment.createdAt
+								}) : null,
+								a("button", {
+									"aria-label": `回应${name}`,
+									class: "atv-photo-comment-reply-action",
+									onClick: () => onReply(comment, rootCommentId),
+									type: "button",
+									children: "回应"
+								})
+							]
+						}),
+						quote && quote.id !== rootCommentId ? a("blockquote", {
+							class: "atv-review-reply-quote",
+							children: [a("strong", { children: [reviewDisplayName(quote.author), "："] }), a("span", { children: quote.text })]
+						}) : null,
+						a("p", {
+							class: "atv-photo-comment-reply-body",
+							children: comment.text
+						})
+					]
+				})]
+			});
+		}
 		return a("article", {
 			class: "atv-photo-comment",
 			children: [
 				a("div", {
 					class: "atv-photo-comment-author-row",
-					children: [comment.author.avatar ? a("img", {
-						alt: "",
-						class: "atv-photo-comment-avatar",
-						src: comment.author.avatar
-					}) : a("span", {
-						"aria-hidden": "true",
-						class: "atv-photo-comment-avatar is-fallback",
-						children: name.slice(0, 1).toUpperCase()
-					}), a("div", {
-						class: "atv-photo-comment-author-meta",
-						children: [comment.author.url ? a("a", {
-							class: "atv-photo-comment-author",
-							href: comment.author.url,
-							rel: "noopener noreferrer",
-							target: "_blank",
-							children: name
-						}) : a("span", {
-							class: "atv-photo-comment-author",
-							children: name
-						}), comment.createdAt ? a("time", {
-							class: "atv-photo-comment-time",
-							children: comment.createdAt
-						}) : null]
-					})]
+					children: [
+						a(ReviewCommentAvatar, {
+							name,
+							src: comment.author.avatar
+						}),
+						a("div", {
+							class: "atv-photo-comment-author-meta",
+							children: [comment.author.url ? a("a", {
+								class: "atv-photo-comment-author",
+								href: comment.author.url,
+								rel: "noopener noreferrer",
+								target: "_blank",
+								children: name
+							}) : a("span", {
+								class: "atv-photo-comment-author",
+								children: name
+							}), comment.createdAt ? a("time", {
+								class: "atv-photo-comment-time",
+								children: comment.createdAt
+							}) : null]
+						}),
+						a("button", {
+							"aria-label": `回应${name}`,
+							class: "atv-photo-comment-reply-action",
+							onClick: () => onReply(comment, comment.id),
+							type: "button",
+							children: "回应"
+						})
+					]
 				}),
 				a("p", {
 					class: "atv-photo-comment-copy",
@@ -9445,22 +9522,11 @@
 				a(ReviewCommentRepliesPagination, {
 					comment,
 					onLoadReplies
-				}),
-				a("div", {
-					class: "atv-photo-comment-actions",
-					children: a("button", {
-						"aria-label": `回应${name}`,
-						class: "atv-photo-comment-reply-action",
-						onClick: () => onReply(comment, comment.id),
-						type: "button",
-						children: "回应"
-					})
 				})
 			]
 		});
 	};
-	var ReviewComments = ({ canVote, comments, isAuthenticated, onLoginRequired, onVote, onVoteAuthenticationRequired, onVoteStateChange, review, showVotes = true, voteState }) => {
-		const close = useModalClose();
+	var ReviewComments = ({ active, comments, isAuthenticated, onLoginRequired, voteControls }) => {
 		const listRef = T(null);
 		const sentinelRef = T(null);
 		const textareaRef = T(null);
@@ -9488,7 +9554,7 @@
 		A(() => {
 			const list = listRef.current;
 			const sentinel = sentinelRef.current;
-			if (!list || !sentinel || !hasMoreComments || isLoadingMore || loadMoreError || status !== "loaded" || typeof IntersectionObserver === "undefined") return;
+			if (!active || !list || !sentinel || !hasMoreComments || isLoadingMore || loadMoreError || status !== "loaded" || typeof IntersectionObserver === "undefined") return;
 			const observer = new IntersectionObserver((entries) => {
 				if (entries.some((entry) => entry.isIntersecting)) loadMore();
 			}, {
@@ -9498,6 +9564,7 @@
 			observer.observe(sentinel);
 			return () => observer.disconnect();
 		}, [
+			active,
 			commentCount,
 			hasMoreComments,
 			isLoadingMore,
@@ -9565,21 +9632,6 @@
 			}
 			setIsSubmitting(false);
 		};
-		const renderVoteControls = () => {
-			if (!showVotes) return null;
-			return a("fieldset", {
-				"aria-label": "影评投票",
-				class: "atv-review-comment-votes",
-				children: a(ReviewVoteButtons, {
-					...canVote ? { canVote } : {},
-					...onVoteAuthenticationRequired ? { onAuthenticationRequired: onVoteAuthenticationRequired } : {},
-					...onVote ? { onVote } : {},
-					...onVoteStateChange ? { onStateChange: onVoteStateChange } : {},
-					review,
-					...voteState ? { state: voteState } : {}
-				})
-			});
-		};
 		const renderLoadMore = () => {
 			if (!comments.hasMore) return null;
 			if (comments.loadMoreError) return a("div", {
@@ -9595,10 +9647,10 @@
 			if (comments.isLoadingMore) return a("output", {
 				"aria-live": "polite",
 				class: "atv-photo-comments-loading-row",
-				children: [a("span", {
-					"aria-hidden": "true",
-					class: "atv-spinner"
-				}), a("span", { children: "正在载入更多评论…" })]
+				children: [a(LoadingSpinner, { size: "inline" }), a("span", {
+					class: "atv-screen-reader-only",
+					children: "正在载入更多评论…"
+				})]
 			});
 			if (typeof IntersectionObserver === "undefined") return a("button", {
 				class: "atv-photo-comments-load-fallback",
@@ -9641,11 +9693,8 @@
 		};
 		const renderComposer = () => {
 			if (!composerOpen) return a("div", {
-				class: "atv-review-comment-dock-row",
-				children: [a("div", {
-					class: "atv-review-comment-dock-entry",
-					children: renderCommentEntry()
-				}), renderVoteControls()]
+				class: "atv-photo-comments-dock-compact atv-review-comment-dock-row",
+				children: [renderCommentEntry(), voteControls]
 			});
 			const draftId = "atv-review-comment-draft";
 			return a("form", {
@@ -9677,17 +9726,14 @@
 						htmlFor: draftId,
 						children: replyTarget ? "写下你的回复" : "写下你的评论"
 					}),
-					a("div", {
-						class: "atv-review-comment-input-row",
-						children: [a("textarea", {
-							disabled: isSubmitting,
-							id: draftId,
-							onInput: (event) => setDraft(event.currentTarget.value),
-							placeholder: replyTarget ? "写下你的回复…" : "写下你的评论…",
-							ref: textareaRef,
-							rows: 3,
-							value: draft
-						}), renderVoteControls()]
+					a("textarea", {
+						disabled: isSubmitting,
+						id: draftId,
+						onInput: (event) => setDraft(event.currentTarget.value),
+						placeholder: replyTarget ? "写下你的回复…" : "写下你的评论…",
+						ref: textareaRef,
+						rows: 3,
+						value: draft
 					}),
 					imagePreview && image ? a("div", {
 						class: "atv-review-comment-image-preview",
@@ -9761,19 +9807,14 @@
 				]
 			});
 		};
-		const renderCommentCount = () => {
-			if (comments.status === "loaded") return `${comments.total} 条评论`;
-			if (comments.status === "loading") return "正在加载评论";
-			return "评论暂不可用";
-		};
 		const renderCommentList = () => {
 			if (comments.status === "loading") return a("output", {
 				"aria-live": "polite",
 				class: "atv-photo-comments-state",
-				children: [a("span", {
-					"aria-hidden": "true",
-					class: "atv-spinner"
-				}), a("span", { children: "正在加载评论…" })]
+				children: [a(LoadingSpinner, {}), a("span", {
+					class: "atv-screen-reader-only",
+					children: "正在加载评论…"
+				})]
 			});
 			if (comments.status === "error") return a("output", {
 				"aria-live": "assertive",
@@ -9796,46 +9837,77 @@
 				rootCommentId: comment.id
 			}, comment.id));
 		};
-		return a("aside", {
-			"aria-labelledby": "atv-review-modal-title",
-			class: "atv-photo-comments-panel",
-			children: [
-				a("header", {
-					class: "atv-photo-comments-header atv-review-comments-panel-header",
+		return a($$1, { children: [a("section", {
+			"aria-busy": comments.status === "loading" || comments.isLoadingMore ? "true" : "false",
+			"aria-label": "影评评论列表",
+			class: "atv-photo-comments-list atv-review-comments-list",
+			ref: listRef,
+			children: [renderCommentList(), comments.status === "loaded" && comments.hasMore ? a("div", {
+				class: "atv-photo-comments-load-more",
+				ref: sentinelRef,
+				children: renderLoadMore()
+			}) : null]
+		}), a("footer", {
+			class: "atv-photo-comments-dock",
+			children: [renderComposer(), !composerOpen && submitMessage ? a("output", {
+				"aria-live": submitFailed ? "assertive" : "polite",
+				class: `atv-photo-comment-status${submitFailed ? " is-error" : ""}`,
+				children: submitMessage
+			}) : null]
+		})] });
+	};
+	var ReviewModalHeader = ({ commentCount, review }) => {
+		const name = reviewDisplayName(review.name);
+		const profileUrl = review.link.trim();
+		const hasSecondary = Boolean(review.time || commentCount);
+		return a("div", {
+			class: "atv-review-modal-header",
+			children: [a("div", {
+				class: "atv-review-modal-title",
+				id: "atv-review-modal-title",
+				tabindex: -1,
+				children: review.title
+			}), a("div", {
+				class: "atv-review-modal-byline",
+				children: [a("div", {
+					class: "atv-review-modal-avatar",
+					style: review.avatar ? { backgroundImage: `url("${review.avatar}")` } : void 0,
+					children: review.avatar ? null : name.slice(0, 1).toUpperCase()
+				}), a("div", {
+					class: "atv-review-modal-byline-text",
 					children: [a("div", {
-						class: "atv-review-comments-panel-header-content",
-						children: [a(ReviewModalHeader, { review }), a("span", {
+						class: "atv-review-modal-byline-primary",
+						children: [
+							profileUrl ? a("a", {
+								class: "atv-review-modal-byline-name",
+								href: profileUrl,
+								rel: "noopener noreferrer",
+								target: "_blank",
+								children: name
+							}) : a("span", {
+								class: "atv-review-modal-byline-name",
+								children: name
+							}),
+							review.stars > 0 ? a(Stars, {
+								className: "atv-review-modal-stars",
+								outOfFive: true,
+								score: review.stars
+							}) : null,
+							review.spoiler ? a(SpoilerNote, { compact: true }) : null
+						]
+					}), hasSecondary ? a("div", {
+						class: "atv-review-modal-byline-secondary",
+						children: [review.time ? a("span", {
+							class: "atv-review-modal-byline-time",
+							children: review.time
+						}) : null, commentCount ? a("span", {
 							"aria-live": "polite",
 							class: "atv-review-comments-count",
-							children: renderCommentCount()
-						})]
-					}), a(ModalCloseButton, {
-						ariaLabel: "关闭影评",
-						className: "atv-photo-comments-close",
-						onClick: close,
-						size: 18
-					})]
-				}),
-				a("section", {
-					"aria-busy": comments.status === "loading" || comments.isLoadingMore ? "true" : "false",
-					"aria-label": "影评评论列表",
-					class: "atv-photo-comments-list",
-					ref: listRef,
-					children: [renderCommentList(), comments.status === "loaded" && comments.hasMore ? a("div", {
-						class: "atv-photo-comments-load-more",
-						ref: sentinelRef,
-						children: renderLoadMore()
+							children: commentCount
+						}) : null]
 					}) : null]
-				}),
-				a("footer", {
-					class: "atv-photo-comments-dock",
-					children: [renderComposer(), !composerOpen && submitMessage ? a("output", {
-						"aria-live": submitFailed ? "assertive" : "polite",
-						class: `atv-photo-comment-status${submitFailed ? " is-error" : ""}`,
-						children: submitMessage
-					}) : null]
-				})
-			]
+				})]
+			})]
 		});
 	};
 	var ReviewModalBody = ({ canVote, content, onAuthenticationRequired, onVote, onVoteStateChange, review, showHeader = true, showVotes = true, voteState }) => {
@@ -9863,9 +9935,9 @@
 					}) : null]
 				})
 			}),
-			a("div", {
+			showVotes ? a("div", {
 				class: "atv-review-modal-footer",
-				children: [showVotes ? a("div", {
+				children: a("div", {
 					class: "atv-review-modal-votes",
 					children: a("div", {
 						class: "atv-review-actions",
@@ -9879,55 +9951,133 @@
 							...voteState ? { state: voteState } : {}
 						})
 					})
-				}) : null, a("a", {
-					class: "atv-review-modal-link-a",
-					href: `https://movie.douban.com/review/${reviewNumericId(review.id)}/`,
-					rel: "noopener",
-					target: "_blank",
-					children: "查看豆瓣原文 →"
-				})]
-			})
+				})
+			}) : null
 		] });
 	};
-	var ReviewModalContent = ({ comments, isAuthenticated = false, onCommentLoginRequired, ...bodyProps }) => {
+	var ReviewModalClose = ({ className }) => {
 		const close = useModalClose();
-		const body = comments ? a(ReviewModalBody, {
-			...bodyProps,
-			showHeader: false,
-			showVotes: false
-		}) : a(ReviewModalBody, { ...bodyProps });
-		if (comments) return a("section", {
-			class: "atv-photo-comments-layout atv-review-comments-layout",
-			children: [a("main", {
-				class: "atv-review-modal-review-pane",
-				children: body
-			}), a(ReviewComments, {
-				...bodyProps.canVote ? { canVote: bodyProps.canVote } : {},
-				comments,
-				isAuthenticated,
-				...onCommentLoginRequired ? { onLoginRequired: onCommentLoginRequired } : {},
-				...bodyProps.onVote ? { onVote: bodyProps.onVote } : {},
-				...bodyProps.onAuthenticationRequired ? { onVoteAuthenticationRequired: bodyProps.onAuthenticationRequired } : {},
-				...bodyProps.onVoteStateChange ? { onVoteStateChange: bodyProps.onVoteStateChange } : {},
-				review: bodyProps.review,
-				showVotes: bodyProps.showVotes ?? true,
-				...bodyProps.voteState ? { voteState: bodyProps.voteState } : {}
-			})]
-		});
-		return a($$1, { children: [a(ModalCloseButton, {
+		return a(ModalCloseButton, {
 			ariaLabel: "关闭影评",
+			...className ? { className } : {},
 			onClick: close
-		}), body] });
+		});
 	};
 	var ReviewModal = ({ onClose, ...props }) => {
-		const hasComments = Boolean(props.comments);
-		return a(ModalShell, {
+		const [layout, setLayout] = d({
+			open: false,
+			header: null,
+			article: null
+		});
+		const headerRef = T(null);
+		const articleRef = T(null);
+		const toggleRef = T(null);
+		const { comments, review, showVotes = true } = props;
+		const { open } = layout;
+		F(() => {
+			const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const header = animateModalPosition(headerRef.current, layout.header, modalEndTransform, reducedMotion);
+			const article = animateModalPosition(articleRef.current, layout.article, modalStartTransform, reducedMotion);
+			return () => {
+				if (header) stopMotionAnimation(header);
+				if (article) stopMotionAnimation(article);
+			};
+		}, [layout]);
+		const toggle = () => {
+			const header = headerRef.current?.getBoundingClientRect() ?? null;
+			const article = articleRef.current?.getBoundingClientRect() ?? null;
+			if (open) toggleRef.current?.focus({ preventScroll: true });
+			setLayout((current) => ({
+				article,
+				header,
+				open: !current.open
+			}));
+		};
+		if (!comments) return a(ModalShell, {
 			ariaLabelledBy: "atv-review-modal-title",
-			className: hasComments ? "atv-modal-overlay atv-photo-comments-overlay" : "atv-review-modal",
+			className: "atv-review-modal",
 			id: "atv-review-modal",
 			onClose,
-			surfaceClassName: hasComments ? "atv-photo-comments-surface" : "atv-review-modal-scroll",
-			children: a(ReviewModalContent, { ...props })
+			surfaceClassName: "atv-review-modal-scroll",
+			children: [a(ReviewModalClose, {}), a(ReviewModalBody, { ...props })]
+		});
+		const commentCount = comments.status === "loaded" ? `${comments.total} 条评论` : "";
+		const commentLabel = open ? "收起评论" : `展开评论${commentCount ? `，${commentCount}` : ""}`;
+		const voteControls = showVotes ? a("fieldset", {
+			"aria-label": "影评投票",
+			class: "atv-review-comment-votes",
+			children: a(ReviewVoteButtons, {
+				...props.canVote ? { canVote: props.canVote } : {},
+				...props.onAuthenticationRequired ? { onAuthenticationRequired: props.onAuthenticationRequired } : {},
+				...props.onVote ? { onVote: props.onVote } : {},
+				...props.onVoteStateChange ? { onStateChange: props.onVoteStateChange } : {},
+				review,
+				...props.voteState ? { state: props.voteState } : {}
+			})
+		}) : null;
+		return a(ModalShell, {
+			ariaLabelledBy: "atv-review-modal-title",
+			className: "atv-modal-overlay atv-review-reader-overlay",
+			id: "atv-review-modal",
+			onClose,
+			onEscape: () => {
+				if (!open) return false;
+				toggle();
+				return true;
+			},
+			surfaceClassName: "atv-review-reader-surface",
+			surfaceMotion: "fade",
+			children: a("section", {
+				class: "atv-review-comments-layout",
+				"data-comments-open": open,
+				children: [
+					a("header", {
+						class: "atv-review-reader-header",
+						ref: headerRef,
+						children: a("div", {
+							class: "atv-review-reader-heading",
+							children: [a(ReviewModalHeader, {
+								commentCount,
+								review
+							}), a("div", {
+								class: "atv-review-reader-tools",
+								children: [a(ModalCommentToggle, {
+									buttonRef: toggleRef,
+									className: "atv-review-reader-toggle",
+									controls: "atv-review-reader-comments",
+									expanded: open,
+									label: commentLabel,
+									onToggle: toggle
+								}), a(ReviewModalClose, { className: "atv-review-reader-close" })]
+							})]
+						})
+					}),
+					a("main", {
+						class: "atv-review-modal-review-pane",
+						ref: articleRef,
+						"aria-label": "影评正文",
+						children: a(ReviewModalBody, {
+							...props,
+							showHeader: false,
+							showVotes: false
+						})
+					}),
+					a("aside", {
+						"aria-labelledby": "atv-review-modal-title",
+						class: "atv-photo-comments-panel atv-comment-panel-disclosure atv-review-reader-comments",
+						"data-panel-open": open,
+						id: "atv-review-reader-comments",
+						inert: !open,
+						children: a(ReviewComments, {
+							active: open,
+							comments,
+							voteControls: open ? voteControls : null,
+							isAuthenticated: props.isAuthenticated ?? false,
+							...props.onCommentLoginRequired ? { onLoginRequired: props.onCommentLoginRequired } : {}
+						})
+					})
+				]
+			})
 		});
 	};
 	var _GM_xmlhttpRequest = (() => typeof GM_xmlhttpRequest != "undefined" ? GM_xmlhttpRequest : void 0)();
@@ -10015,7 +10165,15 @@
 	};
 	var gmGetResponse = (url, referer, options) => gmRequest("GET", url, referer, void 0, void 0, options);
 	var getCk = () => (document.cookie.match(/\bck=(?<ck>[^;]+)/u) || [])[1] || "";
-	var COMMENTS_PAGE_SIZE = 50;
+	var isDoubanImageUrl = (value) => {
+		if (typeof value !== "string") return false;
+		try {
+			const url = new URL(value);
+			return url.protocol === "https:" && /^img\d+\.doubanio\.com$/u.test(url.hostname) && !url.port && !url.username && !url.password;
+		} catch {
+			return false;
+		}
+	};
 	var isRecord$3 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 	var isDoubanProfileUrl$1 = (value) => {
 		if (typeof value !== "string") return false;
@@ -10026,36 +10184,42 @@
 			return false;
 		}
 	};
-	var isDoubanImageUrl = (value) => {
-		if (typeof value !== "string") return false;
-		try {
-			const url = new URL(value);
-			return url.protocol === "https:" && /^img\d+\.doubanio\.com$/u.test(url.hostname) && !url.port && !url.username && !url.password;
-		} catch {
-			return false;
-		}
-	};
 	var nonNegativeInteger = (value, fallback) => typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : fallback;
-	var parseReviewComment = (value) => {
+	var parseCommentId = (value) => typeof value === "string" || typeof value === "number" ? String(value) : "";
+	var commentAuthorName = (value) => {
+		const name = isRecord$3(value) ? value.name : null;
+		return typeof name === "string" && name.trim() ? name.trim() : "匿名用户";
+	};
+	var parseReference = (value) => {
+		if (!isRecord$3(value) || value.is_deleted === true) return null;
+		const id = parseCommentId(value.id);
+		return id ? {
+			author: commentAuthorName(value.author),
+			id,
+			text: typeof value.text === "string" ? value.text : ""
+		} : null;
+	};
+	var parseRexxarComment = (value) => {
 		if (!isRecord$3(value)) return null;
-		const id = typeof value.id === "string" || typeof value.id === "number" ? String(value.id) : "";
+		const id = parseCommentId(value.id);
 		if (!id) return null;
 		const author = isRecord$3(value.author) ? value.author : null;
 		const rawReplies = Array.isArray(value.replies) ? value.replies : [];
-		const replies = rawReplies.map(parseReviewComment).filter((reply) => reply !== null);
+		const replies = rawReplies.map(parseRexxarComment).filter((reply) => reply !== null);
 		const totalReplies = nonNegativeInteger(value.total_replies, replies.length);
 		const avatar = author?.avatar;
 		const authorUrl = author?.url;
 		return {
 			author: {
 				avatar: isDoubanImageUrl(avatar) ? avatar : null,
-				name: typeof author?.name === "string" && author.name.trim() ? author.name.trim() : "匿名用户",
+				name: commentAuthorName(author),
 				url: isDoubanProfileUrl$1(authorUrl) ? authorUrl : null
 			},
 			createdAt: typeof value.create_time === "string" ? value.create_time : "",
 			id,
 			nextReplyStart: rawReplies.length,
 			pendingReplies: [],
+			reference: parseReference(value.ref_comment),
 			replies,
 			text: typeof value.text === "string" ? value.text : "",
 			totalReplies
@@ -10068,50 +10232,49 @@
 			throw new Error("豆瓣返回了无法识别的评论数据");
 		}
 	};
-	var reviewPageUrl = (rid) => `https://movie.douban.com/review/${reviewNumericId(rid)}/`;
-	var reviewApiUrl = (rid, resource) => new URL(`https://m.douban.com/rexxar/api/v2/review/${reviewNumericId(rid)}/${resource}`);
-	var reviewQuery = (url, rid) => {
+	var topicApiUrl = (topic, resource) => new URL(`https://m.douban.com/rexxar/api/v2/${topic.kind}/${encodeURIComponent(topic.id)}/${resource}`);
+	var topicQuery = (url, id) => {
 		url.searchParams.set("resp_type", "c_dict");
 		url.searchParams.set("ck", getCk());
-		url.searchParams.set("topic_id", reviewNumericId(rid));
+		url.searchParams.set("topic_id", id);
 	};
-	var fetchReviewCommentPage = async (rid, start) => {
-		const url = reviewApiUrl(rid, "comments");
-		reviewQuery(url, rid);
+	var fetchRexxarCommentPage = async (topic, start) => {
+		const url = topicApiUrl(topic, "comments");
+		topicQuery(url, topic.id);
 		url.searchParams.set("start", String(start));
-		url.searchParams.set("count", String(COMMENTS_PAGE_SIZE));
+		url.searchParams.set("count", String(50));
 		url.searchParams.set("order_by", "time_asc");
 		url.searchParams.set("nested", "1");
-		const payload = parsePayload(await gmGet(url.href, reviewPageUrl(rid)));
-		if (!isRecord$3(payload) || !Array.isArray(payload.comments)) throw new Error("豆瓣没有返回影评评论列表");
+		const payload = parsePayload(await gmGet(url.href, topic.pageHref));
+		if (!isRecord$3(payload) || !Array.isArray(payload.comments)) throw new Error("豆瓣没有返回评论列表");
 		const rawComments = payload.comments;
-		const comments = rawComments.map(parseReviewComment).filter((comment) => comment !== null);
+		const comments = rawComments.map(parseRexxarComment).filter((comment) => comment !== null);
 		return {
 			comments,
 			nextStart: start + rawComments.length,
 			total: nonNegativeInteger(payload.total, comments.length)
 		};
 	};
-	var fetchReviewCommentReplies = async (rid, commentId, start) => {
-		const url = new URL(`https://m.douban.com/rexxar/api/v2/review/comment/${encodeURIComponent(commentId)}/replies`);
+	var fetchRexxarCommentReplies = async (topic, commentId, start) => {
+		const url = new URL(`https://m.douban.com/rexxar/api/v2/${topic.kind}/comment/${encodeURIComponent(commentId)}/replies`);
 		url.searchParams.set("resp_type", "c_dict");
 		url.searchParams.set("ck", getCk());
 		url.searchParams.set("start", String(start));
-		url.searchParams.set("count", String(COMMENTS_PAGE_SIZE));
-		const payload = parsePayload(await gmGet(url.href, reviewPageUrl(rid)));
-		if (!isRecord$3(payload) || !Array.isArray(payload.replies)) throw new Error("豆瓣没有返回影评回复列表");
+		url.searchParams.set("count", String(50));
+		const payload = parsePayload(await gmGet(url.href, topic.pageHref));
+		if (!isRecord$3(payload) || !Array.isArray(payload.replies)) throw new Error("豆瓣没有返回回复列表");
 		const rawReplies = payload.replies;
-		const replies = rawReplies.map(parseReviewComment).filter((reply) => reply !== null);
+		const replies = rawReplies.map(parseRexxarComment).filter((reply) => reply !== null);
 		return {
 			comments: replies,
 			nextStart: start + rawReplies.length,
 			total: nonNegativeInteger(payload.total, replies.length)
 		};
 	};
-	var canAddReviewComment = async (rid) => {
-		const url = reviewApiUrl(rid, "allow_comment");
-		reviewQuery(url, rid);
-		const payload = parsePayload(await gmGet(url.href, reviewPageUrl(rid)));
+	var canAddRexxarComment = async (topic) => {
+		const url = topicApiUrl(topic, "allow_comment");
+		topicQuery(url, topic.id);
+		const payload = parsePayload(await gmGet(url.href, topic.pageHref));
 		return isRecord$3(payload) && payload.allow_comment === true;
 	};
 	var apiErrorMessage = (payload) => {
@@ -10126,8 +10289,16 @@
 		if (payload.success === false || payload.status === "error" || hasErrorCode) return message || "评论没有发送成功，请稍后重试";
 		return null;
 	};
-	var submitReviewComment = async (rid, text, syncToStatus, image, replyTo) => {
-		const pageWindow = document.defaultView;
+	var submittedCommentFromPayload = (payload) => {
+		let commentPayload = payload;
+		if (isRecord$3(payload)) {
+			if (isRecord$3(payload.comment)) commentPayload = payload.comment;
+			else if (isRecord$3(payload.data) && isRecord$3(payload.data.comment)) commentPayload = payload.data.comment;
+		}
+		return parseRexxarComment(commentPayload);
+	};
+	var submitRexxarComment = async (topic, text, syncToStatus, image, replyTo, doc = document) => {
+		const pageWindow = doc.defaultView;
 		const body = new ((pageWindow?.FormData) ?? FormData)();
 		body.set("resp_type", "c_dict");
 		body.set("ck", getCk());
@@ -10135,25 +10306,41 @@
 		if (syncToStatus) body.set("sync_to_status", "1");
 		if (replyTo) body.set("ref_cid", replyTo.commentId);
 		if (image) body.set("image", image);
-		const response = await (pageWindow?.fetch.bind(pageWindow) ?? fetch)(reviewApiUrl(rid, "create_comment").href, {
+		const response = await (pageWindow?.fetch.bind(pageWindow) ?? fetch)(topicApiUrl(topic, topic.kind === "photo" && replyTo ? "add_comment" : "create_comment").href, {
 			body,
 			credentials: "include",
 			headers: { Accept: "application/json, text/javascript, */*; q=0.01" },
 			method: "POST",
-			referrer: reviewPageUrl(rid)
+			referrer: topic.pageHref
 		});
 		const textResponse = await response.text();
 		const payload = textResponse ? parsePayload(textResponse) : null;
 		if (!response.ok) throw new Error(apiErrorMessage(payload) || "评论没有发送成功，请稍后重试");
 		const apiError = apiErrorMessage(payload);
 		if (apiError) throw new Error(apiError);
-		let commentPayload = payload;
-		if (isRecord$3(payload)) {
-			if (isRecord$3(payload.comment)) commentPayload = payload.comment;
-			else if (isRecord$3(payload.data) && isRecord$3(payload.data.comment)) commentPayload = payload.data.comment;
-		}
-		return parseReviewComment(commentPayload);
+		const comment = submittedCommentFromPayload(payload);
+		if (comment && !comment.reference && replyTo) return {
+			...comment,
+			reference: {
+				author: replyTo.author,
+				id: replyTo.commentId,
+				text: replyTo.text
+			}
+		};
+		return comment;
 	};
+	var reviewTopic = (rid) => {
+		const id = reviewNumericId(rid);
+		return {
+			id,
+			kind: "review",
+			pageHref: `https://movie.douban.com/review/${id}/`
+		};
+	};
+	var fetchReviewCommentPage = (rid, start) => fetchRexxarCommentPage(reviewTopic(rid), start);
+	var fetchReviewCommentReplies = (rid, commentId, start) => fetchRexxarCommentReplies(reviewTopic(rid), commentId, start);
+	var canAddReviewComment = (rid) => canAddRexxarComment(reviewTopic(rid));
+	var submitReviewComment = (rid, text, syncToStatus, image, replyTo) => submitRexxarComment(reviewTopic(rid), text, syncToStatus, image, replyTo);
 	var emptyState = () => ({
 		canComment: null,
 		comments: [],
@@ -10174,24 +10361,7 @@
 		});
 		return [...existing, ...uniqueAdded];
 	};
-	var findComment = (comments, id) => {
-		for (const comment of comments) {
-			if (comment.id === id) return comment;
-			const reply = findComment(comment.replies, id);
-			if (reply) return reply;
-			const pendingReply = findComment(comment.pendingReplies, id);
-			if (pendingReply) return pendingReply;
-		}
-		return null;
-	};
-	var updateComment = (comments, id, update) => comments.map((comment) => {
-		if (comment.id === id) return update(comment);
-		return {
-			...comment,
-			pendingReplies: updateComment(comment.pendingReplies, id, update),
-			replies: updateComment(comment.replies, id, update)
-		};
-	});
+	var updateComment = (comments, id, update) => comments.map((comment) => comment.id === id ? update(comment) : comment);
 	var updateCommentLists = (comments, pendingComments, id, update) => ({
 		comments: updateComment(comments, id, update),
 		pendingComments: updateComment(pendingComments, id, update)
@@ -10200,7 +10370,37 @@
 		if (!comment || loaded.some((item) => item.id === comment.id)) return pending;
 		return uniqueComments(pending, [comment]);
 	};
-	var useReviewComments = (rid, enabled, isAuthenticated) => {
+	var mergeReplyPage = (comment, page) => {
+		const pageIds = new Set(page.comments.map((reply) => reply.id));
+		const pendingReplies = comment.pendingReplies.filter((reply) => !pageIds.has(reply.id));
+		const replies = uniqueComments(comment.replies, page.comments);
+		const nextReplyStart = Math.max(comment.nextReplyStart, page.nextStart);
+		return {
+			...comment,
+			nextReplyStart,
+			pendingReplies,
+			replies,
+			repliesError: "",
+			repliesLoading: false,
+			totalReplies: nextReplyStart > comment.nextReplyStart ? page.total : replies.length + pendingReplies.length
+		};
+	};
+	var mergeSubmittedReply = (comment, page, start, submitted) => {
+		const thread = !comment.repliesLoading && comment.nextReplyStart === start && page.nextStart > start ? mergeReplyPage(comment, {
+			...page,
+			comments: page.comments.map((reply) => !reply.reference && reply.id === submitted?.id ? {
+				...reply,
+				reference: submitted.reference
+			} : reply)
+		}) : comment;
+		return {
+			...thread,
+			pendingReplies: appendPendingComment(thread.replies, thread.pendingReplies, submitted),
+			totalReplies: Math.max(thread.totalReplies, page.total)
+		};
+	};
+	var threadReplyCount = (comments, pendingComments, rootCommentId) => [...comments, ...pendingComments].find((comment) => comment.id === rootCommentId)?.totalReplies ?? 0;
+	var useReviewComments = (rid, isAuthenticated) => {
 		const [state, setState] = d(emptyState);
 		const [retryKey, setRetryKey] = d(0);
 		const requestGeneration = T(0);
@@ -10210,10 +10410,6 @@
 			const generation = requestGeneration.current + 1;
 			requestGeneration.current = generation;
 			isLoadingMoreRef.current = false;
-			if (!enabled) {
-				setState(emptyState());
-				return;
-			}
 			let active = true;
 			setState(emptyState());
 			Promise.allSettled([fetchReviewCommentPage(rid, 0), canAddReviewComment(rid)]).then((results) => {
@@ -10246,7 +10442,6 @@
 				active = false;
 			};
 		}, [
-			enabled,
 			isAuthenticated,
 			rid,
 			retryKey
@@ -10255,7 +10450,7 @@
 			setRetryKey((value) => value + 1);
 		}, []);
 		const loadMore = b(async () => {
-			if (!enabled || state.status !== "loaded" || state.nextStart >= state.total || isLoadingMoreRef.current) return;
+			if (state.status !== "loaded" || state.nextStart >= state.total || isLoadingMoreRef.current) return;
 			isLoadingMoreRef.current = true;
 			const generation = requestGeneration.current;
 			setState((current) => ({
@@ -10290,15 +10485,14 @@
 			}
 			if (generation === requestGeneration.current) isLoadingMoreRef.current = false;
 		}, [
-			enabled,
 			rid,
 			state.nextStart,
 			state.status,
 			state.total
 		]);
 		const loadReplies = b(async (commentId) => {
-			const rootComment = findComment([...state.comments, ...state.pendingComments], commentId);
-			if (!enabled || !rootComment || rootComment.repliesLoading || rootComment.nextReplyStart >= rootComment.totalReplies) return;
+			const rootComment = [...state.comments, ...state.pendingComments].find((comment) => comment.id === commentId);
+			if (!rootComment || rootComment.repliesLoading || rootComment.nextReplyStart >= rootComment.totalReplies) return;
 			const start = rootComment.nextReplyStart;
 			const generation = requestGeneration.current;
 			setState((current) => ({
@@ -10314,22 +10508,7 @@
 				if (generation !== requestGeneration.current) return;
 				setState((current) => ({
 					...current,
-					...updateCommentLists(current.comments, current.pendingComments, commentId, (comment) => {
-						const pageIds = new Set(page.comments.map((reply) => reply.id));
-						const pendingReplies = comment.pendingReplies.filter((reply) => !pageIds.has(reply.id));
-						const replies = uniqueComments(comment.replies, page.comments);
-						const nextReplyStart = Math.max(comment.nextReplyStart, page.nextStart);
-						const visibleReplyCount = replies.length + pendingReplies.length;
-						return {
-							...comment,
-							nextReplyStart,
-							pendingReplies,
-							replies,
-							repliesError: "",
-							repliesLoading: false,
-							totalReplies: nextReplyStart > comment.nextReplyStart ? page.total : visibleReplyCount
-						};
-					})
+					...updateCommentLists(current.comments, current.pendingComments, commentId, (comment) => mergeReplyPage(comment, page))
 				}));
 			} catch {
 				if (generation === requestGeneration.current) setState((current) => ({
@@ -10342,21 +10521,18 @@
 				}));
 			}
 		}, [
-			enabled,
 			rid,
 			state.comments,
 			state.pendingComments
 		]);
 		const submit = b(async (text, syncToStatus, image, replyTo) => {
-			if (!enabled) throw new Error("评论功能当前不可用");
 			if (!isAuthenticated) throw new Error("请先登录豆瓣");
 			if (state.canComment === false) throw new Error("这篇影评目前不能评论");
 			if (!text.trim() && !image) throw new Error("请填写评论内容或添加图片");
 			if (isSubmittingRef.current) throw new Error("评论正在发送，请稍候");
 			isSubmittingRef.current = true;
 			const generation = requestGeneration.current;
-			const currentTarget = replyTo ? findComment([...state.comments, ...state.pendingComments], replyTo.commentId) : null;
-			const start = currentTarget ? currentTarget.totalReplies : state.total;
+			const start = replyTo ? threadReplyCount(state.comments, state.pendingComments, replyTo.rootCommentId) : state.total;
 			let submittedComment = null;
 			try {
 				submittedComment = await submitReviewComment(rid, text.trim(), syncToStatus, image, replyTo);
@@ -10368,18 +10544,12 @@
 			if (generation !== requestGeneration.current) return;
 			try {
 				if (replyTo) {
-					const page = await fetchReviewCommentReplies(rid, replyTo.commentId, start);
+					const page = await fetchReviewCommentReplies(rid, replyTo.rootCommentId, start);
 					if (generation === requestGeneration.current) {
 						const candidate = submittedComment ?? page.comments[0] ?? null;
 						setState((current) => ({
 							...current,
-							...updateCommentLists(current.comments, current.pendingComments, replyTo.commentId, (comment) => ({
-								...comment,
-								pendingReplies: appendPendingComment(comment.replies, comment.pendingReplies, candidate),
-								repliesError: "",
-								repliesLoading: false,
-								totalReplies: page.total
-							}))
+							...updateCommentLists(current.comments, current.pendingComments, replyTo.rootCommentId, (comment) => mergeSubmittedReply(comment, page, start, candidate))
 						}));
 					}
 				} else {
@@ -10396,7 +10566,7 @@
 			} catch {
 				if (generation === requestGeneration.current) setState((current) => replyTo ? {
 					...current,
-					...updateCommentLists(current.comments, current.pendingComments, replyTo.commentId, (comment) => ({
+					...updateCommentLists(current.comments, current.pendingComments, replyTo.rootCommentId, (comment) => ({
 						...comment,
 						pendingReplies: appendPendingComment(comment.replies, comment.pendingReplies, submittedComment),
 						totalReplies: Math.max(comment.totalReplies, start + 1)
@@ -10408,7 +10578,6 @@
 				});
 			}
 		}, [
-			enabled,
 			isAuthenticated,
 			rid,
 			state.canComment,
@@ -10416,7 +10585,6 @@
 			state.pendingComments,
 			state.total
 		]);
-		if (!enabled) return null;
 		return {
 			...state,
 			hasMore: state.status === "loaded" && state.nextStart < state.total,
@@ -10431,10 +10599,40 @@
 		const content = document.querySelector(`[id="${rid}"] #review_${numericId}_full .review-content`);
 		return content?.textContent?.trim() ? content.innerHTML : null;
 	};
+	var nativeVoteCount = (button) => Number(button.textContent.match(/[\d,]+\s*$/u)?.[0].replaceAll(",", "") ?? 0);
+	var readNativeVotes = (doc, rid) => {
+		const panel = doc.querySelector(`.main-panel-useful[data-rid="${rid}"]`);
+		const useful = panel?.querySelector(".useful_count");
+		const useless = panel?.querySelector(".useless_count");
+		if (!panel || !useful || !useless) return;
+		const usefulSelected = useful.classList.contains("disabled");
+		const uselessSelected = useless.classList.contains("disabled");
+		let voted = null;
+		if (usefulSelected !== uselessSelected) voted = usefulSelected ? "useful" : "useless";
+		return {
+			isOwner: panel.dataset.is_owner === "true",
+			state: {
+				usefulCount: nativeVoteCount(useful),
+				uselessCount: nativeVoteCount(useless),
+				voted
+			}
+		};
+	};
 	var readReviewContent = async (rid) => {
-		const response = await fetch(`https://movie.douban.com/review/${reviewNumericId(rid)}/`, { credentials: "include" });
+		const numericId = reviewNumericId(rid);
+		const response = await fetch(`https://movie.douban.com/review/${numericId}/`, { credentials: "include" });
 		if (!response.ok) return null;
-		return new DOMParser().parseFromString(await response.text(), "text/html").querySelector(".review-content")?.innerHTML ?? null;
+		const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+		const content = doc.querySelector(".review-content");
+		if (!content) return null;
+		const avatar = content.closest(".main")?.querySelector(":scope > .author-avatar img[src]")?.getAttribute("src");
+		const votes = readNativeVotes(doc, numericId);
+		return {
+			...isDoubanImageUrl(avatar) ? { authorAvatar: avatar } : {},
+			html: content.innerHTML,
+			status: "loaded",
+			...votes ? { votes } : {}
+		};
 	};
 	var useReviewContent = (rid) => {
 		const [state, setState] = d(() => {
@@ -10464,10 +10662,7 @@
 			const load = async () => {
 				try {
 					const value = await readReviewContent(rid);
-					if (!cancelled) setState(value ? {
-						html: value,
-						status: "loaded"
-					} : {
+					if (!cancelled) setState(value ?? {
 						html: null,
 						status: "error"
 					});
@@ -10485,14 +10680,32 @@
 		}, [rid]);
 		return state;
 	};
-	var ReviewContentModal = ({ review, showComments = false, ...props }) => {
-		const comments = useReviewComments(review.id, showComments, props.isAuthenticated ?? false);
+	var ReviewContentModal = ({ onVote, onVoteStateChange, review, voteState, ...props }) => {
+		const comments = useReviewComments(review.id, props.isAuthenticated ?? false);
 		const content = useReviewContent(review.id);
+		const [localVote, setLocalVote] = d();
+		const nativeVotes = content.status === "loaded" ? content.votes : void 0;
+		const visibleVoteState = voteState ?? (localVote?.id === review.id ? localVote.state : nativeVotes?.state);
+		const handleVoteStateChange = onVoteStateChange ?? ((item, state, options) => {
+			setLocalVote({
+				id: item.id,
+				state
+			});
+			if (options?.persist) reviewVoteApi.persist(item, state);
+		});
+		const avatar = review.avatar || (content.status === "loaded" ? content.authorAvatar : void 0);
 		return a(ReviewModal, {
 			...props,
 			comments,
 			content,
-			review
+			...onVote && (voteState || !nativeVotes?.isOwner) ? { onVote } : {},
+			onVoteStateChange: handleVoteStateChange,
+			review: avatar ? {
+				...review,
+				avatar
+			} : review,
+			showVotes: props.showVotes ?? visibleVoteState !== void 0,
+			...visibleVoteState ? { voteState: visibleVoteState } : {}
 		});
 	};
 	var resumeReviewVote = async (review, direction, onVote, owner) => {
@@ -10524,6 +10737,432 @@
 			} : { ok: false };
 		}
 	};
+	var nativeLoginError = "无法载入豆瓣登录组件，请刷新页面后重试。";
+	var trustedLoginSource = `https://accounts.douban.com/passport/login_popup?source=movie`;
+	var isTrustedLoginIframe = (iframe) => {
+		const source = iframe.getAttribute("src");
+		if (!source) return false;
+		try {
+			const url = new URL(source, window.location.href);
+			return url.origin === "https://accounts.douban.com" && !url.username && !url.password && url.pathname === "/passport/login_popup";
+		} catch {
+			return false;
+		}
+	};
+	var styleLoginIframe = (iframe) => {
+		iframe.title = "豆瓣登录";
+		iframe.referrerPolicy = "strict-origin-when-cross-origin";
+		iframe.setAttribute("sandbox", "allow-forms allow-scripts allow-same-origin");
+		iframe.classList.add("atv-login-modal-iframe");
+	};
+	var createTrustedLoginIframe = () => {
+		const iframe = document.createElement("iframe");
+		iframe.src = trustedLoginSource;
+		styleLoginIframe(iframe);
+		return iframe;
+	};
+	var hasAuthenticatedSession = () => document.cookie.split(";").some((cookie) => {
+		const [name, ...values] = cookie.trim().split("=");
+		return name === "ck" && values.join("=").trim().length > 0;
+	});
+	var mountIframe = (host, iframe, onStateChange, isStopped) => {
+		let authenticated = false;
+		let failed = false;
+		let ready = false;
+		let sessionTimer;
+		let focusFrame;
+		const stopSessionChecks = () => {
+			if (sessionTimer !== void 0) {
+				window.clearInterval(sessionTimer);
+				sessionTimer = void 0;
+			}
+		};
+		const onLoad = () => {
+			if (isStopped() || authenticated || failed || ready) return;
+			ready = true;
+			onStateChange({ kind: "ready" });
+		};
+		const onError = () => {
+			if (isStopped() || authenticated || failed || ready) return;
+			failed = true;
+			stopSessionChecks();
+			onStateChange({
+				kind: "error",
+				message: nativeLoginError
+			});
+		};
+		const checkSession = () => {
+			if (isStopped() || authenticated || failed || !hasAuthenticatedSession()) return;
+			authenticated = true;
+			stopSessionChecks();
+			onStateChange({ kind: "authenticated" });
+		};
+		iframe.addEventListener("load", onLoad, { once: true });
+		iframe.addEventListener("error", onError, { once: true });
+		host.replaceChildren(iframe);
+		onStateChange({ kind: "mounted" });
+		sessionTimer = window.setInterval(checkSession, 300);
+		focusFrame = window.requestAnimationFrame(() => {
+			if (!isStopped()) iframe.focus();
+		});
+		return () => {
+			iframe.removeEventListener("load", onLoad);
+			iframe.removeEventListener("error", onError);
+			stopSessionChecks();
+			if (focusFrame !== void 0) {
+				window.cancelAnimationFrame(focusFrame);
+				focusFrame = void 0;
+			}
+			if (iframe.parentElement === host) iframe.remove();
+		};
+	};
+	var mountNativeLoginFrame = (host, onStateChange) => {
+		let stopped = false;
+		onStateChange({ kind: "loading" });
+		const iframe = createTrustedLoginIframe();
+		if (!isTrustedLoginIframe(iframe)) {
+			onStateChange({
+				kind: "error",
+				message: nativeLoginError
+			});
+			return () => {
+				stopped = true;
+			};
+		}
+		const stopIframeMount = mountIframe(host, iframe, onStateChange, () => stopped);
+		return () => {
+			stopped = true;
+			stopIframeMount();
+		};
+	};
+	var statusForLoginState = (state) => {
+		if (state.kind === "error") return state.message;
+		if (state.kind === "loading" || state.kind === "mounted") return "正在载入豆瓣登录组件…";
+		if (state.kind === "authenticated") return "正在同步你的作品标记…";
+		return "";
+	};
+	var LoginModalContent = ({ action, busy, hostRef, iframeReady, status }) => {
+		const handleClose = useModalClose();
+		return a($$1, { children: [
+			a("div", { class: "atv-modal-accent-bar atv-login-modal-accent" }),
+			a(ModalCloseButton, {
+				ariaLabel: "关闭登录弹窗",
+				className: "atv-login-modal-close",
+				onClick: handleClose
+			}),
+			a("h2", {
+				class: "atv-login-modal-title",
+				id: "atv-login-modal-title",
+				children: "登录豆瓣后继续"
+			}),
+			a("p", {
+				class: "atv-login-modal-desc",
+				id: "atv-login-modal-desc",
+				children: `登录后才能${action}。`
+			}),
+			a("p", {
+				"aria-live": "polite",
+				class: "atv-login-modal-status",
+				hidden: !status,
+				children: status
+			}),
+			a("div", {
+				"aria-busy": busy ? "true" : "false",
+				class: `atv-login-modal-native${iframeReady ? " is-ready" : ""}`,
+				ref: hostRef
+			})
+		] });
+	};
+	var LoginModal = ({ action, onAuthenticated, onClose }) => {
+		const hostRef = T(null);
+		const [state, setState] = d({ kind: "loading" });
+		const busy = state.kind === "authenticated" || state.kind === "loading" || state.kind === "mounted";
+		const iframeReady = state.kind === "ready";
+		const status = statusForLoginState(state);
+		const handleStateChange = b((nextState) => {
+			setState(nextState);
+			if (nextState.kind === "authenticated") onAuthenticated?.();
+		}, [onAuthenticated]);
+		A(() => {
+			const host = hostRef.current;
+			if (!host) return;
+			return mountNativeLoginFrame(host, handleStateChange);
+		}, [handleStateChange]);
+		return a(ModalShell, {
+			ariaDescribedBy: "atv-login-modal-desc",
+			ariaLabelledBy: "atv-login-modal-title",
+			className: "atv-login-modal",
+			id: "atv-login-modal",
+			onClose,
+			surfaceClassName: "atv-login-modal-inner",
+			children: a(LoginModalContent, {
+				action,
+				busy,
+				hostRef,
+				iframeReady,
+				status
+			})
+		});
+	};
+	var LOGIN_FRAME_STYLE_ID = "atv-login-frame-theme";
+	var LOGIN_FRAME_CSS = `
+:root {
+  color-scheme: dark;
+  --atv-login-bg: #1c1c1e;
+  --atv-login-bg-elevated: rgba(255, 255, 255, 0.06);
+  --atv-login-border: rgba(255, 255, 255, 0.16);
+  --atv-login-border-strong: rgba(65, 190, 93, 0.25);
+  --atv-login-text: #ffffff;
+  --atv-login-text-muted: rgba(255, 255, 255, 0.64);
+  --atv-login-text-faint: rgba(255, 255, 255, 0.5);
+  --atv-login-accent: #41be5d;
+  --atv-login-accent-bright: #4cd97a;
+  --atv-login-danger: #ff6b6b;
+}
+
+html,
+body {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  color: var(--atv-login-text) !important;
+  background: var(--atv-login-bg) !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit !important;
+}
+
+body,
+input {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Inter, system-ui, sans-serif !important;
+}
+
+a {
+  color: var(--atv-login-accent) !important;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+
+a:hover {
+  color: var(--atv-login-accent-bright) !important;
+  background: transparent !important;
+}
+
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--atv-login-accent) !important;
+  outline-offset: 2px !important;
+}
+
+.account-body,
+.account-main,
+.account-form,
+.login-wrap {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  color: var(--atv-login-text) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.account-body {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 0 10px !important;
+}
+
+.account-body-tabs,
+.account-tabcon-start,
+.account-tabcon-quick,
+.account-quick,
+.account-form {
+  width: 100% !important;
+}
+
+.account-body-tabs {
+  margin-bottom: 16px !important;
+}
+
+.account-body-tabs ul,
+.tab-start,
+.tab-quick {
+  border-color: var(--atv-login-border) !important;
+}
+
+.account-tab-phone,
+.account-tab-account,
+.account-tab-scan {
+  color: var(--atv-login-text-muted) !important;
+  background: transparent !important;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease !important;
+}
+
+.account-tab-phone.on,
+.account-tab-account.on,
+.account-tab-scan.on {
+  color: var(--atv-login-text) !important;
+  border-color: var(--atv-login-accent) !important;
+}
+
+.account-tab-switch,
+.account-tab-switch-icon,
+.quick.icon-switch,
+.start.icon-switch {
+  filter: saturate(0.4) brightness(1.8) !important;
+}
+
+.account-form-tips,
+.account-form-error {
+  line-height: 1.5 !important;
+}
+
+.account-form-tips {
+  color: var(--atv-login-text-muted) !important;
+}
+
+.account-form-error {
+  color: var(--atv-login-danger) !important;
+}
+
+.account-form-field,
+.account-form-field-phone,
+.account-form-field-code,
+.account-form-field-password,
+.account-form-field-submit {
+  box-sizing: border-box !important;
+}
+
+.account-form-field,
+.account-form-field-phone,
+.account-form-field-code,
+.account-form-field-password,
+.global-phone-input-input {
+  min-height: 44px !important;
+  color: var(--atv-login-text) !important;
+  background: var(--atv-login-bg-elevated) !important;
+  border-color: var(--atv-login-border) !important;
+  border-radius: 10px !important;
+}
+
+.account-form-field:focus-within,
+.account-form-field-phone:focus-within,
+.account-form-field-code:focus-within,
+.account-form-field-password:focus-within,
+.global-phone-input-input:focus-within {
+  border-color: var(--atv-login-border-strong) !important;
+  box-shadow: 0 0 0 3px rgba(65, 190, 93, 0.12) !important;
+}
+
+.account-form-field input,
+.account-form-field-phone input,
+.account-form-field-password input,
+.global-phone-input-input input,
+input[type="text"],
+input[type="password"],
+input[type="phone"] {
+  min-height: 42px !important;
+  color: var(--atv-login-text) !important;
+  caret-color: var(--atv-login-accent) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.account-form-field input::placeholder,
+.account-form-field-phone input::placeholder,
+.account-form-field-password input::placeholder,
+input::placeholder {
+  color: var(--atv-login-text-faint) !important;
+}
+
+.account-form-raw,
+.account-form-tips,
+.account-form-ft,
+.account-form-3rd,
+.account-form-3rd-hd,
+.global-phone-input-area {
+  color: var(--atv-login-text-muted) !important;
+}
+
+.global-phone-input-area,
+.account-form-field-code {
+  border-color: var(--atv-login-border) !important;
+}
+
+.account-form-field-submit .btn,
+.btn,
+.btn-phone,
+.btn-account {
+  color: #062811 !important;
+  background: var(--atv-login-accent) !important;
+  border-color: var(--atv-login-accent) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 10px 26px rgba(65, 190, 93, 0.24) !important;
+}
+
+.account-form-field-submit .btn:hover,
+.btn:hover,
+.btn-phone:hover,
+.btn-account:hover {
+  color: #062811 !important;
+  background: var(--atv-login-accent-bright) !important;
+  border-color: var(--atv-login-accent-bright) !important;
+}
+
+.account-form-3rd,
+.account-form-ft {
+  border-color: var(--atv-login-border) !important;
+}
+
+.account-form-3rd a,
+.link-3rd-wx,
+.link-3rd-wb,
+.link-3rd-qq {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: var(--atv-login-border) !important;
+  filter: grayscale(1) brightness(1.4) !important;
+}
+
+.account-quick,
+.account-quick img,
+.account-qr-code {
+  color: var(--atv-login-text-muted) !important;
+  background-color: transparent !important;
+  border-color: var(--atv-login-border) !important;
+}
+
+.account-quick img {
+  border-radius: 12px !important;
+}
+
+@media (max-width: 380px) {
+  .account-body {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .account-form-field,
+  .account-form-field-phone,
+  .account-form-field-code,
+  .account-form-field-password,
+  .global-phone-input-input {
+    border-radius: 9px !important;
+  }
+}
+`;
+	var isDoubanLoginFrame = (loc = window.location, inFrame = window.self !== window.top) => loc.origin === "https://accounts.douban.com" && (loc.pathname === "/passport/login_popup" || !inFrame && loc.pathname === "/passport/login");
+	var installLoginFrameTheme = (doc = document) => {
+		if (doc.querySelector(`#${LOGIN_FRAME_STYLE_ID}`)) return;
+		const style = doc.createElement("style");
+		style.id = LOGIN_FRAME_STYLE_ID;
+		style.textContent = LOGIN_FRAME_CSS;
+		(doc.head ?? doc.documentElement).append(style);
+	};
 	var useModalRequest = () => {
 		const [active, setActive] = d(null);
 		return {
@@ -10542,87 +11181,140 @@
 		name: source.author.label,
 		ratingWord: "",
 		spoiler: false,
-		stars: 0,
+		stars: source.stars,
 		time: "",
 		title: source.title,
 		usefulCount: 0,
 		uselessCount: 0
 	});
+	var MovieHomeReviewCard = ({ featured = false, onOpen, review }) => {
+		const open = () => onOpen(review);
+		return a("article", {
+			class: `atv-movie-home-review${featured ? " is-featured" : ""}`,
+			children: [review.poster ? a("img", {
+				alt: "",
+				class: "atv-movie-home-review-poster",
+				loading: "lazy",
+				src: review.poster
+			}) : null, a("div", {
+				class: "atv-movie-home-review-copy",
+				children: [
+					a("header", {
+						class: "atv-movie-home-review-header",
+						children: [a("h3", { children: a("button", {
+							"aria-haspopup": "dialog",
+							class: "atv-movie-home-review-title",
+							onClick: open,
+							type: "button",
+							children: review.title
+						}) }), a("p", {
+							class: "atv-movie-home-review-meta",
+							children: [
+								a("a", {
+									href: review.author.href,
+									children: review.author.label
+								}),
+								a("span", { children: ["评论 ", a("a", {
+									href: review.subject.href,
+									children: review.subject.label
+								})] }),
+								review.stars > 0 ? a("span", { children: [a("span", {
+									class: "atv-screen-reader-only",
+									children: `作者评分 ${review.stars} 星，满分 5 星`
+								}), a(Stars, {
+									className: "atv-movie-home-review-stars",
+									outOfFive: true,
+									score: review.stars
+								})] }) : null
+							]
+						})]
+					}),
+					a("p", {
+						class: "atv-movie-home-review-excerpt",
+						children: review.summary
+					}),
+					a("button", {
+						"aria-haspopup": "dialog",
+						class: "atv-movie-home-review-open",
+						onClick: open,
+						type: "button",
+						children: ["阅读全文", a(IconArrow, {})]
+					})
+				]
+			})]
+		});
+	};
 	var Reviews = ({ reviews }) => {
 		const activeReview = useModalRequest();
-		if (reviews.items.length === 0) return null;
-		return a($$1, { children: [a(Section, {
-			actions: a($$1, { children: [a("a", {
-				class: "atv-section-more",
-				href: reviews.more.href,
-				rel: "noopener",
-				target: "_blank",
-				children: "更多热门影评 →"
-			}), a("a", {
-				class: "atv-section-more",
-				href: reviews.latest.href,
-				rel: "noopener",
-				target: "_blank",
-				children: "新片影评 →"
-			})] }),
-			id: "atv-movie-home-reviews",
-			title: "最受欢迎的影评",
-			children: a("div", {
-				class: "atv-movie-home-reviews",
-				children: reviews.items.map((review) => {
-					const readerData = readerReview(review);
-					const openReview = () => activeReview.handleOpen(readerData);
-					return a("article", {
-						class: "atv-movie-home-review",
-						children: [review.poster ? a("img", {
-							alt: "",
-							loading: "lazy",
-							src: review.poster
-						}) : null, a("div", { children: [
-							a("h3", { children: a("button", {
-								"aria-haspopup": "dialog",
-								class: "atv-movie-home-review-title",
-								onClick: openReview,
-								type: "button",
-								children: review.title
-							}) }),
-							a("p", {
-								class: "atv-movie-home-review-meta",
-								children: [
-									a("a", {
-										href: review.author.href,
-										children: review.author.label
-									}),
-									a("span", { children: "评论" }),
-									a("a", {
-										href: review.subject.href,
-										children: review.subject.label
-									})
-								]
-							}),
-							a("p", {
-								class: "atv-movie-home-review-excerpt",
-								children: review.summary
-							}),
-							a("button", {
-								"aria-haspopup": "dialog",
-								class: "atv-movie-home-review-open",
-								onClick: openReview,
-								type: "button",
-								children: "阅读全文"
-							})
-						] })]
-					}, review.href);
+		const login = useModalRequest();
+		const [loggedIn, setLoggedIn] = d(() => Boolean(getCk()));
+		const selected = activeReview.active;
+		const [featured, ...remaining] = reviews.items;
+		if (!featured) return null;
+		const openReview = (review) => {
+			setLoggedIn(Boolean(getCk()));
+			activeReview.handleOpen(review);
+		};
+		return a($$1, { children: [
+			a(Section, {
+				actions: a($$1, { children: [a("a", {
+					class: "atv-section-more",
+					href: reviews.more.href,
+					rel: "noopener",
+					target: "_blank",
+					children: "更多热门影评 →"
+				}), a("a", {
+					class: "atv-section-more",
+					href: reviews.latest.href,
+					rel: "noopener",
+					target: "_blank",
+					children: "新片影评 →"
+				})] }),
+				id: "atv-movie-home-reviews",
+				title: "最受欢迎的影评",
+				children: a("div", {
+					class: "atv-movie-home-reviews",
+					children: [a(MovieHomeReviewCard, {
+						featured: true,
+						onOpen: openReview,
+						review: featured
+					}), remaining.length ? a("div", {
+						class: "atv-movie-home-review-list",
+						children: remaining.map((review) => a(MovieHomeReviewCard, {
+							onOpen: openReview,
+							review
+						}, review.href))
+					}) : null]
 				})
-			})
-		}), activeReview.active ? a(ModalSession, {
-			request: activeReview.active,
-			children: a(ReviewContentModal, {
-				onClose: activeReview.handleClose,
-				review: activeReview.active.value,
-				showVotes: false
-			})
-		}) : null] });
+			}),
+			selected ? a(ModalSession, {
+				request: selected,
+				children: a(ReviewContentModal, {
+					canVote: () => loggedIn,
+					isAuthenticated: loggedIn,
+					onAuthenticationRequired: (_review, _direction, resumeVote) => login.handleOpen({
+						action: "给影评投票",
+						resumeVote
+					}),
+					onClose: activeReview.handleClose,
+					onCommentLoginRequired: (action) => login.handleOpen({ action }),
+					onVote: (rid, direction) => postReviewVote(new URL(selected.value.subject.href).pathname.split("/")[2] ?? "", rid, direction),
+					review: readerReview(selected.value)
+				}, selected.value.id)
+			}) : null,
+			login.active ? a(ModalSession, {
+				request: login.active,
+				children: a(LoginModal, {
+					action: login.active.value.action,
+					onAuthenticated: () => {
+						setLoggedIn(true);
+						login.active?.value.resumeVote?.();
+						login.handleClose();
+					},
+					onClose: login.handleClose
+				})
+			}) : null
+		] });
 	};
 	var CACHE_DURATION_MS$1 = 12e4;
 	var suggestionCache = new Map();
@@ -11410,6 +12102,1271 @@
 	var $ = (selector, ctx) => (ctx ?? document).querySelector(selector);
 	var $$ = (selector, ctx) => [...(ctx ?? document).querySelectorAll(selector)];
 	var safeText = (el) => el ? (el.textContent ?? "").trim() : "";
+	var photoPageUrl = (value, baseHref) => {
+		try {
+			const url = new URL(value, baseHref);
+			const isMoviePhoto = url.origin === "https://movie.douban.com" && /^\/photos\/photo\/\d+\/?$/u.test(url.pathname);
+			const isPersonagePhoto = url.origin === "https://www.douban.com" && /^\/personage\/\d+\/photo\/\d+\/?$/u.test(url.pathname);
+			if (!(isMoviePhoto || isPersonagePhoto) || url.username || url.password) return null;
+			url.hash = "";
+			return url;
+		} catch {
+			return null;
+		}
+	};
+	var safePhotoImageUrl = (value, baseHref) => {
+		try {
+			const url = new URL(value, baseHref);
+			return url.protocol === "https:" && url.hostname.endsWith(".doubanio.com") ? url.href : "";
+		} catch {
+			return "";
+		}
+	};
+	var safePersonHref = (value, baseHref) => {
+		try {
+			const url = new URL(value, baseHref);
+			return url.protocol === "https:" && url.hostname === "www.douban.com" ? url.href : "";
+		} catch {
+			return "";
+		}
+	};
+	var safeLoginHref = (value, baseHref) => {
+		try {
+			const url = new URL(value, baseHref);
+			return url.protocol === "https:" && (url.hostname === "accounts.douban.com" || url.hostname === "www.douban.com") && /login/u.test(url.pathname) ? url.href : "";
+		} catch {
+			return "";
+		}
+	};
+	var countFromText = (value) => {
+		const match = value?.match(/[\d,]+/u)?.[0];
+		const count = Number(match?.replaceAll(",", ""));
+		return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+	};
+	var commentRepliesFromElement = (item, baseHref) => $$(".reply-quote", item).flatMap((reply) => {
+		const authorAnchor = reply.querySelector(".pubdate a[href]");
+		const content = safeText(reply.querySelector(".all")) || safeText(reply.querySelector(".short"));
+		if (!content) return [];
+		return [{
+			author: safeText(authorAnchor) || "豆瓣用户",
+			authorHref: authorAnchor ? safePersonHref(authorAnchor.href, baseHref) : "",
+			content
+		}];
+	});
+	var photoCommentsFromDocument = (doc, baseHref, start) => $$("#comments > .comment-item", doc).flatMap((item) => {
+		const author = item.querySelector(".content > .author a[href]");
+		const authorName = safeText(author) || "豆瓣用户";
+		const content = $$(".content > p", item).map(safeText).filter(Boolean).join("\n");
+		if (!content) return [];
+		const avatar = item.querySelector(".pic img[src]");
+		const id = item.dataset.cid || item.id;
+		return [{
+			author: authorName,
+			authorHref: author ? safePersonHref(author.href, baseHref) : "",
+			avatarSrc: avatar ? safePhotoImageUrl(avatar.getAttribute("src") || "", baseHref) : "",
+			content,
+			id,
+			replies: commentRepliesFromElement(item, baseHref),
+			start,
+			time: safeText(item.querySelector(".content > .author span"))
+		}];
+	});
+	var commentFormFromDocument = (doc, pageUrl) => {
+		const form = doc.querySelector("#add_comment form[name='comment_form']");
+		if (!form) return null;
+		const actionHref = form.getAttribute("action") || "";
+		const ck = form.querySelector("input[name='ck']")?.value;
+		const action = new URL(actionHref, pageUrl);
+		const expectedPath = `${pageUrl.pathname.replace(/\/$/u, "")}/add_comment`;
+		if (action.origin !== pageUrl.origin || action.pathname !== expectedPath || !ck) return null;
+		return {
+			action: action.href,
+			ck,
+			kind: "legacy",
+			pageHref: pageUrl.href,
+			start: form.querySelector("input[name='start']")?.value || "0"
+		};
+	};
+	var photoFavoriteActionFromDocument = (doc, pageUrl) => {
+		const link = doc.querySelector(".movie-bar-fav a.fav-add, .movie-bar-fav a.fav-cancel");
+		const photoId = pageUrl.pathname.match(/^\/photos\/photo\/(?<id>\d+)\/?$/u)?.groups?.id;
+		if (!link || !photoId) return null;
+		const fields = Object.fromEntries([
+			"user_id",
+			"name",
+			"type",
+			"desc",
+			"href",
+			"image",
+			"properties",
+			"text",
+			"apikey",
+			"object_kind",
+			"object_id",
+			"target_type",
+			"target_action",
+			"action_props",
+			"tid",
+			"sanity_key",
+			"update_num",
+			"tag_align",
+			"privacy",
+			"tkind"
+		].flatMap((name) => {
+			const value = link.getAttribute(`data-${name}`);
+			return value === null ? [] : [[name, value]];
+		}));
+		const targetHref = photoPageUrl(fields.href || "");
+		if (fields.object_id !== photoId || fields.target_type !== "fav" || fields.target_action === void 0 || targetHref?.pathname !== pageUrl.pathname) return null;
+		return {
+			count: countFromText(doc.querySelector(".movie-bar-fav .fav-num")?.textContent),
+			fields,
+			isLiked: link.classList.contains("fav-cancel")
+		};
+	};
+	var isValidRecommendationTarget = (action, redir, photoId, pageUrl, targetId, targetType) => action.origin === pageUrl.origin && action.pathname === "/j/share" && targetId === photoId && targetType === "4" && redir.origin === pageUrl.origin && redir.pathname === `/photos/photo/${photoId}/vote`;
+	var photoRecommendationFormFromDocument = (doc, pageUrl) => {
+		const photoId = pageUrl.pathname.match(/^\/photos\/photo\/(?<id>\d+)\/?$/u)?.groups?.id;
+		const template = doc.querySelector("#movie-share")?.textContent;
+		if (!photoId || !template) return null;
+		const templateDoc = new DOMParser().parseFromString(template, "text/html");
+		const form = templateDoc.querySelector("form.movie-share");
+		if (!form) return null;
+		const field = (name) => form.querySelector(`input[name='${name}']`)?.value || "";
+		const action = new URL(form.getAttribute("action") || "", pageUrl);
+		const redir = new URL(field("redir"), pageUrl);
+		const rawMaxLength = countFromText(templateDoc.querySelector(".avail-num-indicator")?.textContent);
+		const targetId = field("target-id");
+		const targetType = field("target-type");
+		if (!isValidRecommendationTarget(action, redir, photoId, pageUrl, targetId, targetType)) return null;
+		const broadcast = form.querySelector("input[name='share-shuo']");
+		return {
+			action: action.href,
+			broadcastDefault: Boolean(broadcast?.checked),
+			broadcastValue: broadcast?.value || "douban",
+			ck: field("ck"),
+			count: countFromText(doc.querySelector(".movie-bar-rec .rec-num")?.textContent),
+			description: field("desc"),
+			maxLength: rawMaxLength > 0 && rawMaxLength <= 1e3 ? rawMaxLength : 140,
+			pageHref: pageUrl.href,
+			photoId,
+			redir: redir.href,
+			targetType,
+			title: field("title")
+		};
+	};
+	var photoPaginationFromDocument = (doc, pageUrl, commentCount) => {
+		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
+		const pageHrefs = new Map([[currentStart, pageUrl.href]]);
+		for (const link of $$(".paginator a[href]", doc)) {
+			const target = photoPageUrl(link.href);
+			if (!target || target.pathname !== pageUrl.pathname) continue;
+			const start = Number(target.searchParams.get("start") || "0");
+			if (Number.isSafeInteger(start) && start >= 0) pageHrefs.set(start, target.href);
+		}
+		const starts = [...pageHrefs.keys()].toSorted((left, right) => left - right);
+		const lastStart = Math.max(...starts);
+		const nextStarts = starts.filter((start) => start > currentStart);
+		const nextStart = nextStarts.length ? Math.min(...nextStarts) : null;
+		return {
+			lastPageHref: pageHrefs.get(lastStart) || pageUrl.href,
+			nextPageHref: nextStart === null ? "" : pageHrefs.get(nextStart) || "",
+			pageCount: starts.length,
+			pageNumber: Math.max(1, starts.indexOf(currentStart) + 1),
+			totalComments: currentStart === lastStart ? currentStart + commentCount : null
+		};
+	};
+	var extractPhotoDetail = (html, pageHref) => {
+		const pageUrl = photoPageUrl(pageHref);
+		if (!pageUrl) return null;
+		const doc = new DOMParser().parseFromString(html, "text/html");
+		const previewSrc = safePhotoImageUrl(doc.querySelector("a.mainphoto img[src]")?.getAttribute("src") || "", pageUrl.href);
+		const [largeImageAnchor] = $$("a[href*='/view/photo/xl/']", doc);
+		const fullImageSrc = largeImageAnchor ? safePhotoImageUrl(largeImageAnchor.href, pageUrl.href) || previewSrc : previewSrc;
+		if (!previewSrc || !fullImageSrc) return null;
+		const loginLink = $$("#add_comment a[href]", doc).find((link) => safeLoginHref(link.href, pageUrl.href) !== "");
+		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
+		const comments = photoCommentsFromDocument(doc, pageUrl.href, currentStart);
+		return {
+			commentForm: commentFormFromDocument(doc, pageUrl),
+			comments,
+			favoriteAction: photoFavoriteActionFromDocument(doc, pageUrl),
+			fullImageSrc,
+			loginHref: loginLink ? safeLoginHref(loginLink.href, pageUrl.href) : "",
+			pageHref: pageUrl.href,
+			pagination: photoPaginationFromDocument(doc, pageUrl, comments.length),
+			previewSrc,
+			recommendationForm: photoRecommendationFormFromDocument(doc, pageUrl)
+		};
+	};
+	var PhotoActionLoginRequiredError = class extends Error {
+		constructor() {
+			super("请先登录豆瓣，再进行图片互动");
+			this.name = "PhotoActionLoginRequiredError";
+		}
+	};
+	var ckFromDocument = (doc) => doc.cookie.match(/(?:^|;\s*)ck=(?<ck>[^;]+)/u)?.groups?.ck || "";
+	var loginRequiredForResponse = (url) => url.hostname === "accounts.douban.com" || /\/passport\/login/u.test(url.pathname);
+	var responseMessage = (text) => {
+		try {
+			const payload = JSON.parse(text);
+			if (payload && typeof payload === "object" && "msg" in payload) return typeof payload.msg === "string" ? payload.msg.trim() : "";
+		} catch {}
+		return [...new DOMParser().parseFromString(text, "text/html").querySelectorAll(".server-error, #add_comment .error, #content .error, .message")].map((element) => element.textContent?.replaceAll("\xA0", " ").trim()).find(Boolean) || "";
+	};
+	var responseUrlFor = (response, fallbackHref) => {
+		try {
+			return new URL(response.url || fallbackHref);
+		} catch {
+			return new URL(fallbackHref);
+		}
+	};
+	var ensureSuccessfulResponse = async (response, fallbackHref, failureMessage) => {
+		if (loginRequiredForResponse(responseUrlFor(response, fallbackHref))) throw new PhotoActionLoginRequiredError();
+		const text = await response.text();
+		const message = responseMessage(text);
+		if (/登录|未登录/u.test(message)) throw new PhotoActionLoginRequiredError();
+		if (!response.ok) throw new Error(message || `${failureMessage}（HTTP ${response.status}）`);
+		try {
+			const payload = JSON.parse(text);
+			if (payload && typeof payload === "object" && "r" in payload) {
+				if (payload.r === 0) return text;
+				throw new Error(message || failureMessage);
+			}
+		} catch (error) {
+			if (error instanceof Error && error.message === (message || failureMessage)) throw error;
+		}
+		if (message) throw new Error(message);
+		return text;
+	};
+	var togglePhotoFavorite = async (doc, action, shouldLike) => {
+		const view = doc.defaultView;
+		const ck = ckFromDocument(doc);
+		if (!ck) throw new PhotoActionLoginRequiredError();
+		if (!view) throw new Error("无法访问豆瓣页面");
+		const body = new URLSearchParams(action.fields);
+		body.set("ck", ck);
+		body.set("q", "quiet");
+		await ensureSuccessfulResponse(await view.fetch("https://movie.douban.com/j/like", {
+			body: body.toString(),
+			credentials: "same-origin",
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			method: shouldLike ? "POST" : "DELETE"
+		}), "https://movie.douban.com/j/like", shouldLike ? "喜欢这张图片失败" : "取消喜欢失败");
+	};
+	var recommendPhoto = async (doc, form, content, syncToBroadcast) => {
+		const view = doc.defaultView;
+		const ck = ckFromDocument(doc) || form.ck;
+		if (!ck) throw new PhotoActionLoginRequiredError();
+		if (!view) throw new Error("无法访问豆瓣页面");
+		const body = new URLSearchParams({
+			ck,
+			desc: form.description,
+			redir: form.redir,
+			"target-id": form.photoId,
+			"target-type": form.targetType,
+			title: form.title,
+			text: content.slice(0, form.maxLength)
+		});
+		if (syncToBroadcast) body.set("share-shuo", form.broadcastValue);
+		await ensureSuccessfulResponse(await view.fetch(form.action, {
+			body: body.toString(),
+			credentials: "same-origin",
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			method: "POST",
+			referrer: form.pageHref
+		}), form.action, "推荐图片失败");
+	};
+	var personagePhotoTopic = (url) => {
+		const id = url.pathname.match(/^\/personage\/\d+\/photo\/(?<id>\d+)\/?$/u)?.groups?.id;
+		if (url.origin !== "https://www.douban.com" || !id) return null;
+		const pageUrl = new URL(url);
+		pageUrl.search = "";
+		return {
+			id,
+			kind: "photo",
+			pageHref: pageUrl.href
+		};
+	};
+	var photoComment = (comment, start) => ({
+		author: comment.author.name,
+		authorHref: comment.author.url ?? "",
+		avatarSrc: comment.author.avatar ?? "",
+		content: comment.text,
+		id: comment.id,
+		replies: comment.reference ? [{
+			author: comment.reference.author,
+			authorHref: "",
+			content: comment.reference.text
+		}] : [],
+		start,
+		time: comment.createdAt
+	});
+	var loadPersonagePhotoResponses = async (detail, topic, pageUrl) => {
+		const start = Number(pageUrl.searchParams.get("start")) || 0;
+		const [page, canComment] = await Promise.all([fetchRexxarCommentPage(topic, start), canAddRexxarComment(topic).catch(() => false)]);
+		const nextPage = new URL(topic.pageHref);
+		nextPage.searchParams.set("start", String(page.nextStart));
+		return {
+			...detail,
+			commentForm: canComment ? {
+				kind: "rexxar",
+				pageHref: topic.pageHref
+			} : null,
+			comments: page.comments.flatMap((comment) => [comment, ...comment.replies].map((item) => photoComment(item, start))),
+			pagination: {
+				lastPageHref: pageUrl.href,
+				nextPageHref: page.nextStart > start && page.nextStart < page.total ? nextPage.href : "",
+				pageCount: Math.max(1, Math.ceil(page.total / 50)),
+				pageNumber: Math.floor(start / 50) + 1,
+				totalComments: page.total
+			}
+		};
+	};
+	var submitPersonagePhotoResponse = async (doc, detail, topic, text, syncToStatus, replyTo) => {
+		const response = await submitRexxarComment(topic, text, syncToStatus, null, replyTo ? {
+			author: replyTo.author,
+			commentId: replyTo.cid,
+			text: replyTo.content
+		} : null, doc);
+		if (!response) return await loadPersonagePhotoResponses(detail, topic, new URL(topic.pageHref));
+		return {
+			...detail,
+			comments: [...detail.comments.filter(({ id }) => id !== response.id), photoComment(response, 0)],
+			pagination: {
+				...detail.pagination,
+				totalComments: (detail.pagination.totalComments ?? detail.comments.length) + Number(!replyTo)
+			}
+		};
+	};
+	var PhotoCommentLoginRequiredError = class extends Error {
+		constructor() {
+			super("请先登录豆瓣，再发表照片回应");
+			this.name = "PhotoCommentLoginRequiredError";
+		}
+	};
+	var loadPhotoPage = async (doc, photoHref) => {
+		const pageUrl = photoPageUrl(photoHref);
+		const view = doc.defaultView;
+		if (!pageUrl) throw new Error("照片链接无效");
+		if (!view) throw new Error("无法访问豆瓣页面");
+		const response = await view.fetch(pageUrl.href, { credentials: "same-origin" });
+		if (!response.ok) throw new Error(`照片回应加载失败（HTTP ${response.status}）`);
+		const detail = extractPhotoDetail(await response.text(), pageUrl.href);
+		if (!detail) throw new Error("暂时无法读取照片和回应");
+		const topic = personagePhotoTopic(pageUrl);
+		return topic ? loadPersonagePhotoResponses(detail, topic, pageUrl) : detail;
+	};
+	var fetchPhotoCommentsPage = loadPhotoPage;
+	var fetchPhotoDetail = async (doc, photoHref) => {
+		const firstPage = await loadPhotoPage(doc, photoHref);
+		if (firstPage.commentForm || firstPage.pagination.lastPageHref === firstPage.pageHref) return firstPage;
+		try {
+			const lastPage = await loadPhotoPage(doc, firstPage.pagination.lastPageHref);
+			return {
+				...firstPage,
+				commentForm: lastPage.commentForm,
+				loginHref: lastPage.loginHref || firstPage.loginHref,
+				pagination: {
+					...firstPage.pagination,
+					totalComments: lastPage.pagination.totalComments ?? firstPage.pagination.totalComments
+				}
+			};
+		} catch {
+			return firstPage;
+		}
+	};
+	var serverMessage = (html) => {
+		return new DOMParser().parseFromString(html, "text/html").querySelector("#add_comment .error, #add_comment .message, #wrapper .error, #wrapper .message, #content .error")?.textContent?.trim() || "";
+	};
+	var submitLegacyPhotoComment = async (doc, detail, form, value, syncToBroadcast, replyTo) => {
+		const view = doc.defaultView;
+		if (!view) throw new Error("无法访问豆瓣页面");
+		const body = new URLSearchParams({
+			ck: form.ck,
+			rv_comment: value,
+			start: replyTo ? String(replyTo.start) : form.start
+		});
+		if (replyTo) body.set("ref_cid", replyTo.cid);
+		if (syncToBroadcast) body.set("sync_to_mb", "on");
+		const response = await view.fetch(form.action, {
+			body: body.toString(),
+			credentials: "same-origin",
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			method: "POST",
+			referrer: form.pageHref
+		});
+		const responseUrl = new URL(response.url || form.action);
+		if (responseUrl.hostname === "accounts.douban.com" || /\/passport\/login/u.test(responseUrl.pathname)) throw new PhotoCommentLoginRequiredError();
+		if (!response.ok) throw new Error(`回应发送失败（HTTP ${response.status}）`);
+		const responseHtml = await response.text();
+		const responsePage = photoPageUrl(responseUrl.href);
+		if (!responsePage) {
+			const message = serverMessage(responseHtml);
+			if (/登录|未登录/u.test(message)) throw new PhotoCommentLoginRequiredError();
+			throw new Error(message || "豆瓣暂时没有接受这条回应，请检查后重试");
+		}
+		const updated = extractPhotoDetail(responseHtml, responsePage.href);
+		if (updated) return {
+			...updated,
+			commentForm: updated.commentForm || form,
+			loginHref: updated.loginHref || detail.loginHref,
+			pagination: {
+				...updated.pagination,
+				totalComments: updated.pagination.totalComments ?? detail.pagination.totalComments
+			}
+		};
+		return loadPhotoPage(doc, form.pageHref);
+	};
+	var submitPhotoComment = (doc, detail, content, syncToBroadcast, replyTo = null) => {
+		const form = detail.commentForm;
+		const value = content.trim();
+		if (!form) {
+			if (detail.loginHref) throw new PhotoCommentLoginRequiredError();
+			throw new Error("这张照片暂未开放回应");
+		}
+		if (!value) throw new Error("请先写下回应内容");
+		if (form.kind === "rexxar") {
+			const pageUrl = photoPageUrl(form.pageHref);
+			const topic = pageUrl && personagePhotoTopic(pageUrl);
+			if (!topic) throw new Error("照片链接无效");
+			return submitPersonagePhotoResponse(doc, detail, topic, value, syncToBroadcast, replyTo);
+		}
+		return submitLegacyPhotoComment(doc, detail, form, value, syncToBroadcast, replyTo);
+	};
+	var numberFormatter$3 = new Intl.NumberFormat("zh-CN");
+	var FavoriteIcon = ({ filled }) => a("svg", {
+		"aria-hidden": "true",
+		fill: filled ? "currentColor" : "none",
+		height: "16",
+		viewBox: "0 0 16 16",
+		width: "16",
+		children: a("path", {
+			d: "M8 13.2 2.6 8.1a3.2 3.2 0 0 1 4.6-4.4L8 4.5l.8-.8a3.2 3.2 0 0 1 4.6 4.4L8 13.2Z",
+			stroke: "currentColor",
+			"stroke-linecap": "round",
+			"stroke-linejoin": "round",
+			"stroke-width": "1.5"
+		})
+	});
+	var RecommendationIcon = () => a("svg", {
+		"aria-hidden": "true",
+		fill: "none",
+		height: "16",
+		viewBox: "0 0 16 16",
+		width: "16",
+		children: a("path", {
+			d: "M8 10.5V2m0 0L4.8 5.2M8 2l3.2 3.2M3 8.5v4.8h10V8.5",
+			stroke: "currentColor",
+			"stroke-linecap": "round",
+			"stroke-linejoin": "round",
+			"stroke-width": "1.5"
+		})
+	});
+	var PhotoSocialActions = ({ favoriteAction, favoritePending, message, onFavorite, onToggleRecommendation, recommendationForm, recommendationOpen }) => {
+		if (!favoriteAction && !recommendationForm) return null;
+		return a("div", {
+			class: "atv-photo-social-actions",
+			children: [
+				favoriteAction ? a("button", {
+					"aria-label": `喜欢这张照片，${numberFormatter$3.format(favoriteAction.count)}人`,
+					"aria-pressed": favoriteAction.isLiked,
+					class: `atv-photo-social-action${favoriteAction.isLiked ? " is-liked" : ""}`,
+					disabled: favoritePending,
+					onClick: onFavorite,
+					title: favoriteAction.isLiked ? "取消喜欢" : "喜欢这张照片",
+					type: "button",
+					children: [a(FavoriteIcon, { filled: favoriteAction.isLiked }), a("span", {
+						class: "atv-photo-social-action-count",
+						children: numberFormatter$3.format(favoriteAction.count)
+					})]
+				}) : null,
+				recommendationForm ? a("button", {
+					"aria-label": `推荐这张照片，${numberFormatter$3.format(recommendationForm.count)}人`,
+					"aria-expanded": recommendationOpen,
+					class: `atv-photo-social-action${recommendationOpen ? " is-open" : ""}`,
+					onClick: onToggleRecommendation,
+					title: "推荐这张照片",
+					type: "button",
+					children: [a(RecommendationIcon, {}), a("span", {
+						class: "atv-photo-social-action-count",
+						children: numberFormatter$3.format(recommendationForm.count)
+					})]
+				}) : null,
+				message ? a("output", {
+					"aria-live": "polite",
+					class: "atv-photo-social-message",
+					children: message
+				}) : null
+			]
+		});
+	};
+	var PhotoRecommendationComposer = ({ draft, form, isSubmitting, message, onCancel, onDraftChange, onSubmit, onSyncToBroadcastChange, syncToBroadcast }) => {
+		const remaining = Math.max(0, form.maxLength - draft.length);
+		return a("form", {
+			"aria-label": "推荐图片",
+			class: "atv-photo-recommendation-composer",
+			onSubmit: (event) => {
+				event.preventDefault();
+				onSubmit(draft, syncToBroadcast);
+			},
+			children: [
+				a("label", {
+					class: "atv-screen-reader-only",
+					htmlFor: "atv-photo-recommendation-draft",
+					children: "写下推荐语"
+				}),
+				a("textarea", {
+					disabled: isSubmitting,
+					id: "atv-photo-recommendation-draft",
+					maxLength: form.maxLength,
+					onInput: (event) => onDraftChange(event.currentTarget.value),
+					placeholder: "写下推荐这张照片的理由…",
+					rows: 3,
+					value: draft
+				}),
+				a("div", {
+					class: "atv-photo-recommendation-footer",
+					children: [
+						a("label", {
+							class: "atv-photo-recommendation-broadcast",
+							children: [a("input", {
+								checked: syncToBroadcast,
+								disabled: isSubmitting,
+								onChange: (event) => onSyncToBroadcastChange(event.currentTarget.checked),
+								type: "checkbox"
+							}), "豆瓣广播"]
+						}),
+						a("span", {
+							class: "atv-photo-recommendation-count",
+							children: [
+								"还可输入 ",
+								remaining,
+								" 字"
+							]
+						}),
+						a("div", {
+							class: "atv-photo-recommendation-buttons",
+							children: [a("button", {
+								disabled: isSubmitting,
+								onClick: onCancel,
+								type: "button",
+								children: "取消"
+							}), a("button", {
+								disabled: isSubmitting,
+								type: "submit",
+								children: isSubmitting ? "推荐中…" : "推荐"
+							})]
+						})
+					]
+				}),
+				message ? a("output", {
+					"aria-live": "polite",
+					class: "atv-photo-social-message is-error",
+					children: message
+				}) : null
+			]
+		});
+	};
+	var PhotoViewerCloseButton = () => {
+		return a(ModalCloseButton, {
+			ariaLabel: "关闭照片",
+			className: "atv-photo-viewer-close",
+			onClick: useModalClose()
+		});
+	};
+	var frameTransform = (from, to) => {
+		return `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${Math.min(from.width / to.width, from.height / to.height)})`;
+	};
+	var PhotoViewer = ({ count, fullImageSrc, label, onClose, photo, previewSrc, renderResponses }) => {
+		const [layout, setLayout] = d({
+			aspectRatio: photo.aspectRatio || 1,
+			from: null,
+			open: false
+		});
+		const { aspectRatio, open } = layout;
+		const { origin } = photo;
+		const [loadedSource, setLoadedSource] = d("");
+		const [failedSource, setFailedSource] = d("");
+		const frameRef = T(null);
+		const toolbarRef = T(null);
+		const toggleRef = T(null);
+		F(() => {
+			const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const frameFrom = layout.from?.frame ?? (origin?.querySelector("img") ?? origin)?.getBoundingClientRect();
+			const frameAnimation = animateModalPosition(frameRef.current, frameFrom, frameTransform, reducedMotion);
+			const toolbarAnimation = animateModalPosition(toolbarRef.current, layout.from?.toolbar, modalEndTransform, reducedMotion);
+			return () => {
+				if (frameAnimation) stopMotionAnimation(frameAnimation);
+				if (toolbarAnimation) stopMotionAnimation(toolbarAnimation);
+			};
+		}, [layout, origin]);
+		const measureLayout = () => ({
+			frame: frameRef.current?.getBoundingClientRect() ?? null,
+			toolbar: toolbarRef.current?.getBoundingClientRect() ?? null
+		});
+		const toggleResponses = () => {
+			const from = measureLayout();
+			if (open) toggleRef.current?.focus({ preventScroll: true });
+			setLayout((current) => ({
+				...current,
+				from,
+				open: !current.open
+			}));
+		};
+		const updateNaturalRatio = ({ currentTarget: image }) => {
+			const ratio = image.naturalWidth / image.naturalHeight;
+			if (Number.isFinite(ratio) && ratio > 0 && Math.abs(ratio - aspectRatio) > .01) {
+				const from = measureLayout();
+				setLayout((current) => ({
+					...current,
+					aspectRatio: ratio,
+					from
+				}));
+			}
+		};
+		const showFullImage = Boolean(fullImageSrc && fullImageSrc !== previewSrc && fullImageSrc !== failedSource);
+		const imageReady = showFullImage && fullImageSrc === loadedSource;
+		const showResponsesLabel = count === null ? "展开回应" : `展开回应，${count} 条`;
+		return a(ModalShell, {
+			ariaLabel: label,
+			className: "atv-modal-overlay atv-photo-viewer-overlay",
+			id: "atv-photo-comments-modal",
+			onClose: () => {
+				onClose();
+				origin?.focus({ preventScroll: true });
+			},
+			onEscape: () => {
+				if (!open) return false;
+				toggleResponses();
+				return true;
+			},
+			surfaceClassName: "atv-photo-viewer-surface",
+			surfaceMotion: "fade",
+			children: a("div", {
+				class: "atv-photo-viewer",
+				"data-responses-open": open,
+				style: { "--atv-photo-viewer-ratio": aspectRatio },
+				children: [
+					a("div", {
+						class: "atv-photo-viewer-toolbar",
+						ref: toolbarRef,
+						children: [a(ModalCommentToggle, {
+							buttonRef: toggleRef,
+							className: "atv-photo-viewer-toggle",
+							controls: "atv-photo-viewer-responses",
+							expanded: open,
+							label: open ? "收起回应" : showResponsesLabel,
+							onToggle: toggleResponses
+						}), a(PhotoViewerCloseButton, {})]
+					}),
+					a("div", {
+						class: "atv-photo-viewer-stage",
+						children: a("div", {
+							class: "atv-photo-viewer-frame",
+							"data-image-ready": imageReady,
+							ref: frameRef,
+							children: [a("img", {
+								alt: imageReady ? "" : label,
+								class: "atv-photo-viewer-image is-preview",
+								onLoad: updateNaturalRatio,
+								src: previewSrc
+							}), showFullImage ? a("img", {
+								alt: imageReady ? label : "",
+								class: "atv-photo-viewer-image is-full",
+								onError: () => setFailedSource(fullImageSrc),
+								onLoad: (event) => {
+									updateNaturalRatio(event);
+									setLoadedSource(fullImageSrc);
+								},
+								src: fullImageSrc
+							}) : null]
+						})
+					}),
+					a("div", {
+						class: "atv-photo-viewer-panel-region",
+						children: a("aside", {
+							"aria-label": "照片回应",
+							class: "atv-photo-comments-panel atv-comment-panel-disclosure atv-photo-viewer-panel",
+							"data-panel-open": open,
+							id: "atv-photo-viewer-responses",
+							inert: !open,
+							children: renderResponses(open)
+						})
+					})
+				]
+			})
+		});
+	};
+	var responseSummaryFor = (detail, category) => detail.pagination.totalComments === null ? `${detail.comments.length} 条回应 · 已加载 ${detail.pagination.pageNumber}/${detail.pagination.pageCount} 页` : `${detail.pagination.totalComments} 条回应 · ${category}`;
+	var PhotoCommentItem = ({ comment, onReply }) => a("article", {
+		class: "atv-photo-comment",
+		children: [
+			a("div", {
+				class: "atv-photo-comment-author-row",
+				children: [comment.avatarSrc ? a("img", {
+					alt: "",
+					class: "atv-photo-comment-avatar",
+					src: comment.avatarSrc
+				}) : a("span", {
+					"aria-hidden": "true",
+					class: "atv-photo-comment-avatar is-fallback",
+					children: comment.author.slice(0, 1)
+				}), a("div", {
+					class: "atv-photo-comment-author-meta",
+					children: [comment.authorHref ? a("a", {
+						class: "atv-photo-comment-author",
+						href: comment.authorHref,
+						rel: "noopener noreferrer",
+						target: "_blank",
+						children: comment.author
+					}) : a("span", {
+						class: "atv-photo-comment-author",
+						children: comment.author
+					}), a("time", {
+						class: "atv-photo-comment-time",
+						children: comment.time
+					})]
+				})]
+			}),
+			a("p", {
+				class: "atv-photo-comment-copy",
+				children: comment.content
+			}),
+			comment.replies.length ? a("div", {
+				"aria-label": "回应",
+				class: "atv-photo-comment-replies",
+				children: comment.replies.map((reply, index) => a("p", {
+					class: "atv-photo-comment-reply",
+					children: [reply.authorHref ? a("a", {
+						href: reply.authorHref,
+						rel: "noopener noreferrer",
+						target: "_blank",
+						children: reply.author
+					}) : a("span", { children: reply.author }), a("span", { children: reply.content })]
+				}, `${comment.id}-${index}`))
+			}) : null,
+			comment.id ? a("div", {
+				class: "atv-photo-comment-actions",
+				children: a("button", {
+					"aria-label": `回应${comment.author}`,
+					class: "atv-photo-comment-reply-action",
+					onClick: () => onReply(comment),
+					type: "button",
+					children: "回应"
+				})
+			}) : null
+		]
+	});
+	var PhotoCommentsLoadMore = ({ href, isLoading, onLoadMore, pageError }) => {
+		if (pageError) return a("div", {
+			"aria-live": "assertive",
+			class: "atv-photo-comments-load-error",
+			role: "alert",
+			children: [a("span", { children: pageError }), a("button", {
+				onClick: () => onLoadMore(href),
+				type: "button",
+				children: "重试"
+			})]
+		});
+		if (isLoading) return a("output", {
+			"aria-live": "polite",
+			class: "atv-photo-comments-loading-row",
+			children: [a(LoadingSpinner, { size: "inline" }), a("span", {
+				class: "atv-screen-reader-only",
+				children: "正在载入更多回应…"
+			})]
+		});
+		if (typeof IntersectionObserver === "undefined") return a("button", {
+			class: "atv-photo-comments-load-fallback",
+			onClick: () => onLoadMore(href),
+			type: "button",
+			children: "加载更多回应"
+		});
+		return a("span", {
+			"aria-hidden": "true",
+			class: "atv-photo-comments-load-hint",
+			children: "继续下滑查看更早回应"
+		});
+	};
+	var PhotoCommentsList = ({ active, detail, error, isNavigating, onLoadMore, onReply, pageError, photoHref }) => {
+		const listRef = T(null);
+		const loadMoreRef = T(null);
+		const nextPageHref = detail?.pagination.nextPageHref || "";
+		A(() => {
+			const list = listRef.current;
+			const sentinel = loadMoreRef.current;
+			if (!active || !list || !sentinel || !nextPageHref || isNavigating || pageError || typeof IntersectionObserver === "undefined") return;
+			const observer = new IntersectionObserver((entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) onLoadMore(nextPageHref);
+			}, {
+				root: list,
+				rootMargin: "0px 0px 240px 0px"
+			});
+			observer.observe(sentinel);
+			return () => observer.disconnect();
+		}, [
+			active,
+			isNavigating,
+			nextPageHref,
+			onLoadMore,
+			pageError
+		]);
+		if (error) return a("section", {
+			"aria-label": "照片回应列表",
+			class: "atv-photo-comments-list",
+			children: a("output", {
+				"aria-live": "assertive",
+				class: "atv-photo-comments-state is-error",
+				children: [a("span", { children: error }), a("a", {
+					href: photoHref,
+					rel: "noopener noreferrer",
+					target: "_blank",
+					children: ["在豆瓣打开这张照片 ", a("span", {
+						"aria-hidden": "true",
+						children: "↗"
+					})]
+				})]
+			})
+		});
+		if (!detail) return a("section", {
+			"aria-busy": "true",
+			"aria-label": "照片回应列表",
+			class: "atv-photo-comments-list",
+			children: a("output", {
+				"aria-live": "polite",
+				class: "atv-photo-comments-state",
+				children: [a(LoadingSpinner, {}), a("span", {
+					class: "atv-screen-reader-only",
+					children: "正在载入回应…"
+				})]
+			})
+		});
+		return a("section", {
+			"aria-busy": isNavigating ? "true" : "false",
+			"aria-label": "照片回应列表",
+			class: "atv-photo-comments-list",
+			ref: listRef,
+			children: [detail.comments.length === 0 ? a("p", {
+				class: "atv-photo-comments-state",
+				children: "还没有回应，留下第一条吧。"
+			}) : detail.comments.map((comment, index) => a(PhotoCommentItem, {
+				comment,
+				onReply
+			}, comment.id || `${comment.author}-${index}`)), nextPageHref ? a("div", {
+				class: "atv-photo-comments-load-more",
+				ref: loadMoreRef,
+				children: a(PhotoCommentsLoadMore, {
+					href: nextPageHref,
+					isLoading: isNavigating,
+					onLoadMore,
+					pageError
+				})
+			}) : null]
+		});
+	};
+	var PhotoCommentComposer = ({ detail, draft, isLoginRequired, isSubmitting, message, onCancelComposer, onCancelReply, onDraftChange, onLoginRequired, onSubmit, onSyncToBroadcastChange, replyTarget, syncToBroadcast }) => {
+		if (!detail.commentForm) return a("div", {
+			class: "atv-photo-comment-composer",
+			children: isLoginRequired ? a("div", {
+				class: "atv-photo-comment-login",
+				children: [a("span", { children: "登录后可以留下回应" }), a("button", {
+					onClick: () => onLoginRequired("回应这张照片"),
+					type: "button",
+					children: ["登录豆瓣 ", a("span", {
+						"aria-hidden": "true",
+						children: "↗"
+					})]
+				})]
+			}) : a("div", {
+				class: "atv-photo-comment-login",
+				children: [a("span", { children: "这张照片暂未开放回应" }), a("a", {
+					href: detail.pageHref,
+					rel: "noopener noreferrer",
+					target: "_blank",
+					children: ["打开豆瓣查看回应 ", a("span", {
+						"aria-hidden": "true",
+						children: "↗"
+					})]
+				})]
+			})
+		});
+		return a("form", {
+			class: "atv-photo-comment-composer",
+			onSubmit: (event) => {
+				event.preventDefault();
+				onSubmit(draft, syncToBroadcast, replyTarget);
+			},
+			children: [
+				a("div", {
+					class: "atv-photo-comment-composer-heading",
+					children: [a("span", { children: "写下回应" }), a("button", {
+						onClick: onCancelComposer,
+						type: "button",
+						children: "收起"
+					})]
+				}),
+				replyTarget ? a("div", {
+					class: "atv-photo-comment-reply-context",
+					children: [
+						a("div", { children: [a("span", { children: "回应" }), a("strong", { children: replyTarget.author })] }),
+						a("p", { children: replyTarget.content }),
+						a("button", {
+							onClick: onCancelReply,
+							type: "button",
+							children: "取消回应"
+						})
+					]
+				}) : null,
+				a("label", {
+					class: "atv-screen-reader-only",
+					htmlFor: "atv-photo-comment-draft",
+					children: "写下你的回应"
+				}),
+				a("textarea", {
+					disabled: isSubmitting,
+					id: "atv-photo-comment-draft",
+					onInput: (event) => onDraftChange(event.currentTarget.value),
+					placeholder: replyTarget ? "写下你的回应…" : "写下你对这张照片的感受…",
+					rows: 3,
+					value: draft
+				}),
+				a("div", {
+					class: "atv-photo-comment-composer-footer",
+					children: [a("label", {
+						class: "atv-photo-comment-share",
+						children: [a("input", {
+							checked: syncToBroadcast,
+							disabled: isSubmitting,
+							onChange: (event) => onSyncToBroadcastChange(event.currentTarget.checked),
+							type: "checkbox"
+						}), "同步到广播"]
+					}), a("div", {
+						class: "atv-photo-comment-composer-actions",
+						children: [a("button", {
+							class: "is-secondary",
+							disabled: isSubmitting,
+							onClick: onCancelComposer,
+							type: "button",
+							children: "取消"
+						}), a("button", {
+							disabled: isSubmitting || !draft.trim(),
+							type: "submit",
+							children: isSubmitting ? "发送中…" : "发送回应"
+						})]
+					})]
+				}),
+				message ? a("output", {
+					"aria-live": "polite",
+					class: "atv-photo-comment-status",
+					children: message
+				}) : null
+			]
+		});
+	};
+	var PhotoCommentsModal = ({ authRevision, category, doc, onLoginRequired, onClose, photo, title }) => {
+		const [detail, setDetail] = d(null);
+		const [loadError, setLoadError] = d("");
+		const [pageError, setPageError] = d("");
+		const [isNavigating, setIsNavigating] = d(false);
+		const isLoadingMoreRef = T(false);
+		const [draft, setDraft] = d("");
+		const [replyTarget, setReplyTarget] = d(null);
+		const [syncToBroadcast, setSyncToBroadcast] = d(false);
+		const [isSubmitting, setIsSubmitting] = d(false);
+		const [submitMessage, setSubmitMessage] = d("");
+		const [favoritePending, setFavoritePending] = d(false);
+		const [recommendationOpen, setRecommendationOpen] = d(false);
+		const [commentComposerOpen, setCommentComposerOpen] = d(false);
+		const [recommendationDraft, setRecommendationDraft] = d("");
+		const [recommendationBroadcast, setRecommendationBroadcast] = d(false);
+		const [isRecommending, setIsRecommending] = d(false);
+		const [socialMessage, setSocialMessage] = d("");
+		const [recommendationMessage, setRecommendationMessage] = d("");
+		const isLoginRequired = Boolean(detail?.loginHref) || !(ckFromDocument(doc) || doc.querySelector("#db-global-nav .nav-user-account"));
+		const handleOpenCommentComposer = () => {
+			if (isLoginRequired) {
+				onLoginRequired("回应这张照片");
+				return;
+			}
+			if (!detail?.commentForm) {
+				setSocialMessage("这张照片暂未开放回应");
+				return;
+			}
+			setRecommendationOpen(false);
+			setSubmitMessage("");
+			setCommentComposerOpen(true);
+		};
+		const handleCloseCommentComposer = () => {
+			setCommentComposerOpen(false);
+			setReplyTarget(null);
+		};
+		A(() => {
+			let active = true;
+			setDetail(null);
+			setLoadError("");
+			(async () => {
+				try {
+					const nextDetail = await fetchPhotoDetail(doc, photo.href);
+					if (active) {
+						setDetail(nextDetail);
+						setRecommendationBroadcast(nextDetail.recommendationForm?.broadcastDefault ?? false);
+					}
+				} catch (error) {
+					if (active) setLoadError(error instanceof Error ? error.message : "暂时无法加载照片回应");
+				}
+			})();
+			return () => {
+				active = false;
+			};
+		}, [
+			authRevision,
+			doc,
+			photo.href
+		]);
+		const handleLoadMore = b(async (pageHref) => {
+			if (!detail || !pageHref || isLoadingMoreRef.current) return;
+			isLoadingMoreRef.current = true;
+			setIsNavigating(true);
+			setPageError("");
+			try {
+				const page = await fetchPhotoCommentsPage(doc, pageHref);
+				setDetail((current) => {
+					if (!current) return current;
+					const knownIds = new Set(current.comments.map((comment) => comment.id).filter(Boolean));
+					const comments = page.comments.filter((comment) => {
+						if (!comment.id) return true;
+						if (knownIds.has(comment.id)) return false;
+						knownIds.add(comment.id);
+						return true;
+					});
+					return {
+						...current,
+						comments: [...current.comments, ...comments],
+						commentForm: current.commentForm || page.commentForm,
+						loginHref: page.loginHref || current.loginHref,
+						pagination: {
+							...page.pagination,
+							totalComments: page.pagination.totalComments ?? current.pagination.totalComments
+						}
+					};
+				});
+			} catch (error) {
+				setPageError(error instanceof Error ? error.message : "后续回应加载失败");
+			}
+			isLoadingMoreRef.current = false;
+			setIsNavigating(false);
+		}, [detail, doc]);
+		const handleFavorite = async () => {
+			const favoriteAction = detail?.favoriteAction;
+			if (!favoriteAction || favoritePending) return;
+			if (isLoginRequired) {
+				onLoginRequired("喜欢这张照片");
+				return;
+			}
+			const shouldLike = !favoriteAction.isLiked;
+			const optimisticAction = {
+				...favoriteAction,
+				count: Math.max(0, favoriteAction.count + (shouldLike ? 1 : -1)),
+				isLiked: shouldLike
+			};
+			setFavoritePending(true);
+			setSocialMessage("");
+			setDetail((current) => current ? {
+				...current,
+				favoriteAction: optimisticAction
+			} : current);
+			try {
+				await togglePhotoFavorite(doc, favoriteAction, shouldLike);
+			} catch (error) {
+				setDetail((current) => current ? {
+					...current,
+					favoriteAction
+				} : current);
+				if (error instanceof PhotoActionLoginRequiredError) {
+					setSocialMessage("请先登录豆瓣，再喜欢这张照片");
+					onLoginRequired("喜欢这张照片");
+				} else setSocialMessage(error instanceof Error ? error.message : "喜欢操作失败，请稍后重试");
+			}
+			setFavoritePending(false);
+		};
+		const handleToggleRecommendation = () => {
+			if (isLoginRequired) {
+				onLoginRequired("推荐这张照片");
+				return;
+			}
+			if (!detail?.recommendationForm) {
+				setSocialMessage("暂时无法推荐这张照片");
+				return;
+			}
+			setSocialMessage("");
+			setRecommendationMessage("");
+			setCommentComposerOpen(false);
+			setRecommendationOpen((open) => !open);
+		};
+		const handleRecommend = async (content, shouldSyncToBroadcast) => {
+			const recommendationForm = detail?.recommendationForm;
+			if (!recommendationForm || isRecommending) return;
+			if (isLoginRequired) {
+				onLoginRequired("推荐这张照片");
+				return;
+			}
+			setIsRecommending(true);
+			setRecommendationMessage("");
+			setSocialMessage("");
+			setDetail((current) => current ? {
+				...current,
+				recommendationForm: {
+					...recommendationForm,
+					count: recommendationForm.count + 1
+				}
+			} : current);
+			try {
+				await recommendPhoto(doc, recommendationForm, content, shouldSyncToBroadcast);
+				setRecommendationOpen(false);
+				setRecommendationDraft("");
+				setSocialMessage("");
+				try {
+					const refreshed = await fetchPhotoCommentsPage(doc, detail.pageHref);
+					setDetail((current) => current ? {
+						...current,
+						recommendationForm: refreshed.recommendationForm
+					} : current);
+				} catch {}
+			} catch (error) {
+				setDetail((current) => current ? {
+					...current,
+					recommendationForm
+				} : current);
+				if (error instanceof PhotoActionLoginRequiredError) {
+					setRecommendationMessage("请先登录豆瓣，再推荐这张照片");
+					onLoginRequired("推荐这张照片");
+				} else setRecommendationMessage(error instanceof Error ? error.message : "推荐失败，请稍后重试");
+			}
+			setIsRecommending(false);
+		};
+		const handleSubmit = async (content, shouldSyncToBroadcast, target) => {
+			if (!detail || !content.trim() || isSubmitting) return;
+			setIsSubmitting(true);
+			setSubmitMessage("");
+			try {
+				const updated = await submitPhotoComment(doc, detail, content, shouldSyncToBroadcast, target);
+				setDetail((current) => current ? {
+					...current,
+					commentForm: updated.commentForm,
+					comments: updated.comments,
+					loginHref: updated.loginHref,
+					pagination: updated.pagination
+				} : current);
+				setDraft("");
+				setReplyTarget(null);
+				setCommentComposerOpen(false);
+				setSubmitMessage("回应已发送");
+			} catch (error) {
+				if (error instanceof PhotoCommentLoginRequiredError) {
+					setSubmitMessage("请先登录豆瓣，再发送回应");
+					onLoginRequired("回应这张照片");
+				} else setSubmitMessage(error instanceof Error ? error.message : "发送失败，请稍后重试");
+			}
+			setIsSubmitting(false);
+		};
+		const handleReply = (comment) => {
+			if (!detail || !comment.id) return;
+			setReplyTarget({
+				author: comment.author,
+				cid: comment.id,
+				content: comment.content,
+				start: comment.start
+			});
+			setRecommendationOpen(false);
+			setCommentComposerOpen(true);
+		};
+		const responseSummary = detail ? responseSummaryFor(detail, category) : category;
+		const renderDockContent = () => {
+			if (!detail) return null;
+			if (recommendationOpen && detail.recommendationForm) return a(PhotoRecommendationComposer, {
+				draft: recommendationDraft,
+				form: detail.recommendationForm,
+				isSubmitting: isRecommending,
+				message: recommendationMessage,
+				onCancel: () => setRecommendationOpen(false),
+				onDraftChange: setRecommendationDraft,
+				onSubmit: handleRecommend,
+				onSyncToBroadcastChange: setRecommendationBroadcast,
+				syncToBroadcast: recommendationBroadcast
+			});
+			if (commentComposerOpen) return a(PhotoCommentComposer, {
+				detail,
+				draft,
+				isLoginRequired,
+				isSubmitting,
+				message: submitMessage,
+				onCancelComposer: handleCloseCommentComposer,
+				onCancelReply: () => setReplyTarget(null),
+				onDraftChange: setDraft,
+				onLoginRequired,
+				onSubmit: handleSubmit,
+				onSyncToBroadcastChange: setSyncToBroadcast,
+				replyTarget,
+				syncToBroadcast
+			});
+			return a($$1, { children: [a("div", {
+				class: "atv-photo-comments-dock-compact",
+				children: [a("button", {
+					"aria-label": "写下你对这张照片的回应",
+					class: "atv-photo-comment-entry",
+					onClick: handleOpenCommentComposer,
+					type: "button",
+					children: [a("span", { children: "写下你对这张照片的回应…" }), a("span", {
+						"aria-hidden": "true",
+						children: "↗"
+					})]
+				}), a(PhotoSocialActions, {
+					favoriteAction: detail.favoriteAction,
+					favoritePending,
+					message: socialMessage,
+					onFavorite: () => {
+						handleFavorite();
+					},
+					onToggleRecommendation: handleToggleRecommendation,
+					recommendationForm: detail.recommendationForm,
+					recommendationOpen
+				})]
+			}), submitMessage ? a("output", {
+				"aria-live": "polite",
+				class: "atv-photo-comment-status",
+				children: submitMessage
+			}) : null] });
+		};
+		return a(PhotoViewer, {
+			count: detail?.pagination.totalComments ?? null,
+			fullImageSrc: detail?.fullImageSrc ?? "",
+			label: `${title} ${category}`,
+			onClose,
+			photo,
+			previewSrc: photo.src || detail?.previewSrc || "",
+			renderResponses: (active) => a($$1, { children: [
+				a("header", {
+					class: "atv-photo-comments-header",
+					children: a("div", { children: [a("h2", { children: title }), a("span", { children: responseSummary })] })
+				}),
+				a(PhotoCommentsList, {
+					active,
+					detail,
+					error: loadError,
+					isNavigating,
+					onLoadMore: handleLoadMore,
+					onReply: handleReply,
+					pageError,
+					photoHref: photo.href
+				}),
+				detail ? a("footer", {
+					class: "atv-photo-comments-dock",
+					children: renderDockContent()
+				}) : null
+			] })
+		});
+	};
 	var personageIdFromPath = (pathname) => pathname.match(/^\/personage\/(?<id>\d+)\/?$/u)?.groups?.id ?? null;
 	var imageUrl = (element) => {
 		if (!element) return null;
@@ -11496,8 +13453,10 @@
 		const images = $$("li.picture", source).flatMap((image) => {
 			const src = imageUrl(image);
 			if (!src) return [];
+			const href = photoPageUrl((image.closest("a[href]") ?? image.querySelector("a[href]"))?.getAttribute("href") ?? "", `https://www.douban.com/personage/${personageId}/`)?.href ?? null;
 			return [{
 				alt: image.getAttribute("aria-label")?.trim() ?? "",
+				href,
 				largeSrc: largePhotoUrl(src),
 				src
 			}];
@@ -11665,7 +13624,7 @@
 			})
 		});
 	};
-	var PersonageGalleryImageTile = ({ alt, largeSrc, onOpenImage, src, staggerIndex }) => {
+	var PersonageGalleryImageTile = ({ alt, href, largeSrc, onOpenImage, onOpenPhoto, src, staggerIndex }) => {
 		const [aspectRatio, setAspectRatio] = d(null);
 		return a("li", {
 			style: {
@@ -11675,11 +13634,22 @@
 			children: a("button", {
 				"aria-label": `查看${alt}`,
 				class: "atv-image-preview-trigger",
-				onClick: () => onOpenImage({
-					alt,
-					previewSrc: src,
-					src: largeSrc
-				}),
+				onClick: (event) => {
+					if (href && onOpenPhoto) {
+						onOpenPhoto({
+							...aspectRatio ? { aspectRatio } : {},
+							href,
+							origin: event.currentTarget,
+							src
+						});
+						return;
+					}
+					onOpenImage({
+						alt,
+						previewSrc: src,
+						src: largeSrc
+					});
+				},
 				type: "button",
 				children: a(SafeImage, {
 					alt,
@@ -11690,7 +13660,7 @@
 			})
 		});
 	};
-	var PersonageGallerySection = ({ gallery, name, onOpenImage = noop }) => {
+	var PersonageGallerySection = ({ gallery, name, onOpenImage = noop, onOpenPhoto }) => {
 		if (!gallery?.images.length) return null;
 		return a(Section, {
 			id: "atv-personage-gallery",
@@ -11705,8 +13675,10 @@
 				children: gallery.images.map((image, index) => {
 					return a(PersonageGalleryImageTile, {
 						alt: image.alt || `${name}的图片 ${index + 1}`,
+						href: image.href,
 						largeSrc: image.largeSrc,
 						onOpenImage,
+						...onOpenPhoto ? { onOpenPhoto } : {},
 						src: image.src,
 						staggerIndex: index
 					}, image.src);
@@ -11996,8 +13968,11 @@
 			})
 		});
 	};
-	var PersonagePage = ({ navigation, profile }) => {
+	var PersonagePage = ({ doc, navigation, profile }) => {
 		const activeImage = useModalRequest();
+		const activePhoto = useModalRequest();
+		const login = useModalRequest();
+		const [authRevision, setAuthRevision] = d(0);
 		const { primaryName } = splitPersonageName(profile.name);
 		const handleOpenPortrait = (src, alt) => {
 			activeImage.handleOpen({
@@ -12032,7 +14007,8 @@
 					a(PersonageGallerySection, {
 						gallery: profile.gallery,
 						name: primaryName,
-						onOpenImage: activeImage.handleOpen
+						onOpenImage: activeImage.handleOpen,
+						onOpenPhoto: activePhoto.handleOpen
 					})
 				]
 			}),
@@ -12043,6 +14019,29 @@
 					onClose: activeImage.handleClose,
 					...activeImage.active.value.previewSrc ? { previewSrc: activeImage.active.value.previewSrc } : {},
 					src: activeImage.active.value.src
+				})
+			}) : null,
+			activePhoto.active ? a(ModalSession, {
+				request: activePhoto.active,
+				children: a(PhotoCommentsModal, {
+					authRevision,
+					category: "照片",
+					doc,
+					onClose: activePhoto.handleClose,
+					onLoginRequired: login.handleOpen,
+					photo: activePhoto.active.value,
+					title: primaryName
+				}, activePhoto.active.value.href)
+			}) : null,
+			login.active ? a(ModalSession, {
+				request: login.active,
+				children: a(LoginModal, {
+					action: login.active.value,
+					onAuthenticated: () => {
+						setAuthRevision((revision) => revision + 1);
+						login.handleClose();
+					},
+					onClose: login.handleClose
 				})
 			}) : null
 		] });
@@ -12133,6 +14132,7 @@
 			};
 		}, [doc]);
 		return a(PersonagePage, {
+			doc,
 			navigation: sections.length > 0 ? navigation : void 0,
 			profile
 		});
@@ -12628,6 +14628,15 @@
 			uselessCount: Math.trunc(Number((downEl?.textContent ?? "").trim())) || 0
 		};
 	};
+	var extractReviewReply = (item) => {
+		const replyEl = $(".action a.reply", item);
+		const label = safeText(replyEl);
+		const href = replyEl?.href || replyEl?.getAttribute("href") || "";
+		return label && href ? {
+			href,
+			label
+		} : null;
+	};
 	var extractReviewItem = (item) => {
 		const title = safeText($(".main-bd h2 a", item));
 		if (!title) return null;
@@ -12640,6 +14649,7 @@
 		const time = safeText($(".main-hd .main-meta", item));
 		const content = extractReviewContent(item);
 		const { usefulCount, uselessCount } = extractReviewVotes(item);
+		const reply = extractReviewReply(item);
 		const spoiler = !!$(".spoiler-tip", item);
 		return {
 			avatar,
@@ -12648,6 +14658,7 @@
 			link: nameLink?.href ?? "",
 			name,
 			ratingWord,
+			...reply ? { reply } : {},
 			spoiler,
 			stars,
 			time,
@@ -13857,433 +15868,6 @@
 				})
 			}) : null
 		};
-	};
-	var nativeLoginError = "无法载入豆瓣登录组件，请刷新页面后重试。";
-	var trustedLoginSource = `https://accounts.douban.com/passport/login_popup?source=movie`;
-	var isTrustedLoginIframe = (iframe) => {
-		const source = iframe.getAttribute("src");
-		if (!source) return false;
-		try {
-			const url = new URL(source, window.location.href);
-			return url.origin === "https://accounts.douban.com" && !url.username && !url.password && url.pathname === "/passport/login_popup";
-		} catch {
-			return false;
-		}
-	};
-	var styleLoginIframe = (iframe) => {
-		iframe.title = "豆瓣登录";
-		iframe.referrerPolicy = "strict-origin-when-cross-origin";
-		iframe.setAttribute("sandbox", "allow-forms allow-scripts allow-same-origin");
-		iframe.classList.add("atv-login-modal-iframe");
-	};
-	var createTrustedLoginIframe = () => {
-		const iframe = document.createElement("iframe");
-		iframe.src = trustedLoginSource;
-		styleLoginIframe(iframe);
-		return iframe;
-	};
-	var hasAuthenticatedSession = () => document.cookie.split(";").some((cookie) => {
-		const [name, ...values] = cookie.trim().split("=");
-		return name === "ck" && values.join("=").trim().length > 0;
-	});
-	var mountIframe = (host, iframe, onStateChange, isStopped) => {
-		let authenticated = false;
-		let failed = false;
-		let ready = false;
-		let sessionTimer;
-		let focusFrame;
-		const stopSessionChecks = () => {
-			if (sessionTimer !== void 0) {
-				window.clearInterval(sessionTimer);
-				sessionTimer = void 0;
-			}
-		};
-		const onLoad = () => {
-			if (isStopped() || authenticated || failed || ready) return;
-			ready = true;
-			onStateChange({ kind: "ready" });
-		};
-		const onError = () => {
-			if (isStopped() || authenticated || failed || ready) return;
-			failed = true;
-			stopSessionChecks();
-			onStateChange({
-				kind: "error",
-				message: nativeLoginError
-			});
-		};
-		const checkSession = () => {
-			if (isStopped() || authenticated || failed || !hasAuthenticatedSession()) return;
-			authenticated = true;
-			stopSessionChecks();
-			onStateChange({ kind: "authenticated" });
-		};
-		iframe.addEventListener("load", onLoad, { once: true });
-		iframe.addEventListener("error", onError, { once: true });
-		host.replaceChildren(iframe);
-		onStateChange({ kind: "mounted" });
-		sessionTimer = window.setInterval(checkSession, 300);
-		focusFrame = window.requestAnimationFrame(() => {
-			if (!isStopped()) iframe.focus();
-		});
-		return () => {
-			iframe.removeEventListener("load", onLoad);
-			iframe.removeEventListener("error", onError);
-			stopSessionChecks();
-			if (focusFrame !== void 0) {
-				window.cancelAnimationFrame(focusFrame);
-				focusFrame = void 0;
-			}
-			if (iframe.parentElement === host) iframe.remove();
-		};
-	};
-	var mountNativeLoginFrame = (host, onStateChange) => {
-		let stopped = false;
-		onStateChange({ kind: "loading" });
-		const iframe = createTrustedLoginIframe();
-		if (!isTrustedLoginIframe(iframe)) {
-			onStateChange({
-				kind: "error",
-				message: nativeLoginError
-			});
-			return () => {
-				stopped = true;
-			};
-		}
-		const stopIframeMount = mountIframe(host, iframe, onStateChange, () => stopped);
-		return () => {
-			stopped = true;
-			stopIframeMount();
-		};
-	};
-	var statusForLoginState = (state) => {
-		if (state.kind === "error") return state.message;
-		if (state.kind === "loading" || state.kind === "mounted") return "正在载入豆瓣登录组件…";
-		if (state.kind === "authenticated") return "正在同步你的作品标记…";
-		return "";
-	};
-	var LoginModalContent = ({ action, busy, hostRef, iframeReady, status }) => {
-		const handleClose = useModalClose();
-		return a($$1, { children: [
-			a("div", { class: "atv-modal-accent-bar atv-login-modal-accent" }),
-			a(ModalCloseButton, {
-				ariaLabel: "关闭登录弹窗",
-				className: "atv-login-modal-close",
-				onClick: handleClose,
-				size: 18
-			}),
-			a("h2", {
-				class: "atv-login-modal-title",
-				id: "atv-login-modal-title",
-				children: "登录豆瓣后继续"
-			}),
-			a("p", {
-				class: "atv-login-modal-desc",
-				id: "atv-login-modal-desc",
-				children: `登录后才能${action}。`
-			}),
-			a("p", {
-				"aria-live": "polite",
-				class: "atv-login-modal-status",
-				hidden: !status,
-				children: status
-			}),
-			a("div", {
-				"aria-busy": busy ? "true" : "false",
-				class: `atv-login-modal-native${iframeReady ? " is-ready" : ""}`,
-				ref: hostRef
-			})
-		] });
-	};
-	var LoginModal = ({ action, onAuthenticated, onClose }) => {
-		const hostRef = T(null);
-		const [state, setState] = d({ kind: "loading" });
-		const busy = state.kind === "authenticated" || state.kind === "loading" || state.kind === "mounted";
-		const iframeReady = state.kind === "ready";
-		const status = statusForLoginState(state);
-		const handleStateChange = b((nextState) => {
-			setState(nextState);
-			if (nextState.kind === "authenticated") onAuthenticated?.();
-		}, [onAuthenticated]);
-		A(() => {
-			const host = hostRef.current;
-			if (!host) return;
-			return mountNativeLoginFrame(host, handleStateChange);
-		}, [handleStateChange]);
-		return a(ModalShell, {
-			ariaDescribedBy: "atv-login-modal-desc",
-			ariaLabelledBy: "atv-login-modal-title",
-			className: "atv-login-modal",
-			id: "atv-login-modal",
-			onClose,
-			surfaceClassName: "atv-login-modal-inner",
-			children: a(LoginModalContent, {
-				action,
-				busy,
-				hostRef,
-				iframeReady,
-				status
-			})
-		});
-	};
-	var LOGIN_FRAME_STYLE_ID = "atv-login-frame-theme";
-	var LOGIN_FRAME_CSS = `
-:root {
-  color-scheme: dark;
-  --atv-login-bg: #1c1c1e;
-  --atv-login-bg-elevated: rgba(255, 255, 255, 0.06);
-  --atv-login-border: rgba(255, 255, 255, 0.16);
-  --atv-login-border-strong: rgba(65, 190, 93, 0.25);
-  --atv-login-text: #ffffff;
-  --atv-login-text-muted: rgba(255, 255, 255, 0.64);
-  --atv-login-text-faint: rgba(255, 255, 255, 0.5);
-  --atv-login-accent: #41be5d;
-  --atv-login-accent-bright: #4cd97a;
-  --atv-login-danger: #ff6b6b;
-}
-
-html,
-body {
-  box-sizing: border-box !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  color: var(--atv-login-text) !important;
-  background: var(--atv-login-bg) !important;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: inherit !important;
-}
-
-body,
-input {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Inter, system-ui, sans-serif !important;
-}
-
-a {
-  color: var(--atv-login-accent) !important;
-  text-decoration: none !important;
-  background: transparent !important;
-}
-
-a:hover {
-  color: var(--atv-login-accent-bright) !important;
-  background: transparent !important;
-}
-
-a:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--atv-login-accent) !important;
-  outline-offset: 2px !important;
-}
-
-.account-body,
-.account-main,
-.account-form,
-.login-wrap {
-  box-sizing: border-box !important;
-  max-width: 100% !important;
-  color: var(--atv-login-text) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.account-body {
-  width: 100% !important;
-  min-width: 0 !important;
-  padding: 0 0 10px !important;
-}
-
-.account-body-tabs,
-.account-tabcon-start,
-.account-tabcon-quick,
-.account-quick,
-.account-form {
-  width: 100% !important;
-}
-
-.account-body-tabs {
-  margin-bottom: 16px !important;
-}
-
-.account-body-tabs ul,
-.tab-start,
-.tab-quick {
-  border-color: var(--atv-login-border) !important;
-}
-
-.account-tab-phone,
-.account-tab-account,
-.account-tab-scan {
-  color: var(--atv-login-text-muted) !important;
-  background: transparent !important;
-  transition:
-    color 180ms ease,
-    border-color 180ms ease !important;
-}
-
-.account-tab-phone.on,
-.account-tab-account.on,
-.account-tab-scan.on {
-  color: var(--atv-login-text) !important;
-  border-color: var(--atv-login-accent) !important;
-}
-
-.account-tab-switch,
-.account-tab-switch-icon,
-.quick.icon-switch,
-.start.icon-switch {
-  filter: saturate(0.4) brightness(1.8) !important;
-}
-
-.account-form-tips,
-.account-form-error {
-  line-height: 1.5 !important;
-}
-
-.account-form-tips {
-  color: var(--atv-login-text-muted) !important;
-}
-
-.account-form-error {
-  color: var(--atv-login-danger) !important;
-}
-
-.account-form-field,
-.account-form-field-phone,
-.account-form-field-code,
-.account-form-field-password,
-.account-form-field-submit {
-  box-sizing: border-box !important;
-}
-
-.account-form-field,
-.account-form-field-phone,
-.account-form-field-code,
-.account-form-field-password,
-.global-phone-input-input {
-  min-height: 44px !important;
-  color: var(--atv-login-text) !important;
-  background: var(--atv-login-bg-elevated) !important;
-  border-color: var(--atv-login-border) !important;
-  border-radius: 10px !important;
-}
-
-.account-form-field:focus-within,
-.account-form-field-phone:focus-within,
-.account-form-field-code:focus-within,
-.account-form-field-password:focus-within,
-.global-phone-input-input:focus-within {
-  border-color: var(--atv-login-border-strong) !important;
-  box-shadow: 0 0 0 3px rgba(65, 190, 93, 0.12) !important;
-}
-
-.account-form-field input,
-.account-form-field-phone input,
-.account-form-field-password input,
-.global-phone-input-input input,
-input[type="text"],
-input[type="password"],
-input[type="phone"] {
-  min-height: 42px !important;
-  color: var(--atv-login-text) !important;
-  caret-color: var(--atv-login-accent) !important;
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-.account-form-field input::placeholder,
-.account-form-field-phone input::placeholder,
-.account-form-field-password input::placeholder,
-input::placeholder {
-  color: var(--atv-login-text-faint) !important;
-}
-
-.account-form-raw,
-.account-form-tips,
-.account-form-ft,
-.account-form-3rd,
-.account-form-3rd-hd,
-.global-phone-input-area {
-  color: var(--atv-login-text-muted) !important;
-}
-
-.global-phone-input-area,
-.account-form-field-code {
-  border-color: var(--atv-login-border) !important;
-}
-
-.account-form-field-submit .btn,
-.btn,
-.btn-phone,
-.btn-account {
-  color: #062811 !important;
-  background: var(--atv-login-accent) !important;
-  border-color: var(--atv-login-accent) !important;
-  border-radius: 999px !important;
-  box-shadow: 0 10px 26px rgba(65, 190, 93, 0.24) !important;
-}
-
-.account-form-field-submit .btn:hover,
-.btn:hover,
-.btn-phone:hover,
-.btn-account:hover {
-  color: #062811 !important;
-  background: var(--atv-login-accent-bright) !important;
-  border-color: var(--atv-login-accent-bright) !important;
-}
-
-.account-form-3rd,
-.account-form-ft {
-  border-color: var(--atv-login-border) !important;
-}
-
-.account-form-3rd a,
-.link-3rd-wx,
-.link-3rd-wb,
-.link-3rd-qq {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  border-color: var(--atv-login-border) !important;
-  filter: grayscale(1) brightness(1.4) !important;
-}
-
-.account-quick,
-.account-quick img,
-.account-qr-code {
-  color: var(--atv-login-text-muted) !important;
-  background-color: transparent !important;
-  border-color: var(--atv-login-border) !important;
-}
-
-.account-quick img {
-  border-radius: 12px !important;
-}
-
-@media (max-width: 380px) {
-  .account-body {
-    padding-right: 0 !important;
-    padding-left: 0 !important;
-  }
-
-  .account-form-field,
-  .account-form-field-phone,
-  .account-form-field-code,
-  .account-form-field-password,
-  .global-phone-input-input {
-    border-radius: 9px !important;
-  }
-}
-`;
-	var isDoubanLoginFrame = (loc = window.location, inFrame = window.self !== window.top) => loc.origin === "https://accounts.douban.com" && (loc.pathname === "/passport/login_popup" || !inFrame && loc.pathname === "/passport/login");
-	var installLoginFrameTheme = (doc = document) => {
-		if (doc.querySelector(`#${LOGIN_FRAME_STYLE_ID}`)) return;
-		const style = doc.createElement("style");
-		style.id = LOGIN_FRAME_STYLE_ID;
-		style.textContent = LOGIN_FRAME_CSS;
-		(doc.head ?? doc.documentElement).append(style);
 	};
 	var toInitialStates = (items, api) => Object.fromEntries(items.map((item) => [api.key(item), api.initial(item)]));
 	var toServerStates = (items, api) => Object.fromEntries(items.map((item) => [api.key(item), api.serverInitial(item)]));
@@ -16638,14 +18222,10 @@ input::placeholder {
 			})
 		})
 	}) : null;
-	var PhotoTile = ({ index, onOpenPoster, photo, staggerIndex = 0 }) => a("button", {
+	var PhotoTile = ({ index, onOpenImage, photo, staggerIndex = 0 }) => a("button", {
 		"aria-label": `查看剧照 ${index + 1}`,
 		class: "atv-photo-tile atv-image-preview-trigger",
-		onClick: () => onOpenPoster({
-			alt: "剧照",
-			previewSrc: photo.thumbUrl,
-			src: photo.hdUrl || photo.thumbUrl
-		}),
+		onClick: (event) => onOpenImage(photo, event.currentTarget),
 		style: {
 			"--atv-photo-aspect-ratio": String(photo.aspectRatio),
 			"--stagger-index": String(staggerIndex)
@@ -16703,7 +18283,7 @@ input::placeholder {
 					}) : null,
 					resolvingPhotos ? null : data.photos.map((photo, index) => a(PhotoTile, {
 						index,
-						onOpenPoster: onOpenImage,
+						onOpenImage,
 						photo,
 						staggerIndex: index
 					}, photo.link))
@@ -16978,43 +18558,289 @@ input::placeholder {
 		]);
 		return record.trailerPageUrl === trailerPageUrl ? record.result : { status: "loading" };
 	};
+	var clockTime = (seconds) => {
+		const total = Math.floor(seconds);
+		return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+	};
+	var VideoPlaybackStatus = ({ failed, trailerHref, waiting }) => {
+		if (failed) return a("div", {
+			class: "atv-video-player-error",
+			children: [a("p", { children: "视频暂时无法播放" }), a("a", {
+				href: trailerHref,
+				rel: "noopener noreferrer",
+				target: "_blank",
+				children: "在豆瓣打开"
+			})]
+		});
+		return waiting ? a("output", {
+			class: "atv-video-player-buffering",
+			children: [a(LoadingSpinner, { size: "media" }), a("span", {
+				class: "atv-screen-reader-only",
+				children: "正在缓冲视频"
+			})]
+		}) : null;
+	};
+	var VideoPlayer = ({ acquisitionFailed, poster, src, title, trailerHref }) => {
+		const close = useModalClose();
+		const frameRef = T(null);
+		const videoRef = T(null);
+		const idleTimer = T(void 0);
+		const [playing, setPlaying] = d(false);
+		const [waiting, setWaiting] = d(true);
+		const [controlsVisible, setControlsVisible] = d(true);
+		const [elapsed, setElapsed] = d(0);
+		const [duration, setDuration] = d(0);
+		const [audio, setAudio] = d({
+			muted: false,
+			volume: 1
+		});
+		const [fullscreen, setFullscreen] = d(false);
+		const [mediaFailed, setMediaFailed] = d(false);
+		const failed = acquisitionFailed || mediaFailed;
+		const showControls = b(() => {
+			setControlsVisible(true);
+			window.clearTimeout(idleTimer.current);
+			idleTimer.current = window.setTimeout(() => setControlsVisible(false), 2400);
+		}, []);
+		A(() => {
+			const syncFullscreen = () => setFullscreen(document.fullscreenElement === frameRef.current);
+			document.addEventListener("fullscreenchange", syncFullscreen);
+			return () => {
+				document.removeEventListener("fullscreenchange", syncFullscreen);
+				window.clearTimeout(idleTimer.current);
+			};
+		}, []);
+		const togglePlayback = () => {
+			const video = videoRef.current;
+			if (!video || !src) return;
+			showControls();
+			if (video.paused) video.play().catch(() => setPlaying(false));
+			else video.pause();
+		};
+		const toggleFullscreen = async () => {
+			const frame = frameRef.current;
+			try {
+				if (fullscreen) await document.exitFullscreen();
+				else if (document.fullscreenEnabled && frame?.requestFullscreen) await frame.requestFullscreen();
+				else videoRef.current?.webkitEnterFullscreen?.();
+			} catch {
+				showControls();
+			}
+		};
+		const playbackLabel = playing ? "暂停" : "播放";
+		const muted = audio.muted || audio.volume === 0;
+		const muteLabel = muted ? "取消静音" : "静音";
+		const fullscreenLabel = fullscreen ? "退出全屏" : "全屏";
+		const readProgress = (video) => {
+			setElapsed(video.currentTime);
+			setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+		};
+		return a("div", {
+			class: "atv-video-player",
+			"data-controls-visible": !playing || waiting || controlsVisible,
+			onPointerMove: showControls,
+			ref: frameRef,
+			children: [
+				a("video", {
+					autoplay: true,
+					class: "atv-modal-video",
+					onCanPlay: (event) => {
+						if (event.currentTarget.paused) setWaiting(false);
+					},
+					onDurationChange: (event) => readProgress(event.currentTarget),
+					onEnded: () => {
+						setPlaying(false);
+						setWaiting(false);
+					},
+					onError: () => {
+						setMediaFailed(true);
+						setPlaying(false);
+						setWaiting(false);
+					},
+					onLoadedMetadata: (event) => readProgress(event.currentTarget),
+					onPause: () => {
+						setPlaying(false);
+						setWaiting(false);
+					},
+					onPlay: (event) => {
+						const needsBuffer = event.currentTarget.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+						setPlaying(true);
+						setWaiting((current) => current || needsBuffer);
+						showControls();
+					},
+					onPlaying: () => setWaiting(false),
+					onTimeUpdate: (event) => setElapsed(event.currentTarget.currentTime),
+					onVolumeChange: (event) => {
+						const { muted: isMuted, volume } = event.currentTarget;
+						setAudio({
+							muted: isMuted,
+							volume
+						});
+					},
+					onWaiting: (event) => setWaiting(!event.currentTarget.paused),
+					playsinline: true,
+					poster: poster || void 0,
+					ref: videoRef,
+					src
+				}),
+				a(VideoPlaybackStatus, {
+					failed,
+					trailerHref,
+					waiting
+				}),
+				a("div", {
+					class: "atv-video-player-header",
+					children: [a("div", {
+						class: "atv-video-player-title",
+						children: title
+					}), a(ModalCloseButton, {
+						ariaLabel: "关闭视频",
+						className: "atv-video-player-close",
+						onClick: close
+					})]
+				}),
+				src && !failed ? a($$1, { children: [a("button", {
+					"aria-label": playbackLabel,
+					class: "atv-video-player-screen",
+					"data-paused": !playing,
+					onClick: togglePlayback,
+					type: "button",
+					children: playing || waiting ? null : a("span", { children: a(IconPlay, {}) })
+				}), a("div", {
+					class: "atv-video-player-controls",
+					children: [a("input", {
+						"aria-label": "播放进度",
+						"aria-valuetext": `${clockTime(elapsed)} / ${clockTime(duration)}`,
+						class: "atv-video-player-seek",
+						disabled: duration <= 0,
+						max: duration || 1,
+						min: 0,
+						onInput: (event) => {
+							const video = videoRef.current;
+							if (video && duration > 0) {
+								video.currentTime = event.currentTarget.valueAsNumber;
+								setElapsed(video.currentTime);
+								showControls();
+							}
+						},
+						step: "0.1",
+						style: { "--atv-video-progress": `${duration > 0 ? elapsed / duration * 100 : 0}%` },
+						type: "range",
+						value: Math.min(elapsed, duration)
+					}), a("div", {
+						class: "atv-video-player-actions",
+						children: [
+							a("button", {
+								"aria-label": playbackLabel,
+								class: "atv-modal-icon-button",
+								disabled: failed,
+								onClick: togglePlayback,
+								title: playbackLabel,
+								type: "button",
+								children: playing ? a("svg", {
+									"aria-hidden": "true",
+									viewBox: "0 0 16 16",
+									fill: "currentColor",
+									children: a("path", { d: "M4 3h3v10H4zm5 0h3v10H9z" })
+								}) : a(IconPlay, {})
+							}),
+							a("span", {
+								class: "atv-video-player-time",
+								children: [
+									clockTime(elapsed),
+									a("span", { children: " / " }),
+									clockTime(duration)
+								]
+							}),
+							a("div", {
+								class: "atv-video-player-audio",
+								children: [a("button", {
+									"aria-label": muteLabel,
+									class: "atv-modal-icon-button",
+									onClick: () => {
+										const video = videoRef.current;
+										if (video) {
+											if (video.volume === 0) video.volume = 1;
+											video.muted = !muted;
+										}
+									},
+									title: muteLabel,
+									type: "button",
+									children: a("svg", {
+										"aria-hidden": "true",
+										viewBox: "0 0 20 20",
+										fill: "none",
+										stroke: "currentColor",
+										"stroke-width": "1.5",
+										"stroke-linecap": "round",
+										"stroke-linejoin": "round",
+										children: [a("path", { d: "M3 8h3l4-3v10l-4-3H3z" }), muted ? a("path", { d: "m13 8 4 4m0-4-4 4" }) : a("path", { d: "M13 7a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" })]
+									})
+								}), a("input", {
+									"aria-label": "音量",
+									class: "atv-video-player-volume",
+									max: 1,
+									min: 0,
+									onInput: (event) => {
+										const video = videoRef.current;
+										if (video) {
+											video.volume = event.currentTarget.valueAsNumber;
+											video.muted = false;
+										}
+									},
+									step: "0.05",
+									style: { "--atv-video-progress": `${muted ? 0 : audio.volume * 100}%` },
+									type: "range",
+									value: muted ? 0 : audio.volume
+								})]
+							}),
+							a("button", {
+								"aria-label": fullscreenLabel,
+								class: "atv-modal-icon-button",
+								onClick: toggleFullscreen,
+								title: fullscreenLabel,
+								type: "button",
+								children: a("svg", {
+									"aria-hidden": "true",
+									viewBox: "0 0 20 20",
+									fill: "none",
+									stroke: "currentColor",
+									"stroke-width": "1.5",
+									"stroke-linecap": "round",
+									"stroke-linejoin": "round",
+									children: fullscreen ? a("path", { d: "M8 3v5H3m9-5v5h5M8 17v-5H3m9 5v-5h5" }) : a("path", { d: "M8 4H4v4m8-4h4v4m-8 8H4v-4m8 4h4v-4" })
+								})
+							})
+						]
+					})]
+				})] }) : null
+			]
+		});
+	};
 	var MODAL_ID = "atv-video-modal";
-	var VideoModalContent = ({ acquisition }) => {
+	var VideoModalContent = ({ acquisition, trailer }) => {
 		const close = useModalClose();
 		A(() => {
 			if (acquisition.status === "fallback") close();
 		}, [acquisition.status, close]);
-		return a($$1, { children: [acquisition.status === "loading" ? null : a(ModalCloseButton, {
-			ariaLabel: "关闭视频",
-			onClick: close
-		}), a("div", {
-			class: "atv-modal-video-content",
-			children: [
-				acquisition.status === "loading" ? a("div", {
-					class: "atv-modal-loading",
-					children: [a("div", { class: "atv-spinner" }), a("span", { children: "加载中..." })]
-				}) : null,
-				acquisition.status === "loaded" ? a("video", {
-					autoplay: true,
-					class: "atv-modal-video",
-					controls: true,
-					playsinline: true,
-					src: acquisition.embedUrl
-				}) : null,
-				acquisition.status === "failed" ? a("div", {
-					class: "atv-modal-toast",
-					children: "视频加载失败"
-				}) : null
-			]
-		})] });
+		return a(VideoPlayer, {
+			acquisitionFailed: acquisition.status === "failed" || acquisition.status === "fallback",
+			poster: trailer.thumbUrl,
+			src: acquisition.status === "loaded" ? acquisition.embedUrl : void 0,
+			title: trailer.title || "预告片",
+			trailerHref: trailer.trailerPageUrl
+		}, trailer.trailerPageUrl);
 	};
 	var VideoModal = ({ acquisition, onClose, trailer }) => a(ModalShell, {
 		ariaLabel: trailer.title || "视频预览",
 		className: "atv-modal-overlay is-video",
 		id: MODAL_ID,
 		onClose,
-		surfaceClassName: "atv-modal-surface",
-		children: a(VideoModalContent, { acquisition })
+		surfaceClassName: "atv-video-player-surface",
+		children: a(VideoModalContent, {
+			acquisition,
+			trailer
+		})
 	});
 	var TrailerModal = ({ onClose, trailer }) => {
 		return a(VideoModal, {
@@ -17381,8 +19207,9 @@ input::placeholder {
 			})]
 		});
 	};
-	var SubjectPage = ({ data, onAuthenticated, runtime }) => {
+	var SubjectPage = ({ data, doc = document, onAuthenticated, runtime }) => {
 		const [interest, setInterest] = d(data.interest);
+		const [photoAuthRevision, setPhotoAuthRevision] = d(0);
 		A(() => {
 			setInterest(data.interest);
 		}, [data.interest]);
@@ -17404,15 +19231,17 @@ input::placeholder {
 				try {
 					refreshedInterest = await runtime.actions.interestMarking.read(data.subjectId);
 				} catch {
-					refreshedInterest = extractInterestState(document);
+					refreshedInterest = extractInterestState(doc);
 				}
 			}
 			setInterest(refreshedInterest);
+			setPhotoAuthRevision((revision) => revision + 1);
 			activeLogin?.value.onAuthenticated?.(refreshedInterest);
 			handleCloseLogin();
 		}, [
 			activeLogin,
 			data.subjectId,
+			doc,
 			handleCloseLogin,
 			onAuthenticated,
 			runtime.actions.interestMarking
@@ -17497,10 +19326,29 @@ input::placeholder {
 					subjectId: data.subjectId,
 					trailers: data.trailers
 				},
-				onOpenImage: (image) => activeMediaModal.handleOpen({
-					image,
-					type: "poster"
-				}),
+				onOpenImage: (photo, origin) => {
+					const href = photoPageUrl(photo.link)?.href;
+					if (href) {
+						activeMediaModal.handleOpen({
+							photo: {
+								aspectRatio: photo.aspectRatio,
+								href,
+								origin,
+								src: photo.thumbUrl || photo.hdUrl
+							},
+							type: "photo"
+						});
+						return;
+					}
+					activeMediaModal.handleOpen({
+						image: {
+							alt: "剧照",
+							previewSrc: photo.thumbUrl,
+							src: photo.hdUrl || photo.thumbUrl
+						},
+						type: "poster"
+					});
+				},
 				onOpenVideo: (trailer) => activeMediaModal.handleOpen({
 					trailer,
 					type: "video"
@@ -17552,7 +19400,6 @@ input::placeholder {
 					canVote: canReviewVote,
 					isAuthenticated: interest.loggedIn,
 					onCommentLoginRequired: requestLogin,
-					showComments: true,
 					onClose: activeReview.handleClose,
 					onAuthenticationRequired: requestReviewVoteAuthentication,
 					onVoteStateChange: handleReviewVoteStateChange,
@@ -17576,6 +19423,18 @@ input::placeholder {
 					onClose: activeMediaModal.handleClose,
 					trailer: activeMediaModal.active.value.trailer
 				})
+			}) : null,
+			activeMediaModal.active?.value.type === "photo" ? a(ModalSession, {
+				request: activeMediaModal.active,
+				children: a(PhotoCommentsModal, {
+					authRevision: photoAuthRevision,
+					category: "剧照",
+					doc,
+					onClose: activeMediaModal.handleClose,
+					onLoginRequired: requestLogin,
+					photo: activeMediaModal.active.value.photo,
+					title: data.title.primary
+				}, activeMediaModal.active.value.photo.href)
 			}) : null,
 			activeLogin ? a(ModalSession, {
 				request: activeLogin,
@@ -22319,6 +24178,7 @@ input::placeholder {
 		}), [data, series.items]));
 		return a(SubjectPage, {
 			data,
+			doc,
 			onAuthenticated: refreshAuthenticatedData,
 			runtime: {
 				actions: {
@@ -22437,1096 +24297,6 @@ input::placeholder {
 			src: smallSrc,
 			srcSet: `${smallSrc} 270w, ${src.replace("/view/photo/sqxs/", "/view/photo/m/")} 540w`
 		};
-	};
-	var PhotoActionLoginRequiredError = class extends Error {
-		constructor() {
-			super("请先登录豆瓣，再进行图片互动");
-			this.name = "PhotoActionLoginRequiredError";
-		}
-	};
-	var ckFromDocument = (doc) => doc.cookie.match(/(?:^|;\s*)ck=(?<ck>[^;]+)/u)?.groups?.ck || "";
-	var loginRequiredForResponse = (url) => url.hostname === "accounts.douban.com" || /\/passport\/login/u.test(url.pathname);
-	var responseMessage = (text) => {
-		try {
-			const payload = JSON.parse(text);
-			if (payload && typeof payload === "object" && "msg" in payload) return typeof payload.msg === "string" ? payload.msg.trim() : "";
-		} catch {}
-		return [...new DOMParser().parseFromString(text, "text/html").querySelectorAll(".server-error, #add_comment .error, #content .error, .message")].map((element) => element.textContent?.replaceAll("\xA0", " ").trim()).find(Boolean) || "";
-	};
-	var responseUrlFor = (response, fallbackHref) => {
-		try {
-			return new URL(response.url || fallbackHref);
-		} catch {
-			return new URL(fallbackHref);
-		}
-	};
-	var ensureSuccessfulResponse = async (response, fallbackHref, failureMessage) => {
-		if (loginRequiredForResponse(responseUrlFor(response, fallbackHref))) throw new PhotoActionLoginRequiredError();
-		const text = await response.text();
-		const message = responseMessage(text);
-		if (/登录|未登录/u.test(message)) throw new PhotoActionLoginRequiredError();
-		if (!response.ok) throw new Error(message || `${failureMessage}（HTTP ${response.status}）`);
-		try {
-			const payload = JSON.parse(text);
-			if (payload && typeof payload === "object" && "r" in payload) {
-				if (payload.r === 0) return text;
-				throw new Error(message || failureMessage);
-			}
-		} catch (error) {
-			if (error instanceof Error && error.message === (message || failureMessage)) throw error;
-		}
-		if (message) throw new Error(message);
-		return text;
-	};
-	var togglePhotoFavorite = async (doc, action, shouldLike) => {
-		const view = doc.defaultView;
-		const ck = ckFromDocument(doc);
-		if (!ck) throw new PhotoActionLoginRequiredError();
-		if (!view) throw new Error("无法访问豆瓣页面");
-		const body = new URLSearchParams(action.fields);
-		body.set("ck", ck);
-		body.set("q", "quiet");
-		await ensureSuccessfulResponse(await view.fetch("https://movie.douban.com/j/like", {
-			body: body.toString(),
-			credentials: "same-origin",
-			headers: { "Content-Type": "application/x-www-form-urlencoded" },
-			method: shouldLike ? "POST" : "DELETE"
-		}), "https://movie.douban.com/j/like", shouldLike ? "喜欢这张图片失败" : "取消喜欢失败");
-	};
-	var recommendPhoto = async (doc, form, content, syncToBroadcast) => {
-		const view = doc.defaultView;
-		const ck = ckFromDocument(doc) || form.ck;
-		if (!ck) throw new PhotoActionLoginRequiredError();
-		if (!view) throw new Error("无法访问豆瓣页面");
-		const body = new URLSearchParams({
-			ck,
-			desc: form.description,
-			redir: form.redir,
-			"target-id": form.photoId,
-			"target-type": form.targetType,
-			title: form.title,
-			text: content.slice(0, form.maxLength)
-		});
-		if (syncToBroadcast) body.set("share-shuo", form.broadcastValue);
-		await ensureSuccessfulResponse(await view.fetch(form.action, {
-			body: body.toString(),
-			credentials: "same-origin",
-			headers: { "Content-Type": "application/x-www-form-urlencoded" },
-			method: "POST",
-			referrer: form.pageHref
-		}), form.action, "推荐图片失败");
-	};
-	var photoPageUrl = (value) => {
-		try {
-			const url = new URL(value);
-			if (url.protocol !== "https:" || url.hostname !== "movie.douban.com" || !/^\/photos\/photo\/\d+\/?$/u.test(url.pathname)) return null;
-			url.hash = "";
-			return url;
-		} catch {
-			return null;
-		}
-	};
-	var safePhotoImageUrl = (value, baseHref) => {
-		try {
-			const url = new URL(value, baseHref);
-			return url.protocol === "https:" && url.hostname.endsWith(".doubanio.com") ? url.href : "";
-		} catch {
-			return "";
-		}
-	};
-	var safePersonHref = (value, baseHref) => {
-		try {
-			const url = new URL(value, baseHref);
-			return url.protocol === "https:" && url.hostname === "www.douban.com" ? url.href : "";
-		} catch {
-			return "";
-		}
-	};
-	var safeLoginHref = (value, baseHref) => {
-		try {
-			const url = new URL(value, baseHref);
-			return url.protocol === "https:" && (url.hostname === "accounts.douban.com" || url.hostname === "www.douban.com") && /login/u.test(url.pathname) ? url.href : "";
-		} catch {
-			return "";
-		}
-	};
-	var countFromText = (value) => {
-		const match = value?.match(/[\d,]+/u)?.[0];
-		const count = Number(match?.replaceAll(",", ""));
-		return Number.isSafeInteger(count) && count >= 0 ? count : 0;
-	};
-	var commentRepliesFromElement = (item, baseHref) => $$(".reply-quote", item).flatMap((reply) => {
-		const authorAnchor = reply.querySelector(".pubdate a[href]");
-		const content = safeText(reply.querySelector(".all")) || safeText(reply.querySelector(".short"));
-		if (!content) return [];
-		return [{
-			author: safeText(authorAnchor) || "豆瓣用户",
-			authorHref: authorAnchor ? safePersonHref(authorAnchor.href, baseHref) : "",
-			content
-		}];
-	});
-	var photoCommentsFromDocument = (doc, baseHref, start) => $$("#comments > .comment-item", doc).flatMap((item) => {
-		const author = item.querySelector(".content > .author a[href]");
-		const authorName = safeText(author) || "豆瓣用户";
-		const content = $$(".content > p", item).map(safeText).filter(Boolean).join("\n");
-		if (!content) return [];
-		const avatar = item.querySelector(".pic img[src]");
-		const id = item.dataset.cid || item.id;
-		return [{
-			author: authorName,
-			authorHref: author ? safePersonHref(author.href, baseHref) : "",
-			avatarSrc: avatar ? safePhotoImageUrl(avatar.getAttribute("src") || "", baseHref) : "",
-			content,
-			id,
-			replies: commentRepliesFromElement(item, baseHref),
-			start,
-			time: safeText(item.querySelector(".content > .author span"))
-		}];
-	});
-	var commentFormFromDocument = (doc, pageUrl) => {
-		const form = doc.querySelector("#add_comment form[name='comment_form']");
-		if (!form) return null;
-		const actionHref = form.getAttribute("action") || "";
-		const ck = form.querySelector("input[name='ck']")?.value;
-		const action = new URL(actionHref, pageUrl);
-		const expectedPath = `${pageUrl.pathname.replace(/\/$/u, "")}/add_comment`;
-		if (action.origin !== pageUrl.origin || action.pathname !== expectedPath || !ck) return null;
-		return {
-			action: action.href,
-			ck,
-			pageHref: pageUrl.href,
-			start: form.querySelector("input[name='start']")?.value || "0"
-		};
-	};
-	var photoFavoriteActionFromDocument = (doc, pageUrl) => {
-		const link = doc.querySelector(".movie-bar-fav a.fav-add, .movie-bar-fav a.fav-cancel");
-		const photoId = pageUrl.pathname.match(/^\/photos\/photo\/(?<id>\d+)\/?$/u)?.groups?.id;
-		if (!link || !photoId) return null;
-		const fields = Object.fromEntries([
-			"user_id",
-			"name",
-			"type",
-			"desc",
-			"href",
-			"image",
-			"properties",
-			"text",
-			"apikey",
-			"object_kind",
-			"object_id",
-			"target_type",
-			"target_action",
-			"action_props",
-			"tid",
-			"sanity_key",
-			"update_num",
-			"tag_align",
-			"privacy",
-			"tkind"
-		].flatMap((name) => {
-			const value = link.getAttribute(`data-${name}`);
-			return value === null ? [] : [[name, value]];
-		}));
-		const targetHref = photoPageUrl(fields.href || "");
-		if (fields.object_id !== photoId || fields.target_type !== "fav" || fields.target_action === void 0 || targetHref?.pathname !== pageUrl.pathname) return null;
-		return {
-			count: countFromText(doc.querySelector(".movie-bar-fav .fav-num")?.textContent),
-			fields,
-			isLiked: link.classList.contains("fav-cancel")
-		};
-	};
-	var isValidRecommendationTarget = (action, redir, photoId, pageUrl, targetId, targetType) => action.origin === pageUrl.origin && action.pathname === "/j/share" && targetId === photoId && targetType === "4" && redir.origin === pageUrl.origin && redir.pathname === `/photos/photo/${photoId}/vote`;
-	var photoRecommendationFormFromDocument = (doc, pageUrl) => {
-		const photoId = pageUrl.pathname.match(/^\/photos\/photo\/(?<id>\d+)\/?$/u)?.groups?.id;
-		const template = doc.querySelector("#movie-share")?.textContent;
-		if (!photoId || !template) return null;
-		const templateDoc = new DOMParser().parseFromString(template, "text/html");
-		const form = templateDoc.querySelector("form.movie-share");
-		if (!form) return null;
-		const field = (name) => form.querySelector(`input[name='${name}']`)?.value || "";
-		const action = new URL(form.getAttribute("action") || "", pageUrl);
-		const redir = new URL(field("redir"), pageUrl);
-		const rawMaxLength = countFromText(templateDoc.querySelector(".avail-num-indicator")?.textContent);
-		const targetId = field("target-id");
-		const targetType = field("target-type");
-		if (!isValidRecommendationTarget(action, redir, photoId, pageUrl, targetId, targetType)) return null;
-		const broadcast = form.querySelector("input[name='share-shuo']");
-		return {
-			action: action.href,
-			broadcastDefault: Boolean(broadcast?.checked),
-			broadcastValue: broadcast?.value || "douban",
-			ck: field("ck"),
-			count: countFromText(doc.querySelector(".movie-bar-rec .rec-num")?.textContent),
-			description: field("desc"),
-			maxLength: rawMaxLength > 0 && rawMaxLength <= 1e3 ? rawMaxLength : 140,
-			pageHref: pageUrl.href,
-			photoId,
-			redir: redir.href,
-			targetType,
-			title: field("title")
-		};
-	};
-	var photoPaginationFromDocument = (doc, pageUrl, commentCount) => {
-		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
-		const pageHrefs = new Map([[currentStart, pageUrl.href]]);
-		for (const link of $$(".paginator a[href]", doc)) {
-			const target = photoPageUrl(link.href);
-			if (!target || target.pathname !== pageUrl.pathname) continue;
-			const start = Number(target.searchParams.get("start") || "0");
-			if (Number.isSafeInteger(start) && start >= 0) pageHrefs.set(start, target.href);
-		}
-		const starts = [...pageHrefs.keys()].toSorted((left, right) => left - right);
-		const lastStart = Math.max(...starts);
-		const nextStarts = starts.filter((start) => start > currentStart);
-		const nextStart = nextStarts.length ? Math.min(...nextStarts) : null;
-		return {
-			lastPageHref: pageHrefs.get(lastStart) || pageUrl.href,
-			nextPageHref: nextStart === null ? "" : pageHrefs.get(nextStart) || "",
-			pageCount: starts.length,
-			pageNumber: Math.max(1, starts.indexOf(currentStart) + 1),
-			totalComments: currentStart === lastStart ? currentStart + commentCount : null
-		};
-	};
-	var extractPhotoDetail = (html, pageHref) => {
-		const pageUrl = photoPageUrl(pageHref);
-		if (!pageUrl) return null;
-		const doc = new DOMParser().parseFromString(html, "text/html");
-		const previewSrc = safePhotoImageUrl(doc.querySelector("a.mainphoto img[src]")?.getAttribute("src") || "", pageUrl.href);
-		const [largeImageAnchor] = $$("a[href*='/view/photo/xl/']", doc);
-		const fullImageSrc = largeImageAnchor ? safePhotoImageUrl(largeImageAnchor.href, pageUrl.href) || previewSrc : previewSrc;
-		if (!previewSrc || !fullImageSrc) return null;
-		const loginLink = $$("#add_comment a[href]", doc).find((link) => safeLoginHref(link.href, pageUrl.href) !== "");
-		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
-		const comments = photoCommentsFromDocument(doc, pageUrl.href, currentStart);
-		return {
-			commentForm: commentFormFromDocument(doc, pageUrl),
-			comments,
-			favoriteAction: photoFavoriteActionFromDocument(doc, pageUrl),
-			fullImageSrc,
-			loginHref: loginLink ? safeLoginHref(loginLink.href, pageUrl.href) : "",
-			pageHref: pageUrl.href,
-			pagination: photoPaginationFromDocument(doc, pageUrl, comments.length),
-			previewSrc,
-			recommendationForm: photoRecommendationFormFromDocument(doc, pageUrl)
-		};
-	};
-	var PhotoCommentLoginRequiredError = class extends Error {
-		constructor() {
-			super("请先登录豆瓣，再发表照片回应");
-			this.name = "PhotoCommentLoginRequiredError";
-		}
-	};
-	var loadPhotoPage = async (doc, photoHref) => {
-		const pageUrl = photoPageUrl(photoHref);
-		const view = doc.defaultView;
-		if (!pageUrl) throw new Error("照片链接无效");
-		if (!view) throw new Error("无法访问豆瓣页面");
-		const response = await view.fetch(pageUrl.href, { credentials: "same-origin" });
-		if (!response.ok) throw new Error(`照片回应加载失败（HTTP ${response.status}）`);
-		const detail = extractPhotoDetail(await response.text(), pageUrl.href);
-		if (!detail) throw new Error("暂时无法读取照片和回应");
-		return detail;
-	};
-	var fetchPhotoCommentsPage = loadPhotoPage;
-	var fetchPhotoDetail = async (doc, photoHref) => {
-		const firstPage = await loadPhotoPage(doc, photoHref);
-		if (firstPage.commentForm || firstPage.pagination.lastPageHref === firstPage.pageHref) return firstPage;
-		try {
-			const lastPage = await loadPhotoPage(doc, firstPage.pagination.lastPageHref);
-			return {
-				...firstPage,
-				commentForm: lastPage.commentForm,
-				loginHref: lastPage.loginHref || firstPage.loginHref,
-				pagination: {
-					...firstPage.pagination,
-					totalComments: lastPage.pagination.totalComments ?? firstPage.pagination.totalComments
-				}
-			};
-		} catch {
-			return firstPage;
-		}
-	};
-	var serverMessage = (html) => {
-		return new DOMParser().parseFromString(html, "text/html").querySelector("#add_comment .error, #add_comment .message, #wrapper .error, #wrapper .message, #content .error")?.textContent?.trim() || "";
-	};
-	var submitPhotoComment = async (doc, detail, content, syncToBroadcast, replyTo = null) => {
-		const form = detail.commentForm;
-		const value = content.trim();
-		const view = doc.defaultView;
-		if (!form) {
-			if (detail.loginHref) throw new PhotoCommentLoginRequiredError();
-			throw new Error("这张照片暂未开放回应");
-		}
-		if (!value) throw new Error("请先写下回应内容");
-		if (!view) throw new Error("无法访问豆瓣页面");
-		const body = new URLSearchParams({
-			ck: form.ck,
-			rv_comment: value,
-			start: replyTo ? String(replyTo.start) : form.start
-		});
-		if (replyTo) body.set("ref_cid", replyTo.cid);
-		if (syncToBroadcast) body.set("sync_to_mb", "on");
-		const response = await view.fetch(form.action, {
-			body: body.toString(),
-			credentials: "same-origin",
-			headers: { "Content-Type": "application/x-www-form-urlencoded" },
-			method: "POST",
-			referrer: form.pageHref
-		});
-		const responseUrl = new URL(response.url || form.action);
-		if (responseUrl.hostname === "accounts.douban.com" || /\/passport\/login/u.test(responseUrl.pathname)) throw new PhotoCommentLoginRequiredError();
-		if (!response.ok) throw new Error(`回应发送失败（HTTP ${response.status}）`);
-		const responseHtml = await response.text();
-		const responsePage = photoPageUrl(responseUrl.href);
-		if (!responsePage) {
-			const message = serverMessage(responseHtml);
-			if (/登录|未登录/u.test(message)) throw new PhotoCommentLoginRequiredError();
-			throw new Error(message || "豆瓣暂时没有接受这条回应，请检查后重试");
-		}
-		const updated = extractPhotoDetail(responseHtml, responsePage.href);
-		if (updated) return {
-			...updated,
-			commentForm: updated.commentForm || form,
-			loginHref: updated.loginHref || detail.loginHref,
-			pagination: {
-				...updated.pagination,
-				totalComments: updated.pagination.totalComments ?? detail.pagination.totalComments
-			}
-		};
-		return loadPhotoPage(doc, form.pageHref);
-	};
-	var numberFormatter$3 = new Intl.NumberFormat("zh-CN");
-	var FavoriteIcon = ({ filled }) => a("svg", {
-		"aria-hidden": "true",
-		fill: filled ? "currentColor" : "none",
-		height: "16",
-		viewBox: "0 0 16 16",
-		width: "16",
-		children: a("path", {
-			d: "M8 13.2 2.6 8.1a3.2 3.2 0 0 1 4.6-4.4L8 4.5l.8-.8a3.2 3.2 0 0 1 4.6 4.4L8 13.2Z",
-			stroke: "currentColor",
-			"stroke-linecap": "round",
-			"stroke-linejoin": "round",
-			"stroke-width": "1.5"
-		})
-	});
-	var RecommendationIcon = () => a("svg", {
-		"aria-hidden": "true",
-		fill: "none",
-		height: "16",
-		viewBox: "0 0 16 16",
-		width: "16",
-		children: a("path", {
-			d: "M8 10.5V2m0 0L4.8 5.2M8 2l3.2 3.2M3 8.5v4.8h10V8.5",
-			stroke: "currentColor",
-			"stroke-linecap": "round",
-			"stroke-linejoin": "round",
-			"stroke-width": "1.5"
-		})
-	});
-	var PhotoSocialActions = ({ favoriteAction, favoritePending, message, onFavorite, onToggleRecommendation, recommendationForm, recommendationOpen }) => {
-		if (!favoriteAction && !recommendationForm) return null;
-		return a("div", {
-			class: "atv-photo-social-actions",
-			children: [
-				favoriteAction ? a("button", {
-					"aria-label": `喜欢这张照片，${numberFormatter$3.format(favoriteAction.count)}人`,
-					"aria-pressed": favoriteAction.isLiked,
-					class: `atv-photo-social-action${favoriteAction.isLiked ? " is-liked" : ""}`,
-					disabled: favoritePending,
-					onClick: onFavorite,
-					title: favoriteAction.isLiked ? "取消喜欢" : "喜欢这张照片",
-					type: "button",
-					children: [a(FavoriteIcon, { filled: favoriteAction.isLiked }), a("span", {
-						class: "atv-photo-social-action-count",
-						children: numberFormatter$3.format(favoriteAction.count)
-					})]
-				}) : null,
-				recommendationForm ? a("button", {
-					"aria-label": `推荐这张照片，${numberFormatter$3.format(recommendationForm.count)}人`,
-					"aria-expanded": recommendationOpen,
-					class: `atv-photo-social-action${recommendationOpen ? " is-open" : ""}`,
-					onClick: onToggleRecommendation,
-					title: "推荐这张照片",
-					type: "button",
-					children: [a(RecommendationIcon, {}), a("span", {
-						class: "atv-photo-social-action-count",
-						children: numberFormatter$3.format(recommendationForm.count)
-					})]
-				}) : null,
-				message ? a("output", {
-					"aria-live": "polite",
-					class: "atv-photo-social-message",
-					children: message
-				}) : null
-			]
-		});
-	};
-	var PhotoRecommendationComposer = ({ draft, form, isSubmitting, message, onCancel, onDraftChange, onSubmit, onSyncToBroadcastChange, syncToBroadcast }) => {
-		const remaining = Math.max(0, form.maxLength - draft.length);
-		return a("form", {
-			"aria-label": "推荐图片",
-			class: "atv-photo-recommendation-composer",
-			onSubmit: (event) => {
-				event.preventDefault();
-				onSubmit(draft, syncToBroadcast);
-			},
-			children: [
-				a("label", {
-					class: "atv-screen-reader-only",
-					htmlFor: "atv-photo-recommendation-draft",
-					children: "写下推荐语"
-				}),
-				a("textarea", {
-					disabled: isSubmitting,
-					id: "atv-photo-recommendation-draft",
-					maxLength: form.maxLength,
-					onInput: (event) => onDraftChange(event.currentTarget.value),
-					placeholder: "写下推荐这张照片的理由…",
-					rows: 3,
-					value: draft
-				}),
-				a("div", {
-					class: "atv-photo-recommendation-footer",
-					children: [
-						a("label", {
-							class: "atv-photo-recommendation-broadcast",
-							children: [a("input", {
-								checked: syncToBroadcast,
-								disabled: isSubmitting,
-								onChange: (event) => onSyncToBroadcastChange(event.currentTarget.checked),
-								type: "checkbox"
-							}), "豆瓣广播"]
-						}),
-						a("span", {
-							class: "atv-photo-recommendation-count",
-							children: [
-								"还可输入 ",
-								remaining,
-								" 字"
-							]
-						}),
-						a("div", {
-							class: "atv-photo-recommendation-buttons",
-							children: [a("button", {
-								disabled: isSubmitting,
-								onClick: onCancel,
-								type: "button",
-								children: "取消"
-							}), a("button", {
-								disabled: isSubmitting,
-								type: "submit",
-								children: isSubmitting ? "推荐中…" : "推荐"
-							})]
-						})
-					]
-				}),
-				message ? a("output", {
-					"aria-live": "polite",
-					class: "atv-photo-social-message is-error",
-					children: message
-				}) : null
-			]
-		});
-	};
-	var responseSummaryFor = (detail, category) => detail.pagination.totalComments === null ? `${detail.comments.length} 条回应 · 已加载 ${detail.pagination.pageNumber}/${detail.pagination.pageCount} 页` : `${detail.pagination.totalComments} 条回应 · ${category}`;
-	var PhotoCommentsModalCloseButton = () => {
-		return a(ModalCloseButton, {
-			ariaLabel: "关闭图片回应",
-			className: "atv-photo-comments-close",
-			onClick: useModalClose(),
-			size: 18
-		});
-	};
-	var PhotoCommentItem = ({ comment, onReply }) => a("article", {
-		class: "atv-photo-comment",
-		children: [
-			a("div", {
-				class: "atv-photo-comment-author-row",
-				children: [comment.avatarSrc ? a("img", {
-					alt: "",
-					class: "atv-photo-comment-avatar",
-					src: comment.avatarSrc
-				}) : a("span", {
-					"aria-hidden": "true",
-					class: "atv-photo-comment-avatar is-fallback",
-					children: comment.author.slice(0, 1)
-				}), a("div", {
-					class: "atv-photo-comment-author-meta",
-					children: [comment.authorHref ? a("a", {
-						class: "atv-photo-comment-author",
-						href: comment.authorHref,
-						rel: "noopener noreferrer",
-						target: "_blank",
-						children: comment.author
-					}) : a("span", {
-						class: "atv-photo-comment-author",
-						children: comment.author
-					}), a("time", {
-						class: "atv-photo-comment-time",
-						children: comment.time
-					})]
-				})]
-			}),
-			a("p", {
-				class: "atv-photo-comment-copy",
-				children: comment.content
-			}),
-			comment.replies.length ? a("div", {
-				"aria-label": "回应",
-				class: "atv-photo-comment-replies",
-				children: comment.replies.map((reply, index) => a("p", {
-					class: "atv-photo-comment-reply",
-					children: [reply.authorHref ? a("a", {
-						href: reply.authorHref,
-						rel: "noopener noreferrer",
-						target: "_blank",
-						children: reply.author
-					}) : a("span", { children: reply.author }), a("span", { children: reply.content })]
-				}, `${comment.id}-${index}`))
-			}) : null,
-			comment.id ? a("div", {
-				class: "atv-photo-comment-actions",
-				children: a("button", {
-					"aria-label": `回应${comment.author}`,
-					class: "atv-photo-comment-reply-action",
-					onClick: () => onReply(comment),
-					type: "button",
-					children: "回应"
-				})
-			}) : null
-		]
-	});
-	var PhotoCommentsLoadMore = ({ href, isLoading, onLoadMore, pageError }) => {
-		if (pageError) return a("div", {
-			"aria-live": "assertive",
-			class: "atv-photo-comments-load-error",
-			role: "alert",
-			children: [a("span", { children: pageError }), a("button", {
-				onClick: () => onLoadMore(href),
-				type: "button",
-				children: "重试"
-			})]
-		});
-		if (isLoading) return a("output", {
-			"aria-live": "polite",
-			class: "atv-photo-comments-loading-row",
-			children: [a("span", {
-				"aria-hidden": "true",
-				class: "atv-spinner"
-			}), a("span", { children: "正在载入更多回应…" })]
-		});
-		if (typeof IntersectionObserver === "undefined") return a("button", {
-			class: "atv-photo-comments-load-fallback",
-			onClick: () => onLoadMore(href),
-			type: "button",
-			children: "加载更多回应"
-		});
-		return a("span", {
-			"aria-hidden": "true",
-			class: "atv-photo-comments-load-hint",
-			children: "继续下滑查看更早回应"
-		});
-	};
-	var PhotoCommentsList = ({ detail, error, isNavigating, onLoadMore, onReply, pageError, photoHref }) => {
-		const listRef = T(null);
-		const loadMoreRef = T(null);
-		const nextPageHref = detail?.pagination.nextPageHref || "";
-		A(() => {
-			const list = listRef.current;
-			const sentinel = loadMoreRef.current;
-			if (!list || !sentinel || !nextPageHref || isNavigating || pageError || typeof IntersectionObserver === "undefined") return;
-			const observer = new IntersectionObserver((entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) onLoadMore(nextPageHref);
-			}, {
-				root: list,
-				rootMargin: "0px 0px 240px 0px"
-			});
-			observer.observe(sentinel);
-			return () => observer.disconnect();
-		}, [
-			isNavigating,
-			nextPageHref,
-			onLoadMore,
-			pageError
-		]);
-		if (error) return a("section", {
-			"aria-label": "照片回应列表",
-			class: "atv-photo-comments-list",
-			children: a("output", {
-				"aria-live": "assertive",
-				class: "atv-photo-comments-state is-error",
-				children: [a("span", { children: error }), a("a", {
-					href: photoHref,
-					rel: "noopener noreferrer",
-					target: "_blank",
-					children: ["在豆瓣打开这张照片 ", a("span", {
-						"aria-hidden": "true",
-						children: "↗"
-					})]
-				})]
-			})
-		});
-		if (!detail) return a("section", {
-			"aria-busy": "true",
-			"aria-label": "照片回应列表",
-			class: "atv-photo-comments-list",
-			children: a("output", {
-				"aria-live": "polite",
-				class: "atv-photo-comments-state",
-				children: [a("span", {
-					"aria-hidden": "true",
-					class: "atv-spinner"
-				}), a("span", { children: "正在载入回应…" })]
-			})
-		});
-		return a("section", {
-			"aria-busy": isNavigating ? "true" : "false",
-			"aria-label": "照片回应列表",
-			class: "atv-photo-comments-list",
-			ref: listRef,
-			children: [detail.comments.length === 0 ? a("p", {
-				class: "atv-photo-comments-state",
-				children: "还没有回应，留下第一条吧。"
-			}) : detail.comments.map((comment, index) => a(PhotoCommentItem, {
-				comment,
-				onReply
-			}, comment.id || `${comment.author}-${index}`)), nextPageHref ? a("div", {
-				class: "atv-photo-comments-load-more",
-				ref: loadMoreRef,
-				children: a(PhotoCommentsLoadMore, {
-					href: nextPageHref,
-					isLoading: isNavigating,
-					onLoadMore,
-					pageError
-				})
-			}) : null]
-		});
-	};
-	var PhotoCommentComposer = ({ detail, draft, isLoginRequired, isSubmitting, message, onCancelComposer, onCancelReply, onDraftChange, onLoginRequired, onSubmit, onSyncToBroadcastChange, replyTarget, syncToBroadcast }) => {
-		if (!detail.commentForm) return a("div", {
-			class: "atv-photo-comment-composer",
-			children: isLoginRequired ? a("div", {
-				class: "atv-photo-comment-login",
-				children: [a("span", { children: "登录后可以留下回应" }), a("button", {
-					onClick: () => onLoginRequired("回应这张照片"),
-					type: "button",
-					children: ["登录豆瓣 ", a("span", {
-						"aria-hidden": "true",
-						children: "↗"
-					})]
-				})]
-			}) : a("div", {
-				class: "atv-photo-comment-login",
-				children: [a("span", { children: "这张照片暂未开放回应" }), a("a", {
-					href: detail.pageHref,
-					rel: "noopener noreferrer",
-					target: "_blank",
-					children: ["打开豆瓣查看回应 ", a("span", {
-						"aria-hidden": "true",
-						children: "↗"
-					})]
-				})]
-			})
-		});
-		return a("form", {
-			class: "atv-photo-comment-composer",
-			onSubmit: (event) => {
-				event.preventDefault();
-				onSubmit(draft, syncToBroadcast, replyTarget);
-			},
-			children: [
-				a("div", {
-					class: "atv-photo-comment-composer-heading",
-					children: [a("span", { children: "写下回应" }), a("button", {
-						onClick: onCancelComposer,
-						type: "button",
-						children: "收起"
-					})]
-				}),
-				replyTarget ? a("div", {
-					class: "atv-photo-comment-reply-context",
-					children: [
-						a("div", { children: [a("span", { children: "回应" }), a("strong", { children: replyTarget.author })] }),
-						a("p", { children: replyTarget.content }),
-						a("button", {
-							onClick: onCancelReply,
-							type: "button",
-							children: "取消回应"
-						})
-					]
-				}) : null,
-				a("label", {
-					class: "atv-screen-reader-only",
-					htmlFor: "atv-photo-comment-draft",
-					children: "写下你的回应"
-				}),
-				a("textarea", {
-					disabled: isSubmitting,
-					id: "atv-photo-comment-draft",
-					onInput: (event) => onDraftChange(event.currentTarget.value),
-					placeholder: replyTarget ? "写下你的回应…" : "写下你对这张照片的感受…",
-					rows: 3,
-					value: draft
-				}),
-				a("div", {
-					class: "atv-photo-comment-composer-footer",
-					children: [a("label", {
-						class: "atv-photo-comment-share",
-						children: [a("input", {
-							checked: syncToBroadcast,
-							disabled: isSubmitting,
-							onChange: (event) => onSyncToBroadcastChange(event.currentTarget.checked),
-							type: "checkbox"
-						}), "同步到广播"]
-					}), a("div", {
-						class: "atv-photo-comment-composer-actions",
-						children: [a("button", {
-							class: "is-secondary",
-							disabled: isSubmitting,
-							onClick: onCancelComposer,
-							type: "button",
-							children: "取消"
-						}), a("button", {
-							disabled: isSubmitting || !draft.trim(),
-							type: "submit",
-							children: isSubmitting ? "发送中…" : "发送回应"
-						})]
-					})]
-				}),
-				message ? a("output", {
-					"aria-live": "polite",
-					class: "atv-photo-comment-status",
-					children: message
-				}) : null
-			]
-		});
-	};
-	var PhotoCommentsModal = ({ authRevision, category, doc, onLoginRequired, onClose, photo, title }) => {
-		const [detail, setDetail] = d(null);
-		const [loadError, setLoadError] = d("");
-		const [pageError, setPageError] = d("");
-		const [isNavigating, setIsNavigating] = d(false);
-		const isLoadingMoreRef = T(false);
-		const [draft, setDraft] = d("");
-		const [replyTarget, setReplyTarget] = d(null);
-		const [syncToBroadcast, setSyncToBroadcast] = d(false);
-		const [isSubmitting, setIsSubmitting] = d(false);
-		const [submitMessage, setSubmitMessage] = d("");
-		const [loadedHighResolutionSrc, setLoadedHighResolutionSrc] = d("");
-		const [failedHighResolutionSrc, setFailedHighResolutionSrc] = d("");
-		const [favoritePending, setFavoritePending] = d(false);
-		const [recommendationOpen, setRecommendationOpen] = d(false);
-		const [commentComposerOpen, setCommentComposerOpen] = d(false);
-		const [recommendationDraft, setRecommendationDraft] = d("");
-		const [recommendationBroadcast, setRecommendationBroadcast] = d(false);
-		const [isRecommending, setIsRecommending] = d(false);
-		const [socialMessage, setSocialMessage] = d("");
-		const [recommendationMessage, setRecommendationMessage] = d("");
-		const isLoginRequired = Boolean(detail?.loginHref) || !doc.querySelector("#db-global-nav .nav-user-account");
-		const handleOpenCommentComposer = () => {
-			if (isLoginRequired) {
-				onLoginRequired("回应这张照片");
-				return;
-			}
-			if (!detail?.commentForm) {
-				setSocialMessage("这张照片暂未开放回应");
-				return;
-			}
-			setRecommendationOpen(false);
-			setSubmitMessage("");
-			setCommentComposerOpen(true);
-		};
-		const handleCloseCommentComposer = () => {
-			setCommentComposerOpen(false);
-			setReplyTarget(null);
-		};
-		A(() => {
-			let active = true;
-			setDetail(null);
-			setLoadError("");
-			(async () => {
-				try {
-					const nextDetail = await fetchPhotoDetail(doc, photo.href);
-					if (active) {
-						setDetail(nextDetail);
-						setRecommendationBroadcast(nextDetail.recommendationForm?.broadcastDefault ?? false);
-					}
-				} catch (error) {
-					if (active) setLoadError(error instanceof Error ? error.message : "暂时无法加载照片回应");
-				}
-			})();
-			return () => {
-				active = false;
-			};
-		}, [
-			authRevision,
-			doc,
-			photo.href
-		]);
-		const handleLoadMore = b(async (pageHref) => {
-			if (!detail || !pageHref || isLoadingMoreRef.current) return;
-			isLoadingMoreRef.current = true;
-			setIsNavigating(true);
-			setPageError("");
-			try {
-				const page = await fetchPhotoCommentsPage(doc, pageHref);
-				setDetail((current) => {
-					if (!current) return current;
-					const knownIds = new Set(current.comments.map((comment) => comment.id).filter(Boolean));
-					const comments = page.comments.filter((comment) => {
-						if (!comment.id) return true;
-						if (knownIds.has(comment.id)) return false;
-						knownIds.add(comment.id);
-						return true;
-					});
-					return {
-						...current,
-						comments: [...current.comments, ...comments],
-						commentForm: current.commentForm || page.commentForm,
-						loginHref: page.loginHref || current.loginHref,
-						pagination: {
-							...page.pagination,
-							totalComments: page.pagination.totalComments ?? current.pagination.totalComments
-						}
-					};
-				});
-			} catch (error) {
-				setPageError(error instanceof Error ? error.message : "后续回应加载失败");
-			}
-			isLoadingMoreRef.current = false;
-			setIsNavigating(false);
-		}, [detail, doc]);
-		const handleFavorite = async () => {
-			const favoriteAction = detail?.favoriteAction;
-			if (!favoriteAction || favoritePending) return;
-			if (isLoginRequired) {
-				onLoginRequired("喜欢这张照片");
-				return;
-			}
-			const shouldLike = !favoriteAction.isLiked;
-			const optimisticAction = {
-				...favoriteAction,
-				count: Math.max(0, favoriteAction.count + (shouldLike ? 1 : -1)),
-				isLiked: shouldLike
-			};
-			setFavoritePending(true);
-			setSocialMessage("");
-			setDetail((current) => current ? {
-				...current,
-				favoriteAction: optimisticAction
-			} : current);
-			try {
-				await togglePhotoFavorite(doc, favoriteAction, shouldLike);
-			} catch (error) {
-				setDetail((current) => current ? {
-					...current,
-					favoriteAction
-				} : current);
-				if (error instanceof PhotoActionLoginRequiredError) {
-					setSocialMessage("请先登录豆瓣，再喜欢这张照片");
-					onLoginRequired("喜欢这张照片");
-				} else setSocialMessage(error instanceof Error ? error.message : "喜欢操作失败，请稍后重试");
-			}
-			setFavoritePending(false);
-		};
-		const handleToggleRecommendation = () => {
-			if (isLoginRequired) {
-				onLoginRequired("推荐这张照片");
-				return;
-			}
-			if (!detail?.recommendationForm) {
-				setSocialMessage("暂时无法推荐这张照片");
-				return;
-			}
-			setSocialMessage("");
-			setRecommendationMessage("");
-			setCommentComposerOpen(false);
-			setRecommendationOpen((open) => !open);
-		};
-		const handleRecommend = async (content, shouldSyncToBroadcast) => {
-			const recommendationForm = detail?.recommendationForm;
-			if (!recommendationForm || isRecommending) return;
-			if (isLoginRequired) {
-				onLoginRequired("推荐这张照片");
-				return;
-			}
-			setIsRecommending(true);
-			setRecommendationMessage("");
-			setSocialMessage("");
-			setDetail((current) => current ? {
-				...current,
-				recommendationForm: {
-					...recommendationForm,
-					count: recommendationForm.count + 1
-				}
-			} : current);
-			try {
-				await recommendPhoto(doc, recommendationForm, content, shouldSyncToBroadcast);
-				setRecommendationOpen(false);
-				setRecommendationDraft("");
-				setSocialMessage("");
-				try {
-					const refreshed = await fetchPhotoCommentsPage(doc, detail.pageHref);
-					setDetail((current) => current ? {
-						...current,
-						recommendationForm: refreshed.recommendationForm
-					} : current);
-				} catch {}
-			} catch (error) {
-				setDetail((current) => current ? {
-					...current,
-					recommendationForm
-				} : current);
-				if (error instanceof PhotoActionLoginRequiredError) {
-					setRecommendationMessage("请先登录豆瓣，再推荐这张照片");
-					onLoginRequired("推荐这张照片");
-				} else setRecommendationMessage(error instanceof Error ? error.message : "推荐失败，请稍后重试");
-			}
-			setIsRecommending(false);
-		};
-		const handleSubmit = async (content, shouldSyncToBroadcast, target) => {
-			if (!detail || !content.trim() || isSubmitting) return;
-			setIsSubmitting(true);
-			setSubmitMessage("");
-			try {
-				const updated = await submitPhotoComment(doc, detail, content, shouldSyncToBroadcast, target);
-				setDetail((current) => current ? {
-					...current,
-					commentForm: updated.commentForm,
-					comments: updated.comments,
-					loginHref: updated.loginHref,
-					pagination: updated.pagination
-				} : current);
-				setDraft("");
-				setReplyTarget(null);
-				setCommentComposerOpen(false);
-				setSubmitMessage("回应已发送");
-			} catch (error) {
-				if (error instanceof PhotoCommentLoginRequiredError) {
-					setSubmitMessage("请先登录豆瓣，再发送回应");
-					onLoginRequired("回应这张照片");
-				} else setSubmitMessage(error instanceof Error ? error.message : "发送失败，请稍后重试");
-			}
-			setIsSubmitting(false);
-		};
-		const handleReply = (comment) => {
-			if (!detail || !comment.id) return;
-			setReplyTarget({
-				author: comment.author,
-				cid: comment.id,
-				content: comment.content,
-				start: comment.start
-			});
-			setRecommendationOpen(false);
-			setCommentComposerOpen(true);
-		};
-		const previewImageSrc = detail?.previewSrc || photo.src;
-		const highResolutionImageSrc = detail?.fullImageSrc || "";
-		const imageFallback = Boolean(loadError) || highResolutionImageSrc !== "" && failedHighResolutionSrc === highResolutionImageSrc;
-		const imageReady = highResolutionImageSrc !== "" && (highResolutionImageSrc === previewImageSrc || loadedHighResolutionSrc === highResolutionImageSrc);
-		const responseSummary = detail ? responseSummaryFor(detail, category) : category;
-		const renderDockContent = () => {
-			if (!detail) return null;
-			if (recommendationOpen && detail.recommendationForm) return a(PhotoRecommendationComposer, {
-				draft: recommendationDraft,
-				form: detail.recommendationForm,
-				isSubmitting: isRecommending,
-				message: recommendationMessage,
-				onCancel: () => setRecommendationOpen(false),
-				onDraftChange: setRecommendationDraft,
-				onSubmit: handleRecommend,
-				onSyncToBroadcastChange: setRecommendationBroadcast,
-				syncToBroadcast: recommendationBroadcast
-			});
-			if (commentComposerOpen) return a(PhotoCommentComposer, {
-				detail,
-				draft,
-				isLoginRequired,
-				isSubmitting,
-				message: submitMessage,
-				onCancelComposer: handleCloseCommentComposer,
-				onCancelReply: () => setReplyTarget(null),
-				onDraftChange: setDraft,
-				onLoginRequired,
-				onSubmit: handleSubmit,
-				onSyncToBroadcastChange: setSyncToBroadcast,
-				replyTarget,
-				syncToBroadcast
-			});
-			return a($$1, { children: [a("div", {
-				class: "atv-photo-comments-dock-compact",
-				children: [a("button", {
-					"aria-label": "写下你对这张照片的回应",
-					class: "atv-photo-comment-entry",
-					onClick: handleOpenCommentComposer,
-					type: "button",
-					children: [a("span", { children: "写下你对这张照片的回应…" }), a("span", {
-						"aria-hidden": "true",
-						children: "↗"
-					})]
-				}), a(PhotoSocialActions, {
-					favoriteAction: detail.favoriteAction,
-					favoritePending,
-					message: socialMessage,
-					onFavorite: () => {
-						handleFavorite();
-					},
-					onToggleRecommendation: handleToggleRecommendation,
-					recommendationForm: detail.recommendationForm,
-					recommendationOpen
-				})]
-			}), submitMessage ? a("output", {
-				"aria-live": "polite",
-				class: "atv-photo-comment-status",
-				children: submitMessage
-			}) : null] });
-		};
-		return a(ModalShell, {
-			ariaLabel: `${title} ${category}与回应`,
-			className: "atv-modal-overlay atv-photo-comments-overlay",
-			id: "atv-photo-comments-modal",
-			onClose,
-			surfaceClassName: "atv-photo-comments-surface",
-			children: a("section", {
-				class: "atv-photo-comments-layout",
-				children: [a("div", {
-					class: `atv-photo-comments-visual${imageReady ? " is-image-ready" : ""}${imageFallback ? " is-image-fallback" : ""}`,
-					children: [a("img", {
-						alt: detail && !imageFallback ? "" : `${title} ${category}`,
-						class: "atv-photo-comments-image is-preview",
-						src: previewImageSrc
-					}), detail && !imageFallback ? a("img", {
-						alt: `${title} ${category}`,
-						class: "atv-photo-comments-image is-high-resolution",
-						onError: () => setFailedHighResolutionSrc(highResolutionImageSrc),
-						onLoad: () => setLoadedHighResolutionSrc(highResolutionImageSrc),
-						src: highResolutionImageSrc
-					}) : null]
-				}), a("aside", {
-					class: "atv-photo-comments-panel",
-					children: [
-						a("header", {
-							class: "atv-photo-comments-header",
-							children: [a("div", { children: [a("h2", { children: title }), a("span", { children: responseSummary })] }), a(PhotoCommentsModalCloseButton, {})]
-						}),
-						a(PhotoCommentsList, {
-							detail,
-							error: loadError,
-							isNavigating,
-							onLoadMore: handleLoadMore,
-							onReply: handleReply,
-							pageError,
-							photoHref: photo.href
-						}),
-						detail ? a("footer", {
-							class: "atv-photo-comments-dock",
-							children: renderDockContent()
-						}) : null
-					]
-				})]
-			})
-		});
 	};
 	var createPhotoUploadFrame = (doc, title) => {
 		const frame = doc.createElement("iframe");
@@ -24201,8 +24971,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 		return a(ModalCloseButton, {
 			ariaLabel: "关闭图片上传",
 			className: "atv-photo-upload-close",
-			onClick: useModalClose(),
-			size: 18
+			onClick: useModalClose()
 		});
 	};
 	var PhotoUploadModal = ({ doc, href, onClose, title }) => {
@@ -24308,10 +25077,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 									"aria-hidden": "true",
 									children: "↗"
 								})]
-							}) : null] }) : a($$1, { children: [a("span", {
-								"aria-hidden": "true",
-								class: "atv-photo-upload-loader"
-							}), a("span", {
+							}) : null] }) : a($$1, { children: [a(LoadingSpinner, {}), a("span", {
 								class: "atv-photo-upload-loading-label",
 								children: frameProgress
 							})] })
@@ -24321,11 +25087,8 @@ body.atv-photo-upload-frame-theme #content textarea {
 						"aria-hidden": frameReady,
 						"aria-live": "polite",
 						class: `atv-photo-upload-initial-loading${frameReady ? " is-dismissed" : ""}`,
-						children: [a("span", {
-							"aria-hidden": "true",
-							class: "atv-photo-upload-loader"
-						}), a("span", {
-							class: "atv-photo-upload-loading-label",
+						children: [a(LoadingSpinner, {}), a("span", {
+							class: "atv-screen-reader-only",
 							children: "正在载入上传表单…"
 						})]
 					})
@@ -24370,7 +25133,12 @@ body.atv-photo-upload-frame-theme #content textarea {
 						onClick: (event) => {
 							if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 							event.preventDefault();
-							onOpenPhoto(photo, group.label);
+							const image = event.currentTarget.querySelector("img");
+							onOpenPhoto({
+								...photo,
+								origin: event.currentTarget,
+								src: image?.currentSrc || image?.src || photo.src
+							}, group.label);
 						},
 						children: a("img", {
 							alt: "",
@@ -25082,7 +25850,11 @@ body.atv-photo-upload-frame-theme #content textarea {
 		return a("span", {
 			"aria-label": `${rating} 星`,
 			class: "atv-subject-comments-rating",
-			children: "★".repeat(rating)
+			children: a(Stars, {
+				className: "atv-subject-comments-stars",
+				outOfFive: true,
+				score: rating
+			})
 		});
 	};
 	var CommentTime = ({ time }) => {
@@ -25202,10 +25974,9 @@ body.atv-photo-upload-frame-theme #content textarea {
 		onClick: (event) => onNavigate(event, option),
 		children: option.label
 	});
-	var CommentsFilters = ({ controlsOverflowing, controlsRef, isBrowseSelected, isBrowsingLocked, navigateBrowse, scoreFilters, sorts }) => a("aside", {
+	var CommentsFilters = ({ isBrowseSelected, isBrowsingLocked, navigateBrowse, scoreFilters, sorts }) => a("aside", {
 		"aria-label": "短评浏览控制台",
-		class: `atv-subject-comments-controls${controlsOverflowing ? " is-overflowing" : ""}`,
-		ref: controlsRef,
+		class: "atv-subject-comments-controls",
 		children: [a("section", { children: [a("h2", { children: "排序" }), a("div", {
 			class: "atv-subject-comments-control-options",
 			children: sorts.map((option) => a(BrowseOption, {
@@ -25269,32 +26040,69 @@ body.atv-photo-upload-frame-theme #content textarea {
 			})
 		]
 	});
+	var isPreviousLink = (link) => link.relation === "prev" || link.label.includes("前页") || link.label.includes("上一页");
+	var isNextLink = (link) => link.relation === "next" || link.label.includes("后页") || link.label.includes("下一页");
+	var isNumericLabel = (label) => /^\d+$/u.test(label.trim());
+	var formatIndicator = (activePage, lastNumeric) => {
+		if (!activePage) return null;
+		if (lastNumeric && activePage !== lastNumeric) return `${activePage.label} / ${lastNumeric.label}`;
+		return isNumericLabel(activePage.label) ? `第 ${activePage.label} 页` : activePage.label;
+	};
 	var CommentsPagination = ({ isBrowsingLocked, navigateBrowse, pagination }) => {
 		if (pagination.length === 0) return null;
+		const prevLink = pagination.find(isPreviousLink) ?? null;
+		const nextLink = pagination.find(isNextLink) ?? null;
+		const indicator = formatIndicator(pagination.find((link) => link.active), pagination.filter((link) => isNumericLabel(link.label)).at(-1));
 		return a("nav", {
 			"aria-label": "原生短评分页导航",
-			class: "atv-subject-comments-pagination",
-			children: pagination.map((link) => link.href ? a("a", {
-				"aria-disabled": isBrowsingLocked ? "true" : void 0,
-				href: link.href,
-				onClick: (event) => navigateBrowse(event, {
-					active: false,
-					href: link.href ?? "",
-					label: link.label
+			class: "atv-pagination",
+			children: [
+				prevLink?.href ? a("a", {
+					"aria-disabled": isBrowsingLocked ? "true" : void 0,
+					"aria-label": "上一页",
+					class: "atv-pagination-control",
+					href: prevLink.href,
+					onClick: (event) => navigateBrowse(event, {
+						active: false,
+						href: prevLink.href ?? "",
+						label: prevLink.label
+					}),
+					children: a(IconArrow, { class: "is-previous" })
+				}) : a("span", {
+					"aria-disabled": "true",
+					"aria-label": "上一页",
+					class: "atv-pagination-control is-disabled",
+					children: a(IconArrow, { class: "is-previous" })
 				}),
-				children: link.label
-			}, `${link.relation}-${link.href}`) : a("span", {
-				"aria-current": link.active ? "page" : void 0,
-				children: link.label
-			}, `${link.relation}-${link.label}`))
+				indicator ? a("span", {
+					"aria-current": "page",
+					class: "atv-pagination-indicator",
+					children: indicator
+				}) : null,
+				nextLink?.href ? a("a", {
+					"aria-disabled": isBrowsingLocked ? "true" : void 0,
+					"aria-label": "下一页",
+					class: "atv-pagination-control",
+					href: nextLink.href,
+					onClick: (event) => navigateBrowse(event, {
+						active: false,
+						href: nextLink.href ?? "",
+						label: nextLink.label
+					}),
+					children: a(IconArrow, {})
+				}) : a("span", {
+					"aria-disabled": "true",
+					"aria-label": "下一页",
+					class: "atv-pagination-control is-disabled",
+					children: a(IconArrow, {})
+				})
+			]
 		});
 	};
 	var SubjectCommentsPage = ({ data: initialData, doc, navigation: commentsNavigation, onVote }) => {
 		const data = commentsNavigation?.data ?? initialData;
 		if (!data) throw new Error("短评页缺少阅读数据");
 		const navigation = useStickyNavigation(doc, []);
-		const controlsRef = T(null);
-		const [controlsOverflowing, setControlsOverflowing] = d(false);
 		const [interest, setInterest] = d(() => extractInterestState(doc));
 		const { active: activeLogin, handleClose: handleCloseLogin, handleOpen: handleOpenLogin } = useModalRequest();
 		const requestLogin = b((action, onAuthenticated) => {
@@ -25351,21 +26159,6 @@ body.atv-photo-upload-frame-theme #content textarea {
 			}
 			commentsNavigation.navigate(option.href, option.label);
 		};
-		A(() => {
-			const controls = controlsRef.current;
-			const view = doc.defaultView ?? window;
-			if (!controls) return;
-			const updateOverflow = () => {
-				setControlsOverflowing(controls.scrollWidth > controls.clientWidth);
-			};
-			updateOverflow();
-			view.addEventListener("resize", updateOverflow, { passive: true });
-			return () => view.removeEventListener("resize", updateOverflow);
-		}, [
-			doc,
-			data.scoreFilters.length,
-			data.sorts.length
-		]);
 		F(() => {
 			if (navigationVersion === 0) return;
 			(doc.defaultView ?? window).scrollTo({
@@ -25373,6 +26166,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 				top: 0
 			});
 		}, [doc, navigationVersion]);
+		const allCommentsHref = `https://movie.douban.com/subject/${data.subjectId}/comments`;
 		return a($$1, { children: [
 			a(StickyNav, {
 				...navigation,
@@ -25396,8 +26190,6 @@ body.atv-photo-upload-frame-theme #content textarea {
 				}), a("div", {
 					class: "atv-subject-comments-layout",
 					children: [a(CommentsFilters, {
-						controlsOverflowing,
-						controlsRef,
 						isBrowseSelected,
 						isBrowsingLocked,
 						navigateBrowse,
@@ -25410,7 +26202,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 						children: [
 							a("p", {
 								"aria-live": "polite",
-								class: "atv-subject-comments-live",
+								class: "atv-sr-only",
 								children: pending ? `正在加载${pending.label}短评` : ""
 							}),
 							commentsNavigation?.failure ? a("output", {
@@ -25432,12 +26224,24 @@ body.atv-photo-upload-frame-theme #content textarea {
 							}) : null,
 							a("div", {
 								class: "atv-subject-comments-results",
-								children: [data.comments.map((comment) => a(Comment, {
+								children: [data.comments.length > 0 ? data.comments.map((comment) => a(Comment, {
 									comment,
 									doc,
 									onLoginRequired: () => requestLogin("给短评投票"),
 									onVote
-								}, comment.id)), a(CommentsPagination, {
+								}, comment.id)) : a("div", {
+									class: "atv-subject-comments-empty",
+									children: [a("p", { children: "这个筛选下暂时没有短评。" }), a("a", {
+										"aria-disabled": isBrowsingLocked ? "true" : void 0,
+										href: allCommentsHref,
+										onClick: (event) => navigateBrowse(event, {
+											active: false,
+											href: allCommentsHref,
+											label: "全部"
+										}),
+										children: "查看全部短评"
+									})]
+								}), a(CommentsPagination, {
 									isBrowsingLocked,
 									navigateBrowse,
 									pagination: data.pagination
@@ -25990,94 +26794,46 @@ body.atv-photo-upload-frame-theme #content textarea {
 		if (!show) return null;
 		return a("nav", {
 			"aria-label": "影评分页",
-			class: "atv-subject-reviews-pagination is-condensed",
+			class: "atv-pagination",
 			children: [
 				prevHref ? a("a", {
+					"aria-disabled": locked ? "true" : void 0,
 					"aria-label": "上一页",
-					class: "atv-subject-reviews-pagination-prev",
+					class: "atv-pagination-control",
 					href: prevHref,
 					onClick: (event) => {
 						if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || locked) return;
 						event.preventDefault();
 						onNavigate(prevHref, prevLabel);
 					},
-					children: a("svg", {
-						width: "14",
-						height: "14",
-						viewBox: "0 0 14 14",
-						fill: "none",
-						children: a("path", {
-							d: "M9 3L5 7L9 11",
-							stroke: "currentColor",
-							"stroke-width": "1.4",
-							"stroke-linecap": "round",
-							"stroke-linejoin": "round"
-						})
-					})
+					children: a(IconArrow, { class: "is-previous" })
 				}) : a("span", {
-					class: "atv-subject-reviews-pagination-prev atv-subject-reviews-pagination-disabled",
-					children: a("svg", {
-						width: "14",
-						height: "14",
-						viewBox: "0 0 14 14",
-						fill: "none",
-						children: a("path", {
-							d: "M9 3L5 7L9 11",
-							stroke: "currentColor",
-							"stroke-width": "1.4",
-							"stroke-linecap": "round",
-							"stroke-linejoin": "round"
-						})
-					})
+					"aria-disabled": "true",
+					"aria-label": "上一页",
+					class: "atv-pagination-control is-disabled",
+					children: a(IconArrow, { class: "is-previous" })
 				}),
-				hasIndicator && a("span", {
-					class: "atv-subject-reviews-pagination-indicator",
-					children: [
-						currentPageStr,
-						a("span", {
-							class: "atv-subject-reviews-pagination-sep",
-							children: "/"
-						}),
-						totalPageStr
-					]
-				}),
+				hasIndicator ? a("span", {
+					"aria-current": "page",
+					class: "atv-pagination-indicator",
+					children: `${currentPageStr} / ${totalPageStr}`
+				}) : null,
 				nextHref ? a("a", {
+					"aria-disabled": locked ? "true" : void 0,
 					"aria-label": "下一页",
-					class: "atv-subject-reviews-pagination-next",
+					class: "atv-pagination-control",
 					href: nextHref,
 					onClick: (event) => {
 						if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || locked) return;
 						event.preventDefault();
 						onNavigate(nextHref, nextLabel);
 					},
-					children: a("svg", {
-						width: "14",
-						height: "14",
-						viewBox: "0 0 14 14",
-						fill: "none",
-						children: a("path", {
-							d: "M5 3L9 7L5 11",
-							stroke: "currentColor",
-							"stroke-width": "1.4",
-							"stroke-linecap": "round",
-							"stroke-linejoin": "round"
-						})
-					})
+					children: a(IconArrow, {})
 				}) : a("span", {
-					class: "atv-subject-reviews-pagination-next atv-subject-reviews-pagination-disabled",
-					children: a("svg", {
-						width: "14",
-						height: "14",
-						viewBox: "0 0 14 14",
-						fill: "none",
-						children: a("path", {
-							d: "M5 3L9 7L5 11",
-							stroke: "currentColor",
-							"stroke-width": "1.4",
-							"stroke-linecap": "round",
-							"stroke-linejoin": "round"
-						})
-					})
+					"aria-disabled": "true",
+					"aria-label": "下一页",
+					class: "atv-pagination-control is-disabled",
+					children: a(IconArrow, {})
 				})
 			]
 		});
@@ -26089,7 +26845,7 @@ body.atv-photo-upload-frame-theme #content textarea {
 		children: [
 			a("p", {
 				"aria-live": "polite",
-				class: "atv-subject-reviews-live",
+				class: "atv-sr-only",
 				children: pendingLabel
 			}),
 			failure ? a("output", {
@@ -26189,13 +26945,14 @@ body.atv-photo-upload-frame-theme #content textarea {
 				review
 			}
 		}), [requestLogin]);
+		const requestCommentLogin = (action) => requestLogin({ action });
 		const handleAuthenticated = b(async () => {
 			const continuation = login.active?.value.continuation;
 			login.handleClose();
-			const authenticated = await navigation.refresh() && extractInterestState(doc).loggedIn;
+			const refreshed = await navigation.refresh();
+			const authenticated = extractInterestState(doc).loggedIn;
 			setLoggedIn(authenticated);
-			if (!authenticated) return;
-			if (!continuation) return;
+			if (!(refreshed && authenticated && continuation)) return;
 			if ("kind" in continuation) {
 				navigation.navigate(continuation.href, "筛选影评");
 				return;
@@ -26278,8 +27035,10 @@ body.atv-photo-upload-frame-theme #content textarea {
 				request: activeReview.active,
 				children: a(ReviewContentModal, {
 					canVote: () => loggedIn,
+					isAuthenticated: loggedIn,
 					onAuthenticationRequired: voteAfterAuthentication,
 					onClose: activeReview.handleClose,
+					onCommentLoginRequired: requestCommentLogin,
 					onVote: (rid, direction) => postReviewVote(data.subjectId, rid, direction),
 					onVoteStateChange: (item, state, options) => votes.setVoteState(item, state, options),
 					review: votes.mergeVoteState(activeReview.active.value),
