@@ -11,7 +11,7 @@
   align-items: center;
   padding: 0 22px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   appearance: none;
   background: none;
   color: inherit;
@@ -24,8 +24,8 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     transform var(--atv-duration-press) var(--atv-ease-out),
-    background var(--atv-duration-feedback) ease,
-    color var(--atv-duration-feedback) ease;
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
 .atv-btn:active {
@@ -51,9 +51,15 @@
   color: var(--atv-text-primary);
 }
 
-.atv-btn.is-active:hover {
-  border-color: var(--atv-accent-bright);
-  background: var(--atv-bg-hover-strong);
+@media (hover: hover) and (pointer: fine) {
+  .atv-btn.is-active:hover {
+    border-color: var(--atv-accent-bright);
+    background: var(--atv-bg-hover-strong);
+  }
+
+  .atv-hero-more:hover {
+    color: var(--atv-accent);
+  }
 }
 
 .atv-hero-summary {
@@ -91,10 +97,6 @@
   font-weight: var(--atv-font-weight-semibold);
   gap: 6px;
   letter-spacing: 0.02em;
-}
-
-.atv-hero-more:hover {
-  color: var(--atv-accent);
 }
 
 .atv-hero-more svg {

@@ -16,7 +16,7 @@
   background: var(--atv-bg-card);
   transition:
     transform var(--atv-duration-hover) var(--atv-ease-out),
-    background var(--atv-duration-hover) ease;
+    background var(--atv-duration-hover) var(--atv-ease-out);
 }
 
 .atv-comment-top {
@@ -36,10 +36,10 @@
   justify-content: center;
   border: 1px solid var(--atv-border-subtle);
   border-radius: 50%;
-  background-color: var(--atv-accent);
+  background-color: var(--atv-bg-tertiary);
   background-position: center;
   background-size: cover;
-  color: var(--atv-text-on-accent);
+  color: var(--atv-text-primary);
   font-size: var(--atv-type-body);
   font-weight: var(--atv-font-weight-semibold);
 }
@@ -61,9 +61,11 @@ a.atv-comment-author {
   white-space: nowrap;
 }
 
-a.atv-comment-author:hover {
-  background: none;
-  color: var(--atv-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  a.atv-comment-author:hover {
+    background: none;
+    color: var(--atv-text-primary);
+  }
 }
 
 .atv-comment-stars {
@@ -113,6 +115,7 @@ a.atv-comment-author:hover {
   justify-content: space-between;
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption-sm);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-medium);
   gap: 12px;
   letter-spacing: 0.02em;
@@ -123,7 +126,7 @@ a.atv-comment-author:hover {
   align-items: center;
   padding: 4px 10px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 8px;
+  border-radius: var(--atv-radius-sm);
   background: none;
   color: var(--atv-text-tertiary);
   cursor: pointer;
@@ -133,16 +136,18 @@ a.atv-comment-author:hover {
   gap: 5px;
   letter-spacing: 0.02em;
   transition:
-    color var(--atv-duration-feedback) ease,
-    border-color var(--atv-duration-feedback) ease,
-    background var(--atv-duration-feedback) ease,
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
-.atv-comment-votes:hover {
-  border-color: var(--atv-accent-border);
-  background: var(--atv-accent-hover);
-  color: var(--atv-accent);
+@media (hover: hover) and (pointer: fine) {
+  .atv-comment-votes:hover {
+    border-color: var(--atv-accent-border);
+    background: var(--atv-accent-hover);
+    color: var(--atv-accent);
+  }
 }
 
 .atv-comment-votes:focus-visible {
@@ -185,7 +190,7 @@ a.atv-comment-author:hover {
   justify-content: center;
   padding: 0;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 6px;
+  border-radius: var(--atv-radius-xs);
   appearance: none;
   backdrop-filter: blur(4px);
   background: rgb(0 0 0 / 30%);
@@ -193,9 +198,9 @@ a.atv-comment-author:hover {
   cursor: pointer;
   font: inherit;
   transition:
-    color var(--atv-duration-feedback) ease,
-    border-color var(--atv-duration-feedback) ease,
-    background var(--atv-duration-feedback) ease,
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
@@ -203,10 +208,12 @@ a.atv-comment-author:hover {
   display: inline-flex;
 }
 
-.atv-comment-expand:hover {
-  border-color: var(--atv-accent);
-  background: var(--atv-accent-active);
-  color: var(--atv-accent);
+@media (hover: hover) and (pointer: fine) {
+  .atv-comment-expand:hover {
+    border-color: var(--atv-accent);
+    background: var(--atv-accent-active);
+    color: var(--atv-accent);
+  }
 }
 
 .atv-comment-expand:active {
@@ -224,8 +231,10 @@ a.atv-comment-author:hover {
   position: fixed;
   z-index: 10000;
   display: flex;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
   align-items: center;
   justify-content: center;
   padding: 24px;
@@ -233,18 +242,20 @@ a.atv-comment-author:hover {
   margin: 0;
   background: var(--atv-scrim-overlay);
   inset: 0;
+  overscroll-behavior: contain;
 }
 
 .atv-comment-overlay-inner {
   position: relative;
   width: 100%;
   max-width: 580px;
-  max-height: 80vh;
+  max-height: 85dvh;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 20px;
+  border-radius: var(--atv-radius-xl);
   background: var(--atv-bg-secondary);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 55%);
+  box-shadow: var(--atv-shadow-modal);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .atv-modal-close.atv-comment-overlay-close {
@@ -252,22 +263,6 @@ a.atv-comment-author:hover {
   z-index: 2;
   top: 16px;
   right: 16px;
-  width: 32px;
-  height: 32px;
-  border-color: var(--atv-border-subtle);
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-tertiary);
-}
-
-.atv-modal-close.atv-comment-overlay-close:hover {
-  border-color: var(--atv-border-strong);
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
-}
-
-.atv-modal-close.atv-comment-overlay-close svg {
-  width: 16px;
-  height: 16px;
 }
 
 .atv-comment-overlay-top {
@@ -280,23 +275,19 @@ a.atv-comment-author:hover {
 .atv-comment-overlay-avatar {
   display: flex;
   overflow: hidden;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--atv-border-subtle);
+  border: 1px solid var(--atv-border-subtle);
   border-radius: 50%;
-  background-color: var(--atv-accent);
+  background-color: var(--atv-bg-tertiary);
   background-position: center;
   background-size: cover;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 15%);
   color: var(--atv-text-primary);
-  font-size: var(--atv-type-title-md);
+  font-size: var(--atv-type-body);
   font-weight: var(--atv-font-weight-semibold);
-  transition:
-    border-color var(--atv-duration-feedback) ease,
-    box-shadow var(--atv-duration-feedback) ease;
 }
 
 .atv-comment-overlay-meta {
@@ -316,9 +307,11 @@ a.atv-comment-overlay-author {
   white-space: nowrap;
 }
 
-a.atv-comment-overlay-author:hover {
-  background: none;
-  color: var(--atv-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  a.atv-comment-overlay-author:hover {
+    background: none;
+    color: var(--atv-text-primary);
+  }
 }
 
 .atv-comment-overlay-stars {
@@ -352,6 +345,7 @@ a.atv-comment-overlay-author:hover {
 .atv-comment-overlay-time {
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-medium);
   letter-spacing: 0.02em;
 }
@@ -361,7 +355,7 @@ a.atv-comment-overlay-author:hover {
   align-items: center;
   padding: 6px 14px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 100px;
+  border-radius: var(--atv-radius-pill);
   appearance: none;
   background: var(--atv-bg-elevated);
   color: var(--atv-text-tertiary);
@@ -372,16 +366,18 @@ a.atv-comment-overlay-author:hover {
   gap: 5px;
   letter-spacing: 0.02em;
   transition:
-    color var(--atv-duration-feedback) ease,
-    border-color var(--atv-duration-feedback) ease,
-    background var(--atv-duration-feedback) ease,
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
-.atv-comment-overlay-votes:hover {
-  border-color: var(--atv-accent-border);
-  background: var(--atv-accent-hover);
-  color: var(--atv-accent);
+@media (hover: hover) and (pointer: fine) {
+  .atv-comment-overlay-votes:hover {
+    border-color: var(--atv-accent-border);
+    background: var(--atv-accent-hover);
+    color: var(--atv-accent);
+  }
 }
 
 .atv-comment-overlay-votes:focus-visible {

@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "preact/hooks";
+import { useCallback, useLayoutEffect, useState } from "preact/hooks";
 
 import { useInterestMarking } from "@/shared/components/interest-form";
 import type { InterestState } from "@/shared/components/interest-form";
@@ -50,8 +44,6 @@ const SubjectCommentsPage = ({
     throw new Error("短评页缺少阅读数据");
   }
   const navigation = useStickyNavigation(doc, []);
-  const controlsRef = useRef<HTMLElement | null>(null);
-  const [controlsOverflowing, setControlsOverflowing] = useState(false);
   const [interest, setInterest] = useState(() => extractInterestState(doc));
   const loginAction = useModalRequest<LoginRequest>();
   const {
@@ -134,26 +126,14 @@ const SubjectCommentsPage = ({
     commentsNavigation.navigate(option.href, option.label);
   };
 
-  useEffect(() => {
-    const controls = controlsRef.current;
-    const view = doc.defaultView ?? window;
-    if (!controls) {
-      return;
-    }
-    const updateOverflow = (): void => {
-      setControlsOverflowing(controls.scrollWidth > controls.clientWidth);
-    };
-    updateOverflow();
-    view.addEventListener("resize", updateOverflow, { passive: true });
-    return () => view.removeEventListener("resize", updateOverflow);
-  }, [doc, data.scoreFilters.length, data.sorts.length]);
-
   useLayoutEffect(() => {
     if (navigationVersion === 0) {
       return;
     }
     (doc.defaultView ?? window).scrollTo({ behavior: "auto", top: 0 });
   }, [doc, navigationVersion]);
+
+  const allCommentsHref = `https://movie.douban.com/subject/${data.subjectId}/comments`;
 
   return (
     <>
@@ -180,8 +160,6 @@ const SubjectCommentsPage = ({
         />
         <div class="atv-subject-comments-layout">
           <CommentsFilters
-            controlsOverflowing={controlsOverflowing}
-            controlsRef={controlsRef}
             isBrowseSelected={isBrowseSelected}
             isBrowsingLocked={isBrowsingLocked}
             navigateBrowse={navigateBrowse}
@@ -193,7 +171,7 @@ const SubjectCommentsPage = ({
             aria-label="短评列表"
             class={`atv-subject-comments-stream${isBrowsingLocked ? " is-loading" : ""}`}
           >
-            <p aria-live="polite" class="atv-subject-comments-live">
+            <p aria-live="polite" class="atv-sr-only">
               {pending ? `正在加载${pending.label}短评` : ""}
             </p>
             {commentsNavigation?.failure ? (
@@ -212,15 +190,34 @@ const SubjectCommentsPage = ({
               </output>
             ) : null}
             <div class="atv-subject-comments-results" key={navigationVersion}>
-              {data.comments.map((comment) => (
-                <Comment
-                  comment={comment}
-                  doc={doc}
-                  key={comment.id}
-                  onLoginRequired={() => requestLogin("给短评投票")}
-                  onVote={onVote}
-                />
-              ))}
+              {data.comments.length > 0 ? (
+                data.comments.map((comment) => (
+                  <Comment
+                    comment={comment}
+                    doc={doc}
+                    key={comment.id}
+                    onLoginRequired={() => requestLogin("给短评投票")}
+                    onVote={onVote}
+                  />
+                ))
+              ) : (
+                <div class="atv-subject-comments-empty">
+                  <p>这个筛选下暂时没有短评。</p>
+                  <a
+                    aria-disabled={isBrowsingLocked ? "true" : undefined}
+                    href={allCommentsHref}
+                    onClick={(event) =>
+                      navigateBrowse(event, {
+                        active: false,
+                        href: allCommentsHref,
+                        label: "全部",
+                      })
+                    }
+                  >
+                    查看全部短评
+                  </a>
+                </div>
+              )}
               <CommentsPagination
                 isBrowsingLocked={isBrowsingLocked}
                 navigateBrowse={navigateBrowse}

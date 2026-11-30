@@ -145,6 +145,8 @@
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
   cursor: pointer;
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 .atv-poster-card img {
@@ -168,7 +170,7 @@
   color: var(--atv-text-primary);
   font-size: var(--atv-type-display-compact);
   font-weight: var(--atv-font-weight-bold);
-  letter-spacing: clamp(-0.035em, -0.03em, -0.025em);
+  letter-spacing: -0.025em;
   line-height: var(--atv-line-height-display);
   text-shadow: 0 4px 30px rgb(0 0 0 / 50%);
   text-wrap: balance;
@@ -283,6 +285,7 @@
   margin-bottom: 24px;
   color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-medium);
   gap: 10px var(--atv-meta-column-gap);
   letter-spacing: 0.02em;
@@ -301,7 +304,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--atv-border-medium);
-  border-radius: 9px;
+  border-radius: var(--atv-radius-sm);
   background: var(--atv-bg-elevated);
   color: var(--atv-text-primary);
 }

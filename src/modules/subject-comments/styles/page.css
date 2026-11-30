@@ -1,17 +1,13 @@
 /* ---------- Subject comments / Reading ledger ---------- */
 .atv-subject-comments {
-  min-height: 100vh;
-  padding: 0 max(28px, 5vw) 112px;
-}
-
-.atv-subject-comments-hero,
-.atv-subject-comments-layout {
-  width: min(100%, 1280px);
+  max-width: var(--atv-page-frame-width);
+  min-height: 100dvh;
+  padding: 0 var(--atv-page-frame-gutter) 96px;
   margin: 0 auto;
 }
 
 .atv-subject-comments-hero {
-  padding: clamp(72px, 6vw, 92px) 0 clamp(16px, 1.6vw, 24px);
+  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);
 }
 
 .atv-subject-comments-toolbar {
@@ -25,12 +21,12 @@
 .atv-subject-comments-write {
   display: inline-flex;
   align-items: center;
-  padding: 8px 11px;
+  padding: 8px 12px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   appearance: none;
   background: transparent;
-  color: var(--atv-text-primary);
+  color: var(--atv-text-secondary);
   cursor: pointer;
   font: inherit;
   font-size: var(--atv-type-caption);
@@ -51,9 +47,9 @@
 
 .atv-subject-comments-back:active,
 .atv-subject-comments-write:active,
+.atv-subject-comments-status:active,
 .atv-subject-comments-sort-option:active,
-.atv-subject-comments-score-option:active,
-.atv-subject-comments-pagination a:active {
+.atv-subject-comments-score-option:active {
   transform: scale(0.97);
 }
 
@@ -64,7 +60,7 @@
 .atv-subject-comments-score-option:focus-visible,
 .atv-subject-comments-author:focus-visible,
 .atv-subject-comments-meta a:focus-visible,
-.atv-subject-comments-pagination a:focus-visible {
+.atv-subject-comments-empty a:focus-visible {
   outline: 2px solid var(--atv-accent-bright);
   outline-offset: 4px;
 }
@@ -80,16 +76,16 @@
 }
 
 .atv-subject-comments-kicker {
-  margin-top: clamp(16px, 1.4vw, 20px);
+  margin-top: clamp(20px, 2.2vw, 28px);
 }
 
 .atv-subject-comments-hero h1 {
   max-width: 980px;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   color: var(--atv-text-primary);
-  font-size: clamp(34px, 4.2vw, 60px);
+  font-size: var(--atv-type-subpage-title);
   font-weight: var(--atv-font-weight-bold);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   line-height: var(--atv-line-height-display);
   text-wrap: balance;
 }
@@ -155,8 +151,7 @@
 
 .atv-subject-comments-status[aria-disabled="true"],
 .atv-subject-comments-sort-option[aria-disabled="true"],
-.atv-subject-comments-score-option[aria-disabled="true"],
-.atv-subject-comments-pagination a[aria-disabled="true"] {
+.atv-subject-comments-score-option[aria-disabled="true"] {
   cursor: progress;
   pointer-events: none;
 }
@@ -195,7 +190,7 @@
   min-height: 30px;
   align-items: center;
   padding: 4px 8px;
-  border-radius: 7px;
+  border-radius: var(--atv-radius-sm);
   color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption);
   font-weight: var(--atv-font-weight-semibold);
@@ -229,7 +224,7 @@
   transform: scaleX(0);
   transform-origin: left;
   transition:
-    opacity var(--atv-duration-feedback) ease,
+    opacity var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
@@ -253,16 +248,19 @@
   opacity: 0.72;
 }
 
-.atv-subject-comments-live {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  margin: -1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.atv-subject-comments-empty {
+  padding: clamp(44px, 7vw, 72px) 0;
+  border-bottom: 1px solid var(--atv-border-subtle);
+  color: var(--atv-text-secondary);
+}
+
+.atv-subject-comments-empty p {
+  margin: 0 0 14px;
+}
+
+.atv-subject-comments-empty a {
+  color: var(--atv-accent-bright);
+  font-weight: var(--atv-font-weight-semibold);
 }
 
 .atv-subject-comments-navigation-failure {
@@ -340,9 +338,7 @@
 
 .atv-subject-comments-avatar.is-fallback {
   display: grid;
-  background:
-    radial-gradient(circle at 70% 20%, rgb(76 217 122 / 30%), transparent 38%),
-    var(--atv-bg-tertiary);
+  background: var(--atv-bg-tertiary);
   color: var(--atv-text-primary);
   font-size: var(--atv-type-caption);
   font-weight: var(--atv-font-weight-bold);
@@ -377,16 +373,28 @@
 }
 
 .atv-subject-comments-rating {
+  display: inline-flex;
+  align-items: center;
   color: var(--atv-rating-gold);
-  font-size: var(--atv-type-micro);
-  letter-spacing: 0.07em;
   line-height: 1;
+}
+
+.atv-subject-comments-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.atv-subject-comments-stars svg {
+  width: 12px;
+  height: 12px;
 }
 
 .atv-subject-comments-time,
 .atv-subject-comments-location {
   overflow: hidden;
   max-width: 22ch;
+  font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -415,7 +423,7 @@
   font-optical-sizing: auto;
   font-size: clamp(15px, 1.35vw, 17px);
   grid-column: 2;
-  line-height: 1.8;
+  line-height: var(--atv-line-height-body-loose);
   overflow-wrap: anywhere;
 }
 
@@ -433,49 +441,17 @@
   text-align: right;
 }
 
-.atv-subject-comments-pagination {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 32px 0 0;
-  gap: 8px;
-}
-
-.atv-subject-comments-pagination a {
-  display: inline-flex;
-  min-height: 34px;
-  align-items: center;
-  padding: 0 11px;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 8px;
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption-sm);
-  font-weight: var(--atv-font-weight-semibold);
-  transition:
-    border-color var(--atv-duration-feedback) var(--atv-ease-out),
-    background-color var(--atv-duration-feedback) var(--atv-ease-out),
-    color var(--atv-duration-feedback) var(--atv-ease-out),
-    transform var(--atv-duration-press) var(--atv-ease-out);
-}
-
-.atv-subject-comments-pagination span {
-  display: inline-flex;
-  min-height: 34px;
-  align-items: center;
-  padding: 0 11px;
-  border: 1px solid var(--atv-accent-border);
-  border-radius: 8px;
-  background: var(--atv-accent-active);
-  color: var(--atv-accent-bright);
-  font-size: var(--atv-type-caption-sm);
-  font-weight: var(--atv-font-weight-bold);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .atv-subject-comments-back:hover,
-  .atv-subject-comments-write:hover {
+  .atv-subject-comments-back:hover {
     border-color: var(--atv-border-strong);
     background: var(--atv-bg-elevated);
     color: var(--atv-text-primary);
+  }
+
+  .atv-subject-comments-write:hover {
+    border-color: var(--atv-accent-border-strong);
+    background: color-mix(in srgb, var(--atv-accent) 18%, transparent);
+    color: var(--atv-accent-bright);
   }
 
   .atv-subject-comments-status:hover {
@@ -493,22 +469,15 @@
     background: var(--atv-bg-elevated);
     color: var(--atv-text-primary);
   }
-
-  .atv-subject-comments-pagination a:hover {
-    border-color: var(--atv-border-strong);
-    background: var(--atv-bg-elevated);
-    color: var(--atv-text-primary);
-  }
 }
 
-@media (width <= 720px) {
+@media (width <= 768px) {
   .atv-subject-comments {
-    padding-right: 20px;
-    padding-left: 20px;
+    padding-bottom: 72px;
   }
 
   .atv-subject-comments-hero {
-    padding-top: 82px;
+    padding: 32px 0 24px;
   }
 
   .atv-subject-comments-status-index {
@@ -535,42 +504,29 @@
   .atv-subject-comments-controls {
     position: relative;
     top: auto;
-    display: grid;
-    padding: 24px 0;
-    gap: 16px;
-    grid-template-columns: max-content max-content;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .atv-subject-comments-controls.is-overflowing::after {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 30px;
-    background: linear-gradient(to right, transparent, var(--atv-bg-primary));
-    content: "";
-    pointer-events: none;
-  }
-
-  .atv-subject-comments-controls::-webkit-scrollbar {
-    display: none;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--atv-border-subtle);
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .atv-subject-comments-controls section {
-    min-width: max-content;
+    min-width: 0;
   }
 
   .atv-subject-comments-control-options {
     display: flex;
+    flex-wrap: wrap;
     margin-top: 8px;
-    gap: 3px;
+    gap: 4px;
   }
 
   .atv-subject-comments-sort-option,
   .atv-subject-comments-score-option {
-    white-space: nowrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: left;
+    white-space: normal;
   }
 
   .atv-subject-comments-item {
@@ -619,8 +575,7 @@
   .atv-subject-comments-write,
   .atv-subject-comments-status,
   .atv-subject-comments-sort-option,
-  .atv-subject-comments-score-option,
-  .atv-subject-comments-pagination a {
+  .atv-subject-comments-score-option {
     transition: none;
   }
 

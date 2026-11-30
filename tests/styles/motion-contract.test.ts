@@ -101,28 +101,12 @@ describe("motion style contract", () => {
     expect(modalsCss).toContain("transform: scale(0.97)");
   });
 
-  it("starts child-list entrances only after their section has been revealed", () => {
-    expect(detailsCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-info-grid > *"
-    );
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-personage-collaborator"
-    );
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-personage-gallery-rail li"
-    );
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-timeline-card"
-    );
-  });
-
-  it("caps grouped section entrances to a short shared sequence", () => {
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-timeline-year-num"
-    );
-    expect(detailsCss).toContain(
-      "animation: atv-info-row-enter 180ms var(--atv-ease-out) both;"
-    );
+  it("avoids nested secondary stagger animations inside revealed sections", () => {
+    expect(detailsCss).not.toContain("atv-info-row-enter");
+    expect(personageCss).not.toContain("atv-collaborator-in");
+    expect(personageCss).not.toContain("atv-gallery-tile-in");
+    expect(personageCss).not.toContain("atv-timeline-card-in");
+    expect(personageCss).not.toContain("atv-timeline-year-in");
   });
 
   it("limits translational hover feedback to fine-pointer devices", () => {
@@ -137,7 +121,7 @@ describe("motion style contract", () => {
 
   it("crossfades the full-resolution image once it is ready", () => {
     expect(modalsCss).toContain(
-      ".atv-modal-img {\n  max-width: 90vw;\n  max-height: 90vh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: 0 40px 80px rgb(0 0 0 / 75%);\n  object-fit: contain;\n  transition: opacity var(--atv-duration-feedback) ease;"
+      ".atv-modal-img {\n  max-width: 90vw;\n  max-height: 90dvh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: var(--atv-shadow-lightbox);\n  object-fit: contain;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);"
     );
   });
 
@@ -147,6 +131,7 @@ describe("motion style contract", () => {
 
   it("centralizes feedback and content timing", () => {
     expect(tokensCss).toContain("--atv-duration-feedback: 200ms");
+    expect(tokensCss).toContain("--atv-duration-reveal: 220ms");
     expect(tokensCss).toContain("--atv-duration-content: 300ms");
   });
 
@@ -171,11 +156,9 @@ describe("motion style contract", () => {
 
   it("keeps photo entrance motion off the hoverable trigger", () => {
     expect(mediaCss).toContain(
-      ".atv-photo-tile-content {\n  display: block;\n  width: 100%;\n  height: 100%;\n  animation: atv-photo-in"
+      ".atv-photo-tile-content {\n  display: block;\n  width: 100%;\n  height: 100%;\n}"
     );
-    expect(mediaCss).not.toContain(
-      ".atv-photo-tile {\n  display: flex;\n  overflow: hidden;\n  height: 225px;\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  border-radius: var(--atv-radius-md);\n  animation:"
-    );
+    expect(mediaCss).not.toContain("atv-photo-in");
     expect(personageCss).not.toContain("border: 1px solid transparent;");
   });
 
@@ -188,6 +171,5 @@ describe("motion style contract", () => {
       ".atv-trailer-tile {\n    height: 157.5px;\n    flex-basis: 280px;"
     );
     expect(responsiveCss).not.toContain(".atv-photo-tile.is-portrait");
-    expect(mediaCss).toContain("@keyframes atv-photo-in");
   });
 });

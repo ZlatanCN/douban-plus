@@ -10,7 +10,13 @@
   box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(28px, 5vw);
+  padding: 0
+    max(
+      var(--atv-page-frame-gutter),
+      calc(
+        (100% - var(--atv-page-frame-width)) / 2 + var(--atv-page-frame-gutter)
+      )
+    );
   border-bottom: 1px solid var(--atv-border-subtle);
   background: var(--atv-bg-nav-solid);
   gap: 24px;
@@ -63,7 +69,7 @@
   font-size: var(--atv-type-body-sm);
   font-weight: var(--atv-font-weight-medium);
   letter-spacing: 0.02em;
-  transition: color var(--atv-duration-feedback) ease;
+  transition: color var(--atv-duration-feedback) var(--atv-ease-out);
   white-space: nowrap;
 }
 
@@ -71,9 +77,11 @@
   color: var(--atv-text-secondary);
 }
 
-#atv-douban-root .atv-stickynav-jumps a:hover {
-  background: transparent;
-  color: var(--atv-accent-bright);
+@media (hover: hover) and (pointer: fine) {
+  #atv-douban-root .atv-stickynav-jumps a:hover {
+    background: transparent;
+    color: var(--atv-accent-bright);
+  }
 }
 
 #atv-douban-root .atv-stickynav-jumps a.is-active {
@@ -110,6 +118,10 @@
    motion under reduced-motion preference. */
 @media (prefers-reduced-motion: reduce) {
   .atv-stickynav-marker {
+    transition: none;
+  }
+
+  .atv-stickynav-jumps a {
     transition: none;
   }
 }

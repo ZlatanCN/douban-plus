@@ -90,10 +90,6 @@
     scroll-behavior: auto;
   }
 
-  .atv-spinner {
-    animation: none;
-  }
-
   .atv-modal-accent-bar {
     opacity: 1;
   }
@@ -126,13 +122,8 @@
   .atv-series-card:hover,
   .atv-cast-card:hover,
   .atv-trailer-tile:hover,
+  .atv-rec-card:active,
   .atv-hero-more.is-open svg {
-    transform: none;
-  }
-
-  .atv-photo-tile {
-    animation: none;
-    opacity: 1;
     transform: none;
   }
 }

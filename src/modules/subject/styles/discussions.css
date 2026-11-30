@@ -125,8 +125,10 @@
   white-space: nowrap;
 }
 
-a.atv-discussion-author:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  a.atv-discussion-author:hover {
+    text-decoration: underline;
+  }
 }
 
 a.atv-discussion-author:focus-visible {

@@ -3,12 +3,14 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  overflow: hidden;
+  overflow: hidden auto;
   width: 100%;
+  max-height: min(60dvh, 420px);
   border: 1px solid var(--atv-border-medium);
   border-radius: var(--atv-radius-md);
   background: var(--atv-bg-card);
-  box-shadow: 0 24px 56px rgb(0 0 0 / 48%);
+  box-shadow: var(--atv-shadow-popover);
+  overscroll-behavior: contain;
 }
 
 .atv-subject-suggestion {
@@ -20,16 +22,26 @@
   padding: 8px 18px 8px 9px;
   background: transparent;
   text-align: left;
-  transition: background var(--atv-duration-hover) ease;
+  transition: background var(--atv-duration-hover) var(--atv-ease-out);
 }
 
 .atv-subject-suggestion + .atv-subject-suggestion {
   border-top: 1px solid var(--atv-border-subtle);
 }
 
-.atv-subject-suggestion:hover,
 .atv-subject-suggestion.is-active {
   background: var(--atv-bg-elevated);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-subject-suggestion:hover {
+    background: var(--atv-bg-elevated);
+  }
+
+  .atv-subject-search-fallback:hover {
+    background: var(--atv-bg-elevated);
+    color: var(--atv-text-primary);
+  }
 }
 
 .atv-subject-suggestion:focus-visible {
@@ -43,8 +55,10 @@
   width: 36px;
   height: 54px;
   flex: 0 0 auto;
-  border-radius: 4px;
+  border-radius: var(--atv-radius-xs);
   background: var(--atv-bg-tertiary);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 .atv-subject-suggestion-poster img {
@@ -79,6 +93,7 @@
   margin-left: 7px;
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption-sm);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-medium);
 }
 
@@ -124,7 +139,7 @@
 .atv-subject-suggestion-skeletons span {
   display: block;
   height: 54px;
-  border-radius: 6px;
+  border-radius: var(--atv-radius-xs);
   background: var(--atv-bg-elevated);
 }
 
@@ -138,7 +153,6 @@
   text-align: left;
 }
 
-.atv-subject-search-fallback:hover,
 .atv-subject-search-fallback:focus-visible {
   background: var(--atv-bg-elevated);
   color: var(--atv-text-primary);

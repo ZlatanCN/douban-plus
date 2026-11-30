@@ -1,6 +1,7 @@
 import { useRef, useState } from "preact/hooks";
 
 import { SafeImage } from "@/shared/components/common/safe-image";
+import { Stars } from "@/shared/components/common/stars";
 import { VoteButton } from "@/shared/components/common/vote-button";
 import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
 import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
@@ -29,7 +30,7 @@ const Rating = ({ rating }: { rating: number | null }) => {
 
   return (
     <span aria-label={`${rating} 星`} class="atv-subject-comments-rating">
-      {"★".repeat(rating)}
+      <Stars className="atv-subject-comments-stars" outOfFive score={rating} />
     </span>
   );
 };

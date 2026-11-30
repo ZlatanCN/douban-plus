@@ -121,19 +121,29 @@
 .atv-subject-switcher-close {
   height: 24px;
   padding: 0 9px;
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   margin-right: 6px;
   background: var(--atv-bg-elevated);
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-micro);
   font-weight: var(--atv-font-weight-bold);
   letter-spacing: 0.05em;
+  transition:
+    background-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
-.atv-subject-switcher-close:hover {
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
-  outline: none;
+@media (hover: hover) and (pointer: fine) {
+  .atv-subject-switcher-close:hover {
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
+    outline: none;
+  }
+}
+
+.atv-subject-switcher-close:active {
+  transform: scale(0.97);
 }
 
 .atv-subject-switcher-close:focus-visible {

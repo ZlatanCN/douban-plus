@@ -31,8 +31,6 @@ const BrowseOption = ({
 );
 
 type CommentsFiltersProps = {
-  controlsOverflowing: boolean;
-  controlsRef: { current: HTMLElement | null };
   isBrowseSelected: (option: SubjectCommentsBrowseOption) => boolean;
   isBrowsingLocked: boolean;
   navigateBrowse: (
@@ -44,19 +42,13 @@ type CommentsFiltersProps = {
 };
 
 const CommentsFilters = ({
-  controlsOverflowing,
-  controlsRef,
   isBrowseSelected,
   isBrowsingLocked,
   navigateBrowse,
   scoreFilters,
   sorts,
 }: CommentsFiltersProps) => (
-  <aside
-    aria-label="短评浏览控制台"
-    class={`atv-subject-comments-controls${controlsOverflowing ? " is-overflowing" : ""}`}
-    ref={controlsRef}
-  >
+  <aside aria-label="短评浏览控制台" class="atv-subject-comments-controls">
     <section>
       <h2>排序</h2>
       <div class="atv-subject-comments-control-options">

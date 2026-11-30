@@ -65,7 +65,7 @@ const ReviewStream = ({
     aria-label={`${reviewKind}目录`}
     class={`atv-subject-reviews-stream${locked ? " is-loading" : ""}`}
   >
-    <p aria-live="polite" class="atv-subject-reviews-live">
+    <p aria-live="polite" class="atv-sr-only">
       {pendingLabel}
     </p>
     {failure ? (

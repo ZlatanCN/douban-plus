@@ -1,3 +1,5 @@
+import { IconArrow } from "@/shared/components/common/icons";
+
 import type { SubjectReviewsNavigationState } from "../runtime/navigation";
 
 type PaginationNavProps = {
@@ -151,14 +153,12 @@ const PaginationNav = ({
     return null;
   }
   return (
-    <nav
-      aria-label="影评分页"
-      class="atv-subject-reviews-pagination is-condensed"
-    >
+    <nav aria-label="影评分页" class="atv-pagination">
       {prevHref ? (
         <a
+          aria-disabled={locked ? "true" : undefined}
           aria-label="上一页"
-          class="atv-subject-reviews-pagination-prev"
+          class="atv-pagination-control"
           href={prevHref}
           onClick={(event) => {
             if (
@@ -176,40 +176,27 @@ const PaginationNav = ({
             onNavigate(prevHref, prevLabel);
           }}
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M9 3L5 7L9 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <IconArrow class="is-previous" />
         </a>
       ) : (
-        <span class="atv-subject-reviews-pagination-prev atv-subject-reviews-pagination-disabled">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M9 3L5 7L9 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+        <span
+          aria-disabled="true"
+          aria-label="上一页"
+          class="atv-pagination-control is-disabled"
+        >
+          <IconArrow class="is-previous" />
         </span>
       )}
-      {hasIndicator && (
-        <span class="atv-subject-reviews-pagination-indicator">
-          {currentPageStr}
-          <span class="atv-subject-reviews-pagination-sep">/</span>
-          {totalPageStr}
+      {hasIndicator ? (
+        <span aria-current="page" class="atv-pagination-indicator">
+          {`${currentPageStr} / ${totalPageStr}`}
         </span>
-      )}
+      ) : null}
       {nextHref ? (
         <a
+          aria-disabled={locked ? "true" : undefined}
           aria-label="下一页"
-          class="atv-subject-reviews-pagination-next"
+          class="atv-pagination-control"
           href={nextHref}
           onClick={(event) => {
             if (
@@ -227,27 +214,15 @@ const PaginationNav = ({
             onNavigate(nextHref, nextLabel);
           }}
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M5 3L9 7L5 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <IconArrow />
         </a>
       ) : (
-        <span class="atv-subject-reviews-pagination-next atv-subject-reviews-pagination-disabled">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M5 3L9 7L5 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+        <span
+          aria-disabled="true"
+          aria-label="下一页"
+          class="atv-pagination-control is-disabled"
+        >
+          <IconArrow />
         </span>
       )}
     </nav>

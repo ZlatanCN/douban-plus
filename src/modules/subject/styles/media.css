@@ -26,6 +26,8 @@
   border-radius: var(--atv-radius-sm);
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 /* Poster bottom gradient overlay (Apple TV+ style depth) */
@@ -115,18 +117,6 @@
   gap: 12px;
 }
 
-@keyframes atv-photo-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .atv-photo-tile {
   display: flex;
   overflow: hidden;
@@ -139,6 +129,8 @@
   aspect-ratio: var(--atv-photo-aspect-ratio, 16 / 9);
   background: var(--atv-bg-tertiary);
   cursor: pointer;
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
   scroll-snap-align: start;
 }
 
@@ -146,8 +138,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  animation: atv-photo-in 400ms var(--atv-ease-out) both;
-  animation-delay: calc(var(--stagger-index, 0) * 60ms + 100ms);
 }
 
 .atv-photo-tile img {
@@ -170,6 +160,11 @@
 
 .atv-rec-card {
   cursor: pointer;
+  transition: transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-rec-card:active {
+  transform: scale(0.97);
 }
 
 .atv-rec-poster {
@@ -179,6 +174,8 @@
   border-radius: var(--atv-radius-sm);
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 .atv-rec-poster img {
