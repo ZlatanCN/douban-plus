@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
-import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import { MediaResponseLoginRequiredError } from "@/shared/components/media-responses/legacy-responses";
+import {
+  MediaResponsesList,
+  MediaResponseComposer,
+} from "@/shared/components/media-responses/response-panel";
+import type {
+  MediaComment,
+  MediaCommentReplyTarget,
+} from "@/shared/components/media-responses/types";
 
 import {
   ckFromDocument,
@@ -11,7 +19,6 @@ import {
 import {
   fetchPhotoCommentsPage,
   fetchPhotoDetail,
-  PhotoCommentLoginRequiredError,
   submitPhotoComment,
 } from "./photo-detail";
 import {
@@ -20,11 +27,7 @@ import {
 } from "./photo-social-actions";
 import { PhotoViewer } from "./photo-viewer";
 import type { PhotoViewerSource } from "./photo-viewer";
-import type {
-  PhotoComment,
-  PhotoCommentReplyTarget,
-  PhotoDetail,
-} from "./types";
+import type { PhotoDetail } from "./types";
 
 type PhotoCommentsModalProps = {
   authRevision: number;
@@ -40,368 +43,6 @@ const responseSummaryFor = (detail: PhotoDetail, category: string): string =>
   detail.pagination.totalComments === null
     ? `${detail.comments.length} 条回应 · 已加载 ${detail.pagination.pageNumber}/${detail.pagination.pageCount} 页`
     : `${detail.pagination.totalComments} 条回应 · ${category}`;
-
-const PhotoCommentItem = ({
-  comment,
-  onReply,
-}: {
-  comment: PhotoComment;
-  onReply: (comment: PhotoComment) => void;
-}) => (
-  <article class="atv-photo-comment">
-    <div class="atv-photo-comment-author-row">
-      {comment.avatarSrc ? (
-        <img alt="" class="atv-photo-comment-avatar" src={comment.avatarSrc} />
-      ) : (
-        <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
-          {comment.author.slice(0, 1)}
-        </span>
-      )}
-      <div class="atv-photo-comment-author-meta">
-        {comment.authorHref ? (
-          <a
-            class="atv-photo-comment-author"
-            href={comment.authorHref}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {comment.author}
-          </a>
-        ) : (
-          <span class="atv-photo-comment-author">{comment.author}</span>
-        )}
-        <time class="atv-photo-comment-time">{comment.time}</time>
-      </div>
-    </div>
-    <p class="atv-photo-comment-copy">{comment.content}</p>
-    {comment.replies.length ? (
-      <div aria-label="回应" class="atv-photo-comment-replies">
-        {comment.replies.map((reply, index) => (
-          <p class="atv-photo-comment-reply" key={`${comment.id}-${index}`}>
-            {reply.authorHref ? (
-              <a
-                href={reply.authorHref}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {reply.author}
-              </a>
-            ) : (
-              <span>{reply.author}</span>
-            )}
-            <span>{reply.content}</span>
-          </p>
-        ))}
-      </div>
-    ) : null}
-    {comment.id ? (
-      <div class="atv-photo-comment-actions">
-        <button
-          aria-label={`回应${comment.author}`}
-          class="atv-photo-comment-reply-action"
-          onClick={() => onReply(comment)}
-          type="button"
-        >
-          回应
-        </button>
-      </div>
-    ) : null}
-  </article>
-);
-
-const PhotoCommentsLoadMore = ({
-  href,
-  isLoading,
-  onLoadMore,
-  pageError,
-}: {
-  href: string;
-  isLoading: boolean;
-  onLoadMore: (href: string) => void;
-  pageError: string;
-}) => {
-  if (pageError) {
-    return (
-      <div
-        aria-live="assertive"
-        class="atv-photo-comments-load-error"
-        role="alert"
-      >
-        <span>{pageError}</span>
-        <button onClick={() => onLoadMore(href)} type="button">
-          重试
-        </button>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <output aria-live="polite" class="atv-photo-comments-loading-row">
-        <LoadingSpinner size="inline" />
-        <span class="atv-screen-reader-only">正在载入更多回应…</span>
-      </output>
-    );
-  }
-
-  if (typeof IntersectionObserver === "undefined") {
-    return (
-      <button
-        class="atv-photo-comments-load-fallback"
-        onClick={() => onLoadMore(href)}
-        type="button"
-      >
-        加载更多回应
-      </button>
-    );
-  }
-
-  return (
-    <span aria-hidden="true" class="atv-photo-comments-load-hint">
-      继续下滑查看更早回应
-    </span>
-  );
-};
-
-const PhotoCommentsList = ({
-  active,
-  detail,
-  error,
-  isNavigating,
-  onLoadMore,
-  onReply,
-  pageError,
-  photoHref,
-}: {
-  active: boolean;
-  detail: PhotoDetail | null;
-  error: string;
-  isNavigating: boolean;
-  onLoadMore: (href: string) => void;
-  onReply: (comment: PhotoComment) => void;
-  pageError: string;
-  photoHref: string;
-}) => {
-  const listRef = useRef<HTMLElement>(null);
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const nextPageHref = detail?.pagination.nextPageHref || "";
-
-  useEffect(() => {
-    const list = listRef.current;
-    const sentinel = loadMoreRef.current;
-    if (
-      !active ||
-      !list ||
-      !sentinel ||
-      !nextPageHref ||
-      isNavigating ||
-      pageError ||
-      typeof IntersectionObserver === "undefined"
-    ) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          onLoadMore(nextPageHref);
-        }
-      },
-      { root: list, rootMargin: "0px 0px 240px 0px" }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [active, isNavigating, nextPageHref, onLoadMore, pageError]);
-
-  if (error) {
-    return (
-      <section aria-label="照片回应列表" class="atv-photo-comments-list">
-        <output aria-live="assertive" class="atv-photo-comments-state is-error">
-          <span>{error}</span>
-          <a href={photoHref} rel="noopener noreferrer" target="_blank">
-            在豆瓣打开这张照片 <span aria-hidden="true">↗</span>
-          </a>
-        </output>
-      </section>
-    );
-  }
-
-  if (!detail) {
-    return (
-      <section
-        aria-busy="true"
-        aria-label="照片回应列表"
-        class="atv-photo-comments-list"
-      >
-        <output aria-live="polite" class="atv-photo-comments-state">
-          <LoadingSpinner />
-          <span class="atv-screen-reader-only">正在载入回应…</span>
-        </output>
-      </section>
-    );
-  }
-
-  return (
-    <section
-      aria-busy={isNavigating ? "true" : "false"}
-      aria-label="照片回应列表"
-      class="atv-photo-comments-list"
-      ref={listRef}
-    >
-      {detail.comments.length === 0 ? (
-        <p class="atv-photo-comments-state">还没有回应，留下第一条吧。</p>
-      ) : (
-        detail.comments.map((comment, index) => (
-          <PhotoCommentItem
-            comment={comment}
-            key={comment.id || `${comment.author}-${index}`}
-            onReply={onReply}
-          />
-        ))
-      )}
-      {nextPageHref ? (
-        <div class="atv-photo-comments-load-more" ref={loadMoreRef}>
-          <PhotoCommentsLoadMore
-            href={nextPageHref}
-            isLoading={isNavigating}
-            onLoadMore={onLoadMore}
-            pageError={pageError}
-          />
-        </div>
-      ) : null}
-    </section>
-  );
-};
-
-const PhotoCommentComposer = ({
-  detail,
-  draft,
-  isLoginRequired,
-  isSubmitting,
-  message,
-  onCancelComposer,
-  onCancelReply,
-  onDraftChange,
-  onLoginRequired,
-  onSubmit,
-  onSyncToBroadcastChange,
-  replyTarget,
-  syncToBroadcast,
-}: {
-  detail: PhotoDetail;
-  draft: string;
-  isLoginRequired: boolean;
-  isSubmitting: boolean;
-  message: string;
-  onCancelComposer: () => void;
-  onCancelReply: () => void;
-  onDraftChange: (value: string) => void;
-  onSubmit: (
-    content: string,
-    syncToBroadcast: boolean,
-    replyTarget: PhotoCommentReplyTarget | null
-  ) => Promise<void>;
-  onSyncToBroadcastChange: (checked: boolean) => void;
-  onLoginRequired: (action: string) => void;
-  replyTarget: PhotoCommentReplyTarget | null;
-  syncToBroadcast: boolean;
-}) => {
-  if (!detail.commentForm) {
-    return (
-      <div class="atv-photo-comment-composer">
-        {isLoginRequired ? (
-          <div class="atv-photo-comment-login">
-            <span>登录后可以留下回应</span>
-            <button
-              onClick={() => onLoginRequired("回应这张照片")}
-              type="button"
-            >
-              登录豆瓣 <span aria-hidden="true">↗</span>
-            </button>
-          </div>
-        ) : (
-          <div class="atv-photo-comment-login">
-            <span>这张照片暂未开放回应</span>
-            <a href={detail.pageHref} rel="noopener noreferrer" target="_blank">
-              打开豆瓣查看回应 <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <form
-      class="atv-photo-comment-composer"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void onSubmit(draft, syncToBroadcast, replyTarget);
-      }}
-    >
-      <div class="atv-photo-comment-composer-heading">
-        <span>写下回应</span>
-        <button onClick={onCancelComposer} type="button">
-          收起
-        </button>
-      </div>
-      {replyTarget ? (
-        <div class="atv-photo-comment-reply-context">
-          <div>
-            <span>回应</span>
-            <strong>{replyTarget.author}</strong>
-          </div>
-          <p>{replyTarget.content}</p>
-          <button onClick={onCancelReply} type="button">
-            取消回应
-          </button>
-        </div>
-      ) : null}
-      <label class="atv-screen-reader-only" htmlFor="atv-photo-comment-draft">
-        写下你的回应
-      </label>
-      <textarea
-        disabled={isSubmitting}
-        id="atv-photo-comment-draft"
-        onInput={(event) => onDraftChange(event.currentTarget.value)}
-        placeholder={replyTarget ? "写下你的回应…" : "写下你对这张照片的感受…"}
-        rows={3}
-        value={draft}
-      />
-      <div class="atv-photo-comment-composer-footer">
-        <label class="atv-photo-comment-share">
-          <input
-            checked={syncToBroadcast}
-            disabled={isSubmitting}
-            onChange={(event) =>
-              onSyncToBroadcastChange(event.currentTarget.checked)
-            }
-            type="checkbox"
-          />
-          同步到广播
-        </label>
-        <div class="atv-photo-comment-composer-actions">
-          <button
-            class="is-secondary"
-            disabled={isSubmitting}
-            onClick={onCancelComposer}
-            type="button"
-          >
-            取消
-          </button>
-          <button disabled={isSubmitting || !draft.trim()} type="submit">
-            {isSubmitting ? "发送中…" : "发送回应"}
-          </button>
-        </div>
-      </div>
-      {message ? (
-        <output aria-live="polite" class="atv-photo-comment-status">
-          {message}
-        </output>
-      ) : null}
-    </form>
-  );
-};
 
 const PhotoCommentsModal = ({
   authRevision,
@@ -419,7 +60,7 @@ const PhotoCommentsModal = ({
   const isLoadingMoreRef = useRef(false);
   const [draft, setDraft] = useState("");
   const [replyTarget, setReplyTarget] =
-    useState<PhotoCommentReplyTarget | null>(null);
+    useState<MediaCommentReplyTarget | null>(null);
   const [syncToBroadcast, setSyncToBroadcast] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
@@ -659,7 +300,7 @@ const PhotoCommentsModal = ({
   const handleSubmit = async (
     content: string,
     shouldSyncToBroadcast: boolean,
-    target: PhotoCommentReplyTarget | null
+    target: MediaCommentReplyTarget | null
   ): Promise<void> => {
     if (!detail || !content.trim() || isSubmitting) {
       return;
@@ -691,7 +332,7 @@ const PhotoCommentsModal = ({
       setCommentComposerOpen(false);
       setSubmitMessage("回应已发送");
     } catch (error) {
-      if (error instanceof PhotoCommentLoginRequiredError) {
+      if (error instanceof MediaResponseLoginRequiredError) {
         setSubmitMessage("请先登录豆瓣，再发送回应");
         onLoginRequired("回应这张照片");
       } else {
@@ -703,7 +344,7 @@ const PhotoCommentsModal = ({
     setIsSubmitting(false);
   };
 
-  const handleReply = (comment: PhotoComment): void => {
+  const handleReply = (comment: MediaComment): void => {
     if (!detail || !comment.id) {
       return;
     }
@@ -742,7 +383,7 @@ const PhotoCommentsModal = ({
     }
     if (commentComposerOpen) {
       return (
-        <PhotoCommentComposer
+        <MediaResponseComposer
           detail={detail}
           draft={draft}
           isLoginRequired={isLoginRequired}
@@ -808,7 +449,7 @@ const PhotoCommentsModal = ({
               <span>{responseSummary}</span>
             </div>
           </header>
-          <PhotoCommentsList
+          <MediaResponsesList
             active={active}
             detail={detail}
             error={loadError}

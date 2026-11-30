@@ -1,36 +1,4 @@
-type PhotoCommentReply = {
-  author: string;
-  authorHref: string;
-  content: string;
-};
-
-type PhotoCommentReplyTarget = {
-  author: string;
-  cid: string;
-  content: string;
-  start: number;
-};
-
-type PhotoComment = {
-  author: string;
-  authorHref: string;
-  avatarSrc: string;
-  content: string;
-  id: string;
-  replies: PhotoCommentReply[];
-  start: number;
-  time: string;
-};
-
-type PhotoCommentForm =
-  | {
-      action: string;
-      ck: string;
-      kind: "legacy";
-      pageHref: string;
-      start: string;
-    }
-  | { kind: "rexxar"; pageHref: string };
+import type { MediaResponseData } from "@/shared/components/media-responses/types";
 
 type PhotoFavoriteAction = {
   count: number;
@@ -53,33 +21,11 @@ type PhotoRecommendationForm = {
   title: string;
 };
 
-type PhotoPagination = {
-  lastPageHref: string;
-  nextPageHref: string;
-  pageCount: number;
-  pageNumber: number;
-  totalComments: number | null;
-};
-
-type PhotoDetail = {
-  commentForm: PhotoCommentForm | null;
-  comments: PhotoComment[];
+type PhotoDetail = MediaResponseData & {
   favoriteAction: PhotoFavoriteAction | null;
   fullImageSrc: string;
-  loginHref: string;
-  pageHref: string;
-  pagination: PhotoPagination;
   previewSrc: string;
   recommendationForm: PhotoRecommendationForm | null;
 };
 
-export type {
-  PhotoComment,
-  PhotoCommentForm,
-  PhotoCommentReply,
-  PhotoCommentReplyTarget,
-  PhotoDetail,
-  PhotoFavoriteAction,
-  PhotoPagination,
-  PhotoRecommendationForm,
-};
+export type { PhotoDetail, PhotoFavoriteAction, PhotoRecommendationForm };

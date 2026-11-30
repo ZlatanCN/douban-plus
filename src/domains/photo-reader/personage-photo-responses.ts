@@ -1,3 +1,7 @@
+import type {
+  MediaCommentReplyTarget,
+  MediaComment,
+} from "@/shared/components/media-responses/types";
 import {
   canAddRexxarComment,
   fetchRexxarCommentPage,
@@ -9,11 +13,7 @@ import type {
   RexxarCommentTopic,
 } from "@/shared/utils/rexxar-comments";
 
-import type {
-  PhotoComment,
-  PhotoCommentReplyTarget,
-  PhotoDetail,
-} from "./types";
+import type { PhotoDetail } from "./types";
 
 const personagePhotoTopic = (url: URL): RexxarCommentTopic | null => {
   const id = url.pathname.match(/^\/personage\/\d+\/photo\/(?<id>\d+)\/?$/u)
@@ -26,7 +26,7 @@ const personagePhotoTopic = (url: URL): RexxarCommentTopic | null => {
   return { id, kind: "photo", pageHref: pageUrl.href };
 };
 
-const photoComment = (comment: RexxarComment, start: number): PhotoComment => ({
+const photoComment = (comment: RexxarComment, start: number): MediaComment => ({
   author: comment.author.name,
   authorHref: comment.author.url ?? "",
   avatarSrc: comment.author.avatar ?? "",
@@ -84,7 +84,7 @@ const submitPersonagePhotoResponse = async (
   topic: RexxarCommentTopic,
   text: string,
   syncToStatus: boolean,
-  replyTo: PhotoCommentReplyTarget | null
+  replyTo: MediaCommentReplyTarget | null
 ): Promise<PhotoDetail> => {
   const response = await submitRexxarComment(
     topic,

@@ -1,21 +1,19 @@
+import {
+  MediaResponseLoginRequiredError,
+  postLegacyResponse,
+} from "@/shared/components/media-responses/legacy-responses";
+import type {
+  MediaCommentForm,
+  MediaCommentReplyTarget,
+} from "@/shared/components/media-responses/types";
+
 import { extractPhotoDetail, photoPageUrl } from "./extract-photo-detail";
 import {
   loadPersonagePhotoResponses,
   personagePhotoTopic,
   submitPersonagePhotoResponse,
 } from "./personage-photo-responses";
-import type {
-  PhotoCommentForm,
-  PhotoCommentReplyTarget,
-  PhotoDetail,
-} from "./types";
-
-class PhotoCommentLoginRequiredError extends Error {
-  constructor() {
-    super("请先登录豆瓣，再发表照片回应");
-    this.name = "PhotoCommentLoginRequiredError";
-  }
-}
+import type { PhotoDetail } from "./types";
 
 const loadPhotoPage = async (
   doc: Document,
@@ -80,70 +78,21 @@ const fetchPhotoDetail = async (
   }
 };
 
-const serverMessage = (html: string): string => {
-  const responseDoc = new DOMParser().parseFromString(html, "text/html");
-  return (
-    responseDoc
-      .querySelector(
-        "#add_comment .error, #add_comment .message, #wrapper .error, #wrapper .message, #content .error"
-      )
-      ?.textContent?.trim() || ""
-  );
-};
-
 const submitLegacyPhotoComment = async (
   doc: Document,
   detail: PhotoDetail,
-  form: Extract<PhotoCommentForm, { kind: "legacy" }>,
+  form: Extract<MediaCommentForm, { kind: "legacy" }>,
   value: string,
   syncToBroadcast: boolean,
-  replyTo: PhotoCommentReplyTarget | null
+  replyTo: MediaCommentReplyTarget | null
 ): Promise<PhotoDetail> => {
-  const view = doc.defaultView;
-  if (!view) {
-    throw new Error("无法访问豆瓣页面");
-  }
-
-  const body = new URLSearchParams({
-    ck: form.ck,
-    rv_comment: value,
-    start: replyTo ? String(replyTo.start) : form.start,
-  });
-  if (replyTo) {
-    body.set("ref_cid", replyTo.cid);
-  }
-  if (syncToBroadcast) {
-    body.set("sync_to_mb", "on");
-  }
-
-  const response = await view.fetch(form.action, {
-    body: body.toString(),
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    method: "POST",
-    referrer: form.pageHref,
-  });
-  const responseUrl = new URL(response.url || form.action);
-  if (
-    responseUrl.hostname === "accounts.douban.com" ||
-    /\/passport\/login/u.test(responseUrl.pathname)
-  ) {
-    throw new PhotoCommentLoginRequiredError();
-  }
-  if (!response.ok) {
-    throw new Error(`回应发送失败（HTTP ${response.status}）`);
-  }
-
-  const responseHtml = await response.text();
-  const responsePage = photoPageUrl(responseUrl.href);
-  if (!responsePage) {
-    const message = serverMessage(responseHtml);
-    if (/登录|未登录/u.test(message)) {
-      throw new PhotoCommentLoginRequiredError();
-    }
-    throw new Error(message || "豆瓣暂时没有接受这条回应，请检查后重试");
-  }
-
+  const { html: responseHtml, url: responsePage } = await postLegacyResponse(
+    doc,
+    form,
+    value,
+    syncToBroadcast,
+    replyTo
+  );
   const updated = extractPhotoDetail(responseHtml, responsePage.href);
   if (updated) {
     return {
@@ -165,13 +114,13 @@ const submitPhotoComment = (
   detail: PhotoDetail,
   content: string,
   syncToBroadcast: boolean,
-  replyTo: PhotoCommentReplyTarget | null = null
+  replyTo: MediaCommentReplyTarget | null = null
 ): Promise<PhotoDetail> => {
   const form = detail.commentForm;
   const value = content.trim();
   if (!form) {
     if (detail.loginHref) {
-      throw new PhotoCommentLoginRequiredError();
+      throw new MediaResponseLoginRequiredError();
     }
     throw new Error("这张照片暂未开放回应");
   }
@@ -204,9 +153,4 @@ const submitPhotoComment = (
   );
 };
 
-export {
-  fetchPhotoCommentsPage,
-  fetchPhotoDetail,
-  PhotoCommentLoginRequiredError,
-  submitPhotoComment,
-};
+export { fetchPhotoCommentsPage, fetchPhotoDetail, submitPhotoComment };
