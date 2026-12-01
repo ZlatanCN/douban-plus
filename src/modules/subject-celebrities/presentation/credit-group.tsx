@@ -26,7 +26,12 @@ const CreditGroup = ({ group, id }: CreditGroupProps) => {
   const heading = chineseLabel(group.title);
 
   return (
-    <section class="atv-credit-group atv-section-reveal" id={id} ref={ref}>
+    <section
+      class="atv-credit-group atv-section-reveal"
+      id={id}
+      ref={ref}
+      tabIndex={-1}
+    >
       <div class="atv-credit-group-heading">
         <h2>{heading}</h2>
         <p>{group.credits.length} 位</p>

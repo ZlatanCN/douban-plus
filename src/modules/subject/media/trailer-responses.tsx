@@ -6,7 +6,7 @@ import {
   confirmLegacyResponse,
   extractLegacyResponses,
   MediaResponseLoginRequiredError,
-  mergeLegacyResponsePage,
+  mergeLegacyResponsePagination,
 } from "@/shared/components/media-responses/legacy-responses";
 import {
   MediaResponseComposer,
@@ -124,9 +124,24 @@ const TrailerResponses = ({
     try {
       const next = await readTrailerResponses(nextHref, signal);
       signal.throwIfAborted();
-      updateData(href, (current) =>
-        mergeLegacyResponsePage(current ?? detail, next, "trailer")
-      );
+      updateData(href, (saved) => {
+        const current = saved ?? detail;
+        const ids = new Set(current.comments.map(({ id }) => id));
+        const comments = [
+          ...current.comments,
+          ...next.comments.filter(({ id }) => !ids.has(id)),
+        ];
+        return {
+          ...current,
+          comments,
+          commentForm: next.commentForm ?? current.commentForm,
+          pagination: mergeLegacyResponsePagination(
+            current.pagination,
+            next.pagination,
+            comments.length
+          ),
+        };
+      });
       setPage({ loading: false, error: "" });
     } catch {
       if (!signal.aborted) {
@@ -170,7 +185,7 @@ const TrailerResponses = ({
       );
       signal.throwIfAborted();
       updateData(href, (current) =>
-        applyConfirmedLegacyResponse(current ?? detail, confirmed, "trailer")
+        applyConfirmedLegacyResponse(current ?? detail, confirmed)
       );
       setEditor((current) => ({
         ...current,

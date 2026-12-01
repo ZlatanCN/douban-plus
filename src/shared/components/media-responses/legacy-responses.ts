@@ -354,60 +354,26 @@ const postLegacyResponse = async (
 const responseContent = (value: string) =>
   value.trim().replaceAll(/\s+/gu, " ");
 
-type LegacyResponseSource = "discussion" | "photo" | "trailer";
+const reconcileLegacyResponseTotal = (
+  previous: number | null,
+  incoming: number | null,
+  visibleCount: number
+): number | null =>
+  previous === null && incoming === null
+    ? null
+    : Math.max(previous ?? 0, incoming ?? 0, visibleCount);
 
-const mergeLegacyComments = (
-  current: MediaComment[],
-  incoming: MediaComment[],
-  source: LegacyResponseSource
-): MediaComment[] => {
-  if (source === "discussion") {
-    const comments = new Map(
-      [...current, ...incoming].map((row) => [row.id, row])
-    );
-    return [...comments.values()].toSorted(
-      (left, right) =>
-        left.start - right.start || Number(left.id) - Number(right.id)
-    );
-  }
-
-  const knownIds = new Set(current.map(({ id }) => id));
-  const fresh = incoming.filter(({ id }) => {
-    if (source === "photo" && !id) {
-      return true;
-    }
-    if (knownIds.has(id)) {
-      return false;
-    }
-    if (source === "photo") {
-      knownIds.add(id);
-    }
-    return true;
-  });
-  return [...current, ...fresh];
-};
-
-const mergeLegacyResponsePage = (
-  current: MediaResponseData,
-  incoming: MediaResponseData,
-  source: LegacyResponseSource
-): MediaResponseData => ({
-  ...current,
-  commentForm:
-    source === "trailer"
-      ? (incoming.commentForm ?? current.commentForm)
-      : (current.commentForm ??
-        (source === "photo" ? incoming.commentForm : null)),
-  comments: mergeLegacyComments(current.comments, incoming.comments, source),
-  loginHref:
-    source === "photo"
-      ? incoming.loginHref || current.loginHref
-      : current.loginHref,
-  pagination: {
-    ...incoming.pagination,
-    totalComments:
-      incoming.pagination.totalComments ?? current.pagination.totalComments,
-  },
+const mergeLegacyResponsePagination = (
+  current: MediaResponseData["pagination"],
+  incoming: MediaResponseData["pagination"],
+  visibleCount: number
+): MediaResponseData["pagination"] => ({
+  ...incoming,
+  totalComments: reconcileLegacyResponseTotal(
+    current.totalComments,
+    incoming.totalComments,
+    visibleCount
+  ),
 });
 
 type ConfirmedLegacyResponse = {
@@ -415,18 +381,47 @@ type ConfirmedLegacyResponse = {
   totalComments: number | null;
 };
 
-const applyConfirmedLegacyResponse = (
-  current: MediaResponseData,
-  { comment, totalComments }: ConfirmedLegacyResponse,
-  source: LegacyResponseSource
-): MediaResponseData => ({
-  ...current,
-  comments: mergeLegacyComments(current.comments, [comment], source),
-  pagination: {
-    ...current.pagination,
-    totalComments: totalComments ?? current.pagination.totalComments,
-  },
-});
+const applyConfirmedLegacyResponse = <Data extends MediaResponseData>(
+  current: Data,
+  { comment, totalComments }: ConfirmedLegacyResponse
+): Data => {
+  const comments = current.comments.some(({ id }) => id === comment.id)
+    ? current.comments
+    : [...current.comments, comment];
+  const previousTotal = current.pagination.totalComments;
+  const added = comments.length - current.comments.length;
+  return {
+    ...current,
+    comments,
+    pagination: mergeLegacyResponsePagination(
+      current.pagination,
+      {
+        ...current.pagination,
+        totalComments:
+          totalComments ??
+          (previousTotal === null ? null : previousTotal + added),
+      },
+      comments.length
+    ),
+  };
+};
+
+const recentResponseAuthor = (doc: Document): string =>
+  safeText(doc.querySelector("#db-global-nav .nav-user-account > .bn-more"))
+    .replace(/的账号$/u, "")
+    .trim();
+
+const hasRecentResponseTime = (time: string, sentAt: number): boolean => {
+  const localTime = time.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/u)?.[0];
+  if (!localTime) {
+    return false;
+  }
+  const published = Date.parse(`${localTime.replace(" ", "T")}+08:00`);
+  return (
+    published >= Math.floor(sentAt / 1000) * 1000 &&
+    published <= Date.now() + 1000
+  );
+};
 
 const confirmLegacyResponse = async (
   doc: Document,
@@ -442,6 +437,7 @@ const confirmLegacyResponse = async (
     signal,
   }: { image?: File | null; multipart?: boolean; signal?: AbortSignal } = {}
 ): Promise<ConfirmedLegacyResponse> => {
+  const sentAt = Date.now();
   const { html, url } = await postLegacyResponse(
     doc,
     form,
@@ -455,17 +451,13 @@ const confirmLegacyResponse = async (
   const responses = extractLegacyResponses(docPage, url);
   const postedId = url.hash.match(/^#c?(?<id>\d+)$/u)?.groups?.id;
   const knownIds = new Set(current.comments.map(({ id }) => id));
-  const knownStarts = new Set([
-    Number(new URL(current.pageHref).searchParams.get("start") || "0"),
-    ...current.comments.map(({ start }) => start),
-  ]);
+  const account = recentResponseAuthor(docPage) || recentResponseAuthor(doc);
   const expectedContent = responseContent(value);
   const findPosted = (
     page: MediaResponseData
   ): ConfirmedLegacyResponse | null => {
     const { totalComments } = page.pagination;
-    const { totalComments: previousTotal } = current.pagination;
-    const matches = page.comments.filter((comment, index) => {
+    const matches = page.comments.filter((comment) => {
       if (
         !comment.id ||
         knownIds.has(comment.id) ||
@@ -477,13 +469,19 @@ const confirmLegacyResponse = async (
       if (postedId) {
         return comment.id === postedId;
       }
-      const pastKnownTotal =
-        previousTotal !== null &&
-        totalComments !== null &&
-        comment.start + index >= previousTotal;
-      return expectedContent
-        ? knownStarts.has(comment.start) || pastKnownTotal
-        : pastKnownTotal;
+      // A redirect without a comment ID can contain unseen older rows.
+      return (
+        Boolean(account) &&
+        comment.author === account &&
+        hasRecentResponseTime(comment.time, sentAt) &&
+        (replyTo
+          ? comment.replies.some(
+              ({ author, content }) =>
+                author === replyTo.author &&
+                responseContent(content) === responseContent(replyTo.content)
+            )
+          : comment.replies.length === 0)
+      );
     });
     const [comment] = matches;
     return comment && matches.length === 1 ? { comment, totalComments } : null;
@@ -513,6 +511,6 @@ export {
   confirmLegacyResponse,
   extractLegacyResponses,
   MediaResponseLoginRequiredError,
-  mergeLegacyResponsePage,
+  mergeLegacyResponsePagination,
   safePhotoImageUrl,
 };

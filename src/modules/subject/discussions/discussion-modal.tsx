@@ -9,12 +9,13 @@ import {
   applyConfirmedLegacyResponse,
   confirmLegacyResponse,
   MediaResponseLoginRequiredError,
-  mergeLegacyResponsePage,
+  mergeLegacyResponsePagination,
 } from "@/shared/components/media-responses/legacy-responses";
 import { MediaResponsesList } from "@/shared/components/media-responses/response-panel";
 import type {
   MediaComment,
   MediaCommentReplyTarget,
+  MediaResponseData,
 } from "@/shared/components/media-responses/types";
 import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
 import { ReaderModal } from "@/shared/components/modal/reader-modal";
@@ -44,6 +45,19 @@ const DiscussionByline = ({ detail }: { detail: DiscussionDetail }) => (
     {detail.time ? <time>{detail.time}</time> : null}
   </div>
 );
+
+const byResponsePosition = (left: MediaComment, right: MediaComment) =>
+  left.start - right.start || Number(left.id) - Number(right.id);
+
+const mergeDiscussionComments = (
+  current: MediaResponseData,
+  incoming: MediaResponseData
+): MediaComment[] => {
+  const rows = new Map(
+    [...current.comments, ...incoming.comments].map((row) => [row.id, row])
+  );
+  return [...rows.values()].toSorted(byResponsePosition);
+};
 
 const DiscussionModal = ({
   authRevision,
@@ -81,8 +95,8 @@ const DiscussionModal = ({
     const request = new AbortController();
     // eslint-disable-next-line react/immutability -- Invalidate requests for the previous discussion session.
     responseSession.current = request;
-    // eslint-disable-next-line react/immutability -- Reset the request guard for the new discussion session.
-    responsePending.current = false;
+    // eslint-disable-next-line react/immutability -- Hold requests until the refreshed discussion form is ready.
+    responsePending.current = true;
     setLoadingPage(false);
     setSubmitting(false);
     setError(false);
@@ -90,12 +104,47 @@ const DiscussionModal = ({
       try {
         const result = await readDiscussionPage(topic.href, request.signal);
         if (!request.signal.aborted) {
-          setDetail(result);
+          setDetail((current) => {
+            if (!current || current.apiPath !== result.apiPath) {
+              return result;
+            }
+            const comments = mergeDiscussionComments(
+              current.responses,
+              result.responses
+            );
+            const previousPage = current.responses.pagination;
+            const refreshedPage = result.responses.pagination;
+            const keepCursor =
+              Number(
+                new URL(current.responses.pageHref).searchParams.get("start")
+              ) >
+              Number(
+                new URL(result.responses.pageHref).searchParams.get("start")
+              );
+            return {
+              ...result,
+              responses: {
+                ...result.responses,
+                comments,
+                pageHref: keepCursor
+                  ? current.responses.pageHref
+                  : result.responses.pageHref,
+                pagination: mergeLegacyResponsePagination(
+                  keepCursor ? refreshedPage : previousPage,
+                  keepCursor ? previousPage : refreshedPage,
+                  comments.length
+                ),
+              },
+            };
+          });
         }
       } catch {
         if (!request.signal.aborted) {
           setError(true);
         }
+      }
+      if (!request.signal.aborted) {
+        responsePending.current = false;
       }
     };
     void loadDetail();
@@ -138,17 +187,25 @@ const DiscussionModal = ({
     try {
       const { responses } = await readDiscussionPage(href, signal);
       signal.throwIfAborted();
-      setDetail(
-        (current) =>
-          current && {
-            ...current,
-            responses: mergeLegacyResponsePage(
-              current.responses,
-              responses,
-              "discussion"
+      setDetail((current) => {
+        if (!current) {
+          return current;
+        }
+        const comments = mergeDiscussionComments(current.responses, responses);
+        return {
+          ...current,
+          responses: {
+            ...current.responses,
+            comments,
+            pageHref: responses.pageHref,
+            pagination: mergeLegacyResponsePagination(
+              current.responses.pagination,
+              responses.pagination,
+              comments.length
             ),
-          }
-      );
+          },
+        };
+      });
     } catch {
       if (!signal.aborted) {
         setPageError("回应加载失败");
@@ -245,17 +302,22 @@ const DiscussionModal = ({
         { image, multipart: true, signal }
       );
       signal.throwIfAborted();
-      setDetail(
-        (current) =>
-          current && {
-            ...current,
-            responses: applyConfirmedLegacyResponse(
-              current.responses,
-              confirmed,
-              "discussion"
-            ),
-          }
-      );
+      setDetail((current) => {
+        if (!current) {
+          return current;
+        }
+        const responses = applyConfirmedLegacyResponse(
+          current.responses,
+          confirmed
+        );
+        return {
+          ...current,
+          responses: {
+            ...responses,
+            comments: responses.comments.toSorted(byResponsePosition),
+          },
+        };
+      });
       setDraft("");
       setImage(null);
       setBroadcast(null);

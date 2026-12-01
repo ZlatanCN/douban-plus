@@ -11,7 +11,7 @@ import { result, target } from "./native-navigation-fixtures";
 import type { PageData } from "./native-navigation-fixtures";
 
 describe(createNativeNavigation, () => {
-  it("commits only the latest navigation result", async () => {
+  it("lets history supersede a pending browse and commits only the history result", async () => {
     const { cleanup, doc } = createTestDoc(
       '<main id="content"><h1>旧页面</h1></main>',
       "/subject/3016187/comments"
@@ -47,7 +47,10 @@ describe(createNativeNavigation, () => {
       target("https://movie.douban.com/subject/3016187/comments?sort=time")
     );
     const secondNavigation = navigator.navigate(
-      target("https://movie.douban.com/subject/3016187/comments?status=P")
+      target(
+        "https://movie.douban.com/subject/3016187/comments?status=P",
+        "history"
+      )
     );
 
     expect(loadPage.mock.calls[0]?.[1].aborted).toBeTruthy();
@@ -72,7 +75,7 @@ describe(createNativeNavigation, () => {
     expect(doc.title).toBe("最新页面");
     expect(success).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ data: { title: "最新页面" } }),
-      expect.objectContaining({ source: "user" })
+      expect.objectContaining({ source: "history" })
     );
 
     navigator.dispose();

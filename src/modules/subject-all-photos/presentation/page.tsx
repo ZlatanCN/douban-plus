@@ -46,6 +46,7 @@ const PhotoGroup = ({
       aria-labelledby={headingId}
       class="atv-photo-archive-group"
       id={photoGroupId(index)}
+      tabIndex={-1}
     >
       <header class="atv-photo-archive-group-heading">
         <div>

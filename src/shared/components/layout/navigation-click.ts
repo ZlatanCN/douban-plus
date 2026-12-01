@@ -1,15 +1,11 @@
+import { isPlainPrimaryClick } from "@/shared/utils/click";
+
 const handleLayoutNavigationClick = (
   event: MouseEvent,
   doc: Document,
   sectionId: string
 ): void => {
-  if (
-    event.button !== 0 ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey
-  ) {
+  if (event.defaultPrevented || !isPlainPrimaryClick(event)) {
     return;
   }
   event.preventDefault();
@@ -24,7 +20,6 @@ const handleLayoutNavigationClick = (
     "(prefers-reduced-motion: reduce)"
   ).matches;
   view.history.pushState(view.history.state, "", `#${sectionId}`);
-  target.tabIndex = -1;
   target.scrollIntoView({
     behavior: prefersReducedMotion ? "auto" : "smooth",
     block: "start",

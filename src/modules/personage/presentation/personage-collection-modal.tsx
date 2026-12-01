@@ -22,6 +22,7 @@ const usePersonageLists = (id: string, query: string) => {
     rows: PersonageList[];
     next: number | null;
     comment?: string;
+    startsAtFirstPage: boolean;
   }>();
   const [request, setRequest] = useState({ query, start: 0, retry: 0 });
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -48,15 +49,20 @@ const usePersonageLists = (id: string, query: string) => {
           setStatus("error");
           return;
         }
-        setResult((previous) => ({
-          query,
-          rows:
-            start > 0 && previous?.query === query
-              ? [...previous.rows, ...page.lists]
-              : page.lists,
-          next: page.nextStart,
-          comment: page.comment ?? "",
-        }));
+        setResult((previous) => {
+          const preceding =
+            start > 0 && previous?.query === query && previous.next === start
+              ? previous
+              : undefined;
+          return {
+            query,
+            rows: preceding ? [...preceding.rows, ...page.lists] : page.lists,
+            next: page.nextStart,
+            comment: page.comment ?? "",
+            startsAtFirstPage:
+              start === 0 || Boolean(preceding?.startsAtFirstPage),
+          };
+        });
         setStatus("ready");
       },
       query && start === 0 ? 220 : 0
@@ -108,6 +114,12 @@ const CollectionContent = ({
   const [feedback, setFeedback] = useState<{ error: boolean; text: string }>();
   const query = search.trim();
   const { active, load, start, status } = usePersonageLists(profile.id, query);
+  const updateSearch = (value: string) => {
+    if (value.trim() !== query) {
+      load(0);
+    }
+    setSearch(value);
+  };
   const rows = [
     ...new Map(
       [...(active?.rows ?? []), ...(query ? [] : created)].map((row) => [
@@ -145,7 +157,7 @@ const CollectionContent = ({
     try {
       const list = await createPersonageList(name.trim(), isPrivate);
       setCreated((previous) => [list, ...previous]);
-      setSearch("");
+      updateSearch("");
       setSelected(list);
       setCreating(false);
       setName("");
@@ -170,7 +182,8 @@ const CollectionContent = ({
         reason ?? originalReason
       );
       setChanged((previous) => ({ ...previous, [selected.id]: !removing }));
-      const complete = !query && active?.next === null;
+      const complete =
+        !query && active?.next === null && active.startsAtFirstPage;
       const evidence = new Map<string, boolean | undefined>([
         ...(complete ? rows : [...browsed, ...rows]).map(
           (row) => [row.id, membershipFor(row)] as const
@@ -276,7 +289,7 @@ const CollectionContent = ({
                   <input
                     aria-label="搜索豆列"
                     maxLength={40}
-                    onInput={(event) => setSearch(event.currentTarget.value)}
+                    onInput={(event) => updateSearch(event.currentTarget.value)}
                     placeholder="搜索豆列"
                     type="search"
                     value={search}

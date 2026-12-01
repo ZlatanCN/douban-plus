@@ -54,7 +54,11 @@ describe(mountSubjectComments, () => {
       if (!status) {
         throw new Error("Missing short-comment status link");
       }
-      activateLink(status);
+      expect([activateLink(status), activateLink(status)]).toStrictEqual([
+        true,
+        true,
+      ]);
+      expect(fetchPage).toHaveBeenCalledOnce();
       await vi.waitFor(() =>
         expect(root?.querySelector('[aria-busy="true"]')).not.toBeNull()
       );

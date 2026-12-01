@@ -1,3 +1,4 @@
+import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DiscussionModal } from "@/modules/subject/discussions/discussion-modal";
@@ -13,26 +14,30 @@ vi.mock(import("@/shared/utils/request"), async (importOriginal) => ({
 
 const href = "https://movie.douban.com/subject/1308817/discussion/637576688/";
 
-const openDiscussion = async (collectionMarkup: string) => {
-  vi.mocked(gmGetResponse).mockResolvedValue({
-    finalUrl: href,
-    responseText: `
-      <div id="content">
-        <h1>93分钟还是91啊？</h1>
-        <div class="post-content"><div id="link-report"><div>讨论正文样本</div></div></div>
-        <div class="footer-sharing">${collectionMarkup}</div>
-      </div>`,
-    status: 200,
-  });
-  const root = renderIntoRoot(
-    <DiscussionModal
-      authRevision={0}
-      loggedIn
-      onClose={() => {}}
-      onLoginRequired={() => {}}
-      topic={{ href, replies: 4, title: "93分钟还是91啊？" }}
-    />
-  );
+const discussionPage = (markup: string, finalUrl = href) => ({
+  finalUrl,
+  responseText: `
+    <div id="content">
+      <h1>93分钟还是91啊？</h1>
+      <div class="post-content"><div id="link-report"><div>讨论正文样本</div></div></div>
+      <div class="footer-sharing">${markup}</div>
+    </div>`,
+  status: 200,
+});
+
+const discussion = (authRevision: number) => (
+  <DiscussionModal
+    authRevision={authRevision}
+    loggedIn
+    onClose={() => {}}
+    onLoginRequired={() => {}}
+    topic={{ href, replies: 4, title: "93分钟还是91啊？" }}
+  />
+);
+
+const openDiscussion = async (markup: string) => {
+  vi.mocked(gmGetResponse).mockResolvedValue(discussionPage(markup));
+  const root = renderIntoRoot(discussion(0));
   await vi.waitFor(() => expect(root.textContent).toContain("讨论正文样本"));
   const toggle = root.querySelector<HTMLButtonElement>(".atv-reader-toggle");
   toggle?.click();
@@ -46,52 +51,92 @@ const responses = (rows: string) => `<div id="comments">${rows}</div>`;
 
 describe(DiscussionModal, () => {
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.resetAllMocks();
   });
 
-  it("keeps a draft when the response anchor points to unrelated content", async () => {
-    const oldRow =
-      '<div class="comment-item" data-cid="1"><div class="content"><p>原有回应</p></div></div>';
-    const otherRow =
-      '<div class="comment-item" data-cid="2"><div class="content"><p>其他人的回应</p></div></div>';
-    const root = await openDiscussion(`
+  it("retains previously read discussion pages when login refreshes the first page", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const firstPage =
+      '<div class="comment-item" data-cid="1"><div class="content"><p>第一页回应</p></div></div>';
+    const secondPage =
+      '<div class="comment-item" data-cid="31"><div class="content"><p>第二页回应</p></div></div>';
+    const firstMarkup = `${responses(firstPage)}<div class="paginator"><a href="?start=30#comments">2</a></div>`;
+    const root = await openDiscussion(firstMarkup);
+    vi.mocked(gmGetResponse).mockResolvedValueOnce(
+      discussionPage(responses(secondPage), `${href}?start=30`)
+    );
+    const more = [...root.querySelectorAll("button, a")].find(
+      (element) => element.textContent?.trim() === "加载更多回应"
+    );
+    if (!(more instanceof HTMLElement)) {
+      throw new TypeError("Missing discussion pagination control");
+    }
+    more.click();
+    await vi.waitFor(() => expect(root.textContent).toContain("第二页回应"));
+    vi.mocked(gmGetResponse).mockResolvedValueOnce(
+      discussionPage(firstMarkup.replace("第一页回应", "已刷新第一页回应"))
+    );
+    render(discussion(1), root);
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain("已刷新第一页回应")
+    );
+    expect(root.textContent).toContain("第二页回应");
+    expect(root.textContent).not.toContain("加载更多回应");
+  });
+
+  it.each([
+    { matchingText: false, hash: "#c2" },
+    { matchingText: true, hash: "" },
+  ])(
+    "keeps a draft without evidence that this submit wrote the response ($hash)",
+    async ({ matchingText, hash }) => {
+      const oldRow =
+        '<div class="comment-item" data-cid="1"><div class="content"><p>原有回应</p></div></div>';
+      const unseenText = matchingText ? "我自己的回应" : "其他人的回应";
+      const otherRow = `<div class="comment-item" data-cid="2"><div class="content"><p>${unseenText}</p></div></div>`;
+      const root = await openDiscussion(`
       ${responses(oldRow)}
       <form name="comment_form" action="add_comment"><input name="ck" value="token"></form>
     `);
-    vi.mocked(gmPostResponse).mockResolvedValueOnce({
-      finalUrl: `${href}#c2`,
-      responseText: responses(oldRow + otherRow),
-      status: 200,
-    });
-    root
-      .querySelector<HTMLButtonElement>('button[aria-label="写下回应"]')
-      ?.click();
-    const draft = await vi.waitFor(() => {
-      const input = root.querySelector("textarea");
-      if (!input) {
-        throw new Error("Missing response input");
-      }
-      return input;
-    });
-    draft.value = "我自己的回应";
-    draft.dispatchEvent(new Event("input", { bubbles: true }));
-    await vi.waitFor(() =>
-      expect(draft.form?.querySelector('button[type="submit"]')).toHaveProperty(
-        "disabled",
-        false
-      )
-    );
-    draft.form?.dispatchEvent(
-      new Event("submit", { bubbles: true, cancelable: true })
-    );
-    await vi.waitFor(() =>
-      expect(root.textContent).toContain("未能确认回应是否发送成功")
-    );
-    expect(draft.value).toBe("我自己的回应");
-    expect(root.textContent).toContain("原有回应");
-    expect(root.textContent).not.toContain("其他人的回应");
-    expect(gmPostResponse).toHaveBeenCalledOnce();
-  });
+      vi.mocked(gmPostResponse).mockResolvedValueOnce({
+        finalUrl: `${href}${hash}`,
+        responseText: responses(oldRow + otherRow),
+        status: 200,
+      });
+      root
+        .querySelector<HTMLButtonElement>('button[aria-label="写下回应"]')
+        ?.click();
+      const draft = await vi.waitFor(() => {
+        const input = root.querySelector("textarea");
+        if (!input) {
+          throw new Error("Missing response input");
+        }
+        return input;
+      });
+      draft.value = "我自己的回应";
+      draft.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitFor(() =>
+        expect(
+          draft.form?.querySelector('button[type="submit"]')
+        ).toHaveProperty("disabled", false)
+      );
+      draft.form?.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true })
+      );
+      await vi.waitFor(() =>
+        expect(root.textContent).toContain("未能确认回应是否发送成功")
+      );
+      expect(draft.value).toBe("我自己的回应");
+      expect(root.textContent).toContain("原有回应");
+      expect(
+        [...root.querySelectorAll(".atv-photo-comment-copy")].map(
+          (row) => row.textContent
+        )
+      ).toStrictEqual(["原有回应"]);
+      expect(gmPostResponse).toHaveBeenCalledOnce();
+    }
+  );
 });
 
 describe("DiscussionModal collections", () => {

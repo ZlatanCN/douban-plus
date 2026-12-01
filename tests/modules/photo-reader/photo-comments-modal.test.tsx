@@ -85,6 +85,9 @@ describe(PhotoCommentsModal, () => {
             (row) => row.textContent
           )
         ).toStrictEqual(["原有的照片回应", "刚发送的照片回应"]);
+        expect(
+          root.querySelector(".atv-photo-viewer-toggle")?.textContent
+        ).toBe("2");
         expect(root.textContent).toContain("回应已发送");
       });
       expect(gmPostResponse).toHaveBeenCalledOnce();

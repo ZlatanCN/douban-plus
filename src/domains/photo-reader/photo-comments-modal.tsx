@@ -6,7 +6,7 @@ import {
 } from "@/shared/components/media-responses/comment-panel-controls";
 import {
   MediaResponseLoginRequiredError,
-  mergeLegacyResponsePage,
+  mergeLegacyResponsePagination,
 } from "@/shared/components/media-responses/legacy-responses";
 import {
   MediaResponsesList,
@@ -156,13 +156,6 @@ const PhotoCommentsModal = ({
           if (!current) {
             return current;
           }
-          if (!personagePhotoTopic(new URL(current.pageHref))) {
-            return {
-              ...current,
-              ...mergeLegacyResponsePage(current, page, "photo"),
-            };
-          }
-
           const knownIds = new Set(
             current.comments.map((comment) => comment.id).filter(Boolean)
           );
@@ -177,17 +170,26 @@ const PhotoCommentsModal = ({
             return true;
           });
 
+          const combined = [...current.comments, ...comments];
+          const pagination = personagePhotoTopic(new URL(current.pageHref))
+            ? {
+                ...page.pagination,
+                totalComments:
+                  page.pagination.totalComments ??
+                  current.pagination.totalComments,
+              }
+            : mergeLegacyResponsePagination(
+                current.pagination,
+                page.pagination,
+                combined.length
+              );
+
           return {
             ...current,
-            comments: [...current.comments, ...comments],
+            comments: combined,
             commentForm: current.commentForm || page.commentForm,
             loginHref: page.loginHref || current.loginHref,
-            pagination: {
-              ...page.pagination,
-              totalComments:
-                page.pagination.totalComments ??
-                current.pagination.totalComments,
-            },
+            pagination,
           };
         });
       } catch (error) {

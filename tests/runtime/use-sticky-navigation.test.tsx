@@ -225,6 +225,7 @@ describe(StickyNav, () => {
     window.history.replaceState(existingHistoryState, "", window.location.href);
     const target = document.createElement("section");
     target.id = "atv-photos";
+    target.tabIndex = -1;
     const scrollIntoView = vi
       .spyOn(target, "scrollIntoView")
       .mockImplementation(() => {});

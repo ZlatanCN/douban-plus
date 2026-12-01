@@ -6,6 +6,8 @@ import {
   useState,
 } from "preact/hooks";
 
+import { isPlainPrimaryClick } from "@/shared/utils/click";
+
 type NativeNavigationSource = "history" | "sync" | "user";
 
 const handleNativeNavigationLink = (
@@ -13,14 +15,7 @@ const handleNativeNavigationLink = (
   locked: boolean,
   activate: () => void
 ): void => {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey
-  ) {
+  if (event.defaultPrevented || !isPlainPrimaryClick(event)) {
     return;
   }
   event.preventDefault();
@@ -176,6 +171,9 @@ const createNativeNavigation = <Data>({
   let sequence = 0;
 
   const navigate = async (target: NativeNavigationTarget): Promise<boolean> => {
+    if (target.source === "user" && activeController) {
+      return false;
+    }
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
@@ -196,12 +194,14 @@ const createNativeNavigation = <Data>({
       if (target.source === "user") {
         writeHistory(doc, "pushState", result.href);
       }
+      activeController = null;
       onSuccess(result, target);
       return true;
     } catch (error: unknown) {
       if (controller.signal.aborted || requestSequence !== sequence) {
         return false;
       }
+      activeController = null;
       if (!isAbortError(error) && doc.location.href !== previousHref) {
         writeHistory(doc, "replaceState", previousHref);
       }

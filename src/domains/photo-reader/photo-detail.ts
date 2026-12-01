@@ -111,10 +111,7 @@ const submitLegacyPhotoComment = async (
     (href) => loadPhotoPage(doc, href, signal),
     signal ? { signal } : undefined
   );
-  return {
-    ...detail,
-    ...applyConfirmedLegacyResponse(detail, confirmed, "photo"),
-  };
+  return applyConfirmedLegacyResponse(detail, confirmed);
 };
 
 const submitPhotoComment = (

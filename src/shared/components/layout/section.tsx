@@ -17,7 +17,12 @@ const Section = ({ actions, children, id, moreLink, title }: SectionProps) => {
   const hasHeaderActions = Boolean(actions || moreLink);
 
   return (
-    <section class="atv-section atv-section-reveal" id={id} ref={ref}>
+    <section
+      class="atv-section atv-section-reveal"
+      id={id}
+      ref={ref}
+      tabIndex={-1}
+    >
       {hasHeaderActions ? (
         <div class="atv-section-h-row">
           <h2 class="atv-section-h">{title}</h2>

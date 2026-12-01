@@ -182,7 +182,7 @@ describe(SubjectAllPhotosPage, () => {
 
     expect(defaultWasNotPrevented).toBeTruthy();
     expect(category.getAttribute("href")).toBe("#atv-photo-archive-section-1");
-    expect(group.getAttribute("tabindex")).toBeNull();
+    expect(group.tabIndex).toBe(-1);
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(focus).not.toHaveBeenCalled();
   });
