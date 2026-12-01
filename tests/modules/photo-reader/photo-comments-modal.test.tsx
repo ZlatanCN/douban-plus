@@ -99,6 +99,7 @@ describe(PhotoCommentsModal, () => {
         label: expect.stringContaining("展开回应"),
         text: "",
       });
+      await vi.waitFor(() => expect(trigger?.textContent).toBe("0"));
       trigger?.click();
       await vi.waitFor(() => expect(recommend()).not.toBeNull());
       recommend()?.click();
@@ -123,7 +124,7 @@ describe(PhotoCommentsModal, () => {
         }).toStrictEqual({
           composerVisible: true,
           expanded: "true",
-          label: "收起回应",
+          label: "收起回应，0 条回应",
           loads: 1,
         });
       });

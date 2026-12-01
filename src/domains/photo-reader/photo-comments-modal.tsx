@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
+import {
+  CommentEntry,
+  CommentPanelHeading,
+} from "@/shared/components/media-responses/comment-panel-controls";
 import { MediaResponseLoginRequiredError } from "@/shared/components/media-responses/legacy-responses";
 import {
   MediaResponsesList,
@@ -38,11 +42,6 @@ type PhotoCommentsModalProps = {
   photo: PhotoViewerSource;
   title: string;
 };
-
-const responseSummaryFor = (detail: PhotoDetail, category: string): string =>
-  detail.pagination.totalComments === null
-    ? `${detail.comments.length} 条回应 · 已加载 ${detail.pagination.pageNumber}/${detail.pagination.pageCount} 页`
-    : `${detail.pagination.totalComments} 条回应 · ${category}`;
 
 const PhotoCommentsModal = ({
   authRevision,
@@ -358,9 +357,11 @@ const PhotoCommentsModal = ({
     setCommentComposerOpen(true);
   };
 
-  const responseSummary = detail
-    ? responseSummaryFor(detail, category)
-    : category;
+  const pagination = detail?.pagination;
+  const responseSummary =
+    pagination && pagination.totalComments === null && pagination.pageCount > 1
+      ? `已加载 ${pagination.pageNumber}/${pagination.pageCount} 页`
+      : category;
 
   const renderDockContent = () => {
     if (!detail) {
@@ -403,15 +404,7 @@ const PhotoCommentsModal = ({
     return (
       <>
         <div class="atv-photo-comments-dock-compact">
-          <button
-            aria-label="写下你对这张照片的回应"
-            class="atv-photo-comment-entry"
-            onClick={handleOpenCommentComposer}
-            type="button"
-          >
-            <span>写下你对这张照片的回应…</span>
-            <span aria-hidden="true">↗</span>
-          </button>
+          <CommentEntry label="写下回应" onClick={handleOpenCommentComposer} />
           <PhotoSocialActions
             favoriteAction={detail.favoriteAction}
             favoritePending={favoritePending}
@@ -443,12 +436,7 @@ const PhotoCommentsModal = ({
       previewSrc={photo.src || detail?.previewSrc || ""}
       renderResponses={(active) => (
         <>
-          <header class="atv-photo-comments-header">
-            <div>
-              <h2>{title}</h2>
-              <span>{responseSummary}</span>
-            </div>
-          </header>
+          <CommentPanelHeading summary={responseSummary} title={title} />
           <MediaResponsesList
             active={active}
             detail={detail}

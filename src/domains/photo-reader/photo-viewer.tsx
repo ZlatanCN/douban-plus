@@ -7,6 +7,7 @@ import {
   modalEndTransform,
   modalFrameTransform,
 } from "@/shared/components/modal/layout-motion";
+import { ModalCommentPanel } from "@/shared/components/modal/modal-comment-panel";
 import { ModalCommentToolbar } from "@/shared/components/modal/modal-comment-toolbar";
 import { stopMotionAnimation } from "@/shared/utils/springs";
 
@@ -113,9 +114,6 @@ const PhotoViewer = ({
     fullImageSrc && fullImageSrc !== previewSrc && fullImageSrc !== failedSource
   );
   const imageReady = showFullImage && fullImageSrc === loadedSource;
-  const showResponsesLabel =
-    count === null ? "展开回应" : `展开回应，${count} 条`;
-  const responsesLabel = open ? "收起回应" : showResponsesLabel;
 
   return (
     <ModalShell
@@ -146,9 +144,10 @@ const PhotoViewer = ({
           className="atv-photo-viewer-toolbar"
           closeClassName="atv-photo-viewer-close"
           closeLabel="关闭照片"
+          commentLabel="回应"
           controls="atv-photo-viewer-responses"
+          count={count}
           expanded={open}
-          label={responsesLabel}
           onToggle={toggleResponses}
           toggleClassName="atv-photo-viewer-toggle"
           toolbarRef={toolbarRef}
@@ -182,15 +181,14 @@ const PhotoViewer = ({
         </div>
 
         <div class="atv-photo-viewer-panel-region">
-          <aside
-            aria-label="照片回应"
-            class="atv-photo-comments-panel atv-comment-panel-disclosure atv-photo-viewer-panel"
-            data-panel-open={open}
+          <ModalCommentPanel
+            className="atv-photo-viewer-panel"
             id="atv-photo-viewer-responses"
-            inert={!open}
+            label="照片回应"
+            open={open}
           >
             {renderResponses(open)}
-          </aside>
+          </ModalCommentPanel>
         </div>
       </div>
     </ModalShell>
