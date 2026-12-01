@@ -29,7 +29,17 @@ describe(TrailerModal, () => {
           <a class="pr-video" href="/trailer/125/"><strong>第三支</strong></a>
           <a class="pr-video" href="/trailer/126/"><strong>第四支</strong></a>
         </div>
-        <div id="comments"><div class="comment-item" data-cid="1"><div class="content"><p>第一支的回应</p></div></div></div>
+        <div id="comments">
+          <div class="comment-item" data-cid="1">
+            <div class="content"><p>第一支的回应</p></div>
+            <div class="cmt-img">
+              <img data-orig="https://img3.doubanio.com/view/photo/large/public/p2937680607.webp">
+              <img src="https://img3.doubanio.com/view/photo/large/public/p2937680607.webp">
+              <img class="loading" src="https://img3.doubanio.com/pics/loading.gif">
+              <img src="https://img3.doubanio.com/f/olivia/pics/loading.gif?v=1">
+            </div>
+          </div>
+        </div>
       `)
       )
       .mockReturnValueOnce(second.promise);
@@ -47,11 +57,38 @@ describe(TrailerModal, () => {
         true
       )
     );
-    root
-      .querySelector<HTMLButtonElement>(".atv-trailer-response-toggle")
-      ?.click();
+    const toggle = root.querySelector<HTMLButtonElement>(
+      ".atv-trailer-response-toggle"
+    );
+    toggle?.click();
     await vi.waitFor(() =>
       expect(activeList()?.textContent).toContain("第一支的回应")
+    );
+    expect(toggle?.textContent).toBe("1");
+    const firstComment = activeList()?.querySelector(".atv-photo-comment");
+    expect(
+      firstComment?.querySelector(".atv-photo-comment-author-row button")
+        ?.textContent
+    ).toBe("回应");
+    expect(
+      [
+        ...(firstComment?.querySelectorAll(".atv-comment-attachments img") ??
+          []),
+      ].map((image) => image.getAttribute("src"))
+    ).toStrictEqual([
+      "https://img3.doubanio.com/view/photo/large/public/p2937680607.webp",
+    ]);
+    const attachment = firstComment?.querySelector<HTMLButtonElement>(
+      ".atv-comment-attachment-toggle"
+    );
+    expect(attachment?.getAttribute("aria-expanded")).toBe("false");
+    attachment?.click();
+    await vi.waitFor(() =>
+      expect(attachment?.getAttribute("aria-expanded")).toBe("true")
+    );
+    attachment?.click();
+    await vi.waitFor(() =>
+      expect(attachment?.getAttribute("aria-expanded")).toBe("false")
     );
     const initialVideo = root.querySelector("video");
     root.querySelector<HTMLButtonElement>(".atv-trailer-next")?.click();
@@ -69,13 +106,17 @@ describe(TrailerModal, () => {
       })
     );
     root.querySelector<HTMLButtonElement>(".atv-trailer-choice")?.click();
-    await vi.waitFor(() =>
-      expect(activeList()?.textContent).not.toContain("第一支的回应")
-    );
+    await vi.waitFor(() => {
+      expect(activeList()?.textContent).not.toContain("第一支的回应");
+      expect(toggle?.textContent).toBe("");
+    });
     second.resolve(
       new Response(`
       <script type="application/ld+json">{"embedUrl":"https://video.example.com/fourth.mp4"}</script>
-      <div id="comments"><div class="comment-item" data-cid="2"><div class="content"><p>第四支的回应</p></div></div></div>
+      <div id="comments">
+        <div class="comment-item" data-cid="2"><div class="content"><p>第四支的回应</p></div></div>
+        <div class="comment-item" data-cid="3"><div class="content"><p>第四支的第二条回应</p></div></div>
+      </div>
     `)
     );
     await vi.waitFor(() =>
@@ -83,11 +124,11 @@ describe(TrailerModal, () => {
         comment: activeList()?.querySelector(".atv-photo-comment-copy")
           ?.textContent,
         src: root.querySelector("video")?.getAttribute("src"),
-        open: root
-          .querySelector(".atv-trailer-response-toggle")
-          ?.getAttribute("aria-expanded"),
+        count: toggle?.textContent,
+        open: toggle?.getAttribute("aria-expanded"),
       }).toStrictEqual({
         comment: "第四支的回应",
+        count: "2",
         src: "https://video.example.com/fourth.mp4",
         open: "true",
       })

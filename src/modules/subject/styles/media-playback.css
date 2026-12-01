@@ -342,7 +342,7 @@
 
 .atv-trailer-viewer[data-comments-open="false"] .atv-video-player-header,
 .atv-trailer-response-panel .atv-photo-comments-header {
-  padding-inline-end: 96px;
+  padding-inline-end: 144px;
 }
 
 .atv-trailer-stage {
@@ -443,7 +443,7 @@
 .atv-trailer-response-page {
   display: grid;
   min-height: 0;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) minmax(0, auto);
 }
 
 .atv-trailer-response-page[hidden] {

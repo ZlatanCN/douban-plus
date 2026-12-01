@@ -1,8 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "preact/hooks";
 
 import type { Trailer } from "@/modules/subject/domain";
 import { useTrailerAcquisition } from "@/modules/subject/runtime/use-trailer-acquisition";
 import { IconChevron } from "@/shared/components/common/icons";
+import { CommentPanelHeading } from "@/shared/components/media-responses/comment-panel-controls";
 import type { MediaResponseData } from "@/shared/components/media-responses/types";
 import {
   animateModalPosition,
@@ -65,6 +72,17 @@ const TrailerModal = ({
   const [responses, setResponses] = useState<Record<string, MediaResponseData>>(
     {}
   );
+  const updateResponse = useCallback(
+    (
+      href: string,
+      update: (current: MediaResponseData | null) => MediaResponseData
+    ) =>
+      setResponses((current) => ({
+        ...current,
+        [href]: update(current[href] ?? null),
+      })),
+    []
+  );
   const [visited, setVisited] = useState(() => [selected.trailerPageUrl]);
   const stageRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -83,10 +101,11 @@ const TrailerModal = ({
   useEffect(() => {
     if (acquisition.status === "loaded" && acquisition.responses) {
       const { responses: data } = acquisition;
-      setResponses((existing) => ({
-        ...existing,
-        [selected.trailerPageUrl]: data,
-      }));
+      setResponses((existing) =>
+        existing[selected.trailerPageUrl]
+          ? existing
+          : { ...existing, [selected.trailerPageUrl]: data }
+      );
     }
   }, [acquisition, selected.trailerPageUrl]);
 
@@ -149,8 +168,6 @@ const TrailerModal = ({
   const selectedDetails = choices[selectedIndex] ?? selected;
   const count =
     responses[selected.trailerPageUrl]?.pagination.totalComments ?? null;
-  const expandLabel = count === null ? "展开回应" : `展开回应，${count} 条`;
-  const commentLabel = open ? "收起回应" : expandLabel;
   return (
     <VideoModal
       acquisition={acquisition}
@@ -163,9 +180,10 @@ const TrailerModal = ({
           closeLabel="关闭视频"
           toggleClassName="atv-trailer-response-toggle"
           toolbarRef={toolbarRef}
+          commentLabel="回应"
           controls="atv-trailer-responses"
+          count={count}
           expanded={open}
-          label={commentLabel}
           onToggle={toggle}
         />
       }
@@ -227,12 +245,7 @@ const TrailerModal = ({
       }
       responses={
         <>
-          <header class="atv-photo-comments-header">
-            <div>
-              <h2>{selectedDetails.title || "预告片"}</h2>
-              {count === null ? null : <span>{count} 条回应</span>}
-            </div>
-          </header>
+          <CommentPanelHeading title={selectedDetails.title || "预告片"} />
           {visited.map((href) => {
             const active = href === selected.trailerPageUrl;
             return (
@@ -255,6 +268,7 @@ const TrailerModal = ({
                   }
                   href={href}
                   onLoginRequired={onLoginRequired}
+                  updateData={updateResponse}
                 />
               </div>
             );

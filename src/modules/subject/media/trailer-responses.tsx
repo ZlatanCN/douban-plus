@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 
+import { CommentEntry } from "@/shared/components/media-responses/comment-panel-controls";
 import {
   extractLegacyResponses,
   MediaResponseLoginRequiredError,
@@ -22,6 +23,10 @@ type TrailerResponsesProps = {
   error: string;
   href: string;
   onLoginRequired: (action: string) => void;
+  updateData: (
+    href: string,
+    update: (current: MediaResponseData | null) => MediaResponseData
+  ) => void;
 };
 
 const readResponses = async (
@@ -45,12 +50,12 @@ const readResponses = async (
 const TrailerResponses = ({
   active,
   authRevision,
-  data,
+  data: detail,
   error,
   href,
   onLoginRequired,
+  updateData,
 }: TrailerResponsesProps) => {
-  const [result, setResult] = useState<MediaResponseData | null>(null);
   const [refreshError, setRefreshError] = useState("");
   const [page, setPage] = useState({ loading: false, error: "" });
   const [editor, setEditor] = useState({
@@ -61,7 +66,6 @@ const TrailerResponses = ({
     message: "",
     reply: null as MediaCommentReplyTarget | null,
   });
-  const detail = result ?? data;
   const needsLogin = Boolean(detail?.loginHref) || !getCk();
   const login = () => onLoginRequired("回应这支预告片");
 
@@ -74,7 +78,7 @@ const TrailerResponses = ({
       try {
         const updated = await readResponses(href, controller.signal);
         if (!controller.signal.aborted) {
-          setResult(updated);
+          updateData(href, () => updated);
           setRefreshError("");
         }
       } catch {
@@ -84,7 +88,7 @@ const TrailerResponses = ({
       }
     })();
     return () => controller.abort();
-  }, [authRevision, href]);
+  }, [authRevision, href, updateData]);
 
   const loadMore = async (nextHref: string): Promise<void> => {
     if (!detail || page.loading) {
@@ -93,7 +97,7 @@ const TrailerResponses = ({
     setPage({ loading: true, error: "" });
     try {
       const next = await readResponses(nextHref);
-      setResult((current) => {
+      updateData(href, (current) => {
         const previous = current ?? detail;
         const ids = new Set(previous.comments.map(({ id }) => id));
         return {
@@ -103,7 +107,12 @@ const TrailerResponses = ({
             ...previous.comments,
             ...next.comments.filter(({ id }) => !ids.has(id)),
           ],
-          pagination: next.pagination,
+          pagination: {
+            ...next.pagination,
+            totalComments:
+              next.pagination.totalComments ??
+              previous.pagination.totalComments,
+          },
         };
       });
       setPage({ loading: false, error: "" });
@@ -130,12 +139,11 @@ const TrailerResponses = ({
         sync,
         reply
       );
-      setResult(
-        extractLegacyResponses(
-          new DOMParser().parseFromString(html, "text/html"),
-          url
-        )
+      const updated = extractLegacyResponses(
+        new DOMParser().parseFromString(html, "text/html"),
+        url
       );
+      updateData(href, () => updated);
       setEditor((current) => ({
         ...current,
         draft: "",
@@ -212,14 +220,7 @@ const TrailerResponses = ({
               syncToBroadcast={editor.sync}
             />
           ) : (
-            <button
-              class="atv-photo-comment-entry"
-              onClick={() => openEditor()}
-              type="button"
-            >
-              <span>写下回应…</span>
-              <span aria-hidden="true">↗</span>
-            </button>
+            <CommentEntry label="写下回应" onClick={() => openEditor()} />
           )}
           {!editor.open && (editor.message || refreshError) ? (
             <output class="atv-photo-comment-status">

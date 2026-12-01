@@ -5,6 +5,7 @@ import type { Trailer } from "@/modules/subject/domain";
 import type { TrailerAcquisitionState } from "@/modules/subject/runtime/use-trailer-acquisition";
 import { ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
+import { ModalCommentPanel } from "@/shared/components/modal/modal-comment-panel";
 
 import { VideoPlayer } from "./video-player";
 
@@ -90,15 +91,14 @@ const VideoModal = ({
           />
           {playlist}
         </div>
-        <aside
-          aria-label="预告片回应"
-          class="atv-photo-comments-panel atv-comment-panel-disclosure atv-trailer-response-panel"
-          data-panel-open={commentsOpen}
+        <ModalCommentPanel
+          className="atv-trailer-response-panel"
           id="atv-trailer-responses"
-          inert={!commentsOpen}
+          label="预告片回应"
+          open={commentsOpen}
         >
           {responses}
-        </aside>
+        </ModalCommentPanel>
       </div>
     ) : (
       <VideoModalContent acquisition={acquisition} trailer={trailer} />
