@@ -31,7 +31,7 @@ const gmRequest = (
   url: string,
   referer?: string,
   extraHeaders?: Record<string, string>,
-  data?: string,
+  data?: string | FormData,
   options: GmRequestOptions = {}
 ): Promise<GmResponse> => {
   const { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
@@ -84,7 +84,9 @@ const gmRequest = (
       request = getXhr()({
         ...(data === undefined ? {} : { data }),
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+          ...(data instanceof FormData
+            ? {}
+            : { "Content-Type": "application/x-www-form-urlencoded" }),
           ...(referer ? { Referer: referer } : {}),
           ...extraHeaders,
         },
@@ -165,4 +167,18 @@ const gmGetResponse = (
 const getCk = (): string =>
   (document.cookie.match(/\bck=(?<ck>[^;]+)/u) || [])[1] || "";
 
-export { getCk, gmGet, gmGetResponse, gmPost, GmResponseUnavailableError };
+const gmPostResponse = (
+  url: string,
+  body: string | FormData,
+  referer?: string,
+  headers?: Record<string, string>
+): Promise<GmResponse> => gmRequest("POST", url, referer, headers, body);
+
+export {
+  getCk,
+  gmGet,
+  gmGetResponse,
+  gmPost,
+  gmPostResponse,
+  GmResponseUnavailableError,
+};

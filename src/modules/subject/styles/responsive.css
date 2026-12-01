@@ -84,7 +84,7 @@
   }
 
   .atv-comment-overlay-top {
-    padding: 24px 20px 0;
+    padding: 20px 64px 0 20px;
   }
 
   .atv-comment-overlay-body {
@@ -93,7 +93,7 @@
   }
 
   .atv-comment-overlay-foot {
-    padding: 0 20px max(24px, env(safe-area-inset-bottom));
+    padding: 10px 20px max(12px, env(safe-area-inset-bottom));
   }
 
   .atv-review-modal-scroll {

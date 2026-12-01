@@ -174,6 +174,25 @@ const IconClose = ({ size = 22, ...props }: IconProps & { size?: number }) => (
   </svg>
 );
 
+const IconImage = (props: IconProps) => (
+  <svg
+    viewBox="0 0 20 20"
+    width="18"
+    height="18"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    {...props}
+  >
+    <rect height="14" rx="2.5" width="14" x="3" y="3" />
+    <circle cx="7.5" cy="7.5" r="1" />
+    <path d="m3 14 3.5-3.5 2.5 2.5 3.5-3.5L17 14" />
+  </svg>
+);
+
 const IconFilmPlaceholder = (props: IconProps) => (
   <svg
     viewBox="0 0 64 96"
@@ -269,6 +288,7 @@ export {
   IconClose,
   IconExpand,
   IconFilmPlaceholder,
+  IconImage,
   IconPlay,
   IconSearch,
   IconTicket,

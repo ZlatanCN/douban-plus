@@ -247,6 +247,8 @@ a.atv-comment-author {
 
 .atv-comment-overlay-inner {
   position: relative;
+  display: grid;
+  overflow: hidden;
   width: 100%;
   max-width: 580px;
   max-height: 85dvh;
@@ -254,7 +256,7 @@ a.atv-comment-author {
   border-radius: var(--atv-radius-xl);
   background: var(--atv-bg-secondary);
   box-shadow: var(--atv-shadow-modal);
-  overflow-y: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   overscroll-behavior: contain;
 }
 
@@ -268,15 +270,16 @@ a.atv-comment-author {
 .atv-comment-overlay-top {
   display: flex;
   align-items: center;
-  padding: 28px 28px 0;
-  gap: 14px;
+  padding: 24px 28px 0;
+  gap: 12px;
+  padding-inline-end: 68px;
 }
 
 .atv-comment-overlay-avatar {
   display: flex;
   overflow: hidden;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
@@ -327,19 +330,22 @@ a.atv-comment-overlay-author {
 }
 
 .atv-comment-overlay-body {
-  padding: 20px 28px;
+  padding: 18px 28px 22px;
   color: var(--atv-text-emphasis);
   font-size: var(--atv-type-body);
   line-height: var(--atv-line-height-body-loose);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
   white-space: pre-wrap;
 }
 
 .atv-comment-overlay-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 28px 28px;
+  padding: 12px 28px;
+  border-top: 1px solid var(--atv-border-subtle);
+  gap: 6px 12px;
 }
 
 .atv-comment-overlay-time {
@@ -350,49 +356,25 @@ a.atv-comment-overlay-author {
   letter-spacing: 0.02em;
 }
 
+.atv-comment-overlay-foot > output {
+  flex: 0 0 100%;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+}
+
 .atv-comment-overlay-votes {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 14px;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: var(--atv-radius-pill);
-  appearance: none;
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-tertiary);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-medium);
-  gap: 5px;
-  letter-spacing: 0.02em;
-  transition:
-    color var(--atv-duration-feedback) var(--atv-ease-out),
-    border-color var(--atv-duration-feedback) var(--atv-ease-out),
-    background var(--atv-duration-feedback) var(--atv-ease-out),
-    transform var(--atv-duration-press) var(--atv-ease-out);
+  margin-inline-start: auto;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .atv-comment-overlay-votes:hover {
-    border-color: var(--atv-accent-border);
-    background: var(--atv-accent-hover);
-    color: var(--atv-accent);
-  }
-}
-
-.atv-comment-overlay-votes:focus-visible {
-  outline: 2px solid var(--atv-accent-outline);
-  outline-offset: 3px;
-}
-
-.atv-comment-overlay-votes:active {
-  transform: scale(0.97);
+.atv-comment-overlay-votes:disabled {
+  cursor: default;
 }
 
 .atv-comment-overlay-votes.is-voted {
-  border-color: var(--atv-accent-border);
+  border-color: var(--atv-accent-border-strong);
   background: var(--atv-accent-hover);
-  color: var(--atv-accent);
+  color: var(--atv-accent-bright);
+  opacity: 1;
 }
 
 .atv-comment-overlay-votes svg {

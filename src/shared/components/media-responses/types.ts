@@ -11,24 +11,30 @@ type MediaCommentReplyTarget = {
   start: number;
 };
 
+type MediaCommentVote = { count: number; liked: boolean };
+
 type MediaComment = {
   author: string;
   authorHref: string;
   avatarSrc: string;
   content: string;
   id: string;
+  images?: string[];
   replies: MediaCommentReply[];
   start: number;
   time: string;
+  vote?: MediaCommentVote;
 };
 
 type MediaCommentForm =
   | {
       action: string;
       ck: string;
+      imageAccept?: string;
       kind: "legacy";
       pageHref: string;
       start: string;
+      syncToBroadcast?: boolean;
     }
   | { kind: "rexxar"; pageHref: string };
 
@@ -53,5 +59,6 @@ export type {
   MediaCommentForm,
   MediaCommentReply,
   MediaCommentReplyTarget,
+  MediaCommentVote,
   MediaResponseData,
 };

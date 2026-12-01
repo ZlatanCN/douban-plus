@@ -139,6 +139,21 @@
   gap: 8px;
 }
 
+.atv-modal-comment-toolbar
+  .atv-modal-icon-button:has(.atv-modal-comment-count) {
+  width: auto;
+  border-radius: var(--atv-radius-pill);
+  gap: 5px;
+  padding-inline: 9px 10px;
+}
+
+.atv-modal-comment-count {
+  font-size: var(--atv-type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1;
+}
+
 .atv-modal-comment-toolbar > .atv-modal-close {
   position: static;
 }

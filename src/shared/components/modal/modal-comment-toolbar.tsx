@@ -6,9 +6,10 @@ type ModalCommentToolbarProps = {
   className: string;
   closeClassName: string;
   closeLabel: string;
+  commentLabel: string;
   controls: string;
+  count: number | null;
   expanded: boolean;
-  label: string;
   onToggle: () => void;
   toggleClassName: string;
   toolbarRef?: { current: HTMLDivElement | null };
@@ -19,14 +20,20 @@ const ModalCommentToolbar = ({
   className,
   closeClassName,
   closeLabel,
+  commentLabel,
   controls,
+  count,
   expanded,
-  label,
   onToggle,
   toggleClassName,
   toolbarRef,
 }: ModalCommentToolbarProps) => {
   const close = useModalClose();
+  const countText = count?.toLocaleString("zh-CN") ?? "";
+  const action = `${expanded ? "收起" : "展开"}${commentLabel}`;
+  const label = countText
+    ? `${action}，${countText} 条${commentLabel}`
+    : action;
   return (
     <div
       class={`atv-modal-comment-toolbar ${className}`}
@@ -56,6 +63,11 @@ const ModalCommentToolbar = ({
             stroke-linejoin="round"
           />
         </svg>
+        {countText ? (
+          <span aria-hidden="true" class="atv-modal-comment-count">
+            {countText}
+          </span>
+        ) : null}
       </button>
       <ModalCloseButton
         ariaLabel={closeLabel}

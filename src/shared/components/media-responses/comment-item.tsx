@@ -1,0 +1,90 @@
+import type { ComponentChildren } from "preact";
+
+const CommentByline = ({
+  actions,
+  avatar,
+  date,
+  href,
+  name,
+  nested = false,
+}: {
+  actions?: ComponentChildren;
+  avatar?: string | null;
+  date: string;
+  href?: string | null;
+  name: string;
+  nested?: boolean;
+}) => (
+  <div class={`atv-photo-comment-author-row${nested ? " is-nested" : ""}`}>
+    {avatar ? (
+      <img
+        alt=""
+        class="atv-photo-comment-avatar"
+        loading="lazy"
+        src={avatar}
+      />
+    ) : (
+      <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
+        {name.slice(0, 1).toUpperCase()}
+      </span>
+    )}
+    <div class="atv-photo-comment-author-meta">
+      {href ? (
+        <a
+          class="atv-photo-comment-author"
+          href={href}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {name}
+        </a>
+      ) : (
+        <span class="atv-photo-comment-author">{name}</span>
+      )}
+      {date ? <time class="atv-photo-comment-time">{date}</time> : null}
+    </div>
+    {actions ? (
+      <div class="atv-photo-comment-row-actions">{actions}</div>
+    ) : null}
+  </div>
+);
+
+const CommentReplyButton = ({
+  name,
+  onClick,
+}: {
+  name: string;
+  onClick: () => void;
+}) => (
+  <button
+    aria-label={`回应${name}`}
+    class="atv-photo-comment-reply-action"
+    onClick={onClick}
+    type="button"
+  >
+    回应
+  </button>
+);
+
+const CommentQuote = ({
+  author,
+  href,
+  text,
+}: {
+  author: string;
+  href?: string;
+  text: string;
+}) => (
+  <blockquote class="atv-comment-quote">
+    {href ? (
+      <a href={href} rel="noopener noreferrer" target="_blank">
+        {author}：
+      </a>
+    ) : (
+      <strong>{author}：</strong>
+    )}
+    <p>{text}</p>
+  </blockquote>
+);
+
+export { CommentByline, CommentQuote, CommentReplyButton };

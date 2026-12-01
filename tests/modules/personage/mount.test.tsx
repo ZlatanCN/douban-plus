@@ -84,7 +84,7 @@ describe(mountPersonage, () => {
 
   it.each([
     { entry: ".atv-photo-comment-entry", resource: "create_comment" },
-    { entry: ".atv-photo-comment-actions button", resource: "add_comment" },
+    { entry: ".atv-photo-comment-author-row button", resource: "add_comment" },
   ])(
     "loads personage responses and submits through $resource",
     async ({ entry, resource }) => {

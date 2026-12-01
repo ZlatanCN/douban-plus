@@ -1,4 +1,5 @@
 import { $$, safeText } from "@/shared/utils/dom";
+import { gmPostResponse } from "@/shared/utils/request";
 
 import type {
   MediaComment,
@@ -75,17 +76,47 @@ const commentsFromDocument = (
 ): MediaComment[] =>
   $$<HTMLElement>("#comments > .comment-item", doc).flatMap((item) => {
     const author = item.querySelector<HTMLAnchorElement>(
-      ".content > .author a[href*='/people/']"
+      ".content > .author a[href*='/people/'], .reply-doc h4 a[href*='/people/']"
     );
     const authorName = safeText(author) || "豆瓣用户";
-    const paragraphs = $$(".content > p", item).map(safeText).filter(Boolean);
+    const paragraphs = $$(".content > p, .reply-content .markdown > p", item)
+      .map(safeText)
+      .filter(Boolean);
     const content = paragraphs.join("\n");
-    if (!content) {
+    const images = [
+      ...new Set(
+        $$<HTMLImageElement>(
+          ".cmt-img img:not(.loading), .reply-content .image-wrapper img:not(.loading)",
+          item
+        )
+          .map((image) =>
+            safePhotoImageUrl(
+              image.dataset.orig || image.getAttribute("src") || "",
+              baseHref
+            )
+          )
+          .filter((src) => src && !/\/loading\.gif(?:[?#]|$)/iu.test(src))
+      ),
+    ];
+    if (!content && !images.length) {
       return [];
     }
 
-    const avatar = item.querySelector<HTMLImageElement>(".pic img[src]");
+    const avatar = item.querySelector<HTMLImageElement>(
+      ".pic img[src], .user-face img[src]"
+    );
     const id = item.dataset.cid || item.id;
+    const voteControl = item.querySelector(
+      ".op-lnks .comment-vote, .operation-div .comment-vote.lnk-reaction"
+    );
+    const voteText = safeText(voteControl);
+    const vote = voteControl
+      ? {
+          count:
+            Number(voteText.match(/\d[\d,]*/u)?.[0]?.replaceAll(",", "")) || 0,
+          liked: voteText.startsWith("已赞"),
+        }
+      : undefined;
     return [
       {
         author: authorName,
@@ -95,9 +126,13 @@ const commentsFromDocument = (
           : "",
         content,
         id,
+        ...(images.length ? { images } : {}),
         replies: commentRepliesFromElement(item, baseHref),
         start,
-        time: safeText(item.querySelector(".content > .author span")),
+        time: safeText(
+          item.querySelector(".content > .author span, .reply-doc .pubtime")
+        ),
+        ...(vote ? { vote } : {}),
       },
     ];
   });
@@ -106,9 +141,7 @@ const commentFormFromDocument = (
   doc: Document,
   pageUrl: URL
 ): MediaCommentForm | null => {
-  const form = doc.querySelector<HTMLFormElement>(
-    "#add_comment form[name='comment_form']"
-  );
+  const form = doc.querySelector<HTMLFormElement>("form[name='comment_form']");
   if (!form) {
     return null;
   }
@@ -127,13 +160,25 @@ const commentFormFromDocument = (
     return null;
   }
 
+  const image = form.querySelector<HTMLInputElement>(
+    "input[type='file'][name='img']"
+  );
+  const broadcast = form.querySelector<HTMLInputElement>(
+    "input[type='checkbox'][name='sync_to_mb']"
+  );
   return {
     action: action.href,
     ck,
+    ...(image && !image.disabled
+      ? { imageAccept: image.accept || "image/*" }
+      : {}),
     kind: "legacy",
     pageHref: pageUrl.href,
     start:
       form.querySelector<HTMLInputElement>("input[name='start']")?.value || "0",
+    ...(broadcast && !broadcast.disabled
+      ? { syncToBroadcast: broadcast.checked }
+      : {}),
   };
 };
 
@@ -145,8 +190,9 @@ const paginationFromDocument = (
   const currentStart = Number(pageUrl.searchParams.get("start") || "0");
   const pageHrefs = new Map<number, string>([[currentStart, pageUrl.href]]);
   for (const link of $$<HTMLAnchorElement>(".paginator a[href]", doc)) {
-    const target = new URL(link.getAttribute("href") || "", pageUrl);
+    const target = URL.parse(link.getAttribute("href") || "", pageUrl);
     if (
+      !target ||
       target.origin !== pageUrl.origin ||
       target.pathname.replace(/\/$/u, "") !==
         pageUrl.pathname.replace(/\/$/u, "")
@@ -209,49 +255,85 @@ const serverMessage = (html: string): string => {
   );
 };
 
-const postLegacyResponse = async (
-  doc: Document,
+const legacyResponseBody = (
   form: Extract<MediaCommentForm, { kind: "legacy" }>,
   value: string,
   syncToBroadcast: boolean,
-  replyTo: MediaCommentReplyTarget | null
-): Promise<{ html: string; url: URL }> => {
-  const view = doc.defaultView;
-  if (!view) {
-    throw new Error("无法访问豆瓣页面");
-  }
-
-  const body = new URLSearchParams({
-    ck: form.ck,
-    rv_comment: value,
-    start: replyTo ? String(replyTo.start) : form.start,
-  });
+  replyTo: MediaCommentReplyTarget | null,
+  multipart: boolean,
+  image?: File | null
+): FormData | URLSearchParams => {
+  const body = multipart || image ? new FormData() : new URLSearchParams();
+  body.set("ck", form.ck);
+  body.set("rv_comment", value);
+  body.set("start", replyTo ? String(replyTo.start) : form.start);
   if (replyTo) {
     body.set("ref_cid", replyTo.cid);
   }
   if (syncToBroadcast) {
     body.set("sync_to_mb", "on");
   }
+  if (image && body instanceof FormData) {
+    body.set("img", image);
+  }
+  return body;
+};
 
-  const response = await view.fetch(form.action, {
-    body: body.toString(),
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    method: "POST",
-    referrer: form.pageHref,
-  });
-  const responseUrl = new URL(response.url || form.action);
+const postLegacyResponse = async (
+  doc: Document,
+  form: Extract<MediaCommentForm, { kind: "legacy" }>,
+  value: string,
+  syncToBroadcast: boolean,
+  replyTo: MediaCommentReplyTarget | null,
+  {
+    image,
+    multipart = false,
+  }: { image?: File | null; multipart?: boolean } = {}
+): Promise<{ html: string; url: URL }> => {
+  const view = doc.defaultView;
+  if (!view) {
+    throw new Error("无法访问豆瓣页面");
+  }
+
+  const body = legacyResponseBody(
+    form,
+    value,
+    syncToBroadcast,
+    replyTo,
+    multipart,
+    image
+  );
+  const sameOrigin = new URL(form.action).origin === view.location.origin;
+  const result = sameOrigin
+    ? await view
+        .fetch(form.action, {
+          body,
+          credentials: "same-origin",
+          method: "POST",
+          referrer: form.pageHref,
+        })
+        .then(async (response) => ({
+          finalUrl: response.url,
+          responseText: await response.text(),
+          status: response.status,
+        }))
+    : await gmPostResponse(
+        form.action,
+        body instanceof URLSearchParams ? body.toString() : body,
+        form.pageHref
+      );
+  const responseUrl = new URL(result.finalUrl || form.action);
   if (
     responseUrl.hostname === "accounts.douban.com" ||
     /\/passport\/login/u.test(responseUrl.pathname)
   ) {
     throw new MediaResponseLoginRequiredError();
   }
-  if (!response.ok) {
-    throw new Error(`回应发送失败（HTTP ${response.status}）`);
+  if (result.status < 200 || result.status >= 300) {
+    throw new Error(`回应发送失败（HTTP ${result.status}）`);
   }
 
-  const responseHtml = await response.text();
+  const responseHtml = result.responseText;
   const expectedPath = new URL(form.pageHref).pathname.replace(/\/$/u, "");
   const responsePage =
     responseUrl.origin === new URL(form.pageHref).origin &&

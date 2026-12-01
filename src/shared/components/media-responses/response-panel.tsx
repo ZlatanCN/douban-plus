@@ -1,80 +1,71 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 
+import { CommentAttachments } from "./comment-attachments";
+import { CommentComposer } from "./comment-composer";
+import {
+  CommentByline,
+  CommentQuote,
+  CommentReplyButton,
+} from "./comment-item";
 import type {
   MediaComment,
   MediaCommentReplyTarget,
   MediaResponseData,
 } from "./types";
 
+type RenderCommentAction = (comment: MediaComment) => ComponentChildren;
+
 const MediaCommentItem = ({
   comment,
   onReply,
+  renderCommentAction,
 }: {
   comment: MediaComment;
   onReply: (comment: MediaComment) => void;
-}) => (
-  <article class="atv-photo-comment">
-    <div class="atv-photo-comment-author-row">
-      {comment.avatarSrc ? (
-        <img alt="" class="atv-photo-comment-avatar" src={comment.avatarSrc} />
-      ) : (
-        <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
-          {comment.author.slice(0, 1)}
-        </span>
-      )}
-      <div class="atv-photo-comment-author-meta">
-        {comment.authorHref ? (
-          <a
-            class="atv-photo-comment-author"
-            href={comment.authorHref}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {comment.author}
-          </a>
-        ) : (
-          <span class="atv-photo-comment-author">{comment.author}</span>
-        )}
-        <time class="atv-photo-comment-time">{comment.time}</time>
-      </div>
-    </div>
-    <p class="atv-photo-comment-copy">{comment.content}</p>
-    {comment.replies.length ? (
-      <div aria-label="回应" class="atv-photo-comment-replies">
-        {comment.replies.map((reply, index) => (
-          <p class="atv-photo-comment-reply" key={`${comment.id}-${index}`}>
-            {reply.authorHref ? (
-              <a
-                href={reply.authorHref}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {reply.author}
-              </a>
-            ) : (
-              <span>{reply.author}</span>
-            )}
-            <span>{reply.content}</span>
-          </p>
-        ))}
-      </div>
-    ) : null}
-    {comment.id ? (
-      <div class="atv-photo-comment-actions">
-        <button
-          aria-label={`回应${comment.author}`}
-          class="atv-photo-comment-reply-action"
-          onClick={() => onReply(comment)}
-          type="button"
-        >
-          回应
-        </button>
-      </div>
-    ) : null}
-  </article>
-);
+  renderCommentAction: RenderCommentAction | undefined;
+}) => {
+  const { images = [] } = comment;
+  return (
+    <article class="atv-photo-comment">
+      <CommentByline
+        actions={
+          comment.id ? (
+            <>
+              {renderCommentAction?.(comment)}
+              <CommentReplyButton
+                name={comment.author}
+                onClick={() => onReply(comment)}
+              />
+            </>
+          ) : null
+        }
+        avatar={comment.avatarSrc}
+        date={comment.time}
+        href={comment.authorHref}
+        name={comment.author}
+      />
+      {comment.content ? (
+        <p class="atv-photo-comment-copy">{comment.content}</p>
+      ) : null}
+      {images.length ? <CommentAttachments images={images} /> : null}
+      {comment.replies.length ? (
+        <div aria-label="引用的回应" class="atv-photo-comment-quotes">
+          {comment.replies.map((reply, index) => (
+            <CommentQuote
+              author={reply.author}
+              href={reply.authorHref}
+              key={`${comment.id}-${index}`}
+              text={reply.content}
+            />
+          ))}
+        </div>
+      ) : null}
+    </article>
+  );
+};
 
 const MediaCommentsLoadMore = ({
   href,
@@ -139,7 +130,9 @@ const MediaResponsesList = ({
   onReply,
   pageError,
   photoHref,
+  renderCommentAction,
   subjectLabel = "这张照片",
+  listLabel,
 }: {
   active: boolean;
   detail: MediaResponseData | null;
@@ -148,9 +141,14 @@ const MediaResponsesList = ({
   onLoadMore: (href: string) => void;
   onReply: (comment: MediaComment) => void;
   pageError: string;
-  photoHref: string;
+  photoHref?: string;
+  listLabel?: string;
+  renderCommentAction?: RenderCommentAction;
   subjectLabel?: string;
 }) => {
+  const accessibleName =
+    listLabel ??
+    (subjectLabel === "这张照片" ? "照片回应列表" : "预告片回应列表");
   const listRef = useRef<HTMLElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const nextPageHref = detail?.pagination.nextPageHref || "";
@@ -184,15 +182,14 @@ const MediaResponsesList = ({
 
   if (error) {
     return (
-      <section
-        aria-label={`${subjectLabel === "这张照片" ? "照片" : "预告片"}回应列表`}
-        class="atv-photo-comments-list"
-      >
+      <section aria-label={accessibleName} class="atv-photo-comments-list">
         <output aria-live="assertive" class="atv-photo-comments-state is-error">
           <span>{error}</span>
-          <a href={photoHref} rel="noopener noreferrer" target="_blank">
-            在豆瓣打开 <span aria-hidden="true">↗</span>
-          </a>
+          {photoHref ? (
+            <a href={photoHref} rel="noopener noreferrer" target="_blank">
+              在豆瓣打开 <span aria-hidden="true">↗</span>
+            </a>
+          ) : null}
         </output>
       </section>
     );
@@ -202,7 +199,7 @@ const MediaResponsesList = ({
     return (
       <section
         aria-busy="true"
-        aria-label={`${subjectLabel === "这张照片" ? "照片" : "预告片"}回应列表`}
+        aria-label={accessibleName}
         class="atv-photo-comments-list"
       >
         <output aria-live="polite" class="atv-photo-comments-state">
@@ -216,7 +213,7 @@ const MediaResponsesList = ({
   return (
     <section
       aria-busy={isNavigating ? "true" : "false"}
-      aria-label={`${subjectLabel === "这张照片" ? "照片" : "预告片"}回应列表`}
+      aria-label={accessibleName}
       class="atv-photo-comments-list"
       ref={listRef}
     >
@@ -228,6 +225,7 @@ const MediaResponsesList = ({
             comment={comment}
             key={comment.id || `${comment.author}-${index}`}
             onReply={onReply}
+            renderCommentAction={renderCommentAction}
           />
         ))
       )}
@@ -274,7 +272,7 @@ const MediaResponseComposer = ({
     syncToBroadcast: boolean,
     replyTarget: MediaCommentReplyTarget | null
   ) => Promise<void>;
-  onSyncToBroadcastChange: (checked: boolean) => void;
+  onSyncToBroadcastChange?: (checked: boolean) => void;
   onLoginRequired: (action: string) => void;
   replyTarget: MediaCommentReplyTarget | null;
   syncToBroadcast: boolean;
@@ -306,76 +304,23 @@ const MediaResponseComposer = ({
   }
 
   return (
-    <form
-      class="atv-photo-comment-composer"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void onSubmit(draft, syncToBroadcast, replyTarget);
-      }}
-    >
-      <div class="atv-photo-comment-composer-heading">
-        <span>写下回应</span>
-        <button onClick={onCancelComposer} type="button">
-          收起
-        </button>
-      </div>
-      {replyTarget ? (
-        <div class="atv-photo-comment-reply-context">
-          <div>
-            <span>回应</span>
-            <strong>{replyTarget.author}</strong>
-          </div>
-          <p>{replyTarget.content}</p>
-          <button onClick={onCancelReply} type="button">
-            取消回应
-          </button>
-        </div>
-      ) : null}
-      <label class="atv-screen-reader-only" htmlFor="atv-photo-comment-draft">
-        写下你的回应
-      </label>
-      <textarea
-        disabled={isSubmitting}
-        id="atv-photo-comment-draft"
-        onInput={(event) => onDraftChange(event.currentTarget.value)}
-        placeholder={
-          replyTarget ? "写下你的回应…" : `写下你对${subjectLabel}的感受…`
-        }
-        rows={3}
-        value={draft}
-      />
-      <div class="atv-photo-comment-composer-footer">
-        <label class="atv-photo-comment-share">
-          <input
-            checked={syncToBroadcast}
-            disabled={isSubmitting}
-            onChange={(event) =>
-              onSyncToBroadcastChange(event.currentTarget.checked)
-            }
-            type="checkbox"
-          />
-          同步到广播
-        </label>
-        <div class="atv-photo-comment-composer-actions">
-          <button
-            class="is-secondary"
-            disabled={isSubmitting}
-            onClick={onCancelComposer}
-            type="button"
-          >
-            取消
-          </button>
-          <button disabled={isSubmitting || !draft.trim()} type="submit">
-            {isSubmitting ? "发送中…" : "发送回应"}
-          </button>
-        </div>
-      </div>
-      {message ? (
-        <output aria-live="polite" class="atv-photo-comment-status">
-          {message}
-        </output>
-      ) : null}
-    </form>
+    <CommentComposer
+      broadcast={
+        onSyncToBroadcastChange
+          ? { checked: syncToBroadcast, onChange: onSyncToBroadcastChange }
+          : null
+      }
+      draft={draft}
+      isSubmitting={isSubmitting}
+      label="回应"
+      message={message}
+      onCancel={onCancelComposer}
+      onCancelReply={onCancelReply}
+      onDraftChange={onDraftChange}
+      onSubmit={() => onSubmit(draft, syncToBroadcast, replyTarget)}
+      placeholder={`写下你对${subjectLabel}的感受…`}
+      reply={replyTarget}
+    />
   );
 };
 
