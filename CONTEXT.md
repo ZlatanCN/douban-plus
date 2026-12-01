@@ -218,17 +218,21 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **影评完整阅读入口**: 作品影评 / 剧评总览页中由影评卡片主体触发的当前上下文完整阅读；作者主页、投票、回应与豆瓣原文均保留为独立出口。 _Avoid_: 点击作者即打开正文、整张卡片劫持所有链接、与原生摘要展开并存的第二阅读协议
 
-**影评回应**: 影评完整阅读中针对一篇影评的回应列表与发布入口，由 `domains/review-reader` 内部拥有（`review-comments.tsx`、`review-comments-api.ts`、`use-review-comments.ts`）；它不同于照片与预告片共用的 media-responses，也不等同于新开一页的豆瓣原文。 _Avoid_: 把回应当成独立影评分区、页面各自抓取回应
+**影评回应**: 影评完整阅读中针对一篇影评的回应列表与发布入口；`domains/review-reader` 拥有影评回应的数据层（`review-comments.tsx`、`review-comments-api.ts`、`use-review-comments.ts`），界面复用 `shared/components/media-responses` 的 **共享评论面板**，不另写一套评论 UI，也不等同于新开一页的豆瓣原文。 _Avoid_: 把回应当成独立影评分区、页面各自抓取回应、为影评复制评论组件
 
 **影评剧透校样提示**: 由原生剧透标记派生、在影评目录卡片与完整阅读中一致呈现的内容风险提示；它在正文前以文字与非颜色视觉线索说明可能剧透，但不隐藏或模糊内容。 _Avoid_: 评分金色、仅靠颜色、动画警告、剧透遮罩、第二道显示确认
 
 ### 小组讨论
 
-**小组讨论 / 讨论区**: 与当前作品关联的话题入口集合（来自"小组讨论"或"讨论区"两种 DOM 结构），增强页只展示话题摘要信息并跳转到豆瓣原生讨论页面；三种 DOM 变体（小组讨论 table + 讨论区 Type 1 `.mod .mv-discussion-list` + 讨论区 Type 2 `.section-discussion`）互斥出现，提取器自动检测。话题链接可能跨多个豆瓣子域名（小组话题使用 `www.douban.com/group/topic/`、条目讨论使用 `movie.douban.com/subject/…/discussion/`）；讨论提取器的 URL 安全验证允许任意 `*.douban.com` 子域名。 _Avoid_: 短评、影评、在增强页内加载正文或回复
+**小组讨论 / 讨论区**: 与当前作品关联的话题入口集合（来自"小组讨论"或"讨论区"两种 DOM 结构）。增强页展示话题摘要，点击摘要在 **讨论弹窗** 中打开原生讨论页并就地阅读与回应；修饰键与中键点击保留原生新标签页行为。三种 DOM 变体（小组讨论 table + 讨论区 Type 1 `.mod .mv-discussion-list` + 讨论区 Type 2 `.section-discussion`）互斥出现，提取器自动检测。话题链接可能跨多个豆瓣子域名（小组话题使用 `www.douban.com/group/topic/`、条目讨论使用 `movie.douban.com/subject/…/discussion/`）；讨论提取器的 URL 安全验证允许任意 `*.douban.com` 子域名。 _Avoid_: 短评、影评、只在卡片内展开正文、把讨论回应写进媒体回应数据
+
+**讨论弹窗**: 由 **小组讨论 / 讨论区** 卡片打开的阅读弹窗，基于 `shared/components/modal/reader-modal` 在增强页内读取原生讨论页；提供正文、点赞、收藏到豆列（含搜索、新建与封面取景）、发布回应、回应点赞与回应图片，登录缺失时交给登录弹窗续接。讨论状态以豆瓣原生页面与 `ck` 会话为准，ATV 不保存讨论副本。 _Avoid_: 只把豆瓣原生讨论页当唯一阅读路径、另建讨论后端、与原生讨论页事件双向同步
 
 **讨论回应数**: 话题已有回应的数量；原生回应单元格留空表示零回应，而 `.mv-hot-discussion-list` 内的隐藏热门讨论行不会被计入，单元格缺失或内容无法解析表示数量未知。
 
 ### 架构概念
+
+**共享评论面板**: `shared/components/media-responses` 中供照片、预告片、影评与讨论共用的回应界面；`CommentComposer` 负责草稿、回应目标、广播选项与图片附件，`CommentItem` 负责署名、引用与回应按钮，`CommentEntry` 负责计数气泡，`CommentAttachments` 负责图片选择与预览。各宿主只提供数据与提交原语，不重写评论 UI；计数同时出现在回应入口气泡和展开后的面板标题。 _Avoid_: 每个弹窗各写一套评论样式、把宿主专属字段塞进共享组件、让共享组件持有页面状态
 
 **死 CSS**: 在已声明的源码与宿主 DOM 证据中没有可匹配目标节点的项目拥有 CSS 规则；它不是“当前某一次页面访问没有显示”的同义词。 _Avoid_: 未验证 CSS、失效声明、暂时隐藏的样式
 
@@ -303,7 +307,7 @@ src/
       runtime/            — personage host integration and lifecycle
       styles/             — personage page styles
   domains/
-    review-reader/       — cross-page deep domain module for review reading, including in-modal review responses
+    review-reader/       — cross-page deep domain module for review reading, including review responses with their own data layer over the shared comment panel
       domain.ts         — Review type and cross-page contracts
       index.ts          — public API (ReviewCard, ReviewContentModal, ReviewModal, ReviewVoteButtons, resumeReviewVote, postReviewVote, reviewVoteApi)
       review-card.tsx
@@ -332,7 +336,7 @@ src/
       personage-photo-responses.ts — personage photo response composition
       viewer.css
   shared/
-    components/        — reusable leaf UI, layout, canonical modal primitives, media responses, and the cross-subject interest-form/login-modal experiences
+    components/        — reusable leaf UI, layout, canonical modal primitives (including the reader modal and article skeleton), the shared comment panel over media responses, and the cross-subject interest-form/login-modal experiences
     hooks/             — reusable Preact hooks
     runtime/           — page-agnostic enhanced-root, PageMount, and native-navigation primitives
     styles/            — tokens, base, layout, modal, and shared poster styles
@@ -465,10 +469,15 @@ The 20 scenarios are designed to isolate different performance dimensions: slow 
     - `photo-viewer.tsx` owns the preview→full-image handoff, keyboard and overlay close, and the response panel slot; `photo-detail.ts` and `extract-photo-detail.ts` own photo identity, detail-page extraction and comment pages; `photo-actions.ts` owns recommend/favorite writes and converts the login-required response into `PhotoActionLoginRequiredError` so pages can resume through the shared login modal.
     - Pages only own triggers and extracted data: the all-photos and personage pages open the shared viewer, and the subject page opens the same responses modal for its photo strip, so photo behaviour cannot drift between routes.
 
-12. **Shared media responses (2026-11-30)** — `src/shared/components/media-responses/` owns the response list and composer used by photos and subject trailers:
+12. **Shared media responses and comment panel (2026-11-30; shared panel 2026-12-01)** — `src/shared/components/media-responses/` owns the response list and comment UI used by photos, subject trailers, reviews and discussions:
 
-    - `response-panel.tsx` exports `MediaResponsesList` and `MediaResponseComposer`; `legacy-responses.ts` owns `extractLegacyResponses`, `postLegacyResponse`, and `MediaResponseLoginRequiredError`.
-    - Callers supply a same-origin response-page URL plus the current `ck`; the module parses, posts, and raises a login-required error instead of holding page state. The trailer modal reads the trailer page's responses through `subject/media/trailer-responses.tsx`, so both surfaces share one protocol.
+    - `response-panel.tsx` exports `MediaResponsesList` and `MediaResponseComposer`; `comment-composer.tsx`, `comment-item.tsx`, `comment-panel-controls.tsx` and `comment-attachments.tsx` own the shared composer, byline/quote/reply, count bubble and image attachment UI; `legacy-responses.ts` owns `extractLegacyResponses`, `postLegacyResponse`, and `MediaResponseLoginRequiredError`.
+    - Callers supply a same-origin response-page URL plus the current `ck`; the module parses, posts, and raises a login-required error instead of holding page state. The trailer modal reads the trailer page's responses through `subject/media/trailer-responses.tsx`; review responses keep their data layer in `domains/review-reader` but render through the same panel, and the discussion modal reuses the list, composer and count entry over the native topic page.
+
+13. **Shared reader modal (2026-12-01)** — `src/shared/components/modal/reader-modal.tsx` owns the slide-in reading surface shared by review reading and the discussion modal:
+
+    - `ReaderModal` owns the article column, toolbar, comments toggle, count bubble and close control; `ModalCommentPanel` wraps the right-hand comment panel over `ModalShell`, and `reader-article-skeleton.tsx` provides the article loading placeholder.
+    - Each reader supplies only article content, comment panel content and the comment count; it does not reimplement the open/close animation, focus lifecycle or panel geometry.
 
 ### Resolved-comment host integration
 
