@@ -91,11 +91,9 @@ describe("movie homepage interactions", () => {
           .querySelector<HTMLButtonElement>(".atv-movie-home-review-title")
           ?.click();
         await vi.waitFor(() =>
-          expect(doc.querySelector(".atv-review-reader-toggle")).not.toBeNull()
+          expect(doc.querySelector(".atv-reader-toggle")).not.toBeNull()
         );
-        doc
-          .querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
-          ?.click();
+        doc.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
         await vi.waitFor(() =>
           expect({
             selected: vote("up")?.getAttribute("aria-pressed"),
@@ -161,20 +159,18 @@ describe("movie homepage interactions", () => {
         doc.querySelector<HTMLButtonElement>(selector)?.click();
         await vi.waitFor(() =>
           expect(
-            doc.querySelector(".atv-review-modal-review-pane")?.textContent
+            doc.querySelector(".atv-reader-article")?.textContent
           ).toContain("完整影评正文")
         );
         const comments = doc.querySelector('[aria-label="影评评论列表"]');
         expect(comments?.closest("[inert]")?.id).toBe(
-          "atv-review-reader-comments"
+          "atv-review-modal-comments"
         );
         expect(
           doc.querySelector<HTMLElement>(".atv-review-modal-avatar")?.style
             .backgroundImage
         ).toContain("https://img2.doubanio.com/icon/u123-1.webp");
-        doc
-          .querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
-          ?.click();
+        doc.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
         doc
           .querySelector<HTMLButtonElement>(".atv-photo-comment-login button")
           ?.click();

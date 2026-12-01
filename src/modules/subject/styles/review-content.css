@@ -443,30 +443,6 @@
   height: 14px;
 }
 
-.atv-review-modal-body.is-loading {
-  position: relative;
-  min-height: 140px;
-  color: transparent;
-}
-
-.atv-review-modal-body.is-loading::before,
-.atv-review-modal-body.is-loading::after {
-  display: block;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--atv-bg-elevated);
-  content: "";
-}
-
-.atv-review-modal-body.is-loading::before {
-  width: 92%;
-  margin-bottom: 14px;
-}
-
-.atv-review-modal-body.is-loading::after {
-  width: 68%;
-}
-
 .atv-review-modal-body.is-error {
   display: flex;
   min-height: 140px;

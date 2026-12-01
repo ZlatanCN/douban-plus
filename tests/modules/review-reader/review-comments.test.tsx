@@ -95,9 +95,7 @@ describe(ReviewContentModal, () => {
         />
       );
 
-      root
-        .querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
-        ?.click();
+      root.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
       const parent = () => root.querySelector(".atv-photo-comment");
       const rootPagination = () =>
         parent()?.querySelector<HTMLButtonElement>(

@@ -1,19 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 
 import { HtmlContent } from "@/shared/components/common/html-content";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
-import {
-  animateModalPosition,
-  modalEndTransform,
-  modalStartTransform,
-} from "@/shared/components/modal/layout-motion";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
-import { ModalCommentToolbar } from "@/shared/components/modal/modal-comment-toolbar";
-import {
-  playEntrance,
-  springConfigs,
-  stopMotionAnimation,
-} from "@/shared/utils/springs";
+import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
+import { ReaderModal } from "@/shared/components/modal/reader-modal";
+import { playEntrance, springConfigs } from "@/shared/utils/springs";
 import type { VotePersistOptions } from "@/shared/voting/vote-state";
 
 import type { AccountActionGuard, Review, ReviewVoteCallback } from "./domain";
@@ -76,14 +68,15 @@ const ReviewModalBody = ({
   return (
     <>
       {showHeader ? <ReviewModalHeader review={review} /> : null}
-      <div ref={body}>
+      {content.status === "loading" ? (
+        <ReaderArticleSkeleton label="正在加载影评" />
+      ) : null}
+      <div ref={body} hidden={content.status === "loading"}>
         <HtmlContent
-          aria-busy={content.status === "loading" ? "true" : "false"}
           aria-live="polite"
           class={`atv-review-modal-body is-${content.status}`}
           {...(content.html ? { html: content.html } : {})}
         >
-          {content.status === "loading" ? "加载中" : null}
           {content.status === "error" ? (
             <div class="atv-review-modal-error">
               <p>影评内容暂时加载失败</p>
@@ -129,51 +122,7 @@ const ReviewModalClose = () => {
 };
 
 const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
-  const [layout, setLayout] = useState<{
-    open: boolean;
-    header: DOMRect | null;
-    article: DOMRect | null;
-  }>({ open: false, header: null, article: null });
-  const headerRef = useRef<HTMLElement>(null);
-  const articleRef = useRef<HTMLElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
   const { comments, review, showVotes = true } = props;
-  const { open } = layout;
-
-  useLayoutEffect(() => {
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const header = animateModalPosition(
-      headerRef.current,
-      layout.header,
-      modalEndTransform,
-      reducedMotion
-    );
-    const article = animateModalPosition(
-      articleRef.current,
-      layout.article,
-      modalStartTransform,
-      reducedMotion
-    );
-    return () => {
-      if (header) {
-        stopMotionAnimation(header);
-      }
-      if (article) {
-        stopMotionAnimation(article);
-      }
-    };
-  }, [layout]);
-
-  const toggle = (): void => {
-    const header = headerRef.current?.getBoundingClientRect() ?? null;
-    const article = articleRef.current?.getBoundingClientRect() ?? null;
-    if (open) {
-      toggleRef.current?.focus({ preventScroll: true });
-    }
-    setLayout((current) => ({ article, header, open: !current.open }));
-  };
 
   if (!comments) {
     return (
@@ -190,12 +139,7 @@ const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
     );
   }
 
-  const commentCount =
-    comments.status === "loaded" ? `${comments.total} 条评论` : "";
-  const commentLabel = open
-    ? "收起评论"
-    : `展开评论${commentCount ? `，${commentCount}` : ""}`;
-
+  const commentCount = comments.status === "loaded" ? comments.total : null;
   const voteControls = showVotes ? (
     <fieldset aria-label="影评投票" class="atv-review-comment-votes">
       <ReviewVoteButtons
@@ -214,64 +158,29 @@ const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
   ) : null;
 
   return (
-    <ModalShell
-      ariaLabelledBy="atv-review-modal-title"
-      className="atv-modal-overlay atv-review-reader-overlay"
+    <ReaderModal
+      articleLabel="影评正文"
+      closeLabel="关闭影评"
+      commentCount={commentCount}
+      commentLabel="评论"
+      header={<ReviewModalHeader review={review} />}
       id="atv-review-modal"
       onClose={onClose}
-      onEscape={() => {
-        if (!open) {
-          return false;
-        }
-        toggle();
-        return true;
-      }}
-      surfaceClassName="atv-review-reader-surface"
-      surfaceMotion="fade"
+      renderComments={(open) => (
+        <ReviewComments
+          active={open}
+          comments={comments}
+          voteControls={open ? voteControls : null}
+          isAuthenticated={props.isAuthenticated ?? false}
+          {...(props.onCommentLoginRequired
+            ? { onLoginRequired: props.onCommentLoginRequired }
+            : {})}
+        />
+      )}
+      titleId="atv-review-modal-title"
     >
-      <section class="atv-review-comments-layout" data-comments-open={open}>
-        <header class="atv-review-reader-header" ref={headerRef}>
-          <div class="atv-review-reader-heading">
-            <ReviewModalHeader commentCount={commentCount} review={review} />
-            <ModalCommentToolbar
-              buttonRef={toggleRef}
-              className="atv-review-reader-tools"
-              closeClassName="atv-review-reader-close"
-              closeLabel="关闭影评"
-              controls="atv-review-reader-comments"
-              expanded={open}
-              label={commentLabel}
-              onToggle={toggle}
-              toggleClassName="atv-review-reader-toggle"
-            />
-          </div>
-        </header>
-        <main
-          class="atv-review-modal-review-pane"
-          ref={articleRef}
-          aria-label="影评正文"
-        >
-          <ReviewModalBody {...props} showHeader={false} showVotes={false} />
-        </main>
-        <aside
-          aria-labelledby="atv-review-modal-title"
-          class="atv-photo-comments-panel atv-comment-panel-disclosure atv-review-reader-comments"
-          data-panel-open={open}
-          id="atv-review-reader-comments"
-          inert={!open}
-        >
-          <ReviewComments
-            active={open}
-            comments={comments}
-            voteControls={open ? voteControls : null}
-            isAuthenticated={props.isAuthenticated ?? false}
-            {...(props.onCommentLoginRequired
-              ? { onLoginRequired: props.onCommentLoginRequired }
-              : {})}
-          />
-        </aside>
-      </section>
-    </ModalShell>
+      <ReviewModalBody {...props} showHeader={false} showVotes={false} />
+    </ReaderModal>
   );
 };
 

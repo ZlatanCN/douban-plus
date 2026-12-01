@@ -1,7 +1,14 @@
-import type { ComponentChildren, TargetedSubmitEvent } from "preact";
+import type { ComponentChildren } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import { CommentComposer } from "@/shared/components/media-responses/comment-composer";
+import {
+  CommentByline,
+  CommentQuote,
+  CommentReplyButton,
+} from "@/shared/components/media-responses/comment-item";
+import { CommentEntry } from "@/shared/components/media-responses/comment-panel-controls";
 
 import type {
   ReviewComment,
@@ -77,21 +84,6 @@ type ReviewCommentItemProps = {
   rootCommentId: string;
 };
 
-const ReviewCommentAvatar = ({
-  name,
-  src,
-}: {
-  name: string;
-  src: string | null;
-}) =>
-  src ? (
-    <img alt="" class="atv-photo-comment-avatar" loading="lazy" src={src} />
-  ) : (
-    <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-
 const ReviewCommentItem = ({
   comment,
   isReply = false,
@@ -101,80 +93,41 @@ const ReviewCommentItem = ({
 }: ReviewCommentItemProps) => {
   const name = reviewDisplayName(comment.author.name);
   const replies = [...comment.replies, ...comment.pendingReplies];
+  const byline = (
+    <CommentByline
+      actions={
+        <CommentReplyButton
+          name={name}
+          onClick={() => onReply(comment, rootCommentId)}
+        />
+      }
+      avatar={comment.author.avatar}
+      date={comment.createdAt}
+      href={comment.author.url}
+      name={name}
+      nested={isReply}
+    />
+  );
 
   if (isReply) {
     const quote = comment.reference;
     return (
       <div class="atv-photo-comment-reply">
-        <ReviewCommentAvatar name={name} src={comment.author.avatar} />
-        <div class="atv-review-reply-content">
-          <div class="atv-photo-comment-reply-meta">
-            {comment.author.url ? (
-              <a
-                class="atv-review-reply-author"
-                href={comment.author.url}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {name}
-              </a>
-            ) : (
-              <strong class="atv-review-reply-author">{name}</strong>
-            )}
-            {comment.createdAt ? (
-              <time class="atv-photo-comment-time">{comment.createdAt}</time>
-            ) : null}
-            <button
-              aria-label={`回应${name}`}
-              class="atv-photo-comment-reply-action"
-              onClick={() => onReply(comment, rootCommentId)}
-              type="button"
-            >
-              回应
-            </button>
-          </div>
-          {quote && quote.id !== rootCommentId ? (
-            <blockquote class="atv-review-reply-quote">
-              <strong>{reviewDisplayName(quote.author)}：</strong>
-              <span>{quote.text}</span>
-            </blockquote>
-          ) : null}
-          <p class="atv-photo-comment-reply-body">{comment.text}</p>
-        </div>
+        {byline}
+        {quote && quote.id !== rootCommentId ? (
+          <CommentQuote
+            author={reviewDisplayName(quote.author)}
+            text={quote.text}
+          />
+        ) : null}
+        <p class="atv-photo-comment-reply-body">{comment.text}</p>
       </div>
     );
   }
 
   return (
     <article class="atv-photo-comment">
-      <div class="atv-photo-comment-author-row">
-        <ReviewCommentAvatar name={name} src={comment.author.avatar} />
-        <div class="atv-photo-comment-author-meta">
-          {comment.author.url ? (
-            <a
-              class="atv-photo-comment-author"
-              href={comment.author.url}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              {name}
-            </a>
-          ) : (
-            <span class="atv-photo-comment-author">{name}</span>
-          )}
-          {comment.createdAt ? (
-            <time class="atv-photo-comment-time">{comment.createdAt}</time>
-          ) : null}
-        </div>
-        <button
-          aria-label={`回应${name}`}
-          class="atv-photo-comment-reply-action"
-          onClick={() => onReply(comment, comment.id)}
-          type="button"
-        >
-          回应
-        </button>
-      </div>
+      {byline}
       <p class="atv-photo-comment-copy">{comment.text}</p>
       {replies.length > 0 ? (
         <div aria-label="回复" class="atv-photo-comment-replies">
@@ -208,14 +161,12 @@ const ReviewComments = ({
   const listRef = useRef<HTMLElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [replyTarget, setReplyTarget] =
     useState<ReviewCommentReplyTarget | null>(null);
   const [syncToStatus, setSyncToStatus] = useState(false);
   const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [submitFailed, setSubmitFailed] = useState(false);
@@ -227,16 +178,6 @@ const ReviewComments = ({
     status,
   } = comments;
   const commentCount = comments.comments.length;
-
-  useEffect(() => {
-    if (!image) {
-      setImagePreview("");
-      return;
-    }
-    const preview = URL.createObjectURL(image);
-    setImagePreview(preview);
-    return () => URL.revokeObjectURL(preview);
-  }, [image]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -308,13 +249,6 @@ const ReviewComments = ({
     setReplyTarget(null);
   };
 
-  const handleRemoveImage = (): void => {
-    setImage(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
   const handleLoadMore = (): void => {
     comments.loadMore();
   };
@@ -327,10 +261,7 @@ const ReviewComments = ({
     comments.retry();
   };
 
-  const handleSubmit = async (
-    event: TargetedSubmitEvent<HTMLFormElement>
-  ): Promise<void> => {
-    event.preventDefault();
+  const handleSubmit = async (): Promise<void> => {
     setSubmitMessage("");
     setSubmitFailed(false);
     setIsSubmitting(true);
@@ -414,17 +345,7 @@ const ReviewComments = ({
         <p class="atv-review-comments-composer-message">这篇影评暂时不能评论</p>
       );
     }
-    return (
-      <button
-        aria-label="写下你对这篇影评的评论"
-        class="atv-photo-comment-entry"
-        onClick={() => openComposer()}
-        type="button"
-      >
-        <span>写下你对这篇影评的评论…</span>
-        <span aria-hidden="true">↗</span>
-      </button>
-    );
+    return <CommentEntry label="写下评论" onClick={() => openComposer()} />;
   };
 
   const renderComposer = () => {
@@ -437,114 +358,35 @@ const ReviewComments = ({
       );
     }
 
-    const draftId = "atv-review-comment-draft";
-    const imageInputId = "atv-review-comment-image";
     return (
-      <form class="atv-photo-comment-composer" onSubmit={handleSubmit}>
-        <div class="atv-photo-comment-composer-heading">
-          <span>{replyTarget ? `回复 ${replyTarget.author}` : "写下评论"}</span>
-          <button onClick={handleCloseComposer} type="button">
-            收起
-          </button>
-        </div>
-        {replyTarget ? (
-          <div class="atv-photo-comment-reply-context">
-            <div>
-              <span>回复</span>
-              <strong>{replyTarget.author}</strong>
-            </div>
-            <p>{replyTarget.text}</p>
-            <button onClick={() => setReplyTarget(null)} type="button">
-              取消回复
-            </button>
-          </div>
-        ) : null}
-        <label class="atv-screen-reader-only" htmlFor={draftId}>
-          {replyTarget ? "写下你的回复" : "写下你的评论"}
-        </label>
-        <textarea
-          disabled={isSubmitting}
-          id={draftId}
-          onInput={(event) => setDraft(event.currentTarget.value)}
-          placeholder={replyTarget ? "写下你的回复…" : "写下你的评论…"}
-          ref={textareaRef}
-          rows={3}
-          value={draft}
-        />
-        {imagePreview && image ? (
-          <div class="atv-review-comment-image-preview">
-            <img alt="" src={imagePreview} />
-            <span>{image.name}</span>
-            <button
-              disabled={isSubmitting}
-              onClick={handleRemoveImage}
-              type="button"
-            >
-              移除图片
-            </button>
-          </div>
-        ) : null}
-        <div class="atv-photo-comment-composer-footer">
-          <div class="atv-review-comment-composer-options">
-            <label class="atv-photo-comment-share">
-              <input
-                checked={syncToStatus}
-                disabled={isSubmitting}
-                onChange={(event) =>
-                  setSyncToStatus(event.currentTarget.checked)
-                }
-                type="checkbox"
-              />
-              转发到广播
-            </label>
-            <button
-              class="atv-review-comment-image-button"
-              disabled={isSubmitting || Boolean(image)}
-              onClick={() => fileInputRef.current?.click()}
-              type="button"
-            >
-              添加图片
-            </button>
-            <input
-              accept="image/jpg,image/jpeg,image/bmp,image/gif,image/png"
-              aria-hidden="true"
-              class="atv-screen-reader-only"
-              disabled={isSubmitting || Boolean(image)}
-              id={imageInputId}
-              onChange={(event) =>
-                setImage(event.currentTarget.files?.[0] ?? null)
-              }
-              ref={fileInputRef}
-              tabIndex={-1}
-              type="file"
-            />
-          </div>
-          <div class="atv-photo-comment-composer-actions">
-            <button
-              class="is-secondary"
-              disabled={isSubmitting}
-              onClick={handleCloseComposer}
-              type="button"
-            >
-              取消
-            </button>
-            <button
-              disabled={isSubmitting || (!draft.trim() && !image)}
-              type="submit"
-            >
-              {isSubmitting ? "发送中…" : "发送评论"}
-            </button>
-          </div>
-        </div>
-        {submitMessage ? (
-          <output
-            aria-live={submitFailed ? "assertive" : "polite"}
-            class={`atv-photo-comment-status${submitFailed ? " is-error" : ""}`}
-          >
-            {submitMessage}
-          </output>
-        ) : null}
-      </form>
+      <CommentComposer
+        attachment={{
+          accept: "image/jpg,image/jpeg,image/bmp,image/gif,image/png",
+          file: image,
+          onChange: setImage,
+        }}
+        broadcast={{
+          checked: syncToStatus,
+          onChange: setSyncToStatus,
+        }}
+        draft={draft}
+        draftId="atv-review-comment-draft"
+        isSubmitting={isSubmitting}
+        label="评论"
+        message={submitMessage}
+        onCancel={handleCloseComposer}
+        onCancelReply={() => setReplyTarget(null)}
+        onDraftChange={setDraft}
+        onSubmit={handleSubmit}
+        placeholder="写下你的评论…"
+        reply={
+          replyTarget
+            ? { author: replyTarget.author, content: replyTarget.text }
+            : null
+        }
+        submitFailed={submitFailed}
+        textareaRef={textareaRef}
+      />
     );
   };
 

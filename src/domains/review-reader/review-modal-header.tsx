@@ -4,22 +4,13 @@ import type { Review } from "./domain";
 import { reviewDisplayName } from "./review-identity";
 import { SpoilerNote } from "./spoiler-note";
 
-type ReviewModalHeaderProps = {
-  commentCount?: string;
-  review: Review;
-};
-
-const ReviewModalHeader = ({
-  commentCount,
-  review,
-}: ReviewModalHeaderProps) => {
+const ReviewModalHeader = ({ review }: { review: Review }) => {
   const name = reviewDisplayName(review.name);
   const profileUrl = review.link.trim();
-  const hasSecondary = Boolean(review.time || commentCount);
   return (
     <div class="atv-review-modal-header">
       <div
-        class="atv-review-modal-title"
+        class="atv-review-modal-title atv-reader-title"
         id="atv-review-modal-title"
         tabindex={-1}
       >
@@ -59,17 +50,8 @@ const ReviewModalHeader = ({
             ) : null}
             {review.spoiler ? <SpoilerNote compact /> : null}
           </div>
-          {hasSecondary ? (
-            <div class="atv-review-modal-byline-secondary">
-              {review.time ? (
-                <span class="atv-review-modal-byline-time">{review.time}</span>
-              ) : null}
-              {commentCount ? (
-                <span aria-live="polite" class="atv-review-comments-count">
-                  {commentCount}
-                </span>
-              ) : null}
-            </div>
+          {review.time ? (
+            <span class="atv-review-modal-byline-time">{review.time}</span>
           ) : null}
         </div>
       </div>

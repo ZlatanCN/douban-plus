@@ -158,17 +158,13 @@ describe(SubjectReviewsPage, () => {
       ).toBe("https://movie.douban.com/review/4931491/")
     );
     expect(root.querySelector(".atv-review-modal-footer")).toBeNull();
-    const layout = root.querySelector(".atv-review-comments-layout");
-    expect(
-      layout?.querySelector(".atv-review-modal-review-pane")
-    ).not.toBeNull();
+    const layout = root.querySelector(".atv-reader-layout");
+    expect(layout?.querySelector(".atv-reader-article")).not.toBeNull();
     expect(layout?.querySelector('[aria-label="影评评论列表"]')).not.toBeNull();
     expect(
       layout?.querySelectorAll(".atv-review-comment-votes button")
     ).toHaveLength(0);
-    layout
-      ?.querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
-      ?.click();
+    layout?.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
     layout
       ?.querySelector<HTMLButtonElement>(".atv-photo-comment-login button")
       ?.click();
@@ -200,11 +196,9 @@ describe(SubjectReviewsPage, () => {
       render(<SubjectReviewsPage doc={doc} navigation={navigation()} />, root);
       root.querySelector<HTMLButtonElement>(".atv-review-open-button")?.click();
       await vi.waitFor(() =>
-        expect(root?.querySelector(".atv-review-reader-toggle")).not.toBeNull()
+        expect(root?.querySelector(".atv-reader-toggle")).not.toBeNull()
       );
-      root
-        ?.querySelector<HTMLButtonElement>(".atv-review-reader-toggle")
-        ?.click();
+      root?.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
       await vi.waitFor(() =>
         expect(
           root?.querySelector(".atv-review-comment-dock-row")?.lastElementChild
