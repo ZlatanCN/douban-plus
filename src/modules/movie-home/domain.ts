@@ -66,17 +66,6 @@ type MovieHomeReview = {
   title: string;
 };
 
-type MovieHomeSearchSuggestion = {
-  destinationUrl: string;
-  episode: string | null;
-  id: string;
-  imageUrl: string | null;
-  kind: "celebrity" | "subject";
-  originalTitle: string | null;
-  title: string;
-  year: string | null;
-};
-
 type MovieHomeData = {
   hotMovies: {
     nowPlaying: WebLink;
@@ -103,12 +92,6 @@ type MovieHomeData = {
     latest: WebLink;
     more: WebLink;
   } | null;
-  search: {
-    action: string;
-    categoryName: string;
-    categoryValue: string;
-    queryName: string;
-  };
 };
 
 export type {
@@ -121,6 +104,5 @@ export type {
   MovieHomeRecentHotTag,
   MovieHomeRecommendation,
   MovieHomeReview,
-  MovieHomeSearchSuggestion,
   WebLink,
 };

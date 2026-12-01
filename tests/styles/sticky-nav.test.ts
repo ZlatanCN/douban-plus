@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const stickyNavCss = readFileSync(
-  path.resolve(process.cwd(), "src/modules/subject/styles/sticky-nav.css"),
+  path.resolve(process.cwd(), "src/shared/styles/sticky-nav.css"),
   "utf-8"
 );
 const sharedLayoutCss = readFileSync(
@@ -39,9 +39,9 @@ describe("sticky navigation styles", () => {
     );
   });
 
-  it("keeps search-trigger labels on the shared trigger typography", () => {
+  it("centers an icon in the shared search trigger", () => {
     expect(sharedLayoutCss).toMatch(
-      /#atv-douban-root \.atv-search-trigger > span \{\s*font: inherit;\s*letter-spacing: inherit;\s*\}/u
+      /\.atv-search-trigger \{[^}]*width: 36px;[^}]*height: 36px;[^}]*justify-content: center;/u
     );
   });
 });

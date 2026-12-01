@@ -8,7 +8,6 @@ import { Ranking } from "./ranking";
 import { RecentHotSection } from "./recent-hot-section";
 import { Recommendations } from "./recommendations";
 import { Reviews } from "./reviews";
-import { SearchForm } from "./search-form";
 
 type MovieHomePageProps = {
   data: MovieHomeData;
@@ -26,7 +25,6 @@ const MovieHomePage = ({
   <div class="atv-movie-home">
     <StickyNav
       {...navigation}
-      accessory={<SearchForm search={data.search} />}
       className="atv-movie-home-sticky-nav"
       title="豆瓣电影"
     />

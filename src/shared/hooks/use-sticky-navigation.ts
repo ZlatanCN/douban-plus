@@ -16,6 +16,7 @@ type StickyNavigation = {
   activeSectionId: string;
   navRef: { current: HTMLElement | null };
   onJump: (sectionId: string) => void;
+  onSearchOpenChange: (open: boolean) => void;
   scrolling: boolean;
   sections: readonly StickyNavigationSection[];
   visible: boolean;
@@ -37,10 +38,11 @@ const useStickyNavigation = (
   const [activeSectionId, setActiveSectionId] = useState("");
   const [scrolledPastThreshold, setScrolledPastThreshold] = useState(false);
   const [scrolling, setScrolling] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mode, setMode] = useState(stickyNavPreference.getMode);
   const lastScrolledPastThresholdRef = useRef(false);
   const navRef = useRef<HTMLElement | null>(null);
-  const visible = mode === "always" || scrolledPastThreshold;
+  const visible = mode === "always" || scrolledPastThreshold || searchOpen;
 
   const moveFocusOutOfNavigation = useCallback(() => {
     const nav = navRef.current;
@@ -52,16 +54,26 @@ const useStickyNavigation = (
     focusTarget.focus({ preventScroll: true });
   }, [doc]);
 
+  const onSearchOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open && mode === "auto" && !scrolledPastThreshold) {
+        moveFocusOutOfNavigation();
+      }
+      setSearchOpen(open);
+    },
+    [mode, moveFocusOutOfNavigation, scrolledPastThreshold]
+  );
+
   /* ── User visibility preference ───────────────────────── */
   useEffect(
     () =>
       stickyNavPreference.subscribe((nextMode) => {
-        if (nextMode === "auto" && !scrolledPastThreshold) {
+        if (nextMode === "auto" && !scrolledPastThreshold && !searchOpen) {
           moveFocusOutOfNavigation();
         }
         setMode(nextMode);
       }),
-    [moveFocusOutOfNavigation, scrolledPastThreshold]
+    [moveFocusOutOfNavigation, scrolledPastThreshold, searchOpen]
   );
 
   /* ── Scroll visibility & activity ───────────────────── */
@@ -73,7 +85,7 @@ const useStickyNavigation = (
       const isPastRevealThreshold = view.scrollY > 300;
       if (isPastRevealThreshold !== lastScrolledPastThresholdRef.current) {
         lastScrolledPastThresholdRef.current = isPastRevealThreshold;
-        if (!isPastRevealThreshold && mode === "auto") {
+        if (!isPastRevealThreshold && mode === "auto" && !searchOpen) {
           moveFocusOutOfNavigation();
         }
         setScrolledPastThreshold(isPastRevealThreshold);
@@ -91,7 +103,7 @@ const useStickyNavigation = (
       view.removeEventListener("scroll", handleScroll);
       view.clearTimeout(scrollTimer);
     };
-  }, [doc, mode, moveFocusOutOfNavigation]);
+  }, [doc, mode, moveFocusOutOfNavigation, searchOpen]);
 
   /* ── Spring animation on visibility change ────────────── */
   useEffect(() => {
@@ -193,7 +205,15 @@ const useStickyNavigation = (
     [doc]
   );
 
-  return { activeSectionId, navRef, onJump, scrolling, sections, visible };
+  return {
+    activeSectionId,
+    navRef,
+    onJump,
+    onSearchOpenChange,
+    scrolling,
+    sections,
+    visible,
+  };
 };
 
 export { useStickyNavigation };

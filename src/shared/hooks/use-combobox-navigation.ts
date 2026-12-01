@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 
 type ComboboxNavigationOptions<T> = {
   items: readonly T[];
+  selectFirst?: boolean;
   onClose: () => void;
   onSelect: (item: T) => void;
   onSubmit: () => void;
@@ -13,36 +14,37 @@ const useComboboxNavigation = <T>({
   onClose,
   onSelect,
   onSubmit,
+  selectFirst = false,
 }: ComboboxNavigationOptions<T>) => {
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const activeIndex =
+    items.length && selectFirst && selectedIndex < 0 ? 0 : selectedIndex;
   const activeItem = items[activeIndex] ?? null;
 
   useEffect(() => {
     if (!items.length) {
-      setActiveIndex(-1);
+      setSelectedIndex(-1);
     }
   }, [items.length]);
 
   const handleReset = (): void => {
-    setActiveIndex(-1);
+    setSelectedIndex(-1);
   };
 
   const handleKeyDown = (
     event: TargetedKeyboardEvent<HTMLInputElement>
   ): void => {
-    if (event.isComposing) {
+    if (event.isComposing || event.keyCode === 229) {
       return;
     }
     if (event.key === "ArrowDown" && items.length) {
       event.preventDefault();
-      setActiveIndex((current) => Math.min(current + 1, items.length - 1));
+      setSelectedIndex(Math.min(activeIndex + 1, items.length - 1));
       return;
     }
     if (event.key === "ArrowUp" && items.length) {
       event.preventDefault();
-      setActiveIndex((current) =>
-        current <= 0 ? items.length - 1 : current - 1
-      );
+      setSelectedIndex(activeIndex <= 0 ? items.length - 1 : activeIndex - 1);
       return;
     }
     if (event.key === "Enter") {
@@ -56,12 +58,18 @@ const useComboboxNavigation = <T>({
     }
     if (event.key === "Escape") {
       event.preventDefault();
-      setActiveIndex(-1);
+      setSelectedIndex(-1);
       onClose();
     }
   };
 
-  return { activeIndex, activeItem, handleKeyDown, handleReset };
+  return {
+    activeIndex,
+    activeItem,
+    handleKeyDown,
+    handleReset,
+    setActiveIndex: setSelectedIndex,
+  };
 };
 
 export { useComboboxNavigation };

@@ -2,7 +2,7 @@ import type { Page } from "playwright";
 
 const HOME_URL = "https://movie.douban.com/";
 const PREVIOUS_URL = "https://movie.douban.com/subject/previous/";
-const SEARCH_ORIGIN = "https://search.douban.com";
+const SEARCH_ORIGIN = "https://www.douban.com";
 const STATIC_IMAGE =
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAADUlEQVR42mNk+M9QDwADhgGAWJr9awAAAABJRU5ErkJggg==";
 

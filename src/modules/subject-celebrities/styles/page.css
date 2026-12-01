@@ -356,7 +356,6 @@
   }
 
   .atv-celebrities-nav .atv-stickynav-jumps {
-    flex: 1 1 auto;
     gap: 16px;
   }
 }

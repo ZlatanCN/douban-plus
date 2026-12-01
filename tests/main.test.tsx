@@ -151,6 +151,7 @@ const makeRuntime = (
       activeSectionId: "",
       navRef: { current: null },
       onJump: () => {},
+      onSearchOpenChange: () => {},
       scrolling: false,
       sections: computeNavSections(data),
       visible: false,

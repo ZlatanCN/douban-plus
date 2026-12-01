@@ -7,9 +7,9 @@
 @import "./shared/styles/tokens.css";
 @import "./shared/styles/base.css";
 @import "./shared/styles/loading.css";
-@import "./modules/subject/styles/sticky-nav.css";
-@import "./modules/subject/styles/subject-switcher.css";
-@import "./modules/subject/styles/subject-suggestions.css";
+@import "./shared/styles/sticky-nav.css";
+@import "./shared/styles/global-search.css";
+@import "./shared/styles/search-suggestions.css";
 @import "./modules/subject/styles/hero.css";
 @import "./modules/personage/styles/hero.css";
 @import "./modules/personage/styles/social.css";
@@ -20,7 +20,6 @@
 @import "./modules/personage/styles/awards.css";
 @import "./modules/personage/styles/responsive.css";
 @import "./modules/movie-home/styles/layout.css";
-@import "./modules/movie-home/styles/search.css";
 @import "./modules/movie-home/styles/content.css";
 @import "./modules/movie-home/styles/recent-hot.css";
 @import "./modules/movie-home/styles/editorial.css";

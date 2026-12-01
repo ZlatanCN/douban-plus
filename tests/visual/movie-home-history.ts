@@ -104,10 +104,7 @@ const run = async (): Promise<void> => {
       });
       return;
     }
-    if (
-      url.origin === SEARCH_ORIGIN &&
-      url.pathname === "/movie/subject_search"
-    ) {
+    if (url.origin === SEARCH_ORIGIN && url.pathname === "/search") {
       await route.fulfill({
         body: movieHomeHistoryHtmlPage(
           "Native search",
@@ -218,13 +215,12 @@ const run = async (): Promise<void> => {
 
     await page.keyboard.press("/");
     const search = page.getByRole("combobox", {
-      name: "搜索电影、电视剧、综艺或影人",
+      name: "搜索豆瓣",
     });
     await search.fill("梁朝伟");
-    await search.press("Enter");
+    await page.getByRole("button", { name: "全站搜索" }).click();
     await page.waitForURL(
-      (url) =>
-        url.origin === SEARCH_ORIGIN && url.pathname === "/movie/subject_search"
+      (url) => url.origin === SEARCH_ORIGIN && url.pathname === "/search"
     );
     await page.goBack({ waitUntil: "domcontentloaded" });
     await page.waitForURL(HOME_URL);

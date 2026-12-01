@@ -4,84 +4,45 @@ import path from "node:path";
 import { parse } from "postcss";
 import { describe, expect, it } from "vitest";
 
-const stylesheet = parse(
-  readFileSync(
-    path.resolve(process.cwd(), "src/modules/movie-home/styles/search.css"),
-    "utf-8"
-  )
-);
+const readStyles = (file: string) =>
+  parse(
+    readFileSync(
+      path.resolve(process.cwd(), "src/shared/styles", file),
+      "utf-8"
+    )
+  );
 
-const declarationsFor = (selector: string): Record<string, string> => {
-  const declarations = new Map<string, string>();
-  stylesheet.walkRules((rule) => {
-    if (!rule.selectors.includes(selector)) {
-      return;
-    }
-    rule.walkDecls((declaration) => {
-      declarations.set(
-        declaration.prop,
-        declaration.value.trim().replaceAll(/\s+/gu, " ")
-      );
-    });
-  });
-  return Object.fromEntries(declarations);
-};
+const dialog = readStyles("global-search.css");
+const suggestions = readStyles("search-suggestions.css");
 
-describe("movie homepage search layout", () => {
-  it("anchors the suggestion panel to the full search field at narrow widths", () => {
-    expect(declarationsFor(".atv-movie-home-search")).toMatchObject({
-      position: "relative",
-      width: "100%",
-    });
-    expect(declarationsFor(".atv-movie-home-search-suggestions")).toMatchObject(
-      {
-        left: "0",
-        "max-height": "min(60vh, 420px)",
-        overflow: "hidden auto",
-        position: "absolute",
-        right: "0",
-      }
+describe("global search layout", () => {
+  it("keeps suggestions in the independently scrollable dialog body", () => {
+    expect(dialog.toString()).toMatch(
+      /\.atv-global-search-expanded \{[^}]*position: fixed;/u
     );
-    expect(declarationsFor(".atv-movie-home-search-option")).toMatchObject({
-      display: "flex",
-      "min-width": "0",
-      width: "100%",
-    });
-  });
-
-  it("distinguishes focus, selection, pointer hover, keyboard, and reduced-motion states", () => {
-    expect(
-      declarationsFor(".atv-movie-home-search-option.is-active")
-    ).toMatchObject({ background: "var(--atv-bg-elevated)" });
-    expect(
-      declarationsFor(
-        ".atv-movie-home-search-option.is-active .atv-movie-home-search-marker"
-      )
-    ).toMatchObject({ opacity: "1", transform: "scaleY(1)" });
-
-    const source = stylesheet.toString();
-    expect(source).toMatch(
-      /@media \(hover: hover\) and \(pointer: fine\)\s*\{[^}]*\.atv-movie-home-search-option:hover/su
+    expect(dialog.toString()).toMatch(
+      /\.atv-global-search-field \{[^}]*flex: none;/u
     );
-    expect(source).toContain(
-      ".atv-movie-home-search-suggestions.is-keyboard-navigating"
-    );
-    expect(source).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.atv-movie-home-search-marker/su
+    expect(suggestions.toString()).toMatch(
+      /\.atv-global-search-suggestions \{[^}]*overflow: hidden auto;[^}]*min-height: 0;/u
     );
   });
 
-  it("uses a compact portrait thumbnail frame", () => {
-    expect(declarationsFor(".atv-movie-home-search-thumbnail")).toMatchObject({
-      "border-radius": "4px",
-      height: "54px",
-      overflow: "hidden",
-      width: "36px",
-    });
-    expect(
-      declarationsFor(".atv-movie-home-search-thumbnail img")
-    ).toMatchObject({
-      "object-fit": "cover",
-    });
+  it("expands the active preview and respects reduced motion", () => {
+    expect(suggestions.toString()).toMatch(
+      /\.atv-global-search-option\.is-active \.atv-global-search-preview \{[^}]*grid-template-rows: 1fr;/u
+    );
+    expect(suggestions.toString()).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.atv-global-search-preview \{\s*transition: none;/u
+    );
+  });
+
+  it("keeps the poster at a consistent aspect ratio as it expands", () => {
+    expect(suggestions.toString()).toMatch(
+      /\.atv-global-search-thumbnail \{[^}]*aspect-ratio: 2 \/ 3;/u
+    );
+    expect(suggestions.toString()).toMatch(
+      /\.atv-global-search-thumbnail img \{[^}]*object-fit: cover;/u
+    );
   });
 });

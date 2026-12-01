@@ -4,15 +4,21 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { movieHomePage } from "@/modules/movie-home";
+import { gmGetResponse } from "@/shared/utils/request";
 
 import { createTestDoc } from "../../helpers/doc";
+
+vi.mock(import("@/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  gmGetResponse: vi.fn<typeof gmGetResponse>(),
+}));
 
 const movieHomeFixture = readFileSync(
   path.resolve(process.cwd(), "tests/fixtures/movie-home.html"),
   "utf-8"
 );
 const queryInput = (doc: Document): HTMLInputElement => {
-  const input = doc.querySelector<HTMLInputElement>("#atv-movie-home-query");
+  const input = doc.querySelector<HTMLInputElement>("#atv-global-search-query");
   if (!input) {
     throw new Error("Expected the movie-home search input.");
   }
@@ -20,12 +26,9 @@ const queryInput = (doc: Document): HTMLInputElement => {
 };
 
 const typeQuery = async (input: HTMLInputElement, value: string) => {
-  const stickyNav = input.closest<HTMLElement>(".atv-stickynav");
-  stickyNav?.removeAttribute("inert");
-  stickyNav?.classList.add("is-visible");
-  const switcher = input.closest<HTMLElement>(".atv-subject-switcher");
-  if (switcher?.dataset.state !== "open") {
-    stickyNav?.querySelector<HTMLButtonElement>(".atv-search-trigger")?.click();
+  const search = input.closest<HTMLElement>(".atv-stickynav-search");
+  if (search?.dataset.state !== "open") {
+    search?.querySelector<HTMLButtonElement>(".atv-search-trigger")?.click();
   }
   input.value = value;
   input.dispatchEvent(new InputEvent("input", { bubbles: true }));
@@ -36,7 +39,7 @@ const finishSuggestions = async (doc: Document): Promise<void> => {
   await vi.waitFor(
     () => {
       const panel = doc.querySelector<HTMLElement>(
-        ".atv-movie-home-search-suggestions"
+        ".atv-global-search-suggestions"
       );
       expect(panel).not.toBeNull();
       expect(panel?.getAttribute("aria-busy")).not.toBe("true");
@@ -121,60 +124,30 @@ describe("movie homepage search", () => {
     }
 
     const stickyNav = doc.querySelector(".atv-movie-home-sticky-nav");
-    const search = stickyNav?.querySelector(".atv-movie-home-sticky-search");
+    const search = stickyNav?.querySelector(".atv-stickynav-search");
     const sectionLinks = stickyNav?.querySelector(".atv-stickynav-jumps");
 
     expect({
       inputInStickyNav: stickyNav?.contains(queryInput(doc)),
-      searchBeforeSectionLinks: search?.nextElementSibling === sectionLinks,
+      searchAfterSectionLinks: sectionLinks?.nextElementSibling === search,
     }).toStrictEqual({
       inputInStickyNav: true,
-      searchBeforeSectionLinks: true,
+      searchAfterSectionLinks: true,
     });
-    stickyNav?.removeAttribute("inert");
-    stickyNav?.classList.add("is-visible");
-    await vi.waitFor(() => {
-      view.dispatchEvent(new KeyboardEvent("keydown", { key: "/" }));
-      expect(doc.activeElement).toBe(queryInput(doc));
-    });
+    expect(stickyNav?.hasAttribute("inert")).toBeTruthy();
+    await pressKey(view, "/");
+    await vi.waitFor(() => expect(doc.activeElement).toBe(queryInput(doc)));
+    expect(stickyNav?.hasAttribute("inert")).toBeFalsy();
+
+    await pressKey(queryInput(doc), "Escape");
+    expect(stickyNav?.hasAttribute("inert")).toBeTruthy();
 
     const editable = doc.createElement("input");
     doc.body.append(editable);
     editable.focus();
-    editable.dispatchEvent(new KeyboardEvent("keydown", { key: "/" }));
+    await pressKey(editable, "/");
 
     expect(doc.activeElement).toBe(editable);
-    cleanup();
-  });
-
-  it("preserves the subject navigation gap when expanding search", async () => {
-    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
-    movieHomePage.mount(doc);
-
-    const stickyNav = doc.querySelector<HTMLElement>(
-      ".atv-movie-home-sticky-nav"
-    );
-    const title = stickyNav?.querySelector<HTMLElement>(".atv-stickynav-title");
-    const switcher = stickyNav?.querySelector<HTMLElement>(
-      ".atv-subject-switcher"
-    );
-    const expanded = stickyNav?.querySelector<HTMLElement>(
-      ".atv-subject-switcher-expanded"
-    );
-    if (!(stickyNav && title && switcher && expanded)) {
-      throw new Error("Expected the sticky search controls.");
-    }
-
-    stickyNav.style.columnGap = "24px";
-    vi.spyOn(title, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 160, 34)
-    );
-    vi.spyOn(switcher, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 600, 34)
-    );
-    stickyNav.querySelector<HTMLButtonElement>(".atv-search-trigger")?.click();
-
-    await vi.waitFor(() => expect(expanded.style.maxWidth).toBe("416px"));
     cleanup();
   });
 
@@ -190,17 +163,16 @@ describe("movie homepage search", () => {
     await finishSuggestions(doc);
 
     const options = [
-      ...doc.querySelectorAll<HTMLElement>(".atv-movie-home-search-option"),
+      ...doc.querySelectorAll<HTMLElement>(".atv-global-search-option"),
     ];
     expect(
       options.map((option) => ({
         image: option.querySelector("img")?.getAttribute("src"),
-        original: option.querySelector(".atv-movie-home-search-original")
+        original: option.querySelector(".atv-global-search-original")
           ?.textContent,
-        title: option.querySelector(".atv-movie-home-search-title")
-          ?.textContent,
-        type: option.querySelector(".atv-movie-home-search-kind")?.textContent,
-        year: option.querySelector(".atv-movie-home-search-year")?.textContent,
+        title: option.querySelector(".atv-global-search-title")?.textContent,
+        type: option.querySelector(".atv-global-search-kind")?.textContent,
+        year: option.querySelector(".atv-global-search-year")?.textContent,
       }))
     ).toStrictEqual([
       {
@@ -246,30 +218,27 @@ describe("movie homepage search", () => {
     await finishSuggestions(doc);
 
     const options = [
-      ...doc.querySelectorAll<HTMLButtonElement>(
-        ".atv-movie-home-search-option"
-      ),
+      ...doc.querySelectorAll<HTMLButtonElement>(".atv-global-search-option"),
     ];
     expect(
       options.map((option) => ({
         id: option.id,
-        original: option.querySelector(".atv-movie-home-search-original")
+        original: option.querySelector(".atv-global-search-original")
           ?.textContent,
-        title: option.querySelector(".atv-movie-home-search-title")
-          ?.textContent,
-        type: option.querySelector(".atv-movie-home-search-kind")?.textContent,
-        year: option.querySelector(".atv-movie-home-search-year")?.textContent,
+        title: option.querySelector(".atv-global-search-title")?.textContent,
+        type: option.querySelector(".atv-global-search-kind")?.textContent,
+        year: option.querySelector(".atv-global-search-year")?.textContent,
       }))
     ).toStrictEqual([
       {
-        id: "atv-movie-home-suggestion-subject-26967871",
+        id: "atv-search-suggestion-subject-26967871",
         original: "Same Title",
         title: "同名候选",
         type: "影视",
         year: "2025",
       },
       {
-        id: "atv-movie-home-suggestion-celebrity-1115918",
+        id: "atv-search-suggestion-celebrity-1115918",
         original: "Performer Name",
         title: "同名候选",
         type: "影人",
@@ -278,6 +247,10 @@ describe("movie homepage search", () => {
     ]);
 
     options[0]?.click();
+    options[1]?.click();
+    await vi.waitFor(() =>
+      expect(options[1]?.getAttribute("aria-selected")).toBe("true")
+    );
     options[1]?.click();
 
     expect(assign.mock.calls).toStrictEqual([
@@ -298,7 +271,7 @@ describe("movie homepage search", () => {
     await typeQuery(queryInput(doc), "梁朝伟");
     await finishSuggestions(doc);
     const firstOption = doc.querySelector<HTMLElement>(
-      ".atv-movie-home-search-option"
+      ".atv-global-search-option"
     );
     firstOption?.querySelector("img")?.dispatchEvent(new Event("error"));
     await vi.waitFor(
@@ -308,10 +281,10 @@ describe("movie homepage search", () => {
 
     expect({
       image: firstOption?.querySelector("img"),
-      title: firstOption?.querySelector(".atv-movie-home-search-title")
+      title: firstOption?.querySelector(".atv-global-search-title")
         ?.textContent,
       thumbnail: Boolean(
-        firstOption?.querySelector(".atv-movie-home-search-thumbnail")
+        firstOption?.querySelector(".atv-global-search-thumbnail")
       ),
     }).toStrictEqual({
       image: null,
@@ -321,7 +294,7 @@ describe("movie homepage search", () => {
     cleanup();
   });
 
-  it("updates the active candidate immediately and opens it in the current tab", async () => {
+  it("selects the first candidate by default and opens the active item in the current tab", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn<typeof fetch>().mockResolvedValue(Response.json(suggestionResponse))
@@ -338,13 +311,11 @@ describe("movie homepage search", () => {
     await typeQuery(input, "梁朝伟");
     await vi.waitFor(
       () =>
-        expect(
-          doc.querySelectorAll(".atv-movie-home-search-option")
-        ).toHaveLength(2),
+        expect(doc.querySelectorAll(".atv-global-search-option")).toHaveLength(
+          2
+        ),
       { timeout: 3000 }
     );
-    await pressKey(input, "ArrowDown");
-
     await vi.waitFor(
       () =>
         expect({
@@ -353,10 +324,28 @@ describe("movie homepage search", () => {
           activeDescendant: input.getAttribute("aria-activedescendant"),
         }).toStrictEqual({
           activeOption: expect.stringContaining("寂静的朋友"),
-          activeDescendant: "atv-movie-home-suggestion-subject-26967871",
+          activeDescendant: "atv-search-suggestion-subject-26967871",
         }),
       { timeout: 3000 }
     );
+
+    const firstOption = doc.querySelector(".atv-global-search-option");
+    expect(firstOption?.parentElement?.previousElementSibling).toBeNull();
+    const submit = vi.fn<(event: SubmitEvent) => void>((event) =>
+      event.preventDefault()
+    );
+    input.form?.addEventListener("submit", submit);
+    input.form
+      ?.querySelector<HTMLButtonElement>("button[type='submit']")
+      ?.click();
+    expect(submit).toHaveBeenCalledOnce();
+    expect(assign).not.toHaveBeenCalled();
+
+    await pressKey(input, "ArrowDown");
+    expect(input.getAttribute("aria-activedescendant")).toBe(
+      "atv-search-suggestion-celebrity-1115918"
+    );
+    await pressKey(input, "ArrowUp");
 
     await pressKey(input, "Enter");
 
@@ -378,7 +367,7 @@ describe("movie homepage search", () => {
       throw new Error("Expected a browser view.");
     }
     const assign = vi.spyOn(view.location, "assign").mockReturnValue();
-    const form = doc.querySelector<HTMLFormElement>(".atv-movie-home-search");
+    const form = doc.querySelector<HTMLFormElement>(".atv-global-search");
     const submit = vi.fn<(event: SubmitEvent) => void>((event) =>
       event.preventDefault()
     );
@@ -389,7 +378,9 @@ describe("movie homepage search", () => {
     await finishSuggestions(doc);
     await pressKey(input, "ArrowDown", { isComposing: true });
 
-    expect(doc.querySelector('[aria-selected="true"]')).toBeNull();
+    expect(input.getAttribute("aria-activedescendant")).toBe(
+      "atv-search-suggestion-subject-26967871"
+    );
 
     await pressKey(input, "Enter", { isComposing: true });
 
@@ -405,7 +396,7 @@ describe("movie homepage search", () => {
     );
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     movieHomePage.mount(doc);
-    const form = doc.querySelector<HTMLFormElement>(".atv-movie-home-search");
+    const form = doc.querySelector<HTMLFormElement>(".atv-global-search");
     const submit = vi.fn<(event: SubmitEvent) => void>((event) =>
       event.preventDefault()
     );
@@ -416,8 +407,8 @@ describe("movie homepage search", () => {
     await vi.waitFor(
       () =>
         expect(
-          doc.querySelector(".atv-movie-home-search-status")?.textContent
-        ).toContain("没有找到可直达条目"),
+          doc.querySelector(".atv-global-search-status")?.textContent
+        ).toContain("暂无影视直达条目"),
       { timeout: 3000 }
     );
 
@@ -430,8 +421,8 @@ describe("movie homepage search", () => {
       submits: submit.mock.calls.length,
       target: form?.target,
     }).toStrictEqual({
-      action: "https://search.douban.com/movie/subject_search",
-      category: "1002",
+      action: "https://www.douban.com/search",
+      category: undefined,
       submits: 1,
       target: "",
     });
@@ -445,7 +436,7 @@ describe("movie homepage search", () => {
     );
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     movieHomePage.mount(doc);
-    const form = doc.querySelector<HTMLFormElement>(".atv-movie-home-search");
+    const form = doc.querySelector<HTMLFormElement>(".atv-global-search");
     const submit = vi.fn<(event: SubmitEvent) => void>((event) =>
       event.preventDefault()
     );
@@ -456,7 +447,7 @@ describe("movie homepage search", () => {
     await finishSuggestions(doc);
 
     expect(
-      doc.querySelector(".atv-movie-home-search-status")?.textContent
+      doc.querySelector(".atv-global-search-status")?.textContent
     ).toContain("联想暂不可用");
     await pressKey(input, "Enter");
 
@@ -472,7 +463,7 @@ describe("movie homepage search", () => {
     );
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     movieHomePage.mount(doc);
-    const form = doc.querySelector<HTMLFormElement>(".atv-movie-home-search");
+    const form = doc.querySelector<HTMLFormElement>(".atv-global-search");
     const submit = vi.fn<(event: SubmitEvent) => void>((event) =>
       event.preventDefault()
     );
@@ -480,10 +471,96 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "沙丘");
+    expect(
+      doc.querySelector(".atv-global-search-list-skeleton")
+    ).not.toBeNull();
+    expect(doc.querySelector('[role="option"]')).toBeNull();
     await pressKey(input, "Enter");
 
     expect(submit).toHaveBeenCalledOnce();
     pending.resolve(Response.json([]));
+    cleanup();
+  });
+
+  it("replaces the selected preview skeleton with details and clears it on failure", async () => {
+    const pending =
+      Promise.withResolvers<Awaited<ReturnType<typeof gmGetResponse>>>();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(Response.json(suggestionResponse))
+    );
+    vi.mocked(gmGetResponse)
+      .mockReset()
+      .mockReturnValueOnce(pending.promise)
+      .mockRejectedValueOnce(new Error("unavailable"));
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    movieHomePage.mount(doc);
+    const input = queryInput(doc);
+    const selected = () => doc.querySelector('[aria-selected="true"]');
+
+    await typeQuery(input, "梁朝伟");
+    await finishSuggestions(doc);
+    await vi.waitFor(() => expect(gmGetResponse).toHaveBeenCalledOnce());
+    expect(
+      selected()?.querySelector(".atv-global-search-skeleton-lines")
+    ).not.toBeNull();
+
+    pending.resolve({
+      finalUrl: "https://movie.douban.com/subject/26967871/",
+      responseText:
+        '<strong property="v:average">8.2</strong><p property="v:summary">一段新的故事。</p>',
+      status: 200,
+    });
+    await vi.waitFor(() =>
+      expect(selected()?.textContent).toContain("一段新的故事。")
+    );
+    expect(
+      selected()?.querySelector(".atv-global-search-skeleton-lines")
+    ).toBeNull();
+
+    await pressKey(input, "ArrowDown");
+    expect(
+      selected()?.querySelector(".atv-global-search-skeleton-lines")
+    ).not.toBeNull();
+    await vi.waitFor(() => expect(gmGetResponse).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() =>
+      expect(
+        selected()?.querySelector(".atv-global-search-skeleton-lines")
+      ).toBeNull()
+    );
+    expect(selected()?.textContent).toContain("梁朝伟");
+    expect(selected()?.textContent).not.toContain("一段新的故事。");
+    cleanup();
+  });
+
+  it("shows personage biography without the native section heading", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(
+        Response.json([
+          {
+            id: "27321759",
+            title: "赞达亚",
+            type: "celebrity",
+            url: "https://movie.douban.com/celebrity/27321759/",
+          },
+        ])
+      )
+    );
+    vi.mocked(gmGetResponse).mockReset().mockResolvedValueOnce({
+      finalUrl: "https://www.douban.com/personage/27321759/",
+      responseText:
+        '<section class="subject-intro"><h2>人物简介 &nbsp;·&nbsp;·&nbsp;·</h2><div class="content"><p>演出经历从舞台开始。</p></div></section>',
+      status: 200,
+    });
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    movieHomePage.mount(doc);
+    await typeQuery(queryInput(doc), "赞达亚");
+    await vi.waitFor(() =>
+      expect(doc.querySelector(".atv-global-search-summary")?.textContent).toBe(
+        "演出经历从舞台开始。"
+      )
+    );
     cleanup();
   });
 
@@ -508,9 +585,9 @@ describe("movie homepage search", () => {
     await typeQuery(queryInput(doc), "候选");
     await vi.waitFor(
       () =>
-        expect(
-          doc.querySelectorAll(".atv-movie-home-search-option")
-        ).toHaveLength(5),
+        expect(doc.querySelectorAll(".atv-global-search-option")).toHaveLength(
+          5
+        ),
       { timeout: 3000 }
     );
     cleanup();
@@ -573,7 +650,7 @@ describe("movie homepage search", () => {
     cleanup();
   });
 
-  it("dismisses suggestions on Escape or outside pointerdown without clearing query or focus", async () => {
+  it("dismisses suggestions on Escape and closes the search on backdrop click", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn<typeof fetch>().mockResolvedValue(Response.json(suggestionResponse))
@@ -589,7 +666,7 @@ describe("movie homepage search", () => {
 
     expect({
       activeElement: doc.activeElement,
-      panel: doc.querySelector(".atv-movie-home-search-suggestions"),
+      panel: doc.querySelector(".atv-global-search-suggestions"),
       query: input.value,
     }).toStrictEqual({
       activeElement: input,
@@ -599,13 +676,14 @@ describe("movie homepage search", () => {
 
     await typeQuery(input, "梁朝伟");
     await finishSuggestions(doc);
-    doc
-      .querySelector(".atv-movie-home-brand")
-      ?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-    await vi.waitFor(() =>
-      expect(doc.querySelector(".atv-movie-home-search-suggestions")).toBeNull()
+    const dialog = doc.querySelector<HTMLDialogElement>(
+      "#atv-global-search-dialog"
     );
-    expect(input.value).toBe("梁朝伟");
+    dialog?.click();
+    await vi.waitFor(() => expect(dialog?.open).toBeFalsy());
+    expect(doc.querySelector(".atv-global-search-suggestions")).toBeNull();
+    doc.querySelector<HTMLButtonElement>(".atv-search-trigger")?.click();
+    await vi.waitFor(() => expect(input.value).toBe(""));
     cleanup();
   });
 });

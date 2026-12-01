@@ -9,8 +9,7 @@ type NativeLinkTarget =
   | "movie"
   | "movie-review"
   | "movie-subject"
-  | "movie-ticket"
-  | "search";
+  | "movie-ticket";
 
 const isDoubanHost = (hostname: string): boolean =>
   hostname === "douban.com" || hostname.endsWith(".douban.com");
@@ -21,12 +20,6 @@ const isValidNativeTarget = (url: URL, target: NativeLinkTarget): boolean => {
   }
 
   switch (target) {
-    case "search": {
-      return (
-        url.hostname === "search.douban.com" &&
-        url.pathname === "/movie/subject_search"
-      );
-    }
     case "movie-subject": {
       return (
         url.hostname === "movie.douban.com" &&

@@ -5,12 +5,11 @@ import { SubjectStickyNav } from "@/modules/subject/navigation/sticky-nav";
 import { renderIntoRoot } from "../../helpers/render";
 
 describe(SubjectStickyNav, () => {
-  it("keeps the subject switcher outside the shared navigation primitive", () => {
+  it("renders the shared site search", () => {
     const root = renderIntoRoot(
       <SubjectStickyNav
         onJump={() => {}}
         sections={[]}
-        subjectSwitcher={<button type="button">作品切换器</button>}
         title={{
           full: "肖申克的救赎 / The Shawshank Redemption",
           primary: "肖申克的救赎",
@@ -20,7 +19,7 @@ describe(SubjectStickyNav, () => {
     );
 
     expect(
-      root.querySelector(".atv-stickynav-subject-switcher")?.textContent
-    ).toBe("作品切换器");
+      root.querySelector<HTMLFormElement>(".atv-stickynav-search form")?.action
+    ).toBe("https://www.douban.com/search");
   });
 });

@@ -16,15 +16,7 @@ import { extractRecentHot } from "./recent-hot";
 
 const extractHeader = (
   doc: Document
-): Pick<MovieHomeData, "navigation" | "search"> | null => {
-  const form = doc.querySelector<HTMLFormElement>(
-    "#db-nav-movie .nav-search form"
-  );
-  const query = form?.querySelector<HTMLInputElement>(
-    "input[name='search_text']"
-  );
-  const category = form?.querySelector<HTMLInputElement>("input[name='cat']");
-  const action = hrefValueOf(form?.getAttribute("action"), "search");
+): Pick<MovieHomeData, "navigation"> | null => {
   const navigation = completeItems(
     [...doc.querySelectorAll("#db-nav-movie .nav-items a")].map((link) =>
       linkOf(link, "douban")
@@ -32,25 +24,11 @@ const extractHeader = (
     "电影导航条目缺失"
   );
 
-  if (
-    !action ||
-    !query?.name ||
-    !category?.name ||
-    !category.value ||
-    navigation.length === 0
-  ) {
+  if (navigation.length === 0) {
     return null;
   }
 
-  return {
-    navigation,
-    search: {
-      action,
-      categoryName: category.name,
-      categoryValue: category.value,
-      queryName: query.name,
-    },
-  };
+  return { navigation };
 };
 
 const extractHotMovie = (item: HTMLElement): MovieHomeMovie | null => {

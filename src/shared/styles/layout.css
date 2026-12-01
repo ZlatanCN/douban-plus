@@ -1,10 +1,12 @@
 /* ---------- Section ---------- */
 .atv-search-trigger {
   display: inline-flex;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
   align-items: center;
-  padding: 0 13px;
+  justify-content: center;
+  padding: 0;
   border: 1px solid var(--atv-border-subtle);
   border-radius: var(--atv-radius-pill);
   appearance: none;
@@ -12,21 +14,11 @@
   color: var(--atv-text-secondary);
   cursor: pointer;
   font: inherit;
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-semibold);
-  gap: 7px;
-  letter-spacing: 0.01em;
   transition:
     background var(--atv-duration-hover) var(--atv-ease-out),
     border-color var(--atv-duration-hover) var(--atv-ease-out),
     color var(--atv-duration-hover) var(--atv-ease-out),
-    opacity 120ms var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
-}
-
-#atv-douban-root .atv-search-trigger > span {
-  font: inherit;
-  letter-spacing: inherit;
 }
 
 .atv-search-trigger:active {

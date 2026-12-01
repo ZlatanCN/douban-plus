@@ -1,25 +1,26 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
-import { fetchMovieHomeSuggestions } from "@/modules/movie-home/api/search-suggestions";
-import type { MovieHomeSearchSuggestion } from "@/modules/movie-home/domain";
+import { fetchSearchSuggestions } from "@/shared/components/layout/search/search-suggestions-api";
+
+import type { SearchSuggestion } from "./search-suggestions-api";
 
 const QUERY_DEBOUNCE_MS = 220;
 const MAX_SUGGESTIONS = 5;
 
-type MovieHomeSuggestionRequest =
+type SearchSuggestionRequest =
   | { status: "idle" }
   | { query: string; status: "loading" }
   | {
       query: string;
       status: "ready";
-      suggestions: MovieHomeSearchSuggestion[];
+      suggestions: SearchSuggestion[];
     }
   | { query: string; status: "failed" };
 
-const useMovieHomeSuggestionRequest = (
+const useSearchSuggestionRequest = (
   normalizedQuery: string
-): MovieHomeSuggestionRequest => {
-  const [request, setRequest] = useState<MovieHomeSuggestionRequest>({
+): SearchSuggestionRequest => {
+  const [request, setRequest] = useState<SearchSuggestionRequest>({
     status: "idle",
   });
   const revisionRef = useRef(0);
@@ -36,7 +37,7 @@ const useMovieHomeSuggestionRequest = (
     setRequest({ query: normalizedQuery, status: "loading" });
     const requestSuggestions = async (): Promise<void> => {
       try {
-        const suggestions = await fetchMovieHomeSuggestions(
+        const suggestions = await fetchSearchSuggestions(
           normalizedQuery,
           controller.signal
         );
@@ -71,4 +72,4 @@ const useMovieHomeSuggestionRequest = (
     : request;
 };
 
-export { useMovieHomeSuggestionRequest };
+export { useSearchSuggestionRequest };

@@ -1,0 +1,180 @@
+/* ---------- Global search ---------- */
+.atv-stickynav-search {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.atv-global-search-expanded {
+  position: fixed;
+  overflow: visible;
+  width: min(640px, calc(100% - 2 * var(--atv-page-frame-gutter)));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--atv-text-primary);
+  inset: clamp(64px, 16dvh, 160px) auto auto 50%;
+  opacity: 0;
+  transform: translate(-50%, -8px) scale(0.985);
+  transform-origin: top center;
+  transition:
+    opacity var(--atv-duration-feedback) var(--atv-ease-out),
+    transform var(--atv-duration-reveal) var(--atv-ease-out),
+    display var(--atv-duration-feedback) allow-discrete,
+    overlay var(--atv-duration-feedback) allow-discrete;
+}
+
+.atv-global-search-expanded[open] {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.atv-global-search-expanded::backdrop {
+  background: var(--atv-scrim-overlay);
+  opacity: 0;
+  transition:
+    opacity var(--atv-duration-feedback) var(--atv-ease-out),
+    display var(--atv-duration-feedback) allow-discrete,
+    overlay var(--atv-duration-feedback) allow-discrete;
+}
+
+.atv-global-search-expanded[open]::backdrop {
+  opacity: 0.68;
+}
+
+@starting-style {
+  .atv-global-search-expanded[open] {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.985);
+  }
+
+  .atv-global-search-expanded[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.atv-global-search-expanded[data-animation="none"],
+.atv-global-search-expanded[data-animation="none"]::backdrop {
+  transition: none;
+}
+
+.atv-global-search {
+  display: flex;
+  overflow: hidden;
+  max-height: min(72dvh, 640px);
+  flex-direction: column;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-lg);
+  margin: 0;
+  background: var(--atv-bg-card);
+  box-shadow: var(--atv-shadow-modal);
+}
+
+.atv-global-search-field {
+  display: flex;
+  min-height: 64px;
+  flex: none;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.atv-global-search-icon,
+.atv-global-search-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--atv-radius-sm);
+  appearance: none;
+  background: transparent;
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  place-items: center;
+  transition:
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-global-search-icon:focus-visible,
+.atv-global-search-close:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-global-search-icon:hover,
+  .atv-global-search-close:hover {
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
+  }
+}
+
+.atv-global-search-input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  caret-color: var(--atv-accent-bright);
+  color: var(--atv-text-primary);
+  font: inherit;
+  font-size: var(--atv-type-title-md);
+  outline: 0;
+}
+
+.atv-global-search-input::placeholder {
+  color: var(--atv-text-secondary);
+}
+
+.atv-global-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.atv-global-search-close span {
+  padding: 3px 5px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-xs);
+  font-size: var(--atv-type-micro);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-global-search-close svg {
+  display: none;
+}
+
+@media (width <= 540px), (pointer: coarse) {
+  .atv-global-search-close span {
+    display: none;
+  }
+
+  .atv-global-search-close svg {
+    display: block;
+  }
+}
+
+@media (height <= 480px) {
+  .atv-global-search-expanded {
+    inset-block-start: 16px;
+  }
+
+  .atv-global-search {
+    max-height: calc(100dvh - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-global-search-expanded,
+  .atv-global-search-expanded::backdrop,
+  .atv-global-search-icon,
+  .atv-global-search-close {
+    transition: none;
+  }
+}

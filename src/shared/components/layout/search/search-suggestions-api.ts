@@ -1,8 +1,19 @@
-import type { MovieHomeSearchSuggestion } from "@/modules/movie-home/domain";
+import { gmGetResponse } from "@/shared/utils/request";
+
+type SearchSuggestion = {
+  destinationUrl: string;
+  episode: string | null;
+  id: string;
+  imageUrl: string | null;
+  kind: "celebrity" | "subject";
+  originalTitle: string | null;
+  title: string;
+  year: string | null;
+};
 
 type CachedSuggestions = {
   expiresAt: number;
-  suggestions: MovieHomeSearchSuggestion[];
+  suggestions: SearchSuggestion[];
 };
 
 const CACHE_DURATION_MS = 2 * 60 * 1000;
@@ -10,7 +21,7 @@ const suggestionCache = new Map<string, CachedSuggestions>();
 const subjectPathPattern = /^\/subject\/(?<id>\d+)\/?$/u;
 const celebrityPathPattern = /^\/celebrity\/(?<id>\d+)\/?$/u;
 
-const normalizeMovieHomeQuery = (query: string): string =>
+const normalizeSearchQuery = (query: string): string =>
   query.trim().replaceAll(/\s+/gu, " ");
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -37,7 +48,7 @@ const validImageUrl = (value: unknown): string | null => {
 };
 
 const verifiedDestination = (
-  kind: MovieHomeSearchSuggestion["kind"],
+  kind: SearchSuggestion["kind"],
   id: string,
   value: unknown
 ): string | null => {
@@ -59,14 +70,14 @@ const verifiedDestination = (
   }
 };
 
-const toSuggestion = (value: unknown): MovieHomeSearchSuggestion | null => {
+const toSuggestion = (value: unknown): SearchSuggestion | null => {
   if (!isRecord(value)) {
     return null;
   }
 
   const id = optionalText(value.id);
   const title = optionalText(value.title);
-  let kind: MovieHomeSearchSuggestion["kind"] | null = null;
+  let kind: SearchSuggestion["kind"] | null = null;
   if (value.type === "movie") {
     kind = "subject";
   } else if (value.type === "celebrity") {
@@ -93,9 +104,7 @@ const toSuggestion = (value: unknown): MovieHomeSearchSuggestion | null => {
   };
 };
 
-const parseMovieHomeSuggestions = (
-  value: unknown
-): MovieHomeSearchSuggestion[] => {
+const parseSearchSuggestions = (value: unknown): SearchSuggestion[] => {
   if (!Array.isArray(value)) {
     return [];
   }
@@ -106,11 +115,11 @@ const parseMovieHomeSuggestions = (
   });
 };
 
-const fetchMovieHomeSuggestions = async (
+const fetchSearchSuggestions = async (
   query: string,
   signal?: AbortSignal
-): Promise<MovieHomeSearchSuggestion[]> => {
-  const normalizedQuery = normalizeMovieHomeQuery(query);
+): Promise<SearchSuggestion[]> => {
+  const normalizedQuery = normalizeSearchQuery(query);
   if (!normalizedQuery) {
     return [];
   }
@@ -121,12 +130,23 @@ const fetchMovieHomeSuggestions = async (
   }
 
   const url = `/j/subject_suggest?q=${encodeURIComponent(normalizedQuery)}`;
-  const response = await (signal ? fetch(url, { signal }) : fetch(url));
-  if (!response.ok) {
-    throw new Error("Douban movie-home suggestions request failed.");
+  let raw: unknown;
+  if (window.location.hostname === "www.douban.com") {
+    const { responseText } = await gmGetResponse(
+      `https://movie.douban.com${url}`,
+      "https://movie.douban.com/",
+      signal ? { signal } : undefined
+    );
+    raw = JSON.parse(responseText);
+  } else {
+    const response = await (signal ? fetch(url, { signal }) : fetch(url));
+    if (!response.ok) {
+      throw new Error("Douban search suggestions request failed.");
+    }
+    raw = await response.json();
   }
 
-  const suggestions = parseMovieHomeSuggestions(await response.json());
+  const suggestions = parseSearchSuggestions(raw);
   suggestionCache.set(normalizedQuery, {
     expiresAt: Date.now() + CACHE_DURATION_MS,
     suggestions,
@@ -134,8 +154,6 @@ const fetchMovieHomeSuggestions = async (
   return suggestions;
 };
 
-export {
-  fetchMovieHomeSuggestions,
-  normalizeMovieHomeQuery,
-  parseMovieHomeSuggestions,
-};
+export { fetchSearchSuggestions, normalizeSearchQuery, parseSearchSuggestions };
+
+export type { SearchSuggestion };

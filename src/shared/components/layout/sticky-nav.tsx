@@ -1,7 +1,7 @@
-import type { ComponentChild } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 
 import { handleLayoutNavigationClick } from "./navigation-click";
+import { GlobalSearch } from "./search/global-search";
 
 type IndicatorMetrics = {
   left: number;
@@ -27,10 +27,10 @@ const computeIndicatorMetrics = (
 
 type StickyNavProps = {
   activeSectionId?: string;
-  accessory?: ComponentChild;
   className?: string;
   navRef?: { current: HTMLElement | null };
   onJump: (sectionId: string) => void;
+  onSearchOpenChange?: (open: boolean) => void;
   scrolling?: boolean;
   sections: readonly { id: string; label: string }[];
   title: string;
@@ -39,10 +39,10 @@ type StickyNavProps = {
 
 const StickyNav = ({
   activeSectionId = "",
-  accessory,
   className = "",
   navRef,
   onJump,
+  onSearchOpenChange,
   scrolling = false,
   sections,
   title,
@@ -87,7 +87,6 @@ const StickyNav = ({
       inert={!visible}
     >
       <div class="atv-stickynav-title">{title}</div>
-      {accessory}
       <div class="atv-stickynav-jumps">
         {sections.map((section) => (
           <a
@@ -104,6 +103,7 @@ const StickyNav = ({
         ))}
         <div aria-hidden="true" class="atv-stickynav-marker" ref={markerRef} />
       </div>
+      <GlobalSearch onOpenChange={onSearchOpenChange} visible={visible} />
     </nav>
   );
 };

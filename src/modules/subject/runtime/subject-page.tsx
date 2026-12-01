@@ -38,7 +38,6 @@ import {
 } from "../media";
 import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
-import { SubjectSwitcher } from "../search/subject-switcher";
 import type { SubjectPageRuntime } from "./types";
 
 type SubjectPageProps = {
@@ -169,11 +168,7 @@ const SubjectPage = ({
 
   return (
     <>
-      <SubjectStickyNav
-        {...runtime.navigation}
-        subjectSwitcher={<SubjectSwitcher />}
-        title={data.title}
-      />
+      <SubjectStickyNav {...runtime.navigation} title={data.title} />
       <Hero
         callbacks={interestMarking.callbacks}
         data={{

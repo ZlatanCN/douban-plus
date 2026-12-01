@@ -9,7 +9,6 @@
   height: 56px;
   box-sizing: border-box;
   align-items: center;
-  justify-content: space-between;
   padding: 0
     max(
       var(--atv-page-frame-gutter),
@@ -55,6 +54,7 @@
   min-width: 0;
   flex: 0 1 auto;
   gap: 24px;
+  margin-inline-start: auto;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -99,13 +99,16 @@
 }
 
 @media (width <= 768px) {
+  .atv-stickynav {
+    gap: 12px;
+  }
+
   .atv-stickynav-title {
     flex: 0 1 32%;
     font-size: var(--atv-type-body-sm);
   }
 
   .atv-stickynav-jumps {
-    flex: 1 1 auto;
     gap: 14px;
   }
 

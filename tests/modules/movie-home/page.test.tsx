@@ -386,11 +386,9 @@ describe("movie homepage interactions", () => {
     movieHomePage.mount(doc);
 
     const form = doc.querySelector<HTMLFormElement>(
-      "#atv-douban-root .atv-movie-home-search"
+      "#atv-douban-root .atv-global-search"
     );
-    const query = form?.querySelector<HTMLInputElement>(
-      "input[name='search_text']"
-    );
+    const query = form?.querySelector<HTMLInputElement>("input[name='q']");
     const category = form?.querySelector<HTMLInputElement>("input[name='cat']");
 
     expect({
@@ -400,8 +398,8 @@ describe("movie homepage interactions", () => {
       queryType: query?.type,
       target: form?.target,
     }).toStrictEqual({
-      action: "https://search.douban.com/movie/subject_search",
-      category: "1002",
+      action: "https://www.douban.com/search",
+      category: undefined,
       method: "get",
       queryType: "search",
       target: "",

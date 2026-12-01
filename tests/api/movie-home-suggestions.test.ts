@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  fetchMovieHomeSuggestions,
-  normalizeMovieHomeQuery,
-  parseMovieHomeSuggestions,
-} from "@/modules/movie-home/api/search-suggestions";
+  fetchSearchSuggestions,
+  normalizeSearchQuery,
+  parseSearchSuggestions,
+} from "@/shared/components/layout/search/search-suggestions-api";
 
 const response = (body: unknown): Response => Response.json(body);
 
-describe(parseMovieHomeSuggestions, () => {
+describe(parseSearchSuggestions, () => {
   it("parses verified subject and person suggestions from Douban", () => {
     expect(
-      parseMovieHomeSuggestions([
+      parseSearchSuggestions([
         {
           episode: "",
           id: "26967871",
@@ -61,7 +61,7 @@ describe(parseMovieHomeSuggestions, () => {
 
   it("drops unknown types and destinations that do not match the verified identity", () => {
     expect(
-      parseMovieHomeSuggestions([
+      parseSearchSuggestions([
         {
           id: "1",
           title: "错误域名",
@@ -102,7 +102,7 @@ describe(parseMovieHomeSuggestions, () => {
   });
 });
 
-describe(fetchMovieHomeSuggestions, () => {
+describe(fetchSearchSuggestions, () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -111,8 +111,8 @@ describe(fetchMovieHomeSuggestions, () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response([]));
     vi.stubGlobal("fetch", fetchMock);
 
-    await fetchMovieHomeSuggestions("  梁朝   伟 ");
-    await fetchMovieHomeSuggestions("梁朝 伟");
+    await fetchSearchSuggestions("  梁朝   伟 ");
+    await fetchSearchSuggestions("梁朝 伟");
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
       `/j/subject_suggest?q=${encodeURIComponent("梁朝 伟")}`
@@ -124,7 +124,7 @@ describe(fetchMovieHomeSuggestions, () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response([]));
     vi.stubGlobal("fetch", fetchMock);
 
-    await fetchMovieHomeSuggestions("无间道", controller.signal);
+    await fetchSearchSuggestions("无间道", controller.signal);
 
     expect(fetchMock).toHaveBeenCalledWith(
       `/j/subject_suggest?q=${encodeURIComponent("无间道")}`,
@@ -133,8 +133,8 @@ describe(fetchMovieHomeSuggestions, () => {
   });
 });
 
-describe(normalizeMovieHomeQuery, () => {
+describe(normalizeSearchQuery, () => {
   it("trims and collapses query whitespace", () => {
-    expect(normalizeMovieHomeQuery("  沙丘   2 \n")).toBe("沙丘 2");
+    expect(normalizeSearchQuery("  沙丘   2 \n")).toBe("沙丘 2");
   });
 });
