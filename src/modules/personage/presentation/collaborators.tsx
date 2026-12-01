@@ -64,7 +64,7 @@ const PersonageCollaborators = ({
               </span>
             </div>
             <span aria-hidden="true" class="atv-personage-collaborator-rank">
-              {index + 1}
+              {String(index + 1).padStart(2, "0")}
             </span>
             {collaborator.sharedWorksHref ? (
               <a

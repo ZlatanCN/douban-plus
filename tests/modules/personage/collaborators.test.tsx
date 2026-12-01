@@ -66,9 +66,9 @@ describe(PersonageCollaborators, () => {
         [...entry.querySelectorAll("a")].map((link) => link.textContent),
       ])
     ).toStrictEqual([
-      ["1", "合作者甲", "20 次合作", ["合作者甲", "查看共同作品 ↗"]],
-      ["2", "合作者乙", "12 次合作", ["合作者乙", "查看共同作品 ↗"]],
-      ["3", "合作者丙", "9 次合作", ["合作者丙", "查看共同作品 ↗"]],
+      ["01", "合作者甲", "20 次合作", ["合作者甲", "查看共同作品 ↗"]],
+      ["02", "合作者乙", "12 次合作", ["合作者乙", "查看共同作品 ↗"]],
+      ["03", "合作者丙", "9 次合作", ["合作者丙", "查看共同作品 ↗"]],
     ]);
     expect(root.querySelector("svg")).toBeNull();
     expect(root.querySelector("button")).toBeNull();

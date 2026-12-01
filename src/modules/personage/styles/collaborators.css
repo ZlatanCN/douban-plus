@@ -26,12 +26,23 @@
 }
 
 .atv-personage-collaborator-rank {
-  align-self: start;
-  color: var(--atv-text-tertiary);
-  font-size: var(--atv-type-caption);
+  align-self: center;
+  border-inline-start: 1px solid var(--atv-border-medium);
+  color: var(--atv-text-secondary);
+  font-family: var(--atv-font-display);
+  font-size: var(--atv-type-title-xl);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-medium);
   grid-column: 3;
   grid-row: 1;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  padding-inline-start: 12px;
+}
+
+.atv-personage-collaborator:nth-child(-n + 3) .atv-personage-collaborator-rank {
+  color: var(--atv-text-primary);
+  font-weight: var(--atv-font-weight-semibold);
 }
 
 .atv-personage-collaborator-avatar {
