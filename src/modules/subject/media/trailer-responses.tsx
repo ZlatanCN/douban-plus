@@ -29,7 +29,7 @@ type TrailerResponsesProps = {
   ) => void;
 };
 
-const readResponses = async (
+const readTrailerResponses = async (
   href: string,
   signal?: AbortSignal
 ): Promise<MediaResponseData> => {
@@ -44,6 +44,9 @@ const readResponses = async (
     await response.text(),
     "text/html"
   );
+  if (!doc.querySelector("#comments, #add_comment")) {
+    throw new Error("暂时无法读取预告片回应");
+  }
   return extractLegacyResponses(doc, new URL(href));
 };
 
@@ -76,7 +79,7 @@ const TrailerResponses = ({
     const controller = new AbortController();
     void (async () => {
       try {
-        const updated = await readResponses(href, controller.signal);
+        const updated = await readTrailerResponses(href, controller.signal);
         if (!controller.signal.aborted) {
           updateData(href, () => updated);
           setRefreshError("");
@@ -96,7 +99,7 @@ const TrailerResponses = ({
     }
     setPage({ loading: true, error: "" });
     try {
-      const next = await readResponses(nextHref);
+      const next = await readTrailerResponses(nextHref);
       updateData(href, (current) => {
         const previous = current ?? detail;
         const ids = new Set(previous.comments.map(({ id }) => id));
@@ -233,4 +236,4 @@ const TrailerResponses = ({
   );
 };
 
-export { TrailerResponses };
+export { readTrailerResponses, TrailerResponses };

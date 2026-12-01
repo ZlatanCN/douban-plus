@@ -135,6 +135,56 @@ describe(TrailerModal, () => {
     );
   });
 
+  it("shows the total for paginated responses without opening the panel", async () => {
+    const last = Promise.withResolvers<Response>();
+    const fetchTrailer = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(`
+          <script type="application/ld+json">{"embedUrl":"https://video.example.com/first.mp4"}</script>
+          <div id="comments">
+            <div class="comment-item" data-cid="1"><div class="content"><p>首页回应</p></div></div>
+          </div>
+          <div class="paginator">
+            <a href="/trailer/123/?start=30#comments">2</a>
+            <a href="/trailer/123/?start=120#comments">5</a>
+          </div>
+        `)
+      )
+      .mockReturnValueOnce(last.promise);
+    vi.stubGlobal("fetch", fetchTrailer);
+    const root = renderIntoRoot(
+      <TrailerModal onClose={() => {}} trailer={trailer} />
+    );
+    const toggle = root.querySelector<HTMLButtonElement>(
+      ".atv-trailer-response-toggle"
+    );
+    await vi.waitFor(() =>
+      expect(root.querySelector("video")?.getAttribute("src")).toBe(
+        "https://video.example.com/first.mp4"
+      )
+    );
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle?.textContent).toBe("");
+    last.resolve(
+      new Response(`
+        <div id="comments">
+          <div class="comment-item" data-cid="121"><div class="content"><p>末页回应</p></div></div>
+        </div>
+        <div class="paginator"><a href="/trailer/123/?start=90#comments">4</a></div>
+      `)
+    );
+    await vi.waitFor(() => expect(toggle?.textContent).toBe("121"));
+    expect(new URL(String(fetchTrailer.mock.calls[1]?.[0])).search).toBe(
+      "?start=120"
+    );
+    toggle?.click();
+    await vi.waitFor(() => {
+      expect(root.textContent).toContain("首页回应");
+      expect(root.textContent).not.toContain("末页回应");
+    });
+  });
+
   it("acquires selected trailer content before rendering the video modal", async () => {
     const acquisition = Promise.withResolvers<Response>();
     vi.stubGlobal(

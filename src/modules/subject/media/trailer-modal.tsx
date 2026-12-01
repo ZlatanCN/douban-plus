@@ -21,7 +21,7 @@ import { noop } from "@/shared/utils/dom";
 import { stopMotionAnimation } from "@/shared/utils/springs";
 
 import { trailerId } from "./trailer-data";
-import { TrailerResponses } from "./trailer-responses";
+import { readTrailerResponses, TrailerResponses } from "./trailer-responses";
 import { VideoModal } from "./video-modal";
 
 const pageSize = 3;
@@ -109,6 +109,50 @@ const TrailerModal = ({
     }
   }, [acquisition, selected.trailerPageUrl]);
 
+  const { trailerPageUrl } = selected;
+  const pagination = responses[trailerPageUrl]?.pagination;
+  const count = pagination?.totalComments ?? null;
+  const countPageHref = count === null ? pagination?.lastPageHref : undefined;
+
+  useEffect(() => {
+    if (!countPageHref) {
+      return;
+    }
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const { pagination: lastPage } = await readTrailerResponses(
+          countPageHref,
+          controller.signal
+        );
+        const { totalComments } = lastPage;
+        if (controller.signal.aborted || totalComments === null) {
+          return;
+        }
+        setResponses((current) => {
+          const detail = current[trailerPageUrl];
+          if (
+            !detail ||
+            detail.pagination.totalComments !== null ||
+            detail.pagination.lastPageHref !== countPageHref
+          ) {
+            return current;
+          }
+          return {
+            ...current,
+            [trailerPageUrl]: {
+              ...detail,
+              pagination: { ...detail.pagination, totalComments },
+            },
+          };
+        });
+      } catch {
+        // The first page remains usable when the total cannot be loaded.
+      }
+    })();
+    return () => controller.abort();
+  }, [countPageHref, trailerPageUrl]);
+
   const selectedIndex = choices.findIndex(
     (entry) => trailerId(entry.trailerPageUrl) === selectedId
   );
@@ -166,8 +210,6 @@ const TrailerModal = ({
   };
 
   const selectedDetails = choices[selectedIndex] ?? selected;
-  const count =
-    responses[selected.trailerPageUrl]?.pagination.totalComments ?? null;
   return (
     <VideoModal
       acquisition={acquisition}
