@@ -24,6 +24,8 @@ type PersonageWork = {
   year: string | null;
 };
 
+type PersonageUpcomingWork = Pick<PersonageWork, "href" | "title" | "year">;
+
 type PersonageWorkRail = {
   allWorksHref: string | null;
   totalCount?: number;
@@ -70,6 +72,7 @@ type PersonageProfile = {
   portrait: string | null;
   recentWorks: PersonageWorkRail | null;
   representativeWorks: PersonageWorkRail | null;
+  upcomingWorks: PersonageUpcomingWork[];
 };
 
 export type {
@@ -81,6 +84,7 @@ export type {
   PersonageGallery,
   PersonageGalleryImage,
   PersonageProfile,
+  PersonageUpcomingWork,
   PersonageWork,
   PersonageWorkRail,
 };

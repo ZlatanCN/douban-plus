@@ -2,36 +2,47 @@ import { PosterImage } from "@/shared/components/common/poster-image";
 import { Section } from "@/shared/components/layout/section";
 import { formatDoubanRating } from "@/shared/utils/format-douban-rating";
 
-import type { PersonageWork, PersonageWorkRail } from "../domain";
+import type {
+  PersonageUpcomingWork,
+  PersonageWork,
+  PersonageWorkRail,
+} from "../domain";
 
 type PersonageTimelineProps = {
   id: string;
   rail: PersonageWorkRail | null;
   title: string;
+  upcoming: PersonageUpcomingWork[];
 };
 
-/** Group works by year, descending. Works without a year go under "其他". */
-const groupByYear = (works: PersonageWork[]): [string, PersonageWork[]][] => {
-  const map = new Map<string, PersonageWork[]>();
-  for (const work of works) {
-    const key = work.year ?? "其他";
-    let group = map.get(key);
+type TimelineYear = {
+  year: string;
+  released: PersonageWork[];
+  upcoming: PersonageUpcomingWork[];
+};
+
+const groupByYear = (
+  released: PersonageWork[],
+  upcoming: PersonageUpcomingWork[]
+): TimelineYear[] => {
+  const groups = new Map<string, TimelineYear>();
+  const getGroup = (year: string) => {
+    let group = groups.get(year);
     if (!group) {
-      group = [];
-      map.set(key, group);
+      group = { year, released: [], upcoming: [] };
+      groups.set(year, group);
     }
-    group.push(work);
+    return group;
+  };
+  for (const work of released) {
+    getGroup(work.year ?? "其他").released.push(work);
   }
-  return [...map.entries()].toSorted(([a], [b]) => {
-    // Years sort descending; "其他" goes last
-    if (a === "其他") {
-      return 1;
-    }
-    if (b === "其他") {
-      return -1;
-    }
-    return Number(b) - Number(a);
-  });
+  for (const work of upcoming) {
+    getGroup(work.year ?? "其他").upcoming.push(work);
+  }
+  return [...groups.values()].toSorted(
+    (a, b) => (Number(b.year) || 0) - (Number(a.year) || 0)
+  );
 };
 
 const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => {
@@ -56,17 +67,40 @@ const WorkCard = ({ index, work }: { index: number; work: PersonageWork }) => {
   );
 };
 
-const PersonageTimeline = ({ id, rail, title }: PersonageTimelineProps) => {
-  if (!rail?.works.length) {
+const UpcomingWorks = ({ works }: { works: PersonageUpcomingWork[] }) => (
+  <ul aria-label="待上映作品" class="atv-timeline-upcoming">
+    {works.map(({ href, title }) => (
+      <li key={href}>
+        <a
+          class="atv-poster-title-card"
+          href={href}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <span class="atv-poster-title-interactive">{title}</span>
+        </a>
+        <span class="atv-timeline-upcoming-label">待上映</span>
+      </li>
+    ))}
+  </ul>
+);
+
+const PersonageTimeline = ({
+  id,
+  rail,
+  title,
+  upcoming,
+}: PersonageTimelineProps) => {
+  const groups = groupByYear(rail?.works ?? [], upcoming);
+  const firstReleased = groups.findIndex(({ released }) => released.length);
+  if (!groups.length) {
     return null;
   }
-
-  const groups = groupByYear(rail.works);
 
   return (
     <Section
       id={id}
-      {...(rail.allWorksHref
+      {...(rail?.allWorksHref
         ? {
             moreLink: {
               href: rail.allWorksHref,
@@ -78,22 +112,26 @@ const PersonageTimeline = ({ id, rail, title }: PersonageTimelineProps) => {
     >
       <div
         class="atv-timeline"
-        style={
-          { "--group-count": String(groups.length) } as Record<string, string>
-        }
+        style={{
+          "--timeline-rows": groups.length,
+          "--timeline-gradient-start":
+            firstReleased === -1 ? undefined : firstReleased + 1,
+        }}
       >
-        {groups.map(([year, works], gi) => (
+        {groups.map(({ year, released, upcoming: scheduled }) => (
           <div
-            class="atv-timeline-year-group"
+            class={`atv-timeline-year-group${released.length ? "" : " is-upcoming"}`}
             key={year}
-            style={{ "--group-index": String(gi) } as Record<string, string>}
           >
-            <span class="atv-timeline-year-num">{year}</span>
-            <div class="atv-timeline-row">
-              {works.map((work, wi) => (
-                <WorkCard index={wi} key={work.href} work={work} />
-              ))}
-            </div>
+            <h3 class="atv-timeline-year-num">{year}</h3>
+            {scheduled.length ? <UpcomingWorks works={scheduled} /> : null}
+            {released.length ? (
+              <div class="atv-timeline-row">
+                {released.map((work, workIndex) => (
+                  <WorkCard index={workIndex} key={work.href} work={work} />
+                ))}
+              </div>
+            ) : null}
           </div>
         ))}
       </div>

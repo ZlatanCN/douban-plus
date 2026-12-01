@@ -95,6 +95,7 @@ describe(extractPersonageProfile, () => {
       },
       id: "27224733",
       name: "彼特·丁拉基 Peter Dinklage",
+      upcomingWorks: [],
       portrait: "https://img.example.com/peter.jpg",
       recentWorks: {
         allWorksHref:

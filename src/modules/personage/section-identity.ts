@@ -25,7 +25,8 @@ const PERSONAGE_SECTIONS: readonly PersonageSectionEntry[] = [
   {
     id: "atv-personage-recent-works",
     label: "近作",
-    visible: (p) => (p.recentWorks?.works.length ?? 0) > 0,
+    visible: (p) =>
+      p.upcomingWorks.length > 0 || (p.recentWorks?.works.length ?? 0) > 0,
   },
   {
     id: "atv-personage-representative-works",

@@ -243,6 +243,22 @@ const extractWorkRail = (
   };
 };
 
+const extractUpcomingWorks = (doc: Document) =>
+  $$<HTMLLIElement>(".unreleased li", doc).flatMap((item) => {
+    const link = item.querySelector<HTMLAnchorElement>("a[href]");
+    const title = safeText(link);
+    if (
+      !link ||
+      !title ||
+      !/^https:\/\/movie\.douban\.com\/subject\/\d+\/?$/u.test(link.href)
+    ) {
+      return [];
+    }
+    const year =
+      safeText(item.querySelector("span")).match(/\d{4}/u)?.[0] ?? null;
+    return [{ href: link.href, title, year }];
+  });
+
 const extractPersonageProfile = (doc: Document): PersonageProfile | null => {
   const target = doc.querySelector(".subject-target");
   const name = safeText(target?.querySelector(".subject-name"));
@@ -267,6 +283,7 @@ const extractPersonageProfile = (doc: Document): PersonageProfile | null => {
     representativeWorks: extractWorkRail(doc, (heading) =>
       heading.includes("收藏人数最多")
     ),
+    upcomingWorks: extractUpcomingWorks(doc),
   };
 };
 

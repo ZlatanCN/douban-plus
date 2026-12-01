@@ -44,6 +44,7 @@ const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
           id="atv-personage-recent-works"
           rail={profile.recentWorks}
           title="近作"
+          upcoming={profile.upcomingWorks}
         />
         <PersonageWorkRail
           id="atv-personage-representative-works"
