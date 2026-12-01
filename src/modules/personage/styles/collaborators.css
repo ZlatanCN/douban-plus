@@ -1,80 +1,49 @@
-/* ---------- Collaborators ---------- */
 .atv-personage-collaborators {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   padding: 0;
   margin: 20px 0 0;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
 }
 
 .atv-personage-collaborator {
-  position: relative;
   display: grid;
-  overflow: hidden;
+  min-width: 0;
   align-items: center;
-  padding: 14px 12px;
-  border-radius: var(--atv-radius-sm);
-  gap: 14px;
-  grid-template-columns: 28px 48px 1fr auto;
-  transition:
-    background var(--atv-duration-hover) var(--atv-ease-out),
-    transform var(--atv-duration-press) var(--atv-ease-out);
+  padding: 14px 16px 4px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-lg);
+  background: var(--atv-bg-card);
+  gap: 10px 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  transition: border-color var(--atv-duration-hover) var(--atv-ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .atv-personage-collaborator:hover {
-    background: var(--atv-bg-secondary);
-  }
-
-  .atv-personage-collaborator::before {
-    position: absolute;
-    top: 14px;
-    bottom: 14px;
-    left: 0;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--atv-accent);
-    content: "";
-    opacity: 0;
-    transform: scaleY(0.35);
-    transition:
-      opacity var(--atv-duration-feedback) var(--atv-ease-out),
-      transform var(--atv-duration-hover) var(--atv-ease-out);
-  }
-
-  .atv-personage-collaborator:hover::before {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-}
-
-.atv-personage-collaborator:active {
-  transform: scale(0.97);
+.atv-personage-collaborator:focus-within {
+  border-color: var(--atv-border-medium);
 }
 
 .atv-personage-collaborator-rank {
-  display: flex;
-  justify-content: flex-end;
+  align-self: start;
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--atv-font-weight-medium);
+  grid-column: 3;
+  grid-row: 1;
 }
 
 .atv-personage-collaborator-avatar {
-  width: 48px;
-  height: 48px;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--atv-radius-md);
   background: var(--atv-bg-tertiary);
+  grid-column: 1;
+  grid-row: 1;
   object-fit: cover;
-  transition: border-color 160ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .atv-personage-collaborator:hover .atv-personage-collaborator-avatar {
-    border-color: var(--atv-accent-bright);
-  }
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 .atv-personage-collaborator-avatar.is-fallback {
@@ -86,89 +55,80 @@
 }
 
 .atv-personage-collaborator-info {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  grid-column: 2;
+  grid-row: 1;
+  justify-items: start;
 }
 
-.atv-personage-collaborator-name {
-  overflow: hidden;
+#atv-personage-collaborators .atv-personage-collaborator-name {
   color: var(--atv-text-primary);
   font-size: var(--atv-type-title);
   font-weight: var(--atv-font-weight-semibold);
-  text-decoration: none;
-  text-overflow: ellipsis;
-  transition: color 160ms ease;
-  white-space: nowrap;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  #atv-personage-collaborators .atv-personage-collaborator-name:hover {
-    color: var(--atv-accent-bright);
-  }
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .atv-personage-collaborator-count {
   color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--atv-font-weight-regular);
 }
 
-.atv-personage-collaborator-action {
-  flex-shrink: 0;
+#atv-personage-collaborators .atv-personage-collaborator-action {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--atv-border-subtle);
   color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption);
   font-weight: var(--atv-font-weight-medium);
-  text-decoration: none;
-  transition:
-    color 160ms ease,
-    opacity 200ms var(--atv-ease-out),
-    transform 200ms var(--atv-ease-out);
-  white-space: nowrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .atv-personage-collaborator-arrow {
-  display: inline-block;
-  transition:
-    opacity var(--atv-duration-feedback) ease,
-    transform var(--atv-duration-hover) var(--atv-ease-out);
+  font-size: var(--atv-type-body);
+}
+
+#atv-personage-collaborators
+  :is(
+    .atv-personage-collaborator-name,
+    .atv-personage-collaborator-action
+  ):focus-visible {
+  border-radius: var(--atv-radius-xs);
+  color: var(--atv-accent-bright);
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-personage-collaborator-action {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(8px);
+  .atv-personage-collaborator:hover {
+    border-color: var(--atv-border-medium);
   }
 
-  .atv-personage-collaborator-arrow {
-    opacity: 0.35;
-    transform: translate(1px, -2px);
-  }
-
-  .atv-personage-collaborator:hover .atv-personage-collaborator-action,
-  .atv-personage-collaborator:focus-within .atv-personage-collaborator-action {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(0);
-  }
-
-  .atv-personage-collaborator:hover .atv-personage-collaborator-arrow,
-  .atv-personage-collaborator:focus-within .atv-personage-collaborator-arrow {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
-
-  #atv-personage-collaborators .atv-personage-collaborator-action:hover {
+  #atv-personage-collaborators
+    :is(
+      .atv-personage-collaborator-name,
+      .atv-personage-collaborator-action
+    ):hover {
     color: var(--atv-accent-bright);
   }
 }
 
-#atv-personage-collaborators .atv-personage-collaborator-action:focus-visible {
-  border-radius: 2px;
-  color: var(--atv-accent-bright);
-  outline: 2px solid var(--atv-accent-bright);
-  outline-offset: 3px;
+@media (width <= 960px) {
+  .atv-personage-collaborators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 540px) {
+  .atv-personage-collaborators {
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

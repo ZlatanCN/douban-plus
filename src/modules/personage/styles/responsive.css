@@ -49,18 +49,6 @@
     border: 0;
   }
 
-  .atv-personage-collaborator {
-    padding: 14px 8px;
-    gap: 10px;
-    grid-template-columns: 20px 42px 1fr auto;
-  }
-
-  .atv-personage-collaborator-avatar,
-  .atv-personage-collaborator-avatar.is-fallback {
-    width: 42px;
-    height: 42px;
-  }
-
   .atv-personage-gallery-rail li {
     height: 160px;
   }
@@ -94,10 +82,6 @@
   }
 
   .atv-personage-collaborator,
-  .atv-personage-collaborator-avatar,
-  .atv-personage-collaborator-name,
-  .atv-personage-collaborator-action,
-  .atv-personage-collaborator-arrow,
   .atv-personage-award-ceremony a,
   .atv-personage-award-work a,
   .atv-personage-work-card,
@@ -105,7 +89,6 @@
     transition: none;
   }
 
-  .atv-personage-collaborator:active,
   .atv-personage-work-card:active,
   .atv-timeline-card:active {
     transform: none;
