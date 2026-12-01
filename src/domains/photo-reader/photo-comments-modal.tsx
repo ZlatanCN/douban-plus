@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useLayoutEffect, useRef, useState } from "preact/hooks";
 
 import {
   CommentEntry,
   CommentPanelHeading,
 } from "@/shared/components/media-responses/comment-panel-controls";
-import { MediaResponseLoginRequiredError } from "@/shared/components/media-responses/legacy-responses";
+import {
+  MediaResponseLoginRequiredError,
+  mergeLegacyResponsePage,
+} from "@/shared/components/media-responses/legacy-responses";
 import {
   MediaResponsesList,
   MediaResponseComposer,
@@ -14,6 +17,7 @@ import type {
   MediaCommentReplyTarget,
 } from "@/shared/components/media-responses/types";
 
+import { personagePhotoTopic } from "./personage-photo-responses";
 import {
   ckFromDocument,
   PhotoActionLoginRequiredError,
@@ -56,7 +60,8 @@ const PhotoCommentsModal = ({
   const [loadError, setLoadError] = useState("");
   const [pageError, setPageError] = useState("");
   const [isNavigating, setIsNavigating] = useState(false);
-  const isLoadingMoreRef = useRef(false);
+  const responseSession = useRef<AbortController | null>(null);
+  const responsePending = useRef(false);
   const [draft, setDraft] = useState("");
   const [replyTarget, setReplyTarget] =
     useState<MediaCommentReplyTarget | null>(null);
@@ -98,21 +103,32 @@ const PhotoCommentsModal = ({
     setReplyTarget(null);
   };
 
-  useEffect(() => {
-    let active = true;
+  useLayoutEffect(() => {
+    const controller = new AbortController();
+    // eslint-disable-next-line react/immutability -- Invalidate response work on auth or photo changes.
+    responseSession.current = controller;
+    // eslint-disable-next-line react/immutability -- Reset the request guard for the new photo session.
+    responsePending.current = false;
+    setIsNavigating(false);
+    setIsSubmitting(false);
     setDetail(null);
     setLoadError("");
+    setPageError("");
     void (async (): Promise<void> => {
       try {
-        const nextDetail = await fetchPhotoDetail(doc, photo.href);
-        if (active) {
+        const nextDetail = await fetchPhotoDetail(
+          doc,
+          photo.href,
+          controller.signal
+        );
+        if (!controller.signal.aborted) {
           setDetail(nextDetail);
           setRecommendationBroadcast(
             nextDetail.recommendationForm?.broadcastDefault ?? false
           );
         }
       } catch (error) {
-        if (active) {
+        if (!controller.signal.aborted) {
           setLoadError(
             error instanceof Error ? error.message : "暂时无法加载照片回应"
           );
@@ -120,24 +136,31 @@ const PhotoCommentsModal = ({
       }
     })();
 
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [authRevision, doc, photo.href]);
 
   const handleLoadMore = useCallback(
     async (pageHref: string): Promise<void> => {
-      if (!detail || !pageHref || isLoadingMoreRef.current) {
+      const signal = responseSession.current?.signal;
+      if (!detail || !pageHref || !signal || responsePending.current) {
         return;
       }
-      isLoadingMoreRef.current = true;
+      // eslint-disable-next-line react/immutability -- Acquire the guard before another event can load or submit.
+      responsePending.current = true;
       setIsNavigating(true);
       setPageError("");
       try {
-        const page = await fetchPhotoCommentsPage(doc, pageHref);
+        const page = await fetchPhotoCommentsPage(doc, pageHref, signal);
+        signal.throwIfAborted();
         setDetail((current) => {
           if (!current) {
             return current;
+          }
+          if (!personagePhotoTopic(new URL(current.pageHref))) {
+            return {
+              ...current,
+              ...mergeLegacyResponsePage(current, page, "photo"),
+            };
           }
 
           const knownIds = new Set(
@@ -168,12 +191,16 @@ const PhotoCommentsModal = ({
           };
         });
       } catch (error) {
-        setPageError(
-          error instanceof Error ? error.message : "后续回应加载失败"
-        );
+        if (!signal.aborted) {
+          setPageError(
+            error instanceof Error ? error.message : "后续回应加载失败"
+          );
+        }
       }
-      isLoadingMoreRef.current = false;
-      setIsNavigating(false);
+      if (!signal.aborted) {
+        responsePending.current = false;
+        setIsNavigating(false);
+      }
     },
     [detail, doc]
   );
@@ -301,10 +328,13 @@ const PhotoCommentsModal = ({
     shouldSyncToBroadcast: boolean,
     target: MediaCommentReplyTarget | null
   ): Promise<void> => {
-    if (!detail || !content.trim() || isSubmitting) {
+    const signal = responseSession.current?.signal;
+    if (!detail || !signal || !content.trim() || responsePending.current) {
       return;
     }
 
+    // eslint-disable-next-line react/immutability -- Acquire the guard synchronously to prevent a second write.
+    responsePending.current = true;
     setIsSubmitting(true);
     setSubmitMessage("");
     try {
@@ -313,8 +343,10 @@ const PhotoCommentsModal = ({
         detail,
         content,
         shouldSyncToBroadcast,
-        target
+        target,
+        signal
       );
+      signal.throwIfAborted();
       setDetail((current) =>
         current
           ? {
@@ -331,6 +363,9 @@ const PhotoCommentsModal = ({
       setCommentComposerOpen(false);
       setSubmitMessage("回应已发送");
     } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
       if (error instanceof MediaResponseLoginRequiredError) {
         setSubmitMessage("请先登录豆瓣，再发送回应");
         onLoginRequired("回应这张照片");
@@ -340,6 +375,7 @@ const PhotoCommentsModal = ({
         );
       }
     }
+    responsePending.current = false;
     setIsSubmitting(false);
   };
 

@@ -153,7 +153,6 @@
 .atv-subject-comments-sort-option[aria-disabled="true"],
 .atv-subject-comments-score-option[aria-disabled="true"] {
   cursor: progress;
-  pointer-events: none;
 }
 
 .atv-subject-comments-layout {

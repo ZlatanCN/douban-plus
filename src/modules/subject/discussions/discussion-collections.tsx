@@ -2,6 +2,7 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions -- Native details toggle and key events drive the disclosure. */
 import { useId, useRef, useState } from "preact/hooks";
 
+import { resolveDoulistMembership } from "@/domains/doulist";
 import { IconCheck, IconClose } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 
@@ -119,12 +120,15 @@ const DiscussionCollections = ({
         )
       );
     };
-    const nextCollected =
-      isCollected ||
-      lists.some((list) => list.id !== selected.id && list.is_collected);
+    const nextCollected = resolveDoulistMembership(
+      lists.map((list) =>
+        list.id === selected.id ? isCollected : list.is_collected
+      ),
+      nextStart === null
+    );
     setSaving(true);
     setSaveError("");
-    onChange(nextCollected || (nextStart !== null && collected));
+    onChange(nextCollected ?? collected);
     try {
       const confirmed = await setDiscussionCollection(
         apiPath,

@@ -12,7 +12,7 @@ import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 import { useVoteState } from "@/shared/voting/use-vote-state";
 
 import type { SubjectReviewsBrowseOption } from "../domain";
@@ -46,14 +46,6 @@ const reviewFromDirectory = (
   uselessCount: review.uselessCount,
 });
 
-const modifierClick = (event: MouseEvent): boolean =>
-  event.defaultPrevented ||
-  event.button !== 0 ||
-  event.metaKey ||
-  event.ctrlKey ||
-  event.shiftKey ||
-  event.altKey;
-
 const SubjectReviewsPage = ({
   doc,
   navigation,
@@ -62,7 +54,6 @@ const SubjectReviewsPage = ({
   navigation: SubjectReviewsNavigationState;
 }) => {
   const { data } = navigation;
-  const sticky = useStickyNavigation(doc, []);
   const [loggedIn, setLoggedIn] = useState(
     () => extractInterestState(doc).loggedIn
   );
@@ -81,24 +72,20 @@ const SubjectReviewsPage = ({
       : option.active;
   const navigate = (
     event: MouseEvent,
-    option:
-      | SubjectReviewsBrowseOption
-      | { href: string | null; label: string; active: boolean }
+    option: SubjectReviewsBrowseOption
   ): void => {
-    if (modifierClick(event) || !option.href || locked) {
-      return;
-    }
-    event.preventDefault();
-    if ("value" in option && !loggedIn && option.value !== "hotest") {
-      requestLogin({
-        action: option.value === "follow" ? "查看我关注的影评" : "筛选影评",
-        continuation: { href: option.href, kind: "browse" },
-      });
-      return;
-    }
-    if (!option.active) {
-      navigation.navigate(option.href, option.label);
-    }
+    handleNativeNavigationLink(event, locked, () => {
+      if (!loggedIn && option.value !== "hotest") {
+        requestLogin({
+          action: option.value === "follow" ? "查看我关注的影评" : "筛选影评",
+          continuation: { href: option.href, kind: "browse" },
+        });
+        return;
+      }
+      if (!option.active) {
+        navigation.navigate(option.href, option.label);
+      }
+    });
   };
   const voteAfterAuthentication = useCallback(
     (review: Review, direction: ReviewVoteDirection): void =>
@@ -132,12 +119,14 @@ const SubjectReviewsPage = ({
   }, [data.subjectId, doc, login, navigation, votes]);
   const handleRetry = (): void => navigation.retry();
   const handleDismissFailure = (): void => navigation.dismissFailure();
-  const handleNavigateAll = (event: MouseEvent, href: string): void => {
-    if (modifierClick(event) || locked) {
-      return;
-    }
-    event.preventDefault();
-    navigation.navigate(href, "全部");
+  const handleNavigateLink = (
+    event: MouseEvent,
+    href: string,
+    label: string
+  ): void => {
+    handleNativeNavigationLink(event, locked, () =>
+      navigation.navigate(href, label)
+    );
   };
   useLayoutEffect(() => {
     if (navigation.version > 0) {
@@ -153,8 +142,9 @@ const SubjectReviewsPage = ({
         跳到内容
       </a>
       <StickyNav
-        {...sticky}
         className="atv-subject-reviews-nav"
+        doc={doc}
+        sections={[]}
         title={data.title}
       />
       <main class="atv-subject-reviews" id="atv-subject-reviews" tabIndex={-1}>
@@ -181,8 +171,7 @@ const SubjectReviewsPage = ({
             mergeVoteState={votes.mergeVoteState}
             onAuthenticationRequired={voteAfterAuthentication}
             onDismissFailure={handleDismissFailure}
-            onNavigate={(href, label) => navigation.navigate(href, label)}
-            onNavigateAll={handleNavigateAll}
+            onNavigate={handleNavigateLink}
             onOpen={activeReview.handleOpen}
             onRetry={handleRetry}
             onVote={(rid, direction) =>

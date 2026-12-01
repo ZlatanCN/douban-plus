@@ -158,7 +158,6 @@
 
 .atv-subject-reviews-option[aria-disabled="true"] {
   cursor: progress;
-  pointer-events: none;
 }
 
 .atv-subject-reviews-stream {

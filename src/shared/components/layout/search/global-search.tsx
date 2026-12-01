@@ -29,12 +29,12 @@ const isEditableTarget = (target: EventTarget | null): boolean =>
   );
 
 type GlobalSearchProps = {
-  onOpenChange: ((open: boolean) => void) | undefined;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
   visible: boolean;
 };
 
-const GlobalSearch = ({ onOpenChange, visible }: GlobalSearchProps) => {
-  const [isOpen, setIsOpen] = useState(false);
+const GlobalSearch = ({ isOpen, onOpenChange, visible }: GlobalSearchProps) => {
   const [animateSearch, setAnimateSearch] = useState(true);
   const [query, setQuery] = useState("");
   const [suggestionsVisible, setSuggestionsVisible] = useState(false);
@@ -61,8 +61,7 @@ const GlobalSearch = ({ onOpenChange, visible }: GlobalSearchProps) => {
         dialog.close();
       }
       setAnimateSearch(animate);
-      setIsOpen(false);
-      onOpenChange?.(false);
+      onOpenChange(false);
     },
     [onOpenChange]
   );
@@ -77,8 +76,7 @@ const GlobalSearch = ({ onOpenChange, visible }: GlobalSearchProps) => {
       setSuggestionsVisible(false);
       setPreviews({});
       setAnimateSearch(animate);
-      setIsOpen(true);
-      onOpenChange?.(true);
+      onOpenChange(true);
     },
     [isOpen, onOpenChange]
   );
@@ -149,8 +147,7 @@ const GlobalSearch = ({ onOpenChange, visible }: GlobalSearchProps) => {
         event.ctrlKey ||
         event.metaKey ||
         isEditableTarget(event.target) ||
-        doc.querySelector('dialog[open][aria-modal="true"]') ||
-        !(visible || onOpenChange)
+        doc.querySelector('dialog[open][aria-modal="true"]')
       ) {
         return;
       }
@@ -160,7 +157,7 @@ const GlobalSearch = ({ onOpenChange, visible }: GlobalSearchProps) => {
 
     view.addEventListener("keydown", onShortcut);
     return () => view.removeEventListener("keydown", onShortcut);
-  }, [onOpenChange, openSearch, visible]);
+  }, [openSearch]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;

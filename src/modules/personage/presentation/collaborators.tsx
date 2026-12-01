@@ -4,22 +4,21 @@ import { Section } from "@/shared/components/layout/section";
 import type { PersonageCollaborators as PersonageCollaboratorsData } from "../domain";
 
 type PersonageCollaboratorsProps = {
-  collaborators: PersonageCollaboratorsData | null;
+  collaborators: PersonageCollaboratorsData;
+  id: string;
+  title: string;
 };
 
 const PersonageCollaborators = ({
   collaborators,
+  id,
+  title,
 }: PersonageCollaboratorsProps) => {
-  if (!collaborators?.collaborators.length) {
-    return null;
-  }
-
   const { allCollaboratorsHref, collaborators: entries } = collaborators;
-  const title = "合作";
 
   return (
     <Section
-      id="atv-personage-collaborators"
+      id={id}
       title={title}
       {...(allCollaboratorsHref
         ? { moreLink: { href: allCollaboratorsHref, text: "查看全部 →" } }

@@ -2,7 +2,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import { StickyNav } from "@/shared/components/layout";
 import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 import type { animateWithReducedMotion } from "@/shared/utils/springs";
 
@@ -34,18 +34,7 @@ const NavHarness = ({
   sections = emptySections,
 }: {
   sections?: { id: string; label: string }[];
-}) => {
-  const navigation = useStickyNavigation(document, sections);
-  const { activeSectionId, navRef, onJump } = navigation;
-  return (
-    <>
-      <nav data-active-section-id={activeSectionId} ref={navRef} />
-      <button onClick={() => onJump(sections[0]?.id ?? "")} type="button">
-        跳转
-      </button>
-    </>
-  );
-};
+}) => <StickyNav doc={document} sections={sections} title="导航" />;
 
 const stubIntersectionObserver = () => {
   vi.stubGlobal(
@@ -63,7 +52,7 @@ const animationControl = (stop: () => void) =>
     stop,
   }) as ReturnType<typeof animateWithReducedMotion>;
 
-describe(useStickyNavigation, () => {
+describe(StickyNav, () => {
   let root: HTMLElement;
 
   beforeEach(() => {
@@ -200,9 +189,9 @@ describe(useStickyNavigation, () => {
     );
 
     await vi.waitFor(() => {
-      expect(root.querySelector("nav")?.dataset.activeSectionId).toBe(
-        "atv-reviews"
-      );
+      expect(
+        root.querySelector<HTMLElement>("a.is-active")?.dataset.sectionId
+      ).toBe("atv-reviews");
     });
 
     reviewsRect.mockReturnValue(verticalRect(-400, 76));
@@ -210,9 +199,9 @@ describe(useStickyNavigation, () => {
     window.dispatchEvent(new Event("scroll"));
 
     await vi.waitFor(() => {
-      expect(root.querySelector("nav")?.dataset.activeSectionId).toBe(
-        "atv-discussions"
-      );
+      expect(
+        root.querySelector<HTMLElement>("a.is-active")?.dataset.sectionId
+      ).toBe("atv-discussions");
     });
 
     reviewsRect.mockReturnValue(verticalRect(-399, 77));
@@ -220,9 +209,9 @@ describe(useStickyNavigation, () => {
     window.dispatchEvent(new Event("scroll"));
 
     await vi.waitFor(() => {
-      expect(root.querySelector("nav")?.dataset.activeSectionId).toBe(
-        "atv-reviews"
-      );
+      expect(
+        root.querySelector<HTMLElement>("a.is-active")?.dataset.sectionId
+      ).toBe("atv-reviews");
     });
 
     reviews.remove();
@@ -246,7 +235,7 @@ describe(useStickyNavigation, () => {
       <NavHarness sections={[{ id: "atv-photos", label: "剧照" }]} />,
       root
     );
-    root.querySelector("button")?.click();
+    root.querySelector("a")?.click();
 
     expect(document.defaultView?.location.hash).toBe("#atv-photos");
     expect(window.history.state).toStrictEqual(existingHistoryState);

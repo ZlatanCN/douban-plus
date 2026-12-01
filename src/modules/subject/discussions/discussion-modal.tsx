@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
 import type { DiscussionTopic } from "@/modules/subject/domain";
 import { HtmlContent } from "@/shared/components/common/html-content";
@@ -6,9 +6,10 @@ import { IconThumb } from "@/shared/components/common/icons";
 import { CommentComposer } from "@/shared/components/media-responses/comment-composer";
 import { CommentEntry } from "@/shared/components/media-responses/comment-panel-controls";
 import {
-  extractLegacyResponses,
+  applyConfirmedLegacyResponse,
+  confirmLegacyResponse,
   MediaResponseLoginRequiredError,
-  postLegacyResponse,
+  mergeLegacyResponsePage,
 } from "@/shared/components/media-responses/legacy-responses";
 import { MediaResponsesList } from "@/shared/components/media-responses/response-panel";
 import type {
@@ -29,17 +30,6 @@ import {
   setDiscussionLike,
 } from "./discussion-detail";
 import type { DiscussionDetail } from "./discussion-detail";
-
-const mergeComments = (current: MediaComment[], incoming: MediaComment[]) => {
-  const comments = new Map(current.map((comment) => [comment.id, comment]));
-  for (const comment of incoming) {
-    comments.set(comment.id, comment);
-  }
-  return [...comments.values()].toSorted(
-    (left, right) =>
-      left.start - right.start || Number(left.id) - Number(right.id)
-  );
-};
 
 const DiscussionByline = ({ detail }: { detail: DiscussionDetail }) => (
   <div class="atv-discussion-byline">
@@ -84,10 +74,17 @@ const DiscussionModal = ({
   const [liking, setLiking] = useState(false);
   const [likeError, setLikeError] = useState("");
   const composer = useRef<HTMLDivElement>(null);
-  const pageRequest = useRef<AbortController | null>(null);
+  const responseSession = useRef<AbortController | null>(null);
+  const responsePending = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const request = new AbortController();
+    // eslint-disable-next-line react/immutability -- Invalidate requests for the previous discussion session.
+    responseSession.current = request;
+    // eslint-disable-next-line react/immutability -- Reset the request guard for the new discussion session.
+    responsePending.current = false;
+    setLoadingPage(false);
+    setSubmitting(false);
     setError(false);
     const loadDetail = async () => {
       try {
@@ -102,10 +99,7 @@ const DiscussionModal = ({
       }
     };
     void loadDetail();
-    return () => {
-      request.abort();
-      pageRequest.current?.abort();
-    };
+    return () => request.abort();
   }, [authRevision, retry, topic.href]);
 
   useLayoutEffect(() => {
@@ -132,36 +126,38 @@ const DiscussionModal = ({
     setComposerOpen(true);
   };
 
-  const loadResponses = async (href: string, request: AbortController) => {
-    if (loadingPage || submitting) {
+  const loadResponses = async (href: string) => {
+    const signal = responseSession.current?.signal;
+    if (!signal || responsePending.current) {
       return;
     }
+    // eslint-disable-next-line react/immutability -- Acquire the guard before another event can load or submit.
+    responsePending.current = true;
     setLoadingPage(true);
     setPageError("");
     try {
-      const { responses } = await readDiscussionPage(href, request.signal);
-      if (!request.signal.aborted) {
-        setDetail(
-          (current) =>
-            current && {
-              ...current,
-              responses: {
-                ...current.responses,
-                comments: mergeComments(
-                  current.responses.comments,
-                  responses.comments
-                ),
-                pagination: responses.pagination,
-              },
-            }
-        );
-      }
+      const { responses } = await readDiscussionPage(href, signal);
+      signal.throwIfAborted();
+      setDetail(
+        (current) =>
+          current && {
+            ...current,
+            responses: mergeLegacyResponsePage(
+              current.responses,
+              responses,
+              "discussion"
+            ),
+          }
+      );
     } catch {
-      if (!request.signal.aborted) {
+      if (!signal.aborted) {
         setPageError("回应加载失败");
       }
     }
-    setLoadingPage(false);
+    if (!signal.aborted) {
+      responsePending.current = false;
+      setLoadingPage(false);
+    }
   };
 
   const applyLike = (liked: boolean) => {
@@ -218,73 +214,46 @@ const DiscussionModal = ({
   const submitComment = async () => {
     const form = detail?.responses.commentForm;
     const content = draft.trim();
+    const signal = responseSession.current?.signal;
     if (
       !detail ||
       (!content && !image) ||
       form?.kind !== "legacy" ||
-      submitting ||
-      loadingPage
+      !signal ||
+      responsePending.current
     ) {
       return;
     }
+    // eslint-disable-next-line react/immutability -- Acquire the guard synchronously to prevent a second write.
+    responsePending.current = true;
     setSubmitting(true);
     setCommentMessage("");
     setSubmitFailed(false);
     try {
-      const { html, url } = await postLegacyResponse(
+      const confirmed = await confirmLegacyResponse(
         document,
+        detail.responses,
         form,
         content,
         form.syncToBroadcast !== undefined &&
           (broadcast ?? form.syncToBroadcast),
         reply,
-        { image, multipart: true }
+        async (href) => {
+          const { responses } = await readDiscussionPage(href, signal);
+          return responses;
+        },
+        { image, multipart: true, signal }
       );
-      const page = new DOMParser().parseFromString(html, "text/html");
-      let responses = extractLegacyResponses(page, url);
-      const postedId = url.hash.match(/^#c?(?<id>\d+)$/u)?.groups?.id;
-      const findPosted = (comments: MediaComment[]) =>
-        comments.findLast(
-          (comment) =>
-            (postedId
-              ? comment.id === postedId
-              : comment.content.replaceAll(/\s+/gu, " ") ===
-                  content.replaceAll(/\s+/gu, " ") &&
-                (!image || Boolean(comment.images?.length))) &&
-            !detail.responses.comments.some(
-              (existing) => existing.id === comment.id
-            )
-        );
-      let posted = findPosted(responses.comments);
-      const lastPage = new URL(responses.pagination.lastPageHref);
-      if (!posted && lastPage.search !== url.search) {
-        try {
-          ({ responses } = await readDiscussionPage(lastPage.href));
-          posted = findPosted(responses.comments);
-        } catch {
-          // The write already completed. Leave confirmation to the original page.
-        }
-      }
-      if (!posted) {
-        setSubmitFailed(true);
-        setCommentMessage("未能确认回应是否发送成功。");
-        setSubmitting(false);
-        return;
-      }
+      signal.throwIfAborted();
       setDetail(
         (current) =>
           current && {
             ...current,
-            responses: {
-              ...current.responses,
-              comments: mergeComments(current.responses.comments, [posted]),
-              pagination: {
-                ...current.responses.pagination,
-                totalComments:
-                  responses.pagination.totalComments ??
-                  current.responses.pagination.totalComments,
-              },
-            },
+            responses: applyConfirmedLegacyResponse(
+              current.responses,
+              confirmed,
+              "discussion"
+            ),
           }
       );
       setDraft("");
@@ -293,6 +262,9 @@ const DiscussionModal = ({
       closeComposer();
       setCommentMessage("回应已发送");
     } catch (error_) {
+      if (signal.aborted) {
+        return;
+      }
       setSubmitFailed(true);
       if (error_ instanceof MediaResponseLoginRequiredError) {
         onLoginRequired("回应讨论");
@@ -301,6 +273,7 @@ const DiscussionModal = ({
         error_ instanceof Error ? error_.message : "回应发送失败，请重试"
       );
     }
+    responsePending.current = false;
     setSubmitting(false);
   };
 
@@ -420,11 +393,7 @@ const DiscussionModal = ({
             error={error && !detail ? "回应加载失败" : ""}
             isNavigating={loadingPage}
             listLabel="讨论回应列表"
-            onLoadMore={(href) => {
-              const request = new AbortController();
-              pageRequest.current = request;
-              return loadResponses(href, request);
-            }}
+            onLoadMore={loadResponses}
             onReply={startReply}
             pageError={pageError}
             renderCommentAction={(comment) =>

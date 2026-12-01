@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
 
+import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import type { StickyNavigationSection } from "@/shared/hooks/use-sticky-navigation";
+
 import { handleLayoutNavigationClick } from "./navigation-click";
 import { GlobalSearch } from "./search/global-search";
 
@@ -26,35 +29,33 @@ const computeIndicatorMetrics = (
 };
 
 type StickyNavProps = {
-  activeSectionId?: string;
   className?: string;
-  navRef?: { current: HTMLElement | null };
-  onJump: (sectionId: string) => void;
-  onSearchOpenChange?: (open: boolean) => void;
-  scrolling?: boolean;
-  sections: readonly { id: string; label: string }[];
+  doc: Document;
+  sections: readonly StickyNavigationSection[];
   title: string;
-  visible?: boolean;
 };
 
 const StickyNav = ({
-  activeSectionId = "",
   className = "",
-  navRef,
-  onJump,
-  onSearchOpenChange,
-  scrolling = false,
+  doc,
   sections,
   title,
-  visible = false,
 }: StickyNavProps) => {
+  const {
+    activeSectionId,
+    changeSearchOpen,
+    navRef,
+    scrolling,
+    searchOpen,
+    visible,
+  } = useStickyNavigation(doc, sections);
   const markerRef = useRef<HTMLDivElement | null>(null);
 
   useLayoutEffect(() => {
     if (!activeSectionId) {
       return;
     }
-    const nav = navRef?.current;
+    const nav = navRef.current;
     const marker = markerRef.current;
     if (!nav || !marker) {
       return;
@@ -78,13 +79,13 @@ const StickyNav = ({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [activeSectionId, navRef]);
+  }, [activeSectionId, navRef, sections]);
 
   return (
     <nav
-      {...(navRef ? { ref: navRef } : {})}
       class={`atv-stickynav${visible ? " is-visible" : ""}${scrolling ? " is-scrolling" : ""}${className ? ` ${className}` : ""}`}
       inert={!visible}
+      ref={navRef}
     >
       <div class="atv-stickynav-title">{title}</div>
       <div class="atv-stickynav-jumps">
@@ -95,7 +96,7 @@ const StickyNav = ({
             href={`#${section.id}`}
             key={section.id}
             onClick={(event) =>
-              handleLayoutNavigationClick(event, section.id, onJump)
+              handleLayoutNavigationClick(event, doc, section.id)
             }
           >
             {section.label}
@@ -103,7 +104,11 @@ const StickyNav = ({
         ))}
         <div aria-hidden="true" class="atv-stickynav-marker" ref={markerRef} />
       </div>
-      <GlobalSearch onOpenChange={onSearchOpenChange} visible={visible} />
+      <GlobalSearch
+        isOpen={searchOpen}
+        onOpenChange={changeSearchOpen}
+        visible={visible}
+      />
     </nav>
   );
 };

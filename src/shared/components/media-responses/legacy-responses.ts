@@ -351,9 +351,168 @@ const postLegacyResponse = async (
   return { html: responseHtml, url: responsePage };
 };
 
+const responseContent = (value: string) =>
+  value.trim().replaceAll(/\s+/gu, " ");
+
+type LegacyResponseSource = "discussion" | "photo" | "trailer";
+
+const mergeLegacyComments = (
+  current: MediaComment[],
+  incoming: MediaComment[],
+  source: LegacyResponseSource
+): MediaComment[] => {
+  if (source === "discussion") {
+    const comments = new Map(
+      [...current, ...incoming].map((row) => [row.id, row])
+    );
+    return [...comments.values()].toSorted(
+      (left, right) =>
+        left.start - right.start || Number(left.id) - Number(right.id)
+    );
+  }
+
+  const knownIds = new Set(current.map(({ id }) => id));
+  const fresh = incoming.filter(({ id }) => {
+    if (source === "photo" && !id) {
+      return true;
+    }
+    if (knownIds.has(id)) {
+      return false;
+    }
+    if (source === "photo") {
+      knownIds.add(id);
+    }
+    return true;
+  });
+  return [...current, ...fresh];
+};
+
+const mergeLegacyResponsePage = (
+  current: MediaResponseData,
+  incoming: MediaResponseData,
+  source: LegacyResponseSource
+): MediaResponseData => ({
+  ...current,
+  commentForm:
+    source === "trailer"
+      ? (incoming.commentForm ?? current.commentForm)
+      : (current.commentForm ??
+        (source === "photo" ? incoming.commentForm : null)),
+  comments: mergeLegacyComments(current.comments, incoming.comments, source),
+  loginHref:
+    source === "photo"
+      ? incoming.loginHref || current.loginHref
+      : current.loginHref,
+  pagination: {
+    ...incoming.pagination,
+    totalComments:
+      incoming.pagination.totalComments ?? current.pagination.totalComments,
+  },
+});
+
+type ConfirmedLegacyResponse = {
+  comment: MediaComment;
+  totalComments: number | null;
+};
+
+const applyConfirmedLegacyResponse = (
+  current: MediaResponseData,
+  { comment, totalComments }: ConfirmedLegacyResponse,
+  source: LegacyResponseSource
+): MediaResponseData => ({
+  ...current,
+  comments: mergeLegacyComments(current.comments, [comment], source),
+  pagination: {
+    ...current.pagination,
+    totalComments: totalComments ?? current.pagination.totalComments,
+  },
+});
+
+const confirmLegacyResponse = async (
+  doc: Document,
+  current: MediaResponseData,
+  form: Extract<MediaCommentForm, { kind: "legacy" }>,
+  value: string,
+  syncToBroadcast: boolean,
+  replyTo: MediaCommentReplyTarget | null,
+  readPage: (href: string) => Promise<MediaResponseData>,
+  {
+    image = null,
+    multipart = false,
+    signal,
+  }: { image?: File | null; multipart?: boolean; signal?: AbortSignal } = {}
+): Promise<ConfirmedLegacyResponse> => {
+  const { html, url } = await postLegacyResponse(
+    doc,
+    form,
+    value,
+    syncToBroadcast,
+    replyTo,
+    { image, multipart }
+  );
+  signal?.throwIfAborted();
+  const docPage = new DOMParser().parseFromString(html, "text/html");
+  const responses = extractLegacyResponses(docPage, url);
+  const postedId = url.hash.match(/^#c?(?<id>\d+)$/u)?.groups?.id;
+  const knownIds = new Set(current.comments.map(({ id }) => id));
+  const knownStarts = new Set([
+    Number(new URL(current.pageHref).searchParams.get("start") || "0"),
+    ...current.comments.map(({ start }) => start),
+  ]);
+  const expectedContent = responseContent(value);
+  const findPosted = (
+    page: MediaResponseData
+  ): ConfirmedLegacyResponse | null => {
+    const { totalComments } = page.pagination;
+    const { totalComments: previousTotal } = current.pagination;
+    const matches = page.comments.filter((comment, index) => {
+      if (
+        !comment.id ||
+        knownIds.has(comment.id) ||
+        responseContent(comment.content) !== expectedContent ||
+        (image && !comment.images?.length)
+      ) {
+        return false;
+      }
+      if (postedId) {
+        return comment.id === postedId;
+      }
+      const pastKnownTotal =
+        previousTotal !== null &&
+        totalComments !== null &&
+        comment.start + index >= previousTotal;
+      return expectedContent
+        ? knownStarts.has(comment.start) || pastKnownTotal
+        : pastKnownTotal;
+    });
+    const [comment] = matches;
+    return comment && matches.length === 1 ? { comment, totalComments } : null;
+  };
+
+  const posted = findPosted(responses);
+  if (posted) {
+    return posted;
+  }
+  try {
+    const refreshed = await readPage(responses.pagination.lastPageHref);
+    signal?.throwIfAborted();
+    const confirmed = findPosted(refreshed);
+    if (confirmed) {
+      return confirmed;
+    }
+  } catch (error) {
+    if (signal?.aborted || error instanceof MediaResponseLoginRequiredError) {
+      throw error;
+    }
+  }
+  throw new Error("未能确认回应是否发送成功。请在豆瓣核对后再发送。");
+};
+
 export {
+  applyConfirmedLegacyResponse,
+  confirmLegacyResponse,
   extractLegacyResponses,
   MediaResponseLoginRequiredError,
-  postLegacyResponse,
+  mergeLegacyResponsePage,
   safePhotoImageUrl,
 };

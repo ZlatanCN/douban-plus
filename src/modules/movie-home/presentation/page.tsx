@@ -1,6 +1,6 @@
 import type { MovieHomeData } from "@/modules/movie-home/domain";
 import { StickyNav } from "@/shared/components/layout";
-import type { StickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import type { StickyNavigationSection } from "@/shared/components/layout";
 
 import { HotMovies } from "./hot-movies";
 import { Lists } from "./lists";
@@ -11,21 +11,24 @@ import { Reviews } from "./reviews";
 
 type MovieHomePageProps = {
   data: MovieHomeData;
+  doc: Document;
   initialPage: number;
-  navigation: StickyNavigation;
   onHotMoviePageChange: (page: number) => void;
+  sections: readonly StickyNavigationSection[];
 };
 
 const MovieHomePage = ({
   data,
+  doc,
   initialPage,
-  navigation,
   onHotMoviePageChange,
+  sections,
 }: MovieHomePageProps) => (
   <div class="atv-movie-home">
     <StickyNav
-      {...navigation}
       className="atv-movie-home-sticky-nav"
+      doc={doc}
+      sections={sections}
       title="豆瓣电影"
     />
     <header class="atv-movie-home-header">

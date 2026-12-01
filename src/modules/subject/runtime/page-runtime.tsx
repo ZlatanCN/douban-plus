@@ -6,7 +6,6 @@ import { computeNavSections } from "@/modules/subject/navigation/sections";
 import type { OnRatingUpdate } from "@/modules/subject/resolve/orchestrate";
 import type { SubjectPageRuntime as SubjectPageRuntimeState } from "@/modules/subject/runtime/types";
 import { doubanInterestActions } from "@/shared/components/interest-form/douban-interest";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 import { postCommentVote } from "@/shared/voting/post-comment-vote";
 
 import { readSubjectData } from "./read-subject-data";
@@ -50,11 +49,10 @@ const SubjectPageRuntime = ({
     data.subjectId,
     data.interest.loggedIn
   );
-  const sections = useMemo(
+  const navigationSections = useMemo(
     () => computeNavSections({ ...data, series: series.items }),
     [data, series.items]
   );
-  const navigation = useStickyNavigation(doc, sections);
 
   const runtime: SubjectPageRuntimeState = {
     actions: {
@@ -65,7 +63,7 @@ const SubjectPageRuntime = ({
     },
     externalRatings,
     firstBroadcastPlatform,
-    navigation,
+    navigationSections,
     photoResolution,
     resolvedComments,
     series: series.items,

@@ -2,8 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Trailer } from "@/modules/subject/domain";
 import { TrailerModal } from "@/modules/subject/media";
+import { gmPostResponse } from "@/shared/utils/request";
 
+import { mockCookie } from "../../helpers/doc";
 import { renderIntoRoot } from "../../helpers/render";
+
+vi.mock(import("@/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  gmPostResponse: vi.fn<typeof gmPostResponse>(),
+}));
 
 const trailer: Trailer = {
   thumbUrl: "",
@@ -133,6 +140,69 @@ describe(TrailerModal, () => {
         open: "true",
       })
     );
+  });
+
+  it("keeps the draft and loaded responses when one native POST cannot be confirmed", async () => {
+    const restoreCookie = mockCookie(document, ["ck", "test-token"].join("="));
+    const page = `
+      <script type="application/ld+json">{"embedUrl":"https://video.example.com/first.mp4"}</script>
+      <div id="comments">
+        <div class="comment-item" data-cid="1"><div class="content"><p>已经加载的回应</p></div></div>
+      </div>
+      <form name="comment_form" action="add_comment"><input name="ck" value="token"></form>`;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(page)))
+    );
+    vi.mocked(gmPostResponse).mockResolvedValueOnce({
+      finalUrl: trailer.trailerPageUrl,
+      responseText: page,
+      status: 200,
+    });
+    try {
+      const root = renderIntoRoot(
+        <TrailerModal onClose={() => {}} trailer={trailer} />
+      );
+      await vi.waitFor(() =>
+        expect(root.querySelector("video")).not.toBeNull()
+      );
+      root
+        .querySelector<HTMLButtonElement>(".atv-trailer-response-toggle")
+        ?.click();
+      const entry = await vi.waitFor(() => {
+        const button = root.querySelector<HTMLButtonElement>(
+          'button[aria-label="写下回应"]'
+        );
+        expect(button).not.toBeNull();
+        return button;
+      });
+      entry?.click();
+      const draft = await vi.waitFor(() => {
+        const input = root.querySelector("textarea");
+        if (!input) {
+          throw new Error("Missing response input");
+        }
+        return input;
+      });
+      draft.value = "待确认的回应";
+      draft.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitFor(() =>
+        expect(
+          draft.form?.querySelector('button[type="submit"]')
+        ).toHaveProperty("disabled", false)
+      );
+      draft.form?.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true })
+      );
+      await vi.waitFor(() =>
+        expect(root.textContent).toContain("未能确认回应是否发送成功")
+      );
+      expect(root.querySelector("textarea")?.value).toBe("待确认的回应");
+      expect(root.textContent).toContain("已经加载的回应");
+      expect(gmPostResponse).toHaveBeenCalledOnce();
+    } finally {
+      restoreCookie();
+    }
   });
 
   it("shows the total for paginated responses without opening the panel", async () => {

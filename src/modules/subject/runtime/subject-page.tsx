@@ -168,7 +168,11 @@ const SubjectPage = ({
 
   return (
     <>
-      <SubjectStickyNav {...runtime.navigation} title={data.title} />
+      <SubjectStickyNav
+        doc={doc}
+        sections={runtime.navigationSections}
+        title={data.title}
+      />
       <Hero
         callbacks={interestMarking.callbacks}
         data={{

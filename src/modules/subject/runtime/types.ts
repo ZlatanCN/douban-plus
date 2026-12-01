@@ -6,12 +6,10 @@ import type {
   SeriesItem,
 } from "@/modules/subject/domain";
 import type { RatingResultMap } from "@/modules/subject/resolve/types";
-import type { StickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import type { StickyNavigationSection } from "@/shared/components/layout";
 import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 
 type CommentVoteCallback = (cid: string) => Promise<CommentVoteResult>;
-
-type SubjectPageNavigation = StickyNavigation;
 
 type ResolvedPhoto = Photo & {
   aspectRatio: number;
@@ -34,7 +32,7 @@ type SubjectPageRuntime = {
   };
   externalRatings: RatingResultMap | null;
   firstBroadcastPlatform: string | null;
-  navigation: SubjectPageNavigation;
+  navigationSections: readonly StickyNavigationSection[];
   photoResolution: PhotoResolution;
   resolvedComments: Comment[];
   series: ResolvedSeriesItem[];

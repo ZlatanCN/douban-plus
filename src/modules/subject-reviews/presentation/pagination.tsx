@@ -14,7 +14,7 @@ type PaginationNavProps = {
     show: boolean;
   };
   locked: boolean;
-  onNavigate: (href: string, label: string) => void;
+  onNavigate: (event: MouseEvent, href: string, label: string) => void;
 };
 
 type PaginationLink =
@@ -160,21 +160,7 @@ const PaginationNav = ({
           aria-label="上一页"
           class="atv-pagination-control"
           href={prevHref}
-          onClick={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey ||
-              locked
-            ) {
-              return;
-            }
-            event.preventDefault();
-            onNavigate(prevHref, prevLabel);
-          }}
+          onClick={(event) => onNavigate(event, prevHref, prevLabel)}
         >
           <IconArrow class="is-previous" />
         </a>
@@ -198,21 +184,7 @@ const PaginationNav = ({
           aria-label="下一页"
           class="atv-pagination-control"
           href={nextHref}
-          onClick={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey ||
-              locked
-            ) {
-              return;
-            }
-            event.preventDefault();
-            onNavigate(nextHref, nextLabel);
-          }}
+          onClick={(event) => onNavigate(event, nextHref, nextLabel)}
         >
           <IconArrow />
         </a>

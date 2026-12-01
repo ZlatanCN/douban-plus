@@ -33,8 +33,7 @@ type ReviewStreamProps = {
   paginationNav: PaginationNavProps["nav"];
   subjectId: string;
   reviewKind: string;
-  onNavigate: (href: string, label: string) => void;
-  onNavigateAll: (event: MouseEvent, href: string) => void;
+  onNavigate: PaginationNavProps["onNavigate"];
   mergeVoteState: (review: Review) => Review;
   getVoteState: (review: Review) => ReviewVoteState;
 };
@@ -56,7 +55,6 @@ const ReviewStream = ({
   subjectId,
   reviewKind,
   onNavigate,
-  onNavigateAll,
   mergeVoteState,
   getVoteState,
 }: ReviewStreamProps) => (
@@ -101,7 +99,9 @@ const ReviewStream = ({
           <a
             aria-disabled={locked ? "true" : undefined}
             href={`https://movie.douban.com/subject/${subjectId}/reviews`}
-            onClick={(event) => onNavigateAll(event, event.currentTarget.href)}
+            onClick={(event) =>
+              onNavigate(event, event.currentTarget.href, "全部")
+            }
           >
             查看全部{reviewKind}
           </a>

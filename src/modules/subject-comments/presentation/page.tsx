@@ -8,7 +8,7 @@ import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 
 import type {
@@ -43,7 +43,6 @@ const SubjectCommentsPage = ({
   if (!data) {
     throw new Error("短评页缺少阅读数据");
   }
-  const navigation = useStickyNavigation(doc, []);
   const [interest, setInterest] = useState(() => extractInterestState(doc));
   const loginAction = useModalRequest<LoginRequest>();
   const {
@@ -102,28 +101,21 @@ const SubjectCommentsPage = ({
     event: MouseEvent,
     option: SubjectCommentsBrowseOption
   ): void => {
-    if (
-      !commentsNavigation ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
+    if (!commentsNavigation) {
       return;
     }
-    event.preventDefault();
-    if (isBrowsingLocked || option.active) {
-      return;
-    }
-    if (option.requiresLogin && !interest.loggedIn) {
-      requestLogin(`查看${option.label}短评`, () => {
-        commentsNavigation.navigate(option.href, option.label);
-      });
-      return;
-    }
-    commentsNavigation.navigate(option.href, option.label);
+    handleNativeNavigationLink(event, isBrowsingLocked, () => {
+      if (option.active) {
+        return;
+      }
+      if (option.requiresLogin && !interest.loggedIn) {
+        requestLogin(`查看${option.label}短评`, () => {
+          commentsNavigation.navigate(option.href, option.label);
+        });
+        return;
+      }
+      commentsNavigation.navigate(option.href, option.label);
+    });
   };
 
   useLayoutEffect(() => {
@@ -138,8 +130,9 @@ const SubjectCommentsPage = ({
   return (
     <>
       <StickyNav
-        {...navigation}
         className="atv-subject-comments-nav"
+        doc={doc}
+        sections={[]}
         title={data.title}
       />
       <main class="atv-subject-comments">

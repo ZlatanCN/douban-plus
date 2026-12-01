@@ -93,9 +93,6 @@ const PersonageTimeline = ({
 }: PersonageTimelineProps) => {
   const groups = groupByYear(rail?.works ?? [], upcoming);
   const firstReleased = groups.findIndex(({ released }) => released.length);
-  if (!groups.length) {
-    return null;
-  }
 
   return (
     <Section

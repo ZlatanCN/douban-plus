@@ -194,6 +194,9 @@
 .atv-pagination-control[aria-disabled="true"] {
   cursor: default;
   opacity: 0.4;
+}
+
+.atv-pagination-control.is-disabled {
   pointer-events: none;
 }
 

@@ -1,7 +1,7 @@
 const handleLayoutNavigationClick = (
   event: MouseEvent,
-  sectionId: string,
-  onJump: (sectionId: string) => void
+  doc: Document,
+  sectionId: string
 ): void => {
   if (
     event.button !== 0 ||
@@ -13,7 +13,23 @@ const handleLayoutNavigationClick = (
     return;
   }
   event.preventDefault();
-  onJump(sectionId);
+
+  const target = doc.querySelector<HTMLElement>(`#${sectionId}`);
+  if (!target) {
+    return;
+  }
+
+  const view = doc.defaultView ?? window;
+  const prefersReducedMotion = view.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  view.history.pushState(view.history.state, "", `#${sectionId}`);
+  target.tabIndex = -1;
+  target.scrollIntoView({
+    behavior: prefersReducedMotion ? "auto" : "smooth",
+    block: "start",
+  });
+  target.focus({ preventScroll: true });
 };
 
 export { handleLayoutNavigationClick };

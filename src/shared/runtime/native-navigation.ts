@@ -8,6 +8,27 @@ import {
 
 type NativeNavigationSource = "history" | "sync" | "user";
 
+const handleNativeNavigationLink = (
+  event: MouseEvent,
+  locked: boolean,
+  activate: () => void
+): void => {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  ) {
+    return;
+  }
+  event.preventDefault();
+  if (!locked) {
+    activate();
+  }
+};
+
 type NativeNavigationTarget = {
   href: string;
   label: string;
@@ -300,6 +321,7 @@ const useNativeNavigation = <Data>({
 export {
   createNativeNavigation,
   fetchNativePage,
+  handleNativeNavigationLink,
   useNativeNavigation,
   type NativeNavigationResult,
   type NativeNavigationState,

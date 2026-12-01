@@ -5,8 +5,7 @@ import {
   computeIndicatorMetrics,
 } from "@/shared/components/layout/sticky-nav";
 
-import { renderIntoRoot } from "../../helpers/render";
-import { makeProps, noop, rect } from "./sticky-nav-test-support";
+import { makeProps, rect, renderNavigation } from "./sticky-nav-test-support";
 
 describe(StickyNav, () => {
   afterEach(() => {
@@ -15,14 +14,14 @@ describe(StickyNav, () => {
   });
 
   it("renders a single sliding marker element", () => {
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={noop} />);
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
     const marker = root.querySelector(".atv-stickynav-marker");
     expect(marker).not.toBeNull();
     expect(root.querySelectorAll(".atv-stickynav-marker")).toHaveLength(1);
   });
 
   it("tags each jump link with its section id for marker measurement", () => {
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={noop} />);
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
     const links = root.querySelectorAll<HTMLAnchorElement>(
       ".atv-stickynav-jumps a"
     );
@@ -75,29 +74,8 @@ describe(StickyNav, () => {
     });
   });
 
-  it("positions the sliding marker over the active link", () => {
-    const navRef = { current: null as HTMLElement | null };
-    const rafState: { callback: ((time: number) => void) | null } = {
-      callback: null,
-    };
-    /* eslint-disable promise/prefer-await-to-callbacks -- requestAnimationFrame is callback-based. */
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
-      (callback: (time: number) => void): number => {
-        rafState.callback = callback;
-        return 0;
-      }
-    );
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((): void => {});
-    /* eslint-enable promise/prefer-await-to-callbacks */
-
-    const root = renderIntoRoot(
-      <StickyNav
-        {...makeProps()}
-        activeSectionId="atv-cast"
-        navRef={navRef}
-        onJump={noop}
-      />
-    );
+  it("positions the sliding marker over the active link", async () => {
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
 
     const jumps = root.querySelector<HTMLElement>(
       ".atv-stickynav-jumps"
@@ -115,9 +93,9 @@ describe(StickyNav, () => {
       rect(120, 90)
     );
 
-    rafState.callback?.(0);
-
-    expect(marker.style.transform).toBe("translateX(120px)");
-    expect(marker.style.width).toBe("90px");
+    await vi.waitFor(() => {
+      expect(marker.style.transform).toBe("translateX(120px)");
+      expect(marker.style.width).toBe("90px");
+    });
   });
 });

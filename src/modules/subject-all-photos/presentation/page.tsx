@@ -10,7 +10,6 @@ import {
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 
 import type {
   ResolvedSubjectAllPhotosPageData,
@@ -182,13 +181,13 @@ const SubjectAllPhotosPage = ({
       })),
     [data.groups]
   );
-  const navigation = useStickyNavigation(doc, sections);
 
   return (
     <>
       <StickyNav
-        {...navigation}
         className="atv-photo-archive-nav"
+        doc={doc}
+        sections={sections}
         title={data.title}
       />
       <main class="atv-photo-archive">
@@ -224,11 +223,7 @@ const SubjectAllPhotosPage = ({
                   href={`#${photoGroupId(index)}`}
                   key={group.allHref}
                   onClick={(event) =>
-                    handleLayoutNavigationClick(
-                      event,
-                      photoGroupId(index),
-                      navigation.onJump
-                    )
+                    handleLayoutNavigationClick(event, doc, photoGroupId(index))
                   }
                 >
                   <span class="atv-photo-archive-index-label">

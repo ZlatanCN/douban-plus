@@ -1,6 +1,7 @@
 /* eslint-disable complexity -- The form coordinates collection selection, creation and saving. */
 import { useEffect, useId, useState } from "preact/hooks";
 
+import { resolveDoulistMembership } from "@/domains/doulist";
 import { IconCheck, IconSearch } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
@@ -115,12 +116,11 @@ const CollectionContent = ({
       ])
     ).values(),
   ];
-  const isCollected = (row: PersonageList) =>
+  const membershipFor = (row: PersonageList) =>
     changed[row.id] ??
     browsed.find((item) => item.id === row.id)?.collected ??
-    row.collected ??
-    false;
-  const removing = selected ? isCollected(selected) : false;
+    row.collected;
+  const removing = selected ? membershipFor(selected) === true : false;
 
   useEffect(() => {
     if (query || !active) {
@@ -170,11 +170,20 @@ const CollectionContent = ({
         reason ?? originalReason
       );
       setChanged((previous) => ({ ...previous, [selected.id]: !removing }));
-      if (!removing || (!query && active?.next === null)) {
-        onCollected(
-          !removing ||
-            rows.some((row) => row.id !== selected.id && isCollected(row))
-        );
+      const complete = !query && active?.next === null;
+      const evidence = new Map<string, boolean | undefined>([
+        ...(complete ? rows : [...browsed, ...rows]).map(
+          (row) => [row.id, membershipFor(row)] as const
+        ),
+        ...Object.entries(changed),
+        [selected.id, !removing],
+      ]);
+      const collected = resolveDoulistMembership(
+        [...evidence.values()],
+        complete
+      );
+      if (collected !== undefined) {
+        onCollected(collected);
       }
       setSelected(undefined);
       setReason("");
@@ -303,7 +312,7 @@ const CollectionContent = ({
                       {row.name}
                       {row.private ? <small>仅自己可见</small> : null}
                     </span>
-                    {isCollected(row) ? (
+                    {membershipFor(row) ? (
                       <span class="atv-personage-list-saved">
                         <IconCheck width="14" height="14" /> 已收藏
                       </span>

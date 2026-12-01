@@ -5,10 +5,97 @@ import { PhotoCommentsModal } from "@/domains/photo-reader";
 import * as photoActions from "@/domains/photo-reader/photo-actions";
 import * as photoDetail from "@/domains/photo-reader/photo-detail";
 import type { PhotoDetail } from "@/domains/photo-reader/types";
+import { gmPostResponse } from "@/shared/utils/request";
 
-import { createTestDoc } from "../../helpers/doc";
+import { createTestDoc, mockCookie } from "../../helpers/doc";
+
+vi.mock(import("@/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  gmPostResponse: vi.fn<typeof gmPostResponse>(),
+}));
 
 describe(PhotoCommentsModal, () => {
+  it("confirms a native photo response with a follow-up read and retains loaded responses", async () => {
+    const photo = {
+      href: "https://movie.douban.com/photos/photo/792876892/",
+      src: "https://img3.doubanio.com/view/photo/sqxs/public/p792876892.webp",
+    };
+    const restoreCookie = mockCookie(document, ["ck", "test-token"].join("="));
+    const root = document.createElement("div");
+    const page = (id: number, text: string) => `
+      <a class="mainphoto"><img src="${photo.src}"></a>
+      <div id="comments">
+        <div class="comment-item" data-cid="${id}"><div class="content"><p>${text}</p></div></div>
+      </div>
+      <form name="comment_form" action="add_comment"><input name="ck" value="token"></form>`;
+    const firstPage = page(1, "原有的照片回应");
+    const fetchPhoto = vi
+      .spyOn(window, "fetch")
+      .mockResolvedValueOnce(new Response(firstPage))
+      .mockResolvedValueOnce(new Response(page(2, "刚发送的照片回应")));
+    vi.mocked(gmPostResponse).mockResolvedValueOnce({
+      finalUrl: `${photo.href}#c2`,
+      responseText: firstPage,
+      status: 200,
+    });
+    try {
+      render(
+        <PhotoCommentsModal
+          authRevision={0}
+          category="剧照"
+          doc={document}
+          onClose={() => {}}
+          onLoginRequired={() => {}}
+          photo={photo}
+          title="作品"
+        />,
+        root
+      );
+      root
+        .querySelector<HTMLButtonElement>(".atv-photo-viewer-toggle")
+        ?.click();
+      const entry = await vi.waitFor(() => {
+        const button = root.querySelector<HTMLButtonElement>(
+          'button[aria-label="写下回应"]'
+        );
+        expect(button).not.toBeNull();
+        return button;
+      });
+      entry?.click();
+      const draft = await vi.waitFor(() => {
+        const input = root.querySelector("textarea");
+        if (!input) {
+          throw new Error("Missing response input");
+        }
+        return input;
+      });
+      draft.value = "刚发送的照片回应";
+      draft.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitFor(() =>
+        expect(
+          draft.form?.querySelector('button[type="submit"]')
+        ).toHaveProperty("disabled", false)
+      );
+      draft.form?.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true })
+      );
+      await vi.waitFor(() => {
+        expect(
+          [...root.querySelectorAll(".atv-photo-comment-copy")].map(
+            (row) => row.textContent
+          )
+        ).toStrictEqual(["原有的照片回应", "刚发送的照片回应"]);
+        expect(root.textContent).toContain("回应已发送");
+      });
+      expect(gmPostResponse).toHaveBeenCalledOnce();
+      expect(fetchPhoto).toHaveBeenCalledTimes(2);
+    } finally {
+      render(null, root);
+      restoreCookie();
+      vi.restoreAllMocks();
+    }
+  });
+
   it("preserves a successful like when the recommendation read returns an older like state", async () => {
     const { doc, cleanup } = createTestDoc(
       '<div id="db-global-nav"><div class="nav-user-account"></div></div>',

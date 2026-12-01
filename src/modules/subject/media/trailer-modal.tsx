@@ -151,7 +151,7 @@ const TrailerModal = ({
       }
     })();
     return () => controller.abort();
-  }, [countPageHref, trailerPageUrl]);
+  }, [authRevision, countPageHref, trailerPageUrl]);
 
   const selectedIndex = choices.findIndex(
     (entry) => trailerId(entry.trailerPageUrl) === selectedId
@@ -298,7 +298,7 @@ const TrailerModal = ({
               >
                 <TrailerResponses
                   active={active && open}
-                  authRevision={active ? authRevision : 0}
+                  authRevision={authRevision}
                   data={responses[href] ?? null}
                   error={
                     active &&
@@ -310,6 +310,7 @@ const TrailerModal = ({
                   }
                   href={href}
                   onLoginRequired={onLoginRequired}
+                  selected={active}
                   updateData={updateResponse}
                 />
               </div>

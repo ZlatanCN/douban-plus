@@ -2,8 +2,7 @@ import { useMemo } from "preact/hooks";
 
 import type { MovieHomeData } from "@/modules/movie-home/domain";
 import { MovieHomePage } from "@/modules/movie-home/presentation/page";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
-import type { StickyNavigationSection } from "@/shared/hooks/use-sticky-navigation";
+import type { StickyNavigationSection } from "@/shared/components/layout";
 
 type MovieHomePageRuntimeProps = {
   data: MovieHomeData;
@@ -60,14 +59,14 @@ const MovieHomePageRuntime = ({
     data.recommendations,
     data.reviews,
   ]);
-  const navigation = useStickyNavigation(doc, sections);
 
   return (
     <MovieHomePage
       data={data}
+      doc={doc}
       initialPage={initialPage}
-      navigation={navigation}
       onHotMoviePageChange={onHotMoviePageChange}
+      sections={sections}
     />
   );
 };

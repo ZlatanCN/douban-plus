@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { movieHomePage } from "@/modules/movie-home";
+import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 import { gmGetResponse } from "@/shared/utils/request";
 
 import { createTestDoc } from "../../helpers/doc";
@@ -149,6 +150,35 @@ describe("movie homepage search", () => {
 
     expect(doc.activeElement).toBe(editable);
     cleanup();
+  });
+
+  it("keeps popup focus when auto visibility is selected just after slash", async () => {
+    await stickyNavPreference.setMode("always");
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    try {
+      movieHomePage.mount(doc);
+      const view = doc.defaultView;
+      if (!view) {
+        throw new Error("Expected a browser view.");
+      }
+      const nav = doc.querySelector(".atv-movie-home-sticky-nav");
+      await vi.waitFor(() =>
+        expect(nav?.classList.contains("is-scrolling")).toBeTruthy()
+      );
+      const input = queryInput(doc);
+      await pressKey(view, "/");
+      expect(doc.activeElement).toBe(input);
+
+      await stickyNavPreference.setMode("auto");
+
+      expect(doc.activeElement).toBe(input);
+      expect(nav?.hasAttribute("inert")).toBeFalsy();
+      await pressKey(input, "Escape");
+      expect(nav?.hasAttribute("inert")).toBeTruthy();
+    } finally {
+      cleanup();
+      await stickyNavPreference.setMode("auto");
+    }
   });
 
   it("renders verified subject and person candidates with distinguishing identity", async () => {

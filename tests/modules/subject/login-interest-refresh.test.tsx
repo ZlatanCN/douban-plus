@@ -109,15 +109,7 @@ const makeRuntime = (
   },
   externalRatings: null,
   firstBroadcastPlatform: null,
-  navigation: {
-    activeSectionId: "",
-    navRef: { current: null },
-    onJump: () => {},
-    onSearchOpenChange: () => {},
-    scrolling: false,
-    sections: [],
-    visible: false,
-  },
+  navigationSections: [],
   photoResolution: { photos: [], status: "ready" },
   resolvedComments: [],
   series: [],
@@ -199,6 +191,7 @@ describe("subject photo reading", () => {
       );
       expect(fetchPhoto).toHaveBeenCalledExactlyOnceWith(href, {
         credentials: "same-origin",
+        signal: expect.any(AbortSignal),
       });
     } finally {
       render(null, root);

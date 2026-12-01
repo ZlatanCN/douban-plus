@@ -12,16 +12,7 @@ type StickyNavigationSection = {
   label: string;
 };
 
-type StickyNavigation = {
-  activeSectionId: string;
-  navRef: { current: HTMLElement | null };
-  onJump: (sectionId: string) => void;
-  onSearchOpenChange: (open: boolean) => void;
-  scrolling: boolean;
-  sections: readonly StickyNavigationSection[];
-  visible: boolean;
-};
-
+const REVEAL_THRESHOLD = 300;
 const SCROLL_BOUNDARY_TOLERANCE = 1;
 
 const getScrollMarginTop = (element: Element, view: Window): number => {
@@ -34,13 +25,18 @@ const getScrollMarginTop = (element: Element, view: Window): number => {
 const useStickyNavigation = (
   doc: Document,
   sections: readonly StickyNavigationSection[]
-): StickyNavigation => {
+) => {
+  const view = doc.defaultView ?? window;
   const [activeSectionId, setActiveSectionId] = useState("");
-  const [scrolledPastThreshold, setScrolledPastThreshold] = useState(false);
+  const [scrolledPastThreshold, setScrolledPastThreshold] = useState(
+    () => view.scrollY > REVEAL_THRESHOLD
+  );
   const [scrolling, setScrolling] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mode, setMode] = useState(stickyNavPreference.getMode);
-  const lastScrolledPastThresholdRef = useRef(false);
+  // Scroll and preference events can arrive before the open state renders.
+  const searchOpenRef = useRef(false);
+  const lastScrolledPastThresholdRef = useRef(scrolledPastThreshold);
   const navRef = useRef<HTMLElement | null>(null);
   const visible = mode === "always" || scrolledPastThreshold || searchOpen;
 
@@ -54,38 +50,50 @@ const useStickyNavigation = (
     focusTarget.focus({ preventScroll: true });
   }, [doc]);
 
-  const onSearchOpenChange = useCallback(
+  const changeSearchOpen = useCallback(
     (open: boolean) => {
-      if (!open && mode === "auto" && !scrolledPastThreshold) {
+      searchOpenRef.current = open;
+      if (
+        !open &&
+        stickyNavPreference.getMode() === "auto" &&
+        view.scrollY <= REVEAL_THRESHOLD
+      ) {
         moveFocusOutOfNavigation();
       }
       setSearchOpen(open);
     },
-    [mode, moveFocusOutOfNavigation, scrolledPastThreshold]
+    [moveFocusOutOfNavigation, view]
   );
 
   /* ── User visibility preference ───────────────────────── */
   useEffect(
     () =>
       stickyNavPreference.subscribe((nextMode) => {
-        if (nextMode === "auto" && !scrolledPastThreshold && !searchOpen) {
+        if (
+          nextMode === "auto" &&
+          view.scrollY <= REVEAL_THRESHOLD &&
+          !searchOpenRef.current
+        ) {
           moveFocusOutOfNavigation();
         }
         setMode(nextMode);
       }),
-    [moveFocusOutOfNavigation, scrolledPastThreshold, searchOpen]
+    [moveFocusOutOfNavigation, view]
   );
 
   /* ── Scroll visibility & activity ───────────────────── */
   useEffect(() => {
-    const view = doc.defaultView ?? window;
     let scrollTimer: number | undefined;
 
     const handleScroll = (): void => {
-      const isPastRevealThreshold = view.scrollY > 300;
+      const isPastRevealThreshold = view.scrollY > REVEAL_THRESHOLD;
       if (isPastRevealThreshold !== lastScrolledPastThresholdRef.current) {
         lastScrolledPastThresholdRef.current = isPastRevealThreshold;
-        if (!isPastRevealThreshold && mode === "auto" && !searchOpen) {
+        if (
+          !isPastRevealThreshold &&
+          stickyNavPreference.getMode() === "auto" &&
+          !searchOpenRef.current
+        ) {
           moveFocusOutOfNavigation();
         }
         setScrolledPastThreshold(isPastRevealThreshold);
@@ -103,7 +111,7 @@ const useStickyNavigation = (
       view.removeEventListener("scroll", handleScroll);
       view.clearTimeout(scrollTimer);
     };
-  }, [doc, mode, moveFocusOutOfNavigation, searchOpen]);
+  }, [moveFocusOutOfNavigation, view]);
 
   /* ── Spring animation on visibility change ────────────── */
   useEffect(() => {
@@ -124,7 +132,10 @@ const useStickyNavigation = (
 
   /* ── Section intersection tracking ──────────────────── */
   useEffect(() => {
-    const view = doc.defaultView ?? window;
+    if (sections.length === 0) {
+      setActiveSectionId("");
+      return;
+    }
     const elements = new Map<string, Element>();
     for (const section of sections) {
       const element = doc.querySelector(`#${section.id}`);
@@ -180,41 +191,17 @@ const useStickyNavigation = (
         view.cancelAnimationFrame(frame);
       }
     };
-  }, [doc, sections]);
-
-  /* ── Smooth jump to section ─────────────────────────── */
-  const onJump = useCallback(
-    (sectionId: string): void => {
-      const view = doc.defaultView ?? window;
-      const target = doc.querySelector<HTMLElement>(`#${sectionId}`);
-      if (!target) {
-        return;
-      }
-
-      const prefersReducedMotion = view.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      view.history.pushState(view.history.state, "", `#${sectionId}`);
-      target.tabIndex = -1;
-      target.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-      target.focus({ preventScroll: true });
-    },
-    [doc]
-  );
+  }, [doc, sections, view]);
 
   return {
     activeSectionId,
+    changeSearchOpen,
     navRef,
-    onJump,
-    onSearchOpenChange,
     scrolling,
-    sections,
+    searchOpen,
     visible,
   };
 };
 
 export { useStickyNavigation };
-export type { StickyNavigation, StickyNavigationSection };
+export type { StickyNavigationSection };

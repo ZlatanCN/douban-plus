@@ -1,10 +1,12 @@
-import { useEffect, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
 import { CommentEntry } from "@/shared/components/media-responses/comment-panel-controls";
 import {
+  applyConfirmedLegacyResponse,
+  confirmLegacyResponse,
   extractLegacyResponses,
   MediaResponseLoginRequiredError,
-  postLegacyResponse,
+  mergeLegacyResponsePage,
 } from "@/shared/components/media-responses/legacy-responses";
 import {
   MediaResponseComposer,
@@ -23,6 +25,7 @@ type TrailerResponsesProps = {
   error: string;
   href: string;
   onLoginRequired: (action: string) => void;
+  selected: boolean;
   updateData: (
     href: string,
     update: (current: MediaResponseData | null) => MediaResponseData
@@ -57,6 +60,7 @@ const TrailerResponses = ({
   error,
   href,
   onLoginRequired,
+  selected,
   updateData,
 }: TrailerResponsesProps) => {
   const [refreshError, setRefreshError] = useState("");
@@ -69,18 +73,31 @@ const TrailerResponses = ({
     message: "",
     reply: null as MediaCommentReplyTarget | null,
   });
+  const responseSession = useRef<AbortController | null>(null);
+  const busy = useRef(false);
+  const syncedAuthRevision = useRef(0);
   const needsLogin = Boolean(detail?.loginHref) || !getCk();
   const login = () => onLoginRequired("回应这支预告片");
 
-  useEffect(() => {
-    if (authRevision === 0) {
-      return;
-    }
+  useLayoutEffect(() => {
     const controller = new AbortController();
+    // eslint-disable-next-line react/immutability -- Invalidate requests when this trailer loses selection.
+    responseSession.current = selected ? controller : null;
+    // eslint-disable-next-line react/immutability -- Hold the request guard until the current auth state is loaded.
+    busy.current = selected && authRevision !== syncedAuthRevision.current;
+    setPage({ loading: false, error: "" });
+    setEditor((current) =>
+      current.sending ? { ...current, sending: false } : current
+    );
+    if (!busy.current) {
+      return () => controller.abort();
+    }
     void (async () => {
       try {
         const updated = await readTrailerResponses(href, controller.signal);
         if (!controller.signal.aborted) {
+          // eslint-disable-next-line react/immutability -- Record the auth revision confirmed by this read.
+          syncedAuthRevision.current = authRevision;
           updateData(href, () => updated);
           setRefreshError("");
         }
@@ -89,38 +106,35 @@ const TrailerResponses = ({
           setRefreshError("登录后暂未能同步回应");
         }
       }
+      if (!controller.signal.aborted) {
+        busy.current = false;
+      }
     })();
     return () => controller.abort();
-  }, [authRevision, href, updateData]);
+  }, [authRevision, href, selected, updateData]);
 
   const loadMore = async (nextHref: string): Promise<void> => {
-    if (!detail || page.loading) {
+    const signal = responseSession.current?.signal;
+    if (!detail || !signal || busy.current) {
       return;
     }
+    // eslint-disable-next-line react/immutability -- Acquire the guard before another event can load or submit.
+    busy.current = true;
     setPage({ loading: true, error: "" });
     try {
-      const next = await readTrailerResponses(nextHref);
-      updateData(href, (current) => {
-        const previous = current ?? detail;
-        const ids = new Set(previous.comments.map(({ id }) => id));
-        return {
-          ...previous,
-          commentForm: next.commentForm ?? previous.commentForm,
-          comments: [
-            ...previous.comments,
-            ...next.comments.filter(({ id }) => !ids.has(id)),
-          ],
-          pagination: {
-            ...next.pagination,
-            totalComments:
-              next.pagination.totalComments ??
-              previous.pagination.totalComments,
-          },
-        };
-      });
+      const next = await readTrailerResponses(nextHref, signal);
+      signal.throwIfAborted();
+      updateData(href, (current) =>
+        mergeLegacyResponsePage(current ?? detail, next, "trailer")
+      );
       setPage({ loading: false, error: "" });
     } catch {
-      setPage({ loading: false, error: "暂时无法载入更多回应" });
+      if (!signal.aborted) {
+        setPage({ loading: false, error: "暂时无法载入更多回应" });
+      }
+    }
+    if (!signal.aborted) {
+      busy.current = false;
     }
   };
 
@@ -130,23 +144,34 @@ const TrailerResponses = ({
     reply: MediaCommentReplyTarget | null
   ): Promise<void> => {
     const form = detail?.commentForm;
-    if (editor.sending || form?.kind !== "legacy" || !text.trim()) {
+    const signal = responseSession.current?.signal;
+    if (
+      !detail ||
+      !signal ||
+      busy.current ||
+      form?.kind !== "legacy" ||
+      !text.trim()
+    ) {
       return;
     }
+    // eslint-disable-next-line react/immutability -- Acquire the guard synchronously to prevent a second write.
+    busy.current = true;
     setEditor((current) => ({ ...current, sending: true, message: "" }));
     try {
-      const { html, url } = await postLegacyResponse(
+      const confirmed = await confirmLegacyResponse(
         document,
+        detail,
         form,
         text.trim(),
         sync,
-        reply
+        reply,
+        (pageHref) => readTrailerResponses(pageHref, signal),
+        { signal }
       );
-      const updated = extractLegacyResponses(
-        new DOMParser().parseFromString(html, "text/html"),
-        url
+      signal.throwIfAborted();
+      updateData(href, (current) =>
+        applyConfirmedLegacyResponse(current ?? detail, confirmed, "trailer")
       );
-      updateData(href, () => updated);
       setEditor((current) => ({
         ...current,
         draft: "",
@@ -156,6 +181,9 @@ const TrailerResponses = ({
         message: "回应已发送",
       }));
     } catch (error_) {
+      if (signal.aborted) {
+        return;
+      }
       if (error_ instanceof MediaResponseLoginRequiredError) {
         login();
       }
@@ -165,6 +193,7 @@ const TrailerResponses = ({
         message: error_ instanceof Error ? error_.message : "回应发送失败",
       }));
     }
+    busy.current = false;
   };
 
   const openEditor = (reply: MediaCommentReplyTarget | null = null): void => {

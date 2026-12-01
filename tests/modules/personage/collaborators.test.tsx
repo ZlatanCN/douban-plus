@@ -40,7 +40,11 @@ const collaborators: PersonageCollaboratorsData = {
 describe(PersonageCollaborators, () => {
   it("presents loaded collaborators as an ordered credit list", () => {
     const root = renderIntoRoot(
-      <PersonageCollaborators collaborators={collaborators} />
+      <PersonageCollaborators
+        collaborators={collaborators}
+        id="atv-personage-collaborators"
+        title="合作"
+      />
     );
     const renderedEntries = [
       ...root.querySelectorAll<HTMLElement>(".atv-personage-collaborator"),
@@ -76,7 +80,11 @@ describe(PersonageCollaborators, () => {
 
   it("keeps person and shared-work destinations explicit for every collaborator", () => {
     const root = renderIntoRoot(
-      <PersonageCollaborators collaborators={collaborators} />
+      <PersonageCollaborators
+        collaborators={collaborators}
+        id="atv-personage-collaborators"
+        title="合作"
+      />
     );
 
     expect(

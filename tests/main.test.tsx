@@ -147,15 +147,7 @@ const makeRuntime = (
     },
     externalRatings: null,
     firstBroadcastPlatform: null,
-    navigation: {
-      activeSectionId: "",
-      navRef: { current: null },
-      onJump: () => {},
-      onSearchOpenChange: () => {},
-      scrolling: false,
-      sections: computeNavSections(data),
-      visible: false,
-    },
+    navigationSections: computeNavSections(data),
     resolvedComments: data.comments,
     series: [],
     summary: data.summary,
@@ -221,7 +213,7 @@ const renderStickyNav = (data: DoubanData = makeDoubanData()): HTMLElement => {
   stickyNav.className = "atv-stickynav";
   render(
     <StickyNav
-      onJump={() => {}}
+      doc={document}
       sections={computeNavSections(data)}
       title={data.title.primary || data.title.full}
     />,

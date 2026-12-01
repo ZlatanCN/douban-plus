@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { render } from "preact";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { SubjectStickyNav } from "@/modules/subject/navigation/sticky-nav";
 
@@ -8,7 +9,7 @@ describe(SubjectStickyNav, () => {
   it("renders the shared site search", () => {
     const root = renderIntoRoot(
       <SubjectStickyNav
-        onJump={() => {}}
+        doc={document}
         sections={[]}
         title={{
           full: "肖申克的救赎 / The Shawshank Redemption",
@@ -17,6 +18,8 @@ describe(SubjectStickyNav, () => {
         }}
       />
     );
+
+    onTestFinished(() => render(null, root));
 
     expect(
       root.querySelector<HTMLFormElement>(".atv-stickynav-search form")?.action

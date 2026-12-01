@@ -7,10 +7,10 @@ import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession, PosterModal } from "@/shared/components/modal";
 import type { ImageModalSource } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import type { StickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 import { getCk } from "@/shared/utils/request";
 
 import type { PersonageProfile } from "../domain";
+import type { PersonageSection } from "../section-identity";
 import { PersonageAwardsSection } from "./awards";
 import { PersonageCollaborators } from "./collaborators";
 import { PersonageGallerySection } from "./gallery";
@@ -22,11 +22,71 @@ import { PersonageWorkRail } from "./works";
 
 type PersonagePageProps = {
   doc: Document;
-  navigation: StickyNavigation | undefined;
   profile: PersonageProfile;
+  sections: readonly PersonageSection[];
 };
 
-const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
+type PersonageSectionContentProps = {
+  name: string;
+  onOpenImage: (image: ImageModalSource) => void;
+  onOpenPhoto: (photo: PhotoViewerSource) => void;
+  section: PersonageSection;
+};
+
+const PersonageSectionContent = ({
+  name,
+  onOpenImage,
+  onOpenPhoto,
+  section,
+}: PersonageSectionContentProps) => {
+  const { id, label: title } = section;
+  switch (section.kind) {
+    case "awards": {
+      return (
+        <PersonageAwardsSection awards={section.awards} id={id} title={title} />
+      );
+    }
+    case "recentWorks": {
+      return (
+        <PersonageTimeline
+          id={id}
+          rail={section.rail}
+          title={title}
+          upcoming={section.upcoming}
+        />
+      );
+    }
+    case "representativeWorks": {
+      return <PersonageWorkRail id={id} rail={section.rail} title={title} />;
+    }
+    case "collaborators": {
+      return (
+        <PersonageCollaborators
+          collaborators={section.collaborators}
+          id={id}
+          title={title}
+        />
+      );
+    }
+    case "gallery": {
+      return (
+        <PersonageGallerySection
+          gallery={section.gallery}
+          id={id}
+          name={name}
+          onOpenImage={onOpenImage}
+          onOpenPhoto={onOpenPhoto}
+          title={title}
+        />
+      );
+    }
+    default: {
+      return section satisfies never;
+    }
+  }
+};
+
+const PersonagePage = ({ doc, profile, sections }: PersonagePageProps) => {
   const activeImage = useModalRequest<ImageModalSource>();
   const activePhoto = useModalRequest<PhotoViewerSource>();
   const login = useModalRequest<string>();
@@ -49,7 +109,9 @@ const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
 
   return (
     <>
-      {navigation ? <StickyNav {...navigation} title={primaryName} /> : null}
+      {sections.length > 0 ? (
+        <StickyNav doc={doc} sections={sections} title={primaryName} />
+      ) : null}
       <main class="atv-personage">
         <PersonageHero
           actions={
@@ -69,25 +131,15 @@ const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
           onOpenPortrait={handleOpenPortrait}
           profile={profile}
         />
-        <PersonageAwardsSection awards={profile.awards} />
-        <PersonageTimeline
-          id="atv-personage-recent-works"
-          rail={profile.recentWorks}
-          title="近作"
-          upcoming={profile.upcomingWorks}
-        />
-        <PersonageWorkRail
-          id="atv-personage-representative-works"
-          rail={profile.representativeWorks}
-          title="作品选"
-        />
-        <PersonageCollaborators collaborators={profile.collaborators} />
-        <PersonageGallerySection
-          gallery={profile.gallery}
-          name={primaryName}
-          onOpenImage={activeImage.handleOpen}
-          onOpenPhoto={activePhoto.handleOpen}
-        />
+        {sections.map((section) => (
+          <PersonageSectionContent
+            key={section.id}
+            name={primaryName}
+            onOpenImage={activeImage.handleOpen}
+            onOpenPhoto={activePhoto.handleOpen}
+            section={section}
+          />
+        ))}
       </main>
       {activeImage.active ? (
         <ModalSession request={activeImage.active}>

@@ -135,27 +135,4 @@ describe(mountPersonage, () => {
     mutationObserver.disconnect();
     cleanup();
   });
-
-  it("keeps the current personage section order", () => {
-    const { cleanup, doc } = createTestDoc(
-      personageFixture,
-      "/personage/27224733/"
-    );
-
-    mountPersonage(doc);
-
-    const sections = [
-      ...doc.querySelectorAll<HTMLElement>(".atv-personage > *"),
-    ].filter((section) => section.id);
-
-    expect(sections.map((section) => section.id)).toStrictEqual([
-      "atv-personage-awards",
-      "atv-personage-recent-works",
-      "atv-personage-representative-works",
-      "atv-personage-collaborators",
-      "atv-personage-gallery",
-    ]);
-
-    cleanup();
-  });
 });

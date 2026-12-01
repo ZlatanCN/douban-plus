@@ -1,6 +1,7 @@
 import {
+  applyConfirmedLegacyResponse,
+  confirmLegacyResponse,
   MediaResponseLoginRequiredError,
-  postLegacyResponse,
 } from "@/shared/components/media-responses/legacy-responses";
 import type {
   MediaCommentForm,
@@ -17,7 +18,8 @@ import type { PhotoDetail } from "./types";
 
 const loadPhotoPage = async (
   doc: Document,
-  photoHref: string
+  photoHref: string,
+  signal?: AbortSignal
 ): Promise<PhotoDetail> => {
   const pageUrl = photoPageUrl(photoHref);
   const view = doc.defaultView;
@@ -30,12 +32,21 @@ const loadPhotoPage = async (
 
   const response = await view.fetch(pageUrl.href, {
     credentials: "same-origin",
+    ...(signal ? { signal } : {}),
   });
+  const finalUrl = new URL(response.url || pageUrl.href);
+  if (
+    finalUrl.origin !== pageUrl.origin ||
+    finalUrl.pathname.replace(/\/$/u, "") !==
+      pageUrl.pathname.replace(/\/$/u, "")
+  ) {
+    throw new Error("豆瓣将此照片转到了其他页面");
+  }
   if (!response.ok) {
     throw new Error(`照片回应加载失败（HTTP ${response.status}）`);
   }
 
-  const detail = extractPhotoDetail(await response.text(), pageUrl.href);
+  const detail = extractPhotoDetail(await response.text(), finalUrl.href);
   if (!detail) {
     throw new Error("暂时无法读取照片和回应");
   }
@@ -47,9 +58,10 @@ const fetchPhotoCommentsPage = loadPhotoPage;
 
 const fetchPhotoDetail = async (
   doc: Document,
-  photoHref: string
+  photoHref: string,
+  signal?: AbortSignal
 ): Promise<PhotoDetail> => {
-  const firstPage = await loadPhotoPage(doc, photoHref);
+  const firstPage = await loadPhotoPage(doc, photoHref, signal);
   if (
     firstPage.commentForm ||
     firstPage.pagination.lastPageHref === firstPage.pageHref
@@ -60,7 +72,8 @@ const fetchPhotoDetail = async (
   try {
     const lastPage = await loadPhotoPage(
       doc,
-      firstPage.pagination.lastPageHref
+      firstPage.pagination.lastPageHref,
+      signal
     );
     return {
       ...firstPage,
@@ -74,6 +87,7 @@ const fetchPhotoDetail = async (
       },
     };
   } catch {
+    signal?.throwIfAborted();
     return firstPage;
   }
 };
@@ -84,29 +98,23 @@ const submitLegacyPhotoComment = async (
   form: Extract<MediaCommentForm, { kind: "legacy" }>,
   value: string,
   syncToBroadcast: boolean,
-  replyTo: MediaCommentReplyTarget | null
+  replyTo: MediaCommentReplyTarget | null,
+  signal?: AbortSignal
 ): Promise<PhotoDetail> => {
-  const { html: responseHtml, url: responsePage } = await postLegacyResponse(
+  const confirmed = await confirmLegacyResponse(
     doc,
+    detail,
     form,
     value,
     syncToBroadcast,
-    replyTo
+    replyTo,
+    (href) => loadPhotoPage(doc, href, signal),
+    signal ? { signal } : undefined
   );
-  const updated = extractPhotoDetail(responseHtml, responsePage.href);
-  if (updated) {
-    return {
-      ...updated,
-      commentForm: updated.commentForm || form,
-      loginHref: updated.loginHref || detail.loginHref,
-      pagination: {
-        ...updated.pagination,
-        totalComments:
-          updated.pagination.totalComments ?? detail.pagination.totalComments,
-      },
-    };
-  }
-  return loadPhotoPage(doc, form.pageHref);
+  return {
+    ...detail,
+    ...applyConfirmedLegacyResponse(detail, confirmed, "photo"),
+  };
 };
 
 const submitPhotoComment = (
@@ -114,7 +122,8 @@ const submitPhotoComment = (
   detail: PhotoDetail,
   content: string,
   syncToBroadcast: boolean,
-  replyTo: MediaCommentReplyTarget | null = null
+  replyTo: MediaCommentReplyTarget | null = null,
+  signal?: AbortSignal
 ): Promise<PhotoDetail> => {
   const form = detail.commentForm;
   const value = content.trim();
@@ -149,7 +158,8 @@ const submitPhotoComment = (
     form,
     value,
     syncToBroadcast,
-    replyTo
+    replyTo,
+    signal
   );
 };
 

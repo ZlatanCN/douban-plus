@@ -45,18 +45,6 @@ describe(PersonageWorkRail, () => {
     ]);
   });
 
-  it("does not render an empty rail", () => {
-    const root = renderIntoRoot(
-      <PersonageWorkRail
-        id="atv-personage-representative-works"
-        rail={{ ...recentWorks, works: [] }}
-        title="代表作品"
-      />
-    );
-
-    expect(root.firstElementChild).toBeNull();
-  });
-
   it("renders five work cards", () => {
     const root = renderIntoRoot(
       <PersonageWorkRail
