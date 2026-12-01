@@ -56,10 +56,9 @@
   display: flex;
   justify-content: flex-end;
   color: var(--atv-text-tertiary);
-  font-size: var(--atv-type-caption-sm);
+  font-size: var(--atv-type-caption);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--atv-font-weight-semibold);
-  letter-spacing: 0.02em;
+  font-weight: var(--atv-font-weight-medium);
 }
 
 .atv-personage-collaborator-avatar {
@@ -96,9 +95,8 @@
 .atv-personage-collaborator-name {
   overflow: hidden;
   color: var(--atv-text-primary);
-  font-size: var(--atv-type-body);
+  font-size: var(--atv-type-title);
   font-weight: var(--atv-font-weight-semibold);
-  letter-spacing: -0.01em;
   text-decoration: none;
   text-overflow: ellipsis;
   transition: color 160ms ease;
@@ -106,14 +104,14 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-personage-collaborator-name:hover {
+  #atv-personage-collaborators .atv-personage-collaborator-name:hover {
     color: var(--atv-accent-bright);
   }
 }
 
 .atv-personage-collaborator-count {
-  color: var(--atv-text-tertiary);
-  font-size: var(--atv-type-micro);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
   font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-regular);
 }
@@ -121,8 +119,8 @@
 .atv-personage-collaborator-action {
   flex-shrink: 0;
   color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption-sm);
-  font-weight: var(--atv-font-weight-semibold);
+  font-size: var(--atv-type-caption);
+  font-weight: var(--atv-font-weight-medium);
   text-decoration: none;
   transition:
     color 160ms ease,
@@ -163,12 +161,12 @@
     transform: translate(0, 0);
   }
 
-  .atv-personage-collaborator-action:hover {
+  #atv-personage-collaborators .atv-personage-collaborator-action:hover {
     color: var(--atv-accent-bright);
   }
 }
 
-.atv-personage-collaborator-action:focus-visible {
+#atv-personage-collaborators .atv-personage-collaborator-action:focus-visible {
   border-radius: 2px;
   color: var(--atv-accent-bright);
   outline: 2px solid var(--atv-accent-bright);

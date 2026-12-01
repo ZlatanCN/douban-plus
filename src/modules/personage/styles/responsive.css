@@ -1,19 +1,52 @@
 @media (width <= 768px) {
   .atv-personage-hero-inner {
-    gap: 24px;
-    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 22px clamp(14px, 4vw, 26px);
+    grid-template-columns: clamp(82px, 21vw, 142px) minmax(0, 1fr);
   }
 
   .atv-personage-identity h1 {
-    font-size: var(--atv-type-display-narrow);
+    font-size: clamp(var(--atv-type-title-xl), 5.2vw, var(--atv-type-stat-lg));
   }
 
-  .atv-personage-facts {
-    margin-top: 20px;
+  .atv-personage-original-name {
+    font-size: var(--atv-type-title);
   }
 
-  .atv-personage-biography {
+  .atv-personage-portrait-trigger,
+  .atv-personage-portrait.is-empty {
+    grid-row: auto;
+  }
+
+  .atv-personage-hero-detail {
     grid-column: 1 / -1;
+  }
+
+  .atv-personage-hero-detail:has(
+    .atv-personage-overview + .atv-personage-information
+  ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atv-personage-overview + .atv-personage-information {
+    padding-top: 14px;
+    border-top: 1px solid var(--atv-border-subtle);
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .atv-personage-information > .atv-personage-facts {
+    gap: 10px 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  }
+
+  .atv-personage-metadata {
+    margin-top: 8px;
+  }
+
+  .atv-personage-metadata > span + span {
+    padding: 0;
+    border: 0;
   }
 
   .atv-personage-collaborator {
@@ -54,8 +87,7 @@
   .atv-personage-hero .atv-personage-identity h1,
   .atv-personage-hero .atv-personage-kicker,
   .atv-personage-hero .atv-personage-original-name,
-  .atv-personage-hero .atv-personage-facts div,
-  .atv-personage-hero .atv-personage-biography {
+  .atv-personage-hero .atv-personage-hero-detail {
     animation: none;
     opacity: 1;
     transform: none;

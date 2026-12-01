@@ -1,8 +1,10 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 
+import { IconChevron } from "@/shared/components/common/icons";
 import { SafeImage } from "@/shared/components/common/safe-image";
 
-import type { PersonageProfile } from "../domain";
+import type { PersonageFact, PersonageProfile } from "../domain";
 
 const splitPersonageName = (name: string) => {
   const originalNameStart = name.search(/\p{Script=Latin}/u);
@@ -97,6 +99,7 @@ const computeStatsKicker = (profile: PersonageProfile): string | null => {
 };
 
 type PersonageHeroProps = {
+  actions?: ComponentChildren;
   profile: PersonageProfile;
   onOpenPortrait: (src: string, alt: string) => void;
 };
@@ -182,7 +185,25 @@ const PersonageBiography = ({
   </div>
 );
 
-const PersonageHero = ({ profile, onOpenPortrait }: PersonageHeroProps) => {
+const factLabel = ({ label }: PersonageFact) => label.replace(/[:：]\s*$/u, "");
+const keyFacts = new Set(["出生日期", "出生地", "生卒日期", "逝世日期"]);
+
+const PersonageFacts = ({ facts }: { facts: PersonageFact[] }) => (
+  <dl class="atv-personage-facts">
+    {facts.map((fact) => (
+      <div key={fact.label}>
+        <dt>{factLabel(fact)}</dt>
+        <dd>{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+const PersonageHero = ({
+  actions,
+  profile,
+  onOpenPortrait,
+}: PersonageHeroProps) => {
   const { canExpand, isExpanded, measurementRef, setIsExpanded } =
     useBiographyDisclosure(profile.biography);
   const { originalName, primaryName } = splitPersonageName(profile.name);
@@ -197,6 +218,13 @@ const PersonageHero = ({ profile, onOpenPortrait }: PersonageHeroProps) => {
   }, []);
 
   const statsKicker = computeStatsKicker(profile);
+  const occupation = profile.facts.find((fact) => factLabel(fact) === "职业");
+  const identityFacts = profile.facts.filter((fact) =>
+    keyFacts.has(factLabel(fact))
+  );
+  const otherFacts = profile.facts.filter(
+    (fact) => fact !== occupation && !keyFacts.has(factLabel(fact))
+  );
 
   return (
     <section class={`atv-personage-hero${isRevealed ? " is-revealed" : ""}`}>
@@ -212,34 +240,54 @@ const PersonageHero = ({ profile, onOpenPortrait }: PersonageHeroProps) => {
         )}
 
         <div class="atv-personage-identity">
-          {statsKicker ? (
-            <p class="atv-personage-kicker">{statsKicker}</p>
-          ) : null}
           <h1>{primaryName}</h1>
           {originalName ? (
             <p class="atv-personage-original-name">{originalName}</p>
           ) : null}
 
-          {profile.facts.length > 0 ? (
-            <dl class="atv-personage-facts">
-              {profile.facts.map((fact, index) => (
-                <div key={fact.label} style={{ "--fact-index": String(index) }}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
+          {occupation || statsKicker ? (
+            <div class="atv-personage-metadata">
+              {occupation ? <span>{occupation.value}</span> : null}
+              {statsKicker ? (
+                <span class="atv-personage-kicker">{statsKicker}</span>
+              ) : null}
+            </div>
           ) : null}
+          {actions}
         </div>
 
-        {profile.biography?.length ? (
-          <PersonageBiography
-            biography={profile.biography}
-            canExpand={canExpand}
-            isExpanded={isExpanded}
-            measurementRef={measurementRef}
-            setIsExpanded={setIsExpanded}
-          />
+        {identityFacts.length ||
+        otherFacts.length ||
+        profile.biography?.length ? (
+          <div class="atv-personage-hero-detail">
+            {profile.biography?.length ? (
+              <div class="atv-personage-overview">
+                <h2>简介</h2>
+                <PersonageBiography
+                  biography={profile.biography}
+                  canExpand={canExpand}
+                  isExpanded={isExpanded}
+                  measurementRef={measurementRef}
+                  setIsExpanded={setIsExpanded}
+                />
+              </div>
+            ) : null}
+            {identityFacts.length || otherFacts.length ? (
+              <div class="atv-personage-information">
+                {identityFacts.length ? (
+                  <PersonageFacts facts={identityFacts} />
+                ) : null}
+                {otherFacts.length ? (
+                  <details class="atv-personage-more-facts">
+                    <summary>
+                      更多资料 <IconChevron width="14" height="14" />
+                    </summary>
+                    <PersonageFacts facts={otherFacts} />
+                  </details>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </section>

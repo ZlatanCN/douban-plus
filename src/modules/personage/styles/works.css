@@ -69,8 +69,8 @@
 .atv-personage-work-year {
   display: block;
   margin-top: 4px;
-  color: var(--atv-text-tertiary);
-  font-size: var(--atv-type-caption-sm);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--atv-font-weight-medium);
+  font-weight: var(--atv-font-weight-regular);
 }

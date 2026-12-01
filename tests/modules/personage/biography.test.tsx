@@ -50,7 +50,7 @@ describe(mountPersonage, () => {
     document.body.innerHTML = "";
   });
 
-  it("places the biography after the portrait and full identity block", () => {
+  it("keeps the biography beside key facts and a disclosure for other facts", () => {
     const { cleanup, doc } = createTestDoc(
       personageFixture,
       "/personage/27224733/"
@@ -62,8 +62,15 @@ describe(mountPersonage, () => {
     const identity = hero?.querySelector(".atv-personage-identity");
     const biography = hero?.querySelector(".atv-personage-biography");
 
-    expect(biography?.parentElement).toBe(hero);
-    expect(biography?.previousElementSibling).toBe(identity);
+    const details = hero?.querySelector(".atv-personage-hero-detail");
+    expect(details?.previousElementSibling).toBe(identity);
+    expect(biography?.parentElement?.parentElement).toBe(details);
+    expect(biography?.previousElementSibling?.textContent).toBe("简介");
+    const information = details?.querySelector(".atv-personage-information");
+    expect(information?.firstElementChild?.textContent).toContain("出生日期");
+    expect(information?.querySelector("summary")?.textContent).toContain(
+      "更多资料"
+    );
 
     cleanup();
   });
