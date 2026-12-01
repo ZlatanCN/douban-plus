@@ -2,13 +2,18 @@ import type {
   DiscussionActivity,
   DiscussionAuthor,
   DiscussionData,
+  DiscussionTopic,
 } from "@/modules/subject/domain";
 import { Section } from "@/shared/components/layout/section";
+import { ModalSession } from "@/shared/components/modal/modal-session";
+import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
+import { DiscussionModal } from "./discussion-modal";
 
-type DiscussionsSectionProps = {
+type DiscussionBoardProps = {
   discussions: DiscussionData;
+  onOpenTopic: (topic: DiscussionTopic, trigger: HTMLAnchorElement) => void;
 };
 
 const DiscussionAuthorLink = ({ author }: { author: DiscussionAuthor }) =>
@@ -68,7 +73,7 @@ const DiscussionMetadata = ({
     </div>
   ) : null;
 
-const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
+const DiscussionBoard = ({ discussions, onOpenTopic }: DiscussionBoardProps) =>
   discussions.topics.length ? (
     <Section
       id="atv-discussions"
@@ -86,9 +91,23 @@ const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
         {discussions.topics.map((topic, index) => (
           <article class="atv-discussion-row" key={`${topic.href}-${index}`}>
             <a
+              aria-haspopup="dialog"
               aria-label={`打开讨论：${topic.title}`}
               class="atv-discussion-topic-link"
               href={topic.href}
+              onClick={(event) => {
+                if (
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+                event.preventDefault();
+                onOpenTopic(topic, event.currentTarget);
+              }}
               rel="noopener"
               target="_blank"
             />
@@ -96,7 +115,7 @@ const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
               <div class="atv-discussion-title-row">
                 <h3 class="atv-discussion-title">{topic.title}</h3>
                 <span aria-hidden="true" class="atv-discussion-arrow">
-                  ↗
+                  ›
                 </span>
               </div>
               <DiscussionMetadata
@@ -112,5 +131,47 @@ const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
       </div>
     </Section>
   ) : null;
+
+const DiscussionsSection = ({
+  authRevision,
+  discussions,
+  loggedIn,
+  onLoginRequired,
+}: {
+  authRevision: number;
+  discussions: DiscussionData;
+  loggedIn: boolean;
+  onLoginRequired: (action: string) => void;
+}) => {
+  const { active, handleClose, handleOpen } = useModalRequest<{
+    topic: DiscussionTopic;
+    trigger: HTMLAnchorElement;
+  }>();
+  return (
+    <>
+      <DiscussionBoard
+        discussions={discussions}
+        onOpenTopic={(topic, trigger) => handleOpen({ topic, trigger })}
+      />
+      {active ? (
+        <ModalSession request={active}>
+          <DiscussionModal
+            authRevision={authRevision}
+            key={active.value.topic.href}
+            loggedIn={loggedIn}
+            onClose={() => {
+              handleClose();
+              requestAnimationFrame(() =>
+                active.value.trigger.focus({ preventScroll: true })
+              );
+            }}
+            onLoginRequired={onLoginRequired}
+            topic={active.value.topic}
+          />
+        </ModalSession>
+      ) : null}
+    </>
+  );
+};
 
 export { DiscussionsSection };

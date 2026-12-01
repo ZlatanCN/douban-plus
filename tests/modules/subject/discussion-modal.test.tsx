@@ -1,0 +1,65 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { DiscussionModal } from "@/modules/subject/discussions/discussion-modal";
+import { gmGetResponse } from "@/shared/utils/request";
+
+import { renderIntoRoot } from "../../helpers/render";
+
+vi.mock(import("@/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  gmGetResponse: vi.fn<typeof gmGetResponse>(),
+}));
+
+const href = "https://movie.douban.com/subject/1308817/discussion/637576688/";
+
+const openDiscussion = async (collectionMarkup: string) => {
+  vi.mocked(gmGetResponse).mockResolvedValue({
+    finalUrl: href,
+    responseText: `
+      <div id="content">
+        <h1>93分钟还是91啊？</h1>
+        <div class="post-content"><div id="link-report"><div>讨论正文样本</div></div></div>
+        <div class="footer-sharing">${collectionMarkup}</div>
+      </div>`,
+    status: 200,
+  });
+  const root = renderIntoRoot(
+    <DiscussionModal
+      authRevision={0}
+      loggedIn
+      onClose={() => {}}
+      onLoginRequired={() => {}}
+      topic={{ href, replies: 4, title: "93分钟还是91啊？" }}
+    />
+  );
+  await vi.waitFor(() => expect(root.textContent).toContain("讨论正文样本"));
+  const toggle = root.querySelector<HTMLButtonElement>(".atv-reader-toggle");
+  toggle?.click();
+  await vi.waitFor(() =>
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true")
+  );
+  return root;
+};
+
+describe("DiscussionModal collections", () => {
+  afterEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("shows the collection icon when the native page ships only a mount node", async () => {
+    const root = await openDiscussion('<div class="lesta-trigger-root"></div>');
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector('summary[aria-label="收藏到豆列"]')
+      ).not.toBeNull()
+    );
+  });
+
+  it("honors explicitly disabled collection even when the mount node exists", async () => {
+    const root = await openDiscussion(`
+      <div class="lesta-trigger-root"></div>
+      <script>var __LESTA_CONFIG__ = { disabled: true };</script>
+    `);
+    expect(root.querySelector(".atv-discussion-collections")).toBeNull();
+  });
+});

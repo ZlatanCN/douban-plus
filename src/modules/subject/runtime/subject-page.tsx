@@ -261,7 +261,12 @@ const SubjectPage = ({
         reviews={reviewVotes.mergeVoteStates(data.reviews)}
         subjectId={data.subjectId}
       />
-      <DiscussionsSection discussions={data.discussions} />
+      <DiscussionsSection
+        authRevision={photoAuthRevision}
+        discussions={data.discussions}
+        loggedIn={interest.loggedIn}
+        onLoginRequired={requestLogin}
+      />
       <RecommendationsSection recommendations={data.recommendations} />
       <DetailsSection
         data={{ awards: data.awards, info: data.info, isTV: data.isTV }}
