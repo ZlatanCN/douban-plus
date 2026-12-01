@@ -12,6 +12,7 @@
 @import "./modules/subject/styles/subject-suggestions.css";
 @import "./modules/subject/styles/hero.css";
 @import "./modules/personage/styles/hero.css";
+@import "./modules/personage/styles/social.css";
 @import "./modules/personage/styles/collaborators.css";
 @import "./modules/personage/styles/gallery.css";
 @import "./modules/personage/styles/works.css";

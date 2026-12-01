@@ -267,7 +267,14 @@ const extractPersonageProfile = (doc: Document): PersonageProfile | null => {
     return null;
   }
 
+  const follow = target.querySelector<HTMLElement>(
+    ".subject-action .subscribe-btn"
+  );
+  const collection = target.querySelector('.lnk-doulist-add[data-cate="1065"]');
+
   return {
+    ...(collection ? { canCollect: true } : {}),
+    ...(follow ? { following: follow.dataset.f === "true" } : {}),
     awards: extractAwards(doc),
     biography: extractBiography(doc),
     collaborators: extractCollaborators(doc),

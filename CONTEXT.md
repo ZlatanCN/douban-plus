@@ -116,7 +116,7 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 ### 人物页
 
-**人物页**: 对豆瓣 `www.douban.com/personage/<id>/` 演职人员资料的独立增强页面；它提取并重新编排核心人物与作品数据，而非复刻原生社交、关注或维护功能。 _Avoid_: 原生人物页美化、人物页镜像
+**人物页**: 对豆瓣 `www.douban.com/personage/<id>/` 演职人员资料的独立增强页面；它提取并重新编排核心人物与作品数据，并提供豆瓣关注与添加到豆列操作。 _Avoid_: 原生人物页美化、人物页镜像
 
 **人物 Hero**: 人物页的身份起点，组合肖像、姓名、关键资料与人物简介的三行摘要；简介可在 Hero 内展开，不重复建立单独的简介分区。 _Avoid_: 作品海报 Hero、重复的人物简介区
 

@@ -8,12 +8,15 @@ import { ModalSession, PosterModal } from "@/shared/components/modal";
 import type { ImageModalSource } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import type { StickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import { getCk } from "@/shared/utils/request";
 
 import type { PersonageProfile } from "../domain";
 import { PersonageAwardsSection } from "./awards";
 import { PersonageCollaborators } from "./collaborators";
 import { PersonageGallerySection } from "./gallery";
 import { PersonageHero, splitPersonageName } from "./hero";
+import { PersonageActions } from "./personage-actions";
+import { PersonageCollectionModal } from "./personage-collection-modal";
 import { PersonageTimeline } from "./timeline";
 import { PersonageWorkRail } from "./works";
 
@@ -27,6 +30,8 @@ const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
   const activeImage = useModalRequest<ImageModalSource>();
   const activePhoto = useModalRequest<PhotoViewerSource>();
   const login = useModalRequest<string>();
+  const collection = useModalRequest<boolean>();
+  const [collected, setCollected] = useState(false);
   const [authRevision, setAuthRevision] = useState(0);
   const { primaryName } = splitPersonageName(profile.name);
 
@@ -34,11 +39,36 @@ const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
     activeImage.handleOpen({ alt, src });
   };
 
+  const handleOpenCollection = () => {
+    if (getCk()) {
+      collection.handleOpen(true);
+    } else {
+      login.handleOpen("收藏人物");
+    }
+  };
+
   return (
     <>
       {navigation ? <StickyNav {...navigation} title={primaryName} /> : null}
       <main class="atv-personage">
-        <PersonageHero profile={profile} onOpenPortrait={handleOpenPortrait} />
+        <PersonageHero
+          actions={
+            profile.following !== undefined || profile.canCollect ? (
+              <PersonageActions
+                authRevision={authRevision}
+                collected={collected}
+                following={profile.following}
+                id={profile.id}
+                {...(profile.canCollect
+                  ? { onCollect: handleOpenCollection }
+                  : {})}
+                onLogin={login.handleOpen}
+              />
+            ) : null
+          }
+          onOpenPortrait={handleOpenPortrait}
+          profile={profile}
+        />
         <PersonageAwardsSection awards={profile.awards} />
         <PersonageTimeline
           id="atv-personage-recent-works"
@@ -85,6 +115,15 @@ const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
           />
         </ModalSession>
       ) : null}
+      {collection.active ? (
+        <ModalSession request={collection.active}>
+          <PersonageCollectionModal
+            onClose={collection.handleClose}
+            onCollected={setCollected}
+            profile={profile}
+          />
+        </ModalSession>
+      ) : null}
       {login.active ? (
         <ModalSession request={login.active}>
           <LoginModal
@@ -92,6 +131,9 @@ const PersonagePage = ({ doc, navigation, profile }: PersonagePageProps) => {
             onAuthenticated={() => {
               setAuthRevision((revision) => revision + 1);
               login.handleClose();
+              if (login.active?.value === "收藏人物") {
+                collection.handleOpen(true);
+              }
             }}
             onClose={login.handleClose}
           />

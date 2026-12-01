@@ -73,6 +73,8 @@ type PersonageProfile = {
   recentWorks: PersonageWorkRail | null;
   representativeWorks: PersonageWorkRail | null;
   upcomingWorks: PersonageUpcomingWork[];
+  following?: boolean;
+  canCollect?: boolean;
 };
 
 export type {
