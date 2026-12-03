@@ -72,6 +72,7 @@ describe(ReviewContentModal, () => {
           : new Response('<div class="review-content">正文</div>')
       )
     );
+    vi.stubGlobal("location", new URL("https://movie.douban.com/subject/1/"));
     vi.stubGlobal("fetch", fetchReview);
     try {
       const root = renderIntoRoot(

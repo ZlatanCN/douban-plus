@@ -1,8 +1,9 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 
 import { IconChevron } from "@/shared/components/common/icons";
 import { SafeImage } from "@/shared/components/common/safe-image";
+import { useLineClampDisclosure } from "@/shared/hooks/use-line-clamp-disclosure";
 
 import type { PersonageFact, PersonageProfile } from "../domain";
 
@@ -19,61 +20,6 @@ const splitPersonageName = (name: string) => {
 };
 
 const biographyPreviewLineCount = 3;
-
-const useBiographyDisclosure = (biography: string[] | null) => {
-  const measurementRef = useRef<HTMLDivElement>(null);
-  const biographyKey = biography?.join("\n") ?? "";
-  const previousBiographyKeyRef = useRef(biographyKey);
-  const [canExpand, setCanExpand] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  useLayoutEffect(() => {
-    if (previousBiographyKeyRef.current !== biographyKey) {
-      previousBiographyKeyRef.current = biographyKey;
-      setCanExpand(false);
-      setIsExpanded(false);
-    }
-  }, [biographyKey]);
-
-  useLayoutEffect(() => {
-    const measurement = measurementRef.current;
-    if (!measurement || !biographyKey) {
-      setCanExpand(false);
-      setIsExpanded(false);
-      return;
-    }
-
-    const measureOverflow = () => {
-      const lineHeight = Number(
-        window.getComputedStyle(measurement).lineHeight.replace("px", "")
-      );
-      const fullHeight = measurement.scrollHeight;
-      const hasHiddenContent =
-        Number.isFinite(lineHeight) &&
-        fullHeight > lineHeight * biographyPreviewLineCount + 1;
-
-      setCanExpand(hasHiddenContent);
-      if (!hasHiddenContent) {
-        setIsExpanded(false);
-      }
-    };
-
-    measureOverflow();
-    const frame = window.requestAnimationFrame(measureOverflow);
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(measureOverflow);
-    observer?.observe(measurement);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      observer?.disconnect();
-    };
-  }, [biographyKey]);
-
-  return { canExpand, isExpanded, measurementRef, setIsExpanded };
-};
 
 const computeStatsKicker = (profile: PersonageProfile): string | null => {
   const totalWorks =
@@ -205,7 +151,10 @@ const PersonageHero = ({
   onOpenPortrait,
 }: PersonageHeroProps) => {
   const { canExpand, isExpanded, measurementRef, setIsExpanded } =
-    useBiographyDisclosure(profile.biography);
+    useLineClampDisclosure(
+      profile.biography?.join("\n") ?? "",
+      biographyPreviewLineCount
+    );
   const { originalName, primaryName } = splitPersonageName(profile.name);
 
   const [isRevealed, setIsRevealed] = useState(false);

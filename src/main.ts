@@ -1,4 +1,5 @@
 import { movieHomePage } from "@/modules/movie-home";
+import { peoplePage } from "@/modules/people";
 import { personagePage } from "@/modules/personage";
 import { subjectPage } from "@/modules/subject";
 import { subjectAllPhotosPage } from "@/modules/subject-all-photos";
@@ -24,6 +25,7 @@ const pageMounts: readonly PageMount[] = [
   subjectReviewsPage,
   subjectPage,
   personagePage,
+  peoplePage,
 ];
 
 const mountPageWhenReady = async (): Promise<void> => {

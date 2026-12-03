@@ -10,7 +10,7 @@ import type { VotePersistOptions } from "@/shared/voting/vote-state";
 
 import type { AccountActionGuard, Review, ReviewVoteCallback } from "./domain";
 import { ReviewComments } from "./review-comments";
-import { reviewNumericId } from "./review-identity";
+import { resolveReviewTarget, reviewSourceUrl } from "./review-identity";
 import { ReviewModalHeader } from "./review-modal-header";
 import { ReviewVoteButtons } from "./review-vote-buttons";
 import type {
@@ -81,7 +81,10 @@ const ReviewModalBody = ({
             <div class="atv-review-modal-error">
               <p>影评内容暂时加载失败</p>
               <a
-                href={`https://movie.douban.com/review/${reviewNumericId(review.id)}/`}
+                href={
+                  resolveReviewTarget(review.id, reviewSourceUrl(review))
+                    .pageHref
+                }
                 rel="noopener"
                 target="_blank"
               >

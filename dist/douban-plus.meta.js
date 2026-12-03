@@ -13,6 +13,7 @@
 // @downloadURL  https://raw.githubusercontent.com/ZlatanCN/douban-plus/master/dist/douban-plus.user.js
 // @updateURL    https://raw.githubusercontent.com/ZlatanCN/douban-plus/master/dist/douban-plus.meta.js
 // @match        *://movie.douban.com/*
+// @match        *://www.douban.com/people/*
 // @match        *://www.douban.com/personage/*
 // @match        https://accounts.douban.com/passport/login*
 // @exclude      *://movie.douban.com/subject/*/photos*
@@ -35,6 +36,10 @@
 // @tag          油猴脚本
 // @connect      douban.com
 // @connect      movie.douban.com
+// @connect      book.douban.com
+// @connect      music.douban.com
+// @connect      m.douban.com
+// @connect      www.douban.com
 // @connect      graphql.imdb.com
 // @connect      www.imdb.com
 // @connect      www.wikidata.org

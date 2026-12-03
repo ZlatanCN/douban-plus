@@ -1,4 +1,4 @@
-import { getCk, gmGet } from "@/shared/utils/request";
+import { getCk, gmGet, gmPostResponse } from "@/shared/utils/request";
 
 import { isDoubanImageUrl } from "./douban-image-url";
 
@@ -119,6 +119,14 @@ const parseRexxarComment = (value: unknown): RexxarComment | null => {
   };
 };
 
+const tryParsePayload = (body: string): unknown => {
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    return null;
+  }
+};
+
 const parsePayload = (body: string): unknown => {
   try {
     return JSON.parse(body) as unknown;
@@ -209,16 +217,25 @@ const canAddRexxarComment = async (
   return isRecord(payload) && payload.allow_comment === true;
 };
 
+const payloadErrorMessage = (payload: unknown): string | null => {
+  if (!isRecord(payload)) {
+    return null;
+  }
+  return (
+    [payload.localized_message, payload.msg, payload.message]
+      .find(
+        (value): value is string =>
+          typeof value === "string" && value.trim().length > 0
+      )
+      ?.trim() ?? null
+  );
+};
+
 const apiErrorMessage = (payload: unknown): string | null => {
   if (!isRecord(payload)) {
     return null;
   }
-  const message = [payload.localized_message, payload.msg, payload.message]
-    .find(
-      (value): value is string =>
-        typeof value === "string" && value.trim().length > 0
-    )
-    ?.trim();
+  const message = payloadErrorMessage(payload);
   const code = payload.code ?? payload.r;
   const hasErrorCode =
     (typeof code === "number" && code !== 0 && code !== 200) ||
@@ -243,6 +260,90 @@ const submittedCommentFromPayload = (
   return parseRexxarComment(commentPayload);
 };
 
+const buildCommentBody = (
+  target: FormData | URLSearchParams,
+  ck: string,
+  text: string,
+  syncToStatus: boolean,
+  image: File | null,
+  replyTo: RexxarCommentReplyTarget | null
+): void => {
+  target.set("resp_type", "c_dict");
+  target.set("ck", ck);
+  target.set("text", text);
+  if (syncToStatus) {
+    target.set("sync_to_status", "1");
+  }
+  if (replyTo) {
+    target.set("ref_cid", replyTo.commentId);
+  }
+  if (image && target instanceof FormData) {
+    target.set("image", image);
+  }
+};
+
+const postRexxarCommentRequest = async (
+  topic: RexxarCommentTopic,
+  endpoint: string,
+  text: string,
+  syncToStatus: boolean,
+  image: File | null,
+  replyTo: RexxarCommentReplyTarget | null,
+  doc: Document
+): Promise<{ ok: boolean; responseText: string }> => {
+  const pageWindow = doc.defaultView;
+  const topicOrigin = new URL(topic.pageHref).origin;
+  const sameOrigin = Boolean(
+    pageWindow?.location && pageWindow.location.origin === topicOrigin
+  );
+  const ck = getCk();
+
+  if (sameOrigin && pageWindow) {
+    const body = new pageWindow.FormData();
+    buildCommentBody(body, ck, text, syncToStatus, image, replyTo);
+    const response = await pageWindow.fetch(endpoint, {
+      body,
+      credentials: "include",
+      headers: {
+        Accept: "application/json, text/javascript, */*; q=0.01",
+      },
+      method: "POST",
+      referrer: topic.pageHref,
+    });
+    return {
+      ok: response.ok,
+      responseText: await response.text(),
+    };
+  }
+
+  let body: string | FormData;
+  if (image) {
+    const formBody = new (pageWindow?.FormData ?? FormData)();
+    buildCommentBody(formBody, ck, text, syncToStatus, image, replyTo);
+    body = formBody;
+  } else {
+    const params = new URLSearchParams();
+    buildCommentBody(params, ck, text, syncToStatus, null, replyTo);
+    body = params.toString();
+  }
+
+  const response = await gmPostResponse(
+    endpoint,
+    body,
+    topic.pageHref,
+    {
+      Accept: "application/json, text/javascript, */*; q=0.01",
+      Origin: topicOrigin,
+      ...(ck ? { "X-CSRF-Token": ck } : {}),
+    },
+    { acceptErrorStatus: true }
+  );
+  return {
+    ok: response.status >= 200 && response.status < 300,
+    responseText: response.responseText,
+  };
+};
+
 const submitRexxarComment = async (
   topic: RexxarCommentTopic,
   text: string,
@@ -251,39 +352,25 @@ const submitRexxarComment = async (
   replyTo: RexxarCommentReplyTarget | null,
   doc = document
 ): Promise<RexxarComment | null> => {
-  const pageWindow = doc.defaultView;
-  const FormDataConstructor = pageWindow?.FormData ?? FormData;
-  const body = new FormDataConstructor();
-  body.set("resp_type", "c_dict");
-  body.set("ck", getCk());
-  body.set("text", text);
-  if (syncToStatus) {
-    body.set("sync_to_status", "1");
-  }
-  if (replyTo) {
-    body.set("ref_cid", replyTo.commentId);
-  }
-  if (image) {
-    body.set("image", image);
-  }
-
-  const request = pageWindow?.fetch.bind(pageWindow) ?? fetch;
   const resource =
     topic.kind === "photo" && replyTo ? "add_comment" : "create_comment";
-  const response = await request(topicApiUrl(topic, resource).href, {
-    body,
-    credentials: "include",
-    headers: {
-      Accept: "application/json, text/javascript, */*; q=0.01",
-    },
-    method: "POST",
-    referrer: topic.pageHref,
-  });
-  const textResponse = await response.text();
-  const payload = textResponse ? parsePayload(textResponse) : null;
-  if (!response.ok) {
-    throw new Error(apiErrorMessage(payload) || "评论没有发送成功，请稍后重试");
+  const endpoint = topicApiUrl(topic, resource).href;
+  const { ok, responseText } = await postRexxarCommentRequest(
+    topic,
+    endpoint,
+    text,
+    syncToStatus,
+    image,
+    replyTo,
+    doc
+  );
+  if (!ok) {
+    const errorPayload = responseText ? tryParsePayload(responseText) : null;
+    throw new Error(
+      payloadErrorMessage(errorPayload) || "评论没有发送成功，请稍后重试"
+    );
   }
+  const payload = responseText ? parsePayload(responseText) : null;
   const apiError = apiErrorMessage(payload);
   if (apiError) {
     throw new Error(apiError);

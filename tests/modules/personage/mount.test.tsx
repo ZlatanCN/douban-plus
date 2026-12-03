@@ -92,6 +92,17 @@ describe(mountPersonage, () => {
         personageFixture,
         "/personage/27224733/"
       );
+      const win = doc.defaultView;
+      const originalOrigin = win
+        ? Object.getOwnPropertyDescriptor(win.location, "origin")
+        : undefined;
+      if (win) {
+        Object.defineProperty(win.location, "origin", {
+          configurable: true,
+          value: "https://www.douban.com",
+          writable: true,
+        });
+      }
       const href = "https://www.douban.com/personage/27224733/photo/10001";
       const restoreCookie = mockCookie(doc, "ck=fixture");
       const transport = vi
@@ -179,6 +190,13 @@ describe(mountPersonage, () => {
           expect.objectContaining({ method: "POST", referrer: href })
         );
       } finally {
+        if (win) {
+          if (originalOrigin) {
+            Object.defineProperty(win.location, "origin", originalOrigin);
+          } else {
+            Reflect.deleteProperty(win.location, "origin");
+          }
+        }
         restoreCookie();
         cleanup();
       }

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const sourceRoot = path.join(process.cwd(), "src");
 const moduleNames = [
   "movie-home",
+  "people",
   "personage",
   "subject",
   "subject-celebrities",
@@ -94,15 +95,7 @@ describe("page module boundaries", () => {
   });
 
   it("exposes only the agreed public API for each page module", async () => {
-    const [
-      movieHomeEntry,
-      personageEntry,
-      subjectEntry,
-      subjectCelebritiesEntry,
-      subjectAllPhotosEntry,
-      subjectCommentsEntry,
-      subjectReviewsEntry,
-    ] = await Promise.all(
+    const entries = await Promise.all(
       moduleNames.map((moduleName) =>
         readFile(
           path.join(sourceRoot, "modules", moduleName, "index.ts"),
@@ -111,19 +104,10 @@ describe("page module boundaries", () => {
       )
     );
     expect(
-      [
-        movieHomeEntry,
-        personageEntry,
-        subjectEntry,
-        subjectCelebritiesEntry,
-        subjectAllPhotosEntry,
-        subjectCommentsEntry,
-        subjectReviewsEntry,
-      ]
-        .map(exportedNamesOf)
-        .map((names) => names.toSorted())
+      entries.map(exportedNamesOf).map((names) => names.toSorted())
     ).toStrictEqual([
       ["isMovieHome", "mountMovieHome", "movieHomePage"],
+      ["isPeopleHomepage", "mountPeople", "peoplePage"],
       ["mountPersonage", "personagePage"],
       ["mountSubject", "subjectPage"],
       [

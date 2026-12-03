@@ -1,0 +1,28 @@
+@media (width <= 760px) {
+  .atv-people-hero-top {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .atv-people-actions {
+    padding-top: 0;
+    grid-column: 1 / -1;
+  }
+
+  .atv-people-ledger-cell {
+    flex: 1 1 30%;
+    padding: 14px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-people-icon-btn,
+  .atv-people-ledger-cell,
+  .atv-people-ledger-cell::after,
+  .atv-people-ledger-num {
+    transition: none;
+  }
+
+  .atv-people-icon-btn:active {
+    transform: none;
+  }
+}

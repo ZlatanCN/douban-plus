@@ -62,9 +62,12 @@ const ImageWithFallback = ({
   fallback,
 }: SafeImageProps) => {
   const [failed, setFailed] = useState(false);
-  const fallbackContent = fallback ?? (
-    <div aria-hidden="true" class="atv-safe-image-fallback" />
-  );
+  const fallbackContent =
+    fallback === undefined ? (
+      <div aria-hidden="true" class="atv-safe-image-fallback" />
+    ) : (
+      fallback
+    );
 
   // --- Null src → show fallback (cannot retry) ---
   if (!src) {

@@ -1,15 +1,6 @@
 import { isPlainPrimaryClick } from "@/shared/utils/click";
 
-const handleLayoutNavigationClick = (
-  event: MouseEvent,
-  doc: Document,
-  sectionId: string
-): void => {
-  if (event.defaultPrevented || !isPlainPrimaryClick(event)) {
-    return;
-  }
-  event.preventDefault();
-
+const scrollToSection = (doc: Document, sectionId: string): void => {
   const target = doc.querySelector<HTMLElement>(`#${sectionId}`);
   if (!target) {
     return;
@@ -27,4 +18,16 @@ const handleLayoutNavigationClick = (
   target.focus({ preventScroll: true });
 };
 
-export { handleLayoutNavigationClick };
+const handleLayoutNavigationClick = (
+  event: MouseEvent,
+  doc: Document,
+  sectionId: string
+): void => {
+  if (event.defaultPrevented || !isPlainPrimaryClick(event)) {
+    return;
+  }
+  event.preventDefault();
+  scrollToSection(doc, sectionId);
+};
+
+export { handleLayoutNavigationClick, scrollToSection };

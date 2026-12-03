@@ -1,8 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
 
 import { isDoubanImageUrl } from "@/shared/utils/douban-image-url";
+import { gmGet } from "@/shared/utils/request";
 
-import { reviewNumericId } from "./review-identity";
+import { resolveReviewTarget, reviewNumericId } from "./review-identity";
+import type { ReviewTarget } from "./review-identity";
 import type { ReviewVoteState } from "./review-vote-state";
 
 type LoadedReviewContent = {
@@ -55,21 +57,29 @@ const readNativeVotes = (
   };
 };
 
+const isCrossSubdomainTarget = (target: ReviewTarget): boolean =>
+  typeof location !== "undefined" &&
+  location.hostname.endsWith(".douban.com") &&
+  location.origin !== target.origin;
+
+const loadReviewHtml = async (target: ReviewTarget): Promise<string | null> => {
+  if (isCrossSubdomainTarget(target)) {
+    return gmGet(target.pageHref, target.pageHref);
+  }
+  const response = await fetch(target.pageHref, { credentials: "include" });
+  return response.ok ? response.text() : null;
+};
+
 const readReviewContent = async (
-  rid: string
+  rid: string,
+  reviewUrl?: string
 ): Promise<LoadedReviewContent | null> => {
-  const numericId = reviewNumericId(rid);
-  const response = await fetch(
-    `https://movie.douban.com/review/${numericId}/`,
-    { credentials: "include" }
-  );
-  if (!response.ok) {
+  const target = resolveReviewTarget(rid, reviewUrl);
+  const html = await loadReviewHtml(target);
+  if (!html) {
     return null;
   }
-  const doc = new DOMParser().parseFromString(
-    await response.text(),
-    "text/html"
-  );
+  const doc = new DOMParser().parseFromString(html, "text/html");
   const content = doc.querySelector<HTMLElement>(".review-content");
   if (!content) {
     return null;
@@ -78,7 +88,7 @@ const readReviewContent = async (
     .closest(".main")
     ?.querySelector(":scope > .author-avatar img[src]")
     ?.getAttribute("src");
-  const votes = readNativeVotes(doc, numericId);
+  const votes = readNativeVotes(doc, target.id);
   return {
     ...(isDoubanImageUrl(avatar) ? { authorAvatar: avatar } : {}),
     html: content.innerHTML,
@@ -86,7 +96,10 @@ const readReviewContent = async (
     ...(votes ? { votes } : {}),
   };
 };
-const useReviewContent = (rid: string): ReviewContentState => {
+const useReviewContent = (
+  rid: string,
+  reviewUrl?: string
+): ReviewContentState => {
   const [state, setState] = useState<ReviewContentState>(() => {
     const html = nativeContent(rid);
     return html
@@ -103,7 +116,7 @@ const useReviewContent = (rid: string): ReviewContentState => {
     setState({ html: null, status: "loading" });
     const load = async (): Promise<void> => {
       try {
-        const value = await readReviewContent(rid);
+        const value = await readReviewContent(rid, reviewUrl);
         if (!cancelled) {
           setState(value ?? { html: null, status: "error" });
         }
@@ -117,7 +130,7 @@ const useReviewContent = (rid: string): ReviewContentState => {
     return () => {
       cancelled = true;
     };
-  }, [rid]);
+  }, [reviewUrl, rid]);
   return state;
 };
 export { useReviewContent };

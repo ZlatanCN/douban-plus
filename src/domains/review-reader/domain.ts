@@ -13,6 +13,7 @@ type Review = {
   name: string;
   ratingWord: string;
   reply?: ReviewReplyLink | null;
+  reviewUrl?: string;
   spoiler: boolean;
   stars: number;
   time: string;

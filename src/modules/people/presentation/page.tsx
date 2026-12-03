@@ -1,0 +1,131 @@
+import { StickyNav } from "@/shared/components/layout";
+import { Section } from "@/shared/components/layout/section";
+
+import type { PeopleProfile } from "../domain";
+import {
+  getPeopleNavSections,
+  getPeopleRenderSections,
+} from "../section-identity";
+import type { PeopleRenderSection } from "../section-identity";
+import { PeopleHero } from "./hero";
+
+const sectionMoreLink = (
+  section: PeopleRenderSection
+): { href: string; text: string } | undefined => {
+  switch (section.kind) {
+    case "shelf": {
+      const href = section.shelf.counts[0]?.href;
+      return href ? { href, text: "全部" } : undefined;
+    }
+    case "doulist": {
+      const href = section.doulists.createdHref;
+      return href ? { href, text: "全部" } : undefined;
+    }
+    case "writing": {
+      const href = section.reviews?.allHref ?? section.notes?.allHref;
+      return href ? { href, text: "全部" } : undefined;
+    }
+    case "statuses": {
+      const href = section.statuses.allHref;
+      return href ? { href, text: "全部" } : undefined;
+    }
+    case "appendix": {
+      const href =
+        section.board?.allHref ?? section.friends?.followingHref ?? null;
+      return href ? { href, text: "全部" } : undefined;
+    }
+    default: {
+      return undefined;
+    }
+  }
+};
+
+const sectionSummaryText = (section: PeopleRenderSection): string => {
+  switch (section.kind) {
+    case "common": {
+      return `共同关注 ${section.common.totalCount} 部作品`;
+    }
+    case "shelf": {
+      return section.shelf.counts
+        .map((entry) => `${entry.label} ${entry.count.toLocaleString("en-US")}`)
+        .join(" · ");
+    }
+    case "doulist": {
+      return `${section.doulists.items.length} 个公开豆列`;
+    }
+    case "writing": {
+      const parts: string[] = [];
+      if (section.reviews) {
+        parts.push(
+          `评论 ${section.reviews.totalCount ?? section.reviews.items.length}`
+        );
+      }
+      if (section.notes) {
+        parts.push(`日记 ${section.notes.items.length}`);
+      }
+      return parts.join(" · ");
+    }
+    case "statuses": {
+      return `${section.statuses.items.length} 条近期广播`;
+    }
+    case "appendix": {
+      const parts: string[] = [];
+      if (section.board) {
+        parts.push(`留言 ${section.board.items.length}`);
+      }
+      if (
+        section.friends?.followingCount !== null &&
+        section.friends?.followingCount !== undefined
+      ) {
+        parts.push(`关注 ${section.friends.followingCount}`);
+      }
+      if (section.archives.length > 0) {
+        parts.push(`足迹 ${section.archives.length} 组`);
+      }
+      return parts.join(" · ");
+    }
+    default: {
+      return section satisfies never;
+    }
+  }
+};
+
+type PeoplePageProps = {
+  doc: Document;
+  profile: PeopleProfile;
+};
+
+const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
+  const navSections = getPeopleNavSections(profile);
+  const renderSections = getPeopleRenderSections(profile);
+
+  return (
+    <>
+      <StickyNav
+        doc={doc}
+        sections={navSections}
+        title={profile.identity.name}
+      />
+      <main class="atv-people">
+        <PeopleHero doc={doc} profile={profile} />
+        {renderSections.map((section) => {
+          const moreLink = sectionMoreLink(section);
+          return (
+            <Section
+              id={section.id}
+              key={section.id}
+              {...(moreLink ? { moreLink } : {})}
+              title={section.title}
+            >
+              <p class="atv-people-section-summary">
+                {sectionSummaryText(section)}
+              </p>
+            </Section>
+          );
+        })}
+      </main>
+    </>
+  );
+};
+
+export { PeoplePage };

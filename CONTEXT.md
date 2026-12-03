@@ -1,6 +1,6 @@
 # douban-plus
 
-Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metacritic, Rotten Tomatoes), streaming availability, cast info, and a tight Apple TV-inspired layout. It ships seven page modules — movie home, subject, personage, all-photos gallery, celebrities, short-comment overview, and review/critique overview — each with its own route mount, plus two cross-page domain modules for review reading and photo reading.
+Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metacritic, Rotten Tomatoes), streaming availability, cast info, and a tight Apple TV-inspired layout. It ships eight page modules — movie home, subject, personage, people, all-photos gallery, celebrities, short-comment overview, and review/critique overview — each with its own route mount, plus two cross-page domain modules for review reading and photo reading.
 
 ## Language
 
@@ -128,6 +128,28 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **合作**: 人物页位于作品选之后的署名分区，呈现当前主页已加载的常见合作者。它按共同作品数降序排列，同数时保留原生顺序。排名、肖像、姓名与准确共同作品数构成桌面两列、窄屏单列的署名表。姓名链接通往人物页，有原生共同作品链接时提供“查看共同作品”，有完整名单链接时提供“查看全部”。 _Avoid_: 合作者横向轨、完整名单抓取、关系图、节点与连线、选中态、点击即跳转、方向键空间导航、可拖拽画布、装饰性动态网络图
 
+### 用户主页
+
+**用户主页**: 对豆瓣 `www.douban.com/people/<数字 ID 或自定义域名>/` 成员主页根路径的独立增强页面（模块 `people`），与演职人员 **人物页** 严格区分；它按登录身份区分 **本人视角** 与 **访客视角**，提取并策展用户的身份资料、书影音游收藏、豆列、长评、日记、广播及社交档案，广播/相册/日记/豆列/设置等二级子页保持原生。 _Avoid_: 人物页、个人中心、原生主页镜像、二级子页重构
+
+**本人视角 / 访客视角**: **用户主页** 根据当前登录用户是否为页面主人呈现的两种身份状态。本人视角提供签名档与个人简介就地编辑、快捷新建入口、广播删除、账号设置出口及（原生允许时的）留言板发布与删除；访客视角提供关注与关注分组、共同的喜好、发豆邮、加入黑名单/举报与广播点赞/转发/回应。 _Avoid_: 管理员模式、只读个人页、两套独立页面模块
+
+**文化档案页头**: **用户主页** 顶部的策展式身份区域，由真实作品封面合成的克制氛围环境光幕（无真实封面时回退为微弱暗灰光晕）、圆形 **读者头像**、显示名与签名档、元数据、可展开的个人简介、右上角动作栏以及底部的 **文化体量铭牌带** 组成。 _Avoid_: 人物页 2:3 肖像页头、装饰性霓虹渐变、第二套横排子页 Tab 栏
+
+**文化体量铭牌带**: **文化档案页头** 底部带暗黑金属高光唇边的等宽数字索引横条，呈现该用户的看过、读过、听过、玩过、豆列与被关注等非零规模，点击可直达对应 **页面分区** 或原生出口。 _Avoid_: 盒装仪表盘统计卡、装饰性假数据
+
+**用户主页分区顺序**: 文化档案页头 → 共同的喜好（仅访客视角且存在时） → 书影音游实体陈列架（电影、读书、音乐、游戏） → 豆列 → 评论与日记 → 广播 → 社交与档案（留言板与关注/小组/播客/应用/小站/同城等长尾附录）。不按豆瓣原生拖拽左右栏打乱秩序，只渲染有数据的分区，**Sticky nav** 锚点与分区标题使用自然直白的豆瓣短词并与当前呈现分区同步。 _Avoid_: 复刻用户拖拽顺序、为空模块保留占位大框、文绉绉的修饰性导航文案
+
+**实体陈列架**: **用户主页** 呈现共同喜好与书影音游收藏的暗黑阳极氧化金属搁板体系。五类实体直接立于搁板基线上、标题展签落在搁板下方：电影为微透蓝光碟盒配右侧探出光盘，剧集为多碟典藏厚盒套装，音乐为 1:1 黑胶方套配探出黑胶唱盘，读书为 5:7 精装硬壳书配纸页厚度与书脊压痕，游戏为实体卡盒；各媒介内以状态切换控件浏览不同标记状态并保留原生「全部」出口。 _Avoid_: 木纹拟物书架、扁平同构海报网格、隐藏在单一一级 Tab 后的多媒介面板
+
+**竖排书脊陈列**: 当某书影音游模块位于豆瓣原生右栏（`.aside`）而缺少封面图时，**实体陈列架** 将其呈现为直接立在搁板上高低错落的竖排实体书脊（末本自然斜靠，悬停抽出），不向豆瓣后台并发抓图补封面。 _Avoid_: 后台批量爬虫补图、空白封面占位格
+
+**无原生封面替补**: 当豆瓣原生条目的封面为豆瓣默认占位图（如 `movie_default_large.png`）或不可用时，在对应实体碟盒/书封内嵌入暗黑排版替补封套呈现作品名，避免白底默认占位图破坏深色画幅。 _Avoid_: 显示豆瓣默认白底灰图、裂图图标
+
+**实体档案视觉语言**: **用户主页** 全页统一的暗黑实体材质体系，在严格复用全站设计 token、**Sticky nav**、**全站搜索** 与 **影评阅读模块** 的前提下，将书影音 **实体陈列架**、立于搁板的装订豆列档案夹、带迷你实体碟盒的影评册与手稿日记页、带垂直金属导轨的广播记录签条以及案头收纳托盘（留言板、关注与足迹）收敛为同一空间质感。 _Avoid_: 上半页实体陈列而下半页拼接扁平列表、脱离项目暗色 token 的花哨拟物
+
+**用户主页挂载保护**: 仅当规范用户主页路径下的核心身份结构（`#db-usr-profile` 与 `#profile`）均可提取时，才创建增强根节点并隐藏原生 `#wrapper`；异常页、封禁页或二级子页保持豆瓣原生页面。 _Avoid_: 先隐藏原页再提取、在二级子页挂载
+
 ### 作品图集总览页
 
 **作品图集总览页**: 豆瓣 `movie.douban.com/subject/<id>/all_photos` 上按剧照、海报和壁纸汇集当前作品图片的页面；它不包含各类型的分页列表，单张图片在同页的 **照片阅读器** 中打开，不建立独立详情页。 _Avoid_: 分类图片列表、图片详情页、作品详情页影像分区
@@ -248,7 +270,7 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban's existing document and browser platform APIs. The owned-host-markup exceptions are deliberate and few: the verified `accounts.douban.com` login iframe, and the same-origin `mupload` iframe behind the photo upload modal ([ADR-0014](./docs/adr/0014-native-photo-upload-in-same-origin-frame.md)). _Avoid_: imperative UI, DOM-builder
 
-**页面模块所有权**: `movie-home`、`subject`、`subject-all-photos`、`subject-celebrities`、`subject-comments`、`subject-reviews` 与 `personage` 各自拥有页面组件、领域数据类型、DOM 提取、页面语义的外部数据读写适配、运行时补全和页面专属样式。跨 subject 路由的作品标记与登录分别由 `shared/components/interest-form/` 和 `shared/components/login-modal/` 拥有；跨路由的影评阅读与照片阅读分别由独立 `domains/review-reader` 和 `domains/photo-reader` 深模块拥有；照片与预告片共用的回应面板由 `shared/components/media-responses/` 拥有。它们都经公开入口服务多个页面，且不得反向导入任何页面模块。其余共享层只承载不含页面语义的设计 token、基础布局、通用导航、模态、小型交互原语及通用 HTTP、缓存、DOM 工具和样式。顶层入口只根据 URL 选择并挂载页面运行时；它只能使用模块公开入口，并通过唯一的样式清单加载模块与共享样式。页面模块彼此不依赖，模块内部实现不得被模块外部生产代码深层导入，共享层也不得反向依赖页面模块；白盒单元测试可作为模块实现的一部分直接测试内部 seam。跨越模块边界的领域类型只能经公开契约传递；为迁移创建的兼容转发必须随所属模块迁移完成而删除。 _Avoid_: 让人物页复用 subject 的数据契约、把非复用的页面语义请求适配留在共享层、让共享组件导入页面分区文案、在入口层堆积页面数据判断、跨模块或跨层深层导入、永久共享页面领域模型、把页面样式伪装成共享样式
+**页面模块所有权**: `movie-home`、`subject`、`subject-all-photos`、`subject-celebrities`、`subject-comments`、`subject-reviews`、`personage` 与 `people` 各自拥有页面组件、领域数据类型、DOM 提取、页面语义的外部数据读写适配、运行时补全和页面专属样式。跨 subject 路由的作品标记与登录分别由 `shared/components/interest-form/` 和 `shared/components/login-modal/` 拥有；跨路由的影评阅读与照片阅读分别由独立 `domains/review-reader` 和 `domains/photo-reader` 深模块拥有；照片与预告片共用的回应面板由 `shared/components/media-responses/` 拥有。它们都经公开入口服务多个页面，且不得反向导入任何页面模块。其余共享层只承载不含页面语义的设计 token、基础布局、通用导航、模态、小型交互原语及通用 HTTP、缓存、DOM 工具和样式。顶层入口只根据 URL 选择并挂载页面运行时；它只能使用模块公开入口，并通过唯一的样式清单加载模块与共享样式。页面模块彼此不依赖，模块内部实现不得被模块外部生产代码深层导入，共享层也不得反向依赖页面模块；白盒单元测试可作为模块实现的一部分直接测试内部 seam。跨越模块边界的领域类型只能经公开契约传递；为迁移创建的兼容转发必须随所属模块迁移完成而删除。 _Avoid_: 让人物页复用 subject 的数据契约、把非复用的页面语义请求适配留在共享层、让共享组件导入页面分区文案、在入口层堆积页面数据判断、跨模块或跨层深层导入、永久共享页面领域模型、把页面样式伪装成共享样式
 
 **影评阅读模块**: 为多个作品路由提供同一篇影评的目录卡片、完整阅读、完整阅读内的回应与可换边投票的独立深模块 (`domains/review-reader`)；回应由 `review-comments.tsx` 与 `use-review-comments.ts` 内部控制，不单独对外导出。它只通过公开契约接收影评呈现数据、账户守卫与原生互动适配，不拥有任一页面的路由、DOM 提取或目录构图。 _Avoid_: 把影评阅读塞进 shared、从一个 page module 深层导入到另一个、每个影评页面复制一套投票状态
 
@@ -304,6 +326,14 @@ src/
       presentation/       — personage page composition and sections
       runtime/            — personage host integration and lifecycle
       styles/             — personage page styles
+    people/              — user profile (/people/<id>/) page module
+      domain.ts           — people-owned domain types and URL helpers
+      extract/            — people DOM extraction
+      index.ts            — public route mount
+      presentation/       — people page composition and hero
+      runtime/            — people route guard and mount lifecycle
+      section-identity.ts — people section/nav/ledger derivation
+      styles/             — people page styles
   domains/
     review-reader/       — cross-page deep domain module for review reading, including review responses with their own data layer over the shared comment panel
       domain.ts         — Review type and cross-page contracts

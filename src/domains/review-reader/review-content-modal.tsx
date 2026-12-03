@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 
+import { reviewSourceUrl } from "./review-identity";
 import { ReviewModal } from "./review-modal";
 import type { ReviewModalProps } from "./review-modal";
 import { reviewVoteApi } from "./review-vote-state";
@@ -15,8 +16,13 @@ const ReviewContentModal = ({
   voteState,
   ...props
 }: ReviewContentModalProps) => {
-  const comments = useReviewComments(review.id, props.isAuthenticated ?? false);
-  const content = useReviewContent(review.id);
+  const reviewUrl = reviewSourceUrl(review);
+  const comments = useReviewComments(
+    review.id,
+    props.isAuthenticated ?? false,
+    reviewUrl
+  );
+  const content = useReviewContent(review.id, reviewUrl);
   const [localVote, setLocalVote] = useState<{
     id: string;
     state: ReviewVoteState;

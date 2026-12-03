@@ -62,4 +62,19 @@ describe(SafeImage, () => {
     expect(root.querySelector("img")).toBeNull();
     expect(root.querySelector(".atv-safe-image-fallback")).not.toBeNull();
   });
+
+  it("renders nothing when fallback={null} and src is empty or fails to load", () => {
+    const emptyRoot = renderIntoRoot(
+      <SafeImage alt="Empty" fallback={null} src={null} />
+    );
+    expect(emptyRoot.innerHTML).toBe("");
+
+    const errorRoot = renderIntoRoot(
+      <SafeImage alt="Error" fallback={null} src={firstSource} />
+    );
+    act(() => {
+      errorRoot.querySelector("img")?.dispatchEvent(new Event("error"));
+    });
+    expect(errorRoot.innerHTML).toBe("");
+  });
 });

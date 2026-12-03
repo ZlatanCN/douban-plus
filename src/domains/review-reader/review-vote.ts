@@ -5,21 +5,27 @@ import {
 } from "@/shared/utils/request";
 
 import type { ReviewVoteCallback } from "./domain";
+import { resolveReviewTarget } from "./review-identity";
 
-const postReviewVote: (
+const postReviewVote = async (
   subjectId: string,
   rid: string,
-  type: "useful" | "useless"
-) => ReturnType<ReviewVoteCallback> = async (subjectId, rid, type) => {
+  type: "useful" | "useless",
+  reviewUrl?: string
+): ReturnType<ReviewVoteCallback> => {
   const ck = getCk();
   if (!ck) {
     return { ok: false };
   }
+  const target = resolveReviewTarget(rid, reviewUrl);
+  const referer = subjectId
+    ? `${target.origin}/subject/${encodeURIComponent(subjectId)}/`
+    : target.pageHref;
   try {
     const text = await gmPost(
-      `https://movie.douban.com/j/review/${rid}/${type}`,
+      `${target.origin}/j/review/${encodeURIComponent(target.id)}/${type}`,
       `ck=${ck}`,
-      `https://movie.douban.com/subject/${subjectId}/`,
+      referer,
       { "x-csrf-token": `${ck} ck` }
     );
     const data = JSON.parse(text) as {

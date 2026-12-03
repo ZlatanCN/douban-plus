@@ -22,6 +22,7 @@ type GmResponse = {
 };
 
 type GmRequestOptions = {
+  acceptErrorStatus?: boolean;
   signal?: AbortSignal;
   timeoutMs?: number;
 };
@@ -34,7 +35,11 @@ const gmRequest = (
   data?: string | FormData,
   options: GmRequestOptions = {}
 ): Promise<GmResponse> => {
-  const { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+  const {
+    acceptErrorStatus = false,
+    signal,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+  } = options;
   if (signal?.aborted) {
     return Promise.reject(new DOMException("Request aborted", "AbortError"));
   }
@@ -101,14 +106,17 @@ const gmRequest = (
           if (
             response.status === 0 ||
             response.status === 408 ||
-            response.status >= 500
+            (!acceptErrorStatus && response.status >= 500)
           ) {
             rejectOnce(
               new GmResponseUnavailableError(`HTTP ${response.status}`)
             );
             return;
           }
-          if (response.status < 200 || response.status >= 400) {
+          if (
+            !acceptErrorStatus &&
+            (response.status < 200 || response.status >= 400)
+          ) {
             rejectOnce(new Error(`HTTP ${response.status}`));
             return;
           }
@@ -171,8 +179,10 @@ const gmPostResponse = (
   url: string,
   body: string | FormData,
   referer?: string,
-  headers?: Record<string, string>
-): Promise<GmResponse> => gmRequest("POST", url, referer, headers, body);
+  headers?: Record<string, string>,
+  options?: GmRequestOptions
+): Promise<GmResponse> =>
+  gmRequest("POST", url, referer, headers, body, options);
 
 export {
   getCk,

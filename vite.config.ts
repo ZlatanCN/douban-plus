@@ -28,6 +28,10 @@ export default defineConfig({
         connect: [
           "douban.com",
           "movie.douban.com",
+          "book.douban.com",
+          "music.douban.com",
+          "m.douban.com",
+          "www.douban.com",
           "graphql.imdb.com",
           "www.imdb.com",
           "www.wikidata.org",
@@ -57,6 +61,7 @@ export default defineConfig({
           "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iOTQiIGhlaWdodD0iOTQiIHJ4PSIyMCIgZmlsbD0iIzFjMWMxZSIvPgogIDxyZWN0IHg9IjE0IiB5PSIyNCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjUyIiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxjaXJjbGUgY3g9IjcyIiBjeT0iNjIiIHI9IjgiIGZpbGw9IiM0MmJkNTYiLz4KPC9zdmc+Cg==",
         match: [
           "*://movie.douban.com/*",
+          "*://www.douban.com/people/*",
           "*://www.douban.com/personage/*",
           "https://accounts.douban.com/passport/login*",
         ],

@@ -157,7 +157,8 @@ const threadReplyCount = (
 
 const useReviewComments = (
   rid: string,
-  isAuthenticated: boolean
+  isAuthenticated: boolean,
+  reviewUrl?: string
 ): ReviewCommentsController => {
   const [state, setState] = useState<ReviewCommentsState>(emptyState);
   const [retryKey, setRetryKey] = useState(0);
@@ -173,8 +174,8 @@ const useReviewComments = (
     let active = true;
     setState(emptyState());
     void Promise.allSettled([
-      fetchReviewCommentPage(rid, 0),
-      canAddReviewComment(rid),
+      fetchReviewCommentPage(rid, 0, reviewUrl),
+      canAddReviewComment(rid, reviewUrl),
     ]).then((results) => {
       if (!active) {
         return results;
@@ -208,7 +209,7 @@ const useReviewComments = (
     return () => {
       active = false;
     };
-  }, [isAuthenticated, rid, retryKey]);
+  }, [isAuthenticated, retryKey, reviewUrl, rid]);
 
   const retry = useCallback((): void => {
     setRetryKey((value) => value + 1);
@@ -230,7 +231,11 @@ const useReviewComments = (
       loadMoreError: "",
     }));
     try {
-      const page = await fetchReviewCommentPage(rid, state.nextStart);
+      const page = await fetchReviewCommentPage(
+        rid,
+        state.nextStart,
+        reviewUrl
+      );
       if (generation === requestGeneration.current) {
         setState((current) => {
           const pageIds = new Set(page.comments.map((comment) => comment.id));
@@ -263,7 +268,7 @@ const useReviewComments = (
     if (generation === requestGeneration.current) {
       isLoadingMoreRef.current = false;
     }
-  }, [rid, state.nextStart, state.status, state.total]);
+  }, [reviewUrl, rid, state.nextStart, state.status, state.total]);
 
   const loadReplies = useCallback(
     async (commentId: string): Promise<void> => {
@@ -294,7 +299,12 @@ const useReviewComments = (
         ),
       }));
       try {
-        const page = await fetchReviewCommentReplies(rid, commentId, start);
+        const page = await fetchReviewCommentReplies(
+          rid,
+          commentId,
+          start,
+          reviewUrl
+        );
         if (generation !== requestGeneration.current) {
           return;
         }
@@ -325,7 +335,7 @@ const useReviewComments = (
         }
       }
     },
-    [rid, state.comments, state.pendingComments]
+    [reviewUrl, rid, state.comments, state.pendingComments]
   );
 
   const submit = useCallback(
@@ -365,7 +375,8 @@ const useReviewComments = (
           text.trim(),
           syncToStatus,
           image,
-          replyTo
+          replyTo,
+          reviewUrl
         );
       } catch (error) {
         isSubmittingRef.current = false;
@@ -382,7 +393,8 @@ const useReviewComments = (
           const page = await fetchReviewCommentReplies(
             rid,
             replyTo.rootCommentId,
-            start
+            start,
+            reviewUrl
           );
           if (generation === requestGeneration.current) {
             const candidate = submittedComment ?? page.comments[0] ?? null;
@@ -398,7 +410,7 @@ const useReviewComments = (
             }));
           }
         } else {
-          const page = await fetchReviewCommentPage(rid, start);
+          const page = await fetchReviewCommentPage(rid, start, reviewUrl);
           if (generation === requestGeneration.current) {
             const candidate = submittedComment ?? page.comments[0] ?? null;
             setState((current) => ({
@@ -448,6 +460,7 @@ const useReviewComments = (
     },
     [
       isAuthenticated,
+      reviewUrl,
       rid,
       state.canComment,
       state.comments,

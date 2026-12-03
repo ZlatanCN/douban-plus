@@ -1,0 +1,261 @@
+import type { StickyNavigationSection } from "@/shared/hooks/use-sticky-navigation";
+
+import type {
+  PeopleArchiveGroup,
+  PeopleBoardSection,
+  PeopleCommonSection,
+  PeopleDoulistsSection,
+  PeopleFriendsSection,
+  PeopleMediaKind,
+  PeopleMediaShelf,
+  PeopleNotesSection,
+  PeopleProfile,
+  PeopleReviewsSection,
+  PeopleStatusesSection,
+} from "./domain";
+
+const SHELF_SECTION_IDS: Record<PeopleMediaKind, string> = {
+  book: "atv-people-book",
+  game: "atv-people-game",
+  movie: "atv-people-movie",
+  music: "atv-people-music",
+};
+
+const COLLECT_LABELS: Record<PeopleMediaKind, string> = {
+  book: "读过",
+  game: "玩过",
+  movie: "看过",
+  music: "听过",
+};
+
+type PeopleLedgerEntry = {
+  key: string;
+  label: string;
+  count: number;
+  formattedCount: string;
+  targetSectionId: string | null;
+  href: string | null;
+};
+
+type PeopleRenderSection = { id: string; title: string } & (
+  | { kind: "common"; common: PeopleCommonSection }
+  | { kind: "shelf"; shelf: PeopleMediaShelf }
+  | { kind: "doulist"; doulists: PeopleDoulistsSection }
+  | {
+      kind: "writing";
+      reviews: PeopleReviewsSection | null;
+      notes: PeopleNotesSection | null;
+    }
+  | { kind: "statuses"; statuses: PeopleStatusesSection }
+  | {
+      kind: "appendix";
+      board: PeopleBoardSection | null;
+      friends: PeopleFriendsSection | null;
+      archives: PeopleArchiveGroup[];
+    }
+);
+
+const selectAmbientCovers = (profile: PeopleProfile): string[] => {
+  const seen = new Set<string>();
+  const addCover = (url: string | null | undefined, isDefault: boolean) => {
+    if (!url || isDefault || seen.has(url)) {
+      return;
+    }
+    seen.add(url);
+  };
+
+  for (const item of profile.common?.items ?? []) {
+    addCover(item.cover, item.isDefaultCover);
+    if (seen.size >= 4) {
+      return [...seen];
+    }
+  }
+
+  for (const shelf of profile.shelves) {
+    for (const state of shelf.states) {
+      for (const item of state.items) {
+        addCover(item.cover, item.isDefaultCover);
+        if (seen.size >= 4) {
+          return [...seen];
+        }
+      }
+    }
+  }
+
+  for (const review of profile.reviews?.items ?? []) {
+    addCover(review.poster, review.isDefaultCover);
+    if (seen.size >= 4) {
+      return [...seen];
+    }
+  }
+
+  return [...seen];
+};
+
+const hasAppendixContent = (profile: PeopleProfile): boolean =>
+  Boolean(
+    profile.board?.canPost ||
+    profile.board?.items.length ||
+    profile.friends?.items.length ||
+    (profile.friends?.followingCount ?? 0) > 0 ||
+    profile.archives.length > 0
+  );
+
+const getPeopleRenderSections = (
+  profile: PeopleProfile
+): PeopleRenderSection[] => {
+  const sections: PeopleRenderSection[] = [];
+
+  if (profile.common?.items.length) {
+    sections.push({
+      common: profile.common,
+      id: "atv-people-common",
+      kind: "common",
+      title: "共同的喜好",
+    });
+  }
+
+  for (const shelf of profile.shelves) {
+    sections.push({
+      id: SHELF_SECTION_IDS[shelf.kind],
+      kind: "shelf",
+      shelf,
+      title: shelf.title,
+    });
+  }
+
+  if (profile.doulists) {
+    sections.push({
+      doulists: profile.doulists,
+      id: "atv-people-doulist",
+      kind: "doulist",
+      title: "豆列",
+    });
+  }
+
+  if (profile.reviews || profile.notes) {
+    sections.push({
+      id: "atv-people-writing",
+      kind: "writing",
+      notes: profile.notes,
+      reviews: profile.reviews,
+      title: "评论与日记",
+    });
+  }
+
+  if (profile.statuses) {
+    sections.push({
+      id: "atv-people-statuses",
+      kind: "statuses",
+      statuses: profile.statuses,
+      title: "广播",
+    });
+  }
+
+  if (hasAppendixContent(profile)) {
+    sections.push({
+      archives: profile.archives,
+      board: profile.board,
+      friends: profile.friends,
+      id: "atv-people-appendix",
+      kind: "appendix",
+      title: "社交与档案",
+    });
+  }
+
+  return sections;
+};
+
+const getPeopleNavSections = (
+  profile: PeopleProfile
+): StickyNavigationSection[] => {
+  const nav: StickyNavigationSection[] = [];
+
+  if (profile.common?.items.length) {
+    nav.push({ id: "atv-people-common", label: "共同喜好" });
+  }
+
+  const [firstShelf] = profile.shelves;
+  if (firstShelf) {
+    nav.push({ id: SHELF_SECTION_IDS[firstShelf.kind], label: "书影音" });
+  }
+
+  if (profile.doulists) {
+    nav.push({ id: "atv-people-doulist", label: "豆列" });
+  }
+
+  if (profile.reviews || profile.notes) {
+    nav.push({ id: "atv-people-writing", label: "评论与日记" });
+  }
+
+  if (profile.statuses) {
+    nav.push({ id: "atv-people-statuses", label: "广播" });
+  }
+
+  if (hasAppendixContent(profile)) {
+    nav.push({ id: "atv-people-appendix", label: "社交与档案" });
+  }
+
+  return nav;
+};
+
+const getPeopleLedgerEntries = (
+  profile: PeopleProfile
+): PeopleLedgerEntry[] => {
+  const entries: PeopleLedgerEntry[] = [];
+  const shelfKinds: PeopleMediaKind[] = ["movie", "book", "music", "game"];
+
+  for (const kind of shelfKinds) {
+    const shelf = profile.shelves.find((entry) => entry.kind === kind);
+    const collectCount =
+      shelf?.counts.find((entry) => entry.key === "collect")?.count ?? null;
+    if (collectCount && collectCount > 0) {
+      entries.push({
+        count: collectCount,
+        formattedCount: collectCount.toLocaleString("en-US"),
+        href:
+          shelf?.counts.find((entry) => entry.key === "collect")?.href ?? null,
+        key: kind,
+        label: COLLECT_LABELS[kind],
+        targetSectionId: SHELF_SECTION_IDS[kind],
+      });
+    }
+  }
+
+  const doulistCount = profile.doulists?.createdCount ?? null;
+  if (doulistCount && doulistCount > 0) {
+    entries.push({
+      count: doulistCount,
+      formattedCount: doulistCount.toLocaleString("en-US"),
+      href: profile.doulists?.createdHref ?? null,
+      key: "doulist",
+      label: "豆列",
+      targetSectionId: "atv-people-doulist",
+    });
+  }
+
+  const { followersCount } = profile.identity;
+  if (followersCount && followersCount > 0) {
+    entries.push({
+      count: followersCount,
+      formattedCount: followersCount.toLocaleString("en-US"),
+      href: profile.identity.followersHref,
+      key: "followers",
+      label: "被关注",
+      targetSectionId: hasAppendixContent(profile)
+        ? "atv-people-appendix"
+        : null,
+    });
+  }
+
+  return entries;
+};
+
+export {
+  getPeopleLedgerEntries,
+  getPeopleNavSections,
+  getPeopleRenderSections,
+  selectAmbientCovers,
+  SHELF_SECTION_IDS,
+};
+export type { PeopleLedgerEntry, PeopleRenderSection };

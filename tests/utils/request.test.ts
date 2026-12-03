@@ -10,6 +10,7 @@ import {
   getCk,
   gmGet,
   gmPost,
+  gmPostResponse,
   GmResponseUnavailableError,
 } from "@/shared/utils/request";
 
@@ -334,5 +335,58 @@ describe(gmGet, () => {
     expect(callArgs?.headers?.["Content-Type"]).toBe(
       "application/x-www-form-urlencoded"
     );
+  });
+});
+
+describe(gmPostResponse, () => {
+  beforeEach(() => {
+    mockGmXhr.mockReset();
+  });
+
+  it("rejects 4xx/5xx by default and returns status + responseText when acceptErrorStatus is true", async () => {
+    mockGmXhr.mockImplementationOnce((opts) => {
+      opts.onload({
+        finalUrl: opts.url,
+        responseText: '{"localized_message":"频率过快"}',
+        status: 400,
+      });
+      return null;
+    });
+
+    await expect(gmPostResponse("https://example.com", "d=1")).rejects.toThrow(
+      "HTTP 400"
+    );
+
+    mockGmXhr.mockImplementationOnce((opts) => {
+      opts.onload({
+        finalUrl: opts.url,
+        responseText: '{"localized_message":"频率过快"}',
+        status: 400,
+      });
+      return null;
+    });
+
+    await expect(
+      gmPostResponse("https://example.com", "d=1", undefined, undefined, {
+        acceptErrorStatus: true,
+      })
+    ).resolves.toStrictEqual({
+      finalUrl: "https://example.com",
+      responseText: '{"localized_message":"频率过快"}',
+      status: 400,
+    });
+  });
+
+  it("still rejects status 0 and 408 as GmResponseUnavailableError when acceptErrorStatus is true", async () => {
+    mockGmXhr.mockImplementationOnce((opts) => {
+      opts.onload({ finalUrl: opts.url, responseText: "", status: 0 });
+      return null;
+    });
+
+    await expect(
+      gmPostResponse("https://example.com", "d=1", undefined, undefined, {
+        acceptErrorStatus: true,
+      })
+    ).rejects.toBeInstanceOf(GmResponseUnavailableError);
   });
 });
