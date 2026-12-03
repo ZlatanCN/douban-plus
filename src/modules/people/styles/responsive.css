@@ -50,9 +50,18 @@
     padding-inline: 16px;
   }
 
-  .atv-people-writing-grid {
+  .atv-people-writing-grid,
+  .atv-people-appendix-grid {
     gap: 28px;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atv-people-log-timeline {
+    padding-left: 18px;
+  }
+
+  .atv-people-status-card::before {
+    left: -17px;
   }
 }
 
@@ -89,11 +98,14 @@
   .atv-people-review-native-link,
   .atv-people-manuscript-sheet,
   .atv-people-manuscript-sheet::before,
-  .atv-people-note-title {
+  .atv-people-note-title,
+  .atv-people-status-card,
+  .atv-people-social-icon-btn {
     transition: none;
   }
 
   .atv-people-popover,
+  .atv-people-reply-drawer,
   .atv-people-toast {
     animation: none;
   }

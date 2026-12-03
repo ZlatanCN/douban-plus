@@ -1,7 +1,6 @@
 import { useState } from "preact/hooks";
 
 import { StickyNav } from "@/shared/components/layout";
-import { Section } from "@/shared/components/layout/section";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
@@ -12,69 +11,17 @@ import {
   getPeopleNavSections,
   getPeopleRenderSections,
 } from "../section-identity";
-import type { PeopleRenderSection } from "../section-identity";
+import { AppendixSection } from "./appendix";
 import { DoulistsSection } from "./doulists";
 import { PeopleHero } from "./hero";
 import { CommonTastesSection, MediaShelfSection } from "./shelves";
+import { PeopleNoticeToast, usePeopleNotice } from "./social-shared";
+import { StatusesSection } from "./statuses";
 import { WritingSection } from "./writing";
-
-type PlaceholderSection = Exclude<
-  PeopleRenderSection,
-  | { kind: "common" }
-  | { kind: "doulist" }
-  | { kind: "shelf" }
-  | { kind: "writing" }
->;
 
 type LoginRequest = {
   action: string;
   onAuthenticated?: (() => void) | undefined;
-};
-
-const sectionMoreLink = (
-  section: PlaceholderSection
-): { href: string; text: string } | undefined => {
-  switch (section.kind) {
-    case "statuses": {
-      const href = section.statuses.allHref;
-      return href ? { href, text: "全部" } : undefined;
-    }
-    case "appendix": {
-      const href =
-        section.board?.allHref ?? section.friends?.followingHref ?? null;
-      return href ? { href, text: "全部" } : undefined;
-    }
-    default: {
-      return section satisfies never;
-    }
-  }
-};
-
-const sectionSummaryText = (section: PlaceholderSection): string => {
-  switch (section.kind) {
-    case "statuses": {
-      return `${section.statuses.items.length} 条近期广播`;
-    }
-    case "appendix": {
-      const parts: string[] = [];
-      if (section.board) {
-        parts.push(`留言 ${section.board.items.length}`);
-      }
-      if (
-        section.friends?.followingCount !== null &&
-        section.friends?.followingCount !== undefined
-      ) {
-        parts.push(`关注 ${section.friends.followingCount}`);
-      }
-      if (section.archives.length > 0) {
-        parts.push(`足迹 ${section.archives.length} 组`);
-      }
-      return parts.join(" · ");
-    }
-    default: {
-      return section satisfies never;
-    }
-  }
 };
 
 type PeoplePageProps = {
@@ -85,6 +32,7 @@ type PeoplePageProps = {
 const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   const login = useModalRequest<LoginRequest>();
   const [authRevision, setAuthRevision] = useState(0);
+  const { dismiss, notice, notify } = usePeopleNotice();
   const navSections = getPeopleNavSections(profile);
   const renderSections = getPeopleRenderSections(profile);
   const isSelf = profile.identity.perspective === "self";
@@ -107,6 +55,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
         sections={navSections}
         title={profile.identity.name}
       />
+      <PeopleNoticeToast notice={notice} onDismiss={dismiss} />
       <main class="atv-people">
         <PeopleHero
           authRevision={authRevision}
@@ -151,18 +100,36 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
               />
             );
           }
-          const moreLink = sectionMoreLink(section);
+          if (section.kind === "statuses") {
+            return (
+              <StatusesSection
+                id={section.id}
+                isAuthenticated={isAuthenticated}
+                key={section.id}
+                onNotify={notify}
+                onRequireLogin={(action, onAuthenticated) =>
+                  login.handleOpen({ action, onAuthenticated })
+                }
+                perspective={profile.identity.perspective}
+                statuses={section.statuses}
+              />
+            );
+          }
           return (
-            <Section
+            <AppendixSection
+              archives={section.archives}
+              board={section.board}
+              friends={section.friends}
               id={section.id}
+              isAuthenticated={isAuthenticated}
               key={section.id}
-              {...(moreLink ? { moreLink } : {})}
+              onNotify={notify}
+              onRequireLogin={(action, onAuthenticated) =>
+                login.handleOpen({ action, onAuthenticated })
+              }
+              profileIdentity={profile.identity}
               title={section.title}
-            >
-              <p class="atv-people-section-summary">
-                {sectionSummaryText(section)}
-              </p>
-            </Section>
+            />
           );
         })}
       </main>

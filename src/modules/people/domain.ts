@@ -147,6 +147,7 @@ type PeopleNotesSection = {
 type PeopleStatusItem = {
   sid: string;
   href: string | null;
+  actionPrefix: string;
   headline: string;
   targetTitle: string | null;
   targetHref: string | null;
@@ -155,7 +156,19 @@ type PeopleStatusItem = {
   time: string;
   likes: number;
   liked: boolean;
+  replyCount: number | null;
+  canLike: boolean;
+  canReshare: boolean;
   canDelete: boolean;
+};
+
+type PeopleStatusReplyItem = {
+  id: string;
+  author: string;
+  authorHref: string | null;
+  avatar: string | null;
+  text: string;
+  time: string;
 };
 
 type PeopleStatusesSection = {
@@ -171,10 +184,12 @@ type PeopleBoardItem = {
   text: string;
   time: string;
   canDelete: boolean;
+  deleteHref: string | null;
 };
 
 type PeopleBoardSection = {
   canPost: boolean;
+  postAction: string | null;
   allHref: string | null;
   items: PeopleBoardItem[];
 };
@@ -421,5 +436,6 @@ export type {
   PeopleReviewItem,
   PeopleReviewsSection,
   PeopleStatusItem,
+  PeopleStatusReplyItem,
   PeopleStatusesSection,
 };

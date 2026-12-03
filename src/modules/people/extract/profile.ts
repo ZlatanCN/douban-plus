@@ -18,7 +18,11 @@ import type {
   PeopleStatusItem,
   PeopleStatusesSection,
 } from "../domain";
-import { isDoubanDefaultCover, toSafeHttpUrl } from "../domain";
+import {
+  buildPeopleProfileUrl,
+  isDoubanDefaultCover,
+  toSafeHttpUrl,
+} from "../domain";
 import { extractIdentity } from "./identity";
 import { extractCommonSection, extractMediaShelves } from "./shelves";
 
@@ -38,7 +42,7 @@ const extractDoulistId = (href: string): string | null =>
 
 const parseStarsFromElement = (root: Element): number | null => {
   const starEl = root.querySelector('[class*="allstar"]');
-  const match = starEl?.className.match(/allstar(?<val>[1-5])0\b/u);
+  const match = starEl?.className.match(/allstar(?<val>[1-5])0?\b/u);
   return match?.groups?.val ? Number(match.groups.val) : null;
 };
 
@@ -340,14 +344,94 @@ const extractNotes = (doc: Document): PeopleNotesSection | null => {
   };
 };
 
+const extractStatusQuote = (statusEl: Element): string => {
+  const blockquoteText = safeText(
+    statusEl.querySelector("blockquote p, blockquote")
+  );
+  const statusContentText = safeText(
+    statusEl.querySelector(".status-content .status-text")
+  );
+  if (
+    blockquoteText &&
+    statusContentText &&
+    blockquoteText !== statusContentText
+  ) {
+    return blockquoteText.includes(statusContentText)
+      ? blockquoteText
+      : `${blockquoteText}\n${statusContentText}`;
+  }
+  return blockquoteText || statusContentText;
+};
+
+const extractStatusActionPrefix = (
+  headline: string,
+  textEl: Element | null,
+  targetTitle: string | null
+): string => {
+  const authorLink = textEl?.querySelector<HTMLAnchorElement>(
+    'a[href*="/people/"]'
+  );
+  const author = safeText(authorLink);
+  let prefix = headline.trim();
+  if (author && prefix.startsWith(author)) {
+    prefix = prefix.slice(author.length).trim();
+  }
+  if (targetTitle && prefix.endsWith(targetTitle)) {
+    prefix = prefix.slice(0, prefix.length - targetTitle.length).trim();
+  }
+  return prefix.replace(/[：:]\s*$/u, "").trim();
+};
+
+const extractStatusLikeInfo = (
+  statusEl: Element
+): { canLike: boolean; liked: boolean; likes: number } => {
+  const likeEl = statusEl.querySelector<HTMLElement>(
+    '.btn-like, .btn-unlike, [data-action-type="like"], [data-action-type="unlike"]'
+  );
+  const likeCountEl = statusEl.querySelector<HTMLElement>(".like-count");
+  const likesText =
+    likeCountEl?.dataset.count ||
+    safeText(likeCountEl) ||
+    likeEl?.dataset.count ||
+    safeText(likeEl);
+  const likeMatch = likesText.match(/(?<n>\d+)/u);
+  const liked = Boolean(
+    likeEl &&
+    (likeEl.classList.contains("liked") ||
+      likeEl.classList.contains("btn-unlike") ||
+      likeEl.dataset.actionType === "unlike")
+  );
+  return {
+    canLike: Boolean(likeEl),
+    liked,
+    likes: likeMatch?.groups?.n ? Number(likeMatch.groups.n) : 0,
+  };
+};
+
+const extractStatusReplyCount = (statusEl: Element): number | null => {
+  const replyEl = statusEl.querySelector<HTMLElement>(
+    '.btn-action-reply, .btn-reply, [data-action-type="reply"]'
+  );
+  const replyText =
+    replyEl?.dataset.count ||
+    safeText(replyEl) ||
+    safeText(statusEl.querySelector('.actions a[href*="#comments"]'));
+  const replyMatch = replyText.match(/(?<n>\d+)/u);
+  return replyMatch?.groups?.n ? Number(replyMatch.groups.n) : null;
+};
+
 const extractSingleStatus = (
   statusEl: HTMLElement,
   baseHref: string
 ): PeopleStatusItem | null => {
-  const statusLink = statusEl.querySelector<HTMLAnchorElement>(
-    '.created_at a[href*="/status/"], a[href*="/status/"]'
+  const createdLink =
+    statusEl.querySelector<HTMLAnchorElement>(".created_at a");
+  const canonicalStatusLink = statusEl.querySelector<HTMLAnchorElement>(
+    '.created_at a[href*="/status/"], .actions a[href*="/status/"], a[href*="/status/"]'
   );
-  const href = toSafeHttpUrl(statusLink?.getAttribute("href"), baseHref);
+  const href =
+    toSafeHttpUrl(canonicalStatusLink?.getAttribute("href"), baseHref) ??
+    toSafeHttpUrl(createdLink?.getAttribute("href"), baseHref);
   const sid =
     statusEl.dataset.sid ??
     href?.match(/\/status\/(?<sid>\d+)/u)?.groups?.sid ??
@@ -357,27 +441,37 @@ const extractSingleStatus = (
   }
 
   const textEl = statusEl.querySelector(".text, .status-saying");
+  const headline = safeText(textEl).replaceAll(/\s+/gu, " ").trim();
   const targetLink = textEl?.querySelector<HTMLAnchorElement>(
     'a[href*="/subject/"], a[href*="/doulist/"], a[href*="/group/"], a[href*="/game/"]'
   );
-  const likeEl = statusEl.querySelector(".btn-like");
-  const likeMatch = safeText(likeEl).match(/(?<n>\d+)/u);
+  const targetTitle = targetLink ? safeText(targetLink) : null;
+  const { canLike, liked, likes } = extractStatusLikeInfo(statusEl);
 
   return {
+    actionPrefix: extractStatusActionPrefix(headline, textEl, targetTitle),
     canDelete:
-      Boolean(statusEl.querySelector(".btn-del")) ||
-      $$("a", statusEl).some((link) => safeText(link) === "删除"),
-    headline: safeText(textEl),
+      Boolean(
+        statusEl.querySelector(
+          '.btn-del, .btn-action-reply-delete, [data-action-type="delete"], [data-action-type="deleteStatus"]'
+        )
+      ) || $$("a", statusEl).some((link) => safeText(link) === "删除"),
+    canLike,
+    canReshare: Boolean(
+      statusEl.querySelector('.btn-reshare, [data-action-type="reshare"]')
+    ),
+    headline,
     href,
-    liked: Boolean(likeEl?.classList.contains("liked")),
-    likes: likeMatch?.groups?.n ? Number(likeMatch.groups.n) : 0,
-    quote: safeText(statusEl.querySelector("blockquote")),
+    liked,
+    likes,
+    quote: extractStatusQuote(statusEl),
+    replyCount: extractStatusReplyCount(statusEl),
     sid,
     stars: parseStarsFromElement(statusEl),
     targetHref: toSafeHttpUrl(targetLink?.getAttribute("href"), baseHref),
-    targetTitle: targetLink ? safeText(targetLink) : null,
+    targetTitle,
     time:
-      safeText(statusLink) || safeText(statusEl.querySelector(".created_at")),
+      safeText(createdLink) || safeText(statusEl.querySelector(".created_at")),
   };
 };
 
@@ -409,20 +503,53 @@ const extractStatuses = (doc: Document): PeopleStatusesSection | null => {
   };
 };
 
+const extractBoardAvatar = (
+  itemEl: HTMLElement,
+  baseHref: string
+): string | null => {
+  const innerImg = itemEl.querySelector<HTMLImageElement>(
+    ".pic img, .mbtl img, img"
+  );
+  const prevImg = itemEl.previousElementSibling?.classList.contains("mbtl")
+    ? itemEl.previousElementSibling.querySelector<HTMLImageElement>("img")
+    : null;
+  const avatar = toSafeHttpUrl(
+    innerImg?.getAttribute("src") ?? prevImg?.getAttribute("src"),
+    baseHref
+  );
+  return isDoubanDefaultCover(avatar) ? null : avatar;
+};
+
 const extractBoardItem = (
   itemEl: HTMLElement,
   baseHref: string
 ): PeopleBoardItem | null => {
-  const authorLink = itemEl.querySelector<HTMLAnchorElement>(
-    ".author a, .content a"
-  );
+  const authorLink =
+    itemEl.querySelector<HTMLAnchorElement>(".author a") ??
+    $$<HTMLAnchorElement>('a[href*="/people/"]', itemEl).find(
+      (anchor) => !anchor.closest(".post-action, .comment-report, .delete")
+    ) ??
+    itemEl.querySelector<HTMLAnchorElement>(".content:not(.post-action) a");
   const author = safeText(authorLink);
   if (!author) {
     return null;
   }
 
+  const clone = itemEl.cloneNode(true) as HTMLElement;
+  for (const el of $$(
+    '.post-action, .comment-report, .gact, .delete, .mbtl, .pic, .pl, .time, time, [data-action-type="delete"], a[href*="del_comment"]',
+    clone
+  )) {
+    el.remove();
+  }
+  for (const link of $$("a", clone)) {
+    if (safeText(link) === "删除") {
+      link.remove();
+    }
+  }
+
   const rawContent = safeText(
-    itemEl.querySelector(".author") ?? itemEl.querySelector(".content")
+    clone.querySelector(".author") ?? clone.querySelector(".content") ?? clone
   );
   let text = rawContent;
   if (text.startsWith(author)) {
@@ -432,34 +559,53 @@ const extractBoardItem = (
       .trim();
   }
 
+  const deleteAnchor =
+    itemEl.querySelector<HTMLAnchorElement>(
+      '.delete a, a[href*="del_comment"], [data-action-type="delete"]'
+    ) ?? $$<HTMLAnchorElement>("a", itemEl).find((a) => safeText(a) === "删除");
+
   return {
     author,
     authorHref: toSafeHttpUrl(authorLink?.getAttribute("href"), baseHref),
-    avatar: toSafeHttpUrl(
-      itemEl.querySelector<HTMLImageElement>(".pic img")?.getAttribute("src"),
-      baseHref
-    ),
-    canDelete: $$("a", itemEl).some((link) => safeText(link) === "删除"),
+    avatar: extractBoardAvatar(itemEl, baseHref),
+    canDelete:
+      Boolean(deleteAnchor) ||
+      Boolean(itemEl.querySelector('.delete, [data-action-type="delete"]')),
     cid:
       itemEl.dataset.cid ??
       itemEl.id.match(/c-(?<cid>\d+)/u)?.groups?.cid ??
       null,
+    deleteHref: toSafeHttpUrl(deleteAnchor?.getAttribute("href"), baseHref),
     text,
-    time: safeText(itemEl.querySelector(".pl")),
+    time: safeText(itemEl.querySelector(".pl, .time, time")),
   };
 };
 
-const extractBoard = (doc: Document): PeopleBoardSection | null => {
+const extractBoard = (
+  doc: Document,
+  profileHref?: string | null
+): PeopleBoardSection | null => {
   const sectionEl = doc.querySelector("#board");
   if (!sectionEl) {
     return null;
   }
 
+  const boardForm = sectionEl.querySelector<HTMLFormElement>(
+    'form[name="bpform"], form'
+  );
   const canPost = Boolean(
     sectionEl.querySelector(
       'form[name="bpform"], form textarea[name="bp_text"]'
     )
   );
+  const rawAction = boardForm?.getAttribute("action")?.trim();
+  const isDoubanHost = doc.location?.hostname.endsWith(".douban.com") ?? false;
+  const fallbackAction = isDoubanHost
+    ? doc.location?.href
+    : profileHref || doc.baseURI;
+  const postAction = canPost
+    ? toSafeHttpUrl(rawAction || fallbackAction, doc.baseURI)
+    : null;
   const items = $$<HTMLElement>(
     "#comments .comment-item, ul li.comment-item",
     sectionEl
@@ -481,7 +627,22 @@ const extractBoard = (doc: Document): PeopleBoardSection | null => {
     ),
     canPost,
     items,
+    postAction,
   };
+};
+
+const extractVerifyAvatarUrl = (
+  dl: Element,
+  baseHref: string
+): string | null => {
+  const style = dl.querySelector(".verify-avatar")?.getAttribute("style") ?? "";
+  const urls = Array.from(style.matchAll(/url\((?<raw>[^)]+)\)/gu), (match) =>
+    toSafeHttpUrl(
+      match.groups?.raw?.trim().replaceAll(/^['"]|['"]$/gu, ""),
+      baseHref
+    )
+  ).filter((url): url is string => Boolean(url));
+  return urls.find((url) => !/verify/iu.test(url)) ?? urls[0] ?? null;
 };
 
 const extractFriendItem = (
@@ -494,10 +655,11 @@ const extractFriendItem = (
   if (!(name && href)) {
     return null;
   }
-  const avatar = toSafeHttpUrl(
-    dl.querySelector<HTMLImageElement>("dt img")?.getAttribute("src"),
-    baseHref
-  );
+  const avatar =
+    toSafeHttpUrl(
+      dl.querySelector<HTMLImageElement>("dt img")?.getAttribute("src"),
+      baseHref
+    ) ?? extractVerifyAvatarUrl(dl, baseHref);
   return {
     avatar: isDoubanDefaultCover(avatar) ? null : avatar,
     href,
@@ -587,6 +749,8 @@ const extractArchiveEntries = (
       continue;
     }
 
+    const dl = anchor.closest("dl");
+    const meta = safeText(dl?.querySelector("dd span")) || null;
     seenHrefs.add(href);
     items.push({
       href,
@@ -594,7 +758,7 @@ const extractArchiveEntries = (
         anchor.querySelector<HTMLImageElement>("img")?.getAttribute("src"),
         baseHref
       ),
-      meta: null,
+      meta,
       title,
     });
   }
@@ -640,9 +804,11 @@ const extractPeopleProfile = (doc: Document): PeopleProfile | null => {
     return null;
   }
 
+  const fallbackUrl = buildPeopleProfileUrl(identity);
+
   return {
     archives: extractArchives(doc),
-    board: extractBoard(doc),
+    board: extractBoard(doc, fallbackUrl),
     common: extractCommonSection(doc, identity.id),
     doulists: extractDoulists(doc),
     friends: extractFriends(doc),
@@ -654,4 +820,4 @@ const extractPeopleProfile = (doc: Document): PeopleProfile | null => {
   };
 };
 
-export { extractPeopleProfile };
+export { extractBoard, extractPeopleProfile };

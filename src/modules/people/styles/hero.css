@@ -419,6 +419,11 @@
   font-weight: var(--atv-font-weight-semibold);
 }
 
+.atv-people-pill-btn.is-danger-solid.is-compact {
+  min-height: 28px;
+  padding: 0 10px;
+}
+
 .atv-people-popover-anchor {
   position: relative;
 }
@@ -690,13 +695,6 @@
   margin-top: 2px;
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption-sm);
-}
-
-.atv-people-section-summary {
-  margin: 0;
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-body-sm);
-  font-variant-numeric: tabular-nums;
 }
 
 .atv-people-ledger-cell.is-static {

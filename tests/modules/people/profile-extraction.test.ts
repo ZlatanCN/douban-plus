@@ -1224,4 +1224,171 @@ describe(extractPeopleProfile, () => {
 
     cleanup();
   });
+
+  it("extracts live Douban status text, single-digit stars, sibling like counts, mbtl/mbtrdot board items, verify-avatar friends, and group counts", () => {
+    const html = `
+      <div id="db-usr-profile">
+        <div class="pic"><a href="https://www.douban.com/people/54654285/"><img src="https://img9.doubanio.com/icon/u54654285-86.jpg" alt="血男孩" /></a></div>
+        <div class="info"><h1>血男孩</h1></div>
+      </div>
+      <div id="profile"><div class="user-info"><div class="pl">54654285</div></div></div>
+      <div id="content">
+        <div class="aside">
+          <div id="statuses">
+            <h2>我的广播 <span class="pl">(<a href="https://www.douban.com/people/54654285/statuses">全部</a>)</span></h2>
+            <div class="status-item" data-sid="5678901234">
+              <div class="mod">
+                <div class="bd">
+                  <div class="text">
+                    <a href="https://www.douban.com/people/54654285/">血男孩</a> 听过
+                    <a href="https://music.douban.com/subject/100200/">某张专</a>
+                    <span class="allstar4"></span>
+                  </div>
+                  <p class="status-content"><span class="status-text">今晚循环十遍</span></p>
+                  <div class="actions">
+                    <span class="created_at"><a href="https://douc.cc/shortUrl">2小时前</a></span>
+                    <a class="btn btn-action-reply" data-action-type="reply" href="https://www.douban.com/people/54654285/status/5678901234/">回应 (3)</a>
+                    <a class="btn btn-like" data-action-type="like" href="https://www.douban.com/people/54654285/status/5678901234/">赞</a>
+                    <span class="count like-count" data-count="12">(12)</span>
+                    <a class="btn btn-reshare" data-action-type="reshare" href="javascript:void(0)">转发</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="status-item" data-sid="987654321">
+              <div class="bd">
+                <div class="text"><a href="https://www.douban.com/people/184621143/">窑山村霸</a> 说:</div>
+                <div class="status-saying"><blockquote><p>自己发的广播</p></blockquote></div>
+                <div class="actions">
+                  <span class="created_at"><a href="https://www.douban.com/people/184621143/status/987654321/">昨天</a></span>
+                  <a class="btn btn-action-reply-delete" data-action-type="deleteStatus" href="javascript:void(0)">删除</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="board">
+            <h2>留言板 <span class="pl">(<a href="https://www.douban.com/people/54654285/board">全部</a>)</span></h2>
+            <form name="bpform" method="post">
+              <textarea name="bp_text"></textarea>
+            </form>
+            <ul class="mbt" id="comments">
+              <li class="mbtl">
+                <a href="https://www.douban.com/people/ucmg/">
+                  <img src="https://img3.doubanio.com/icon/u12345-1.jpg" alt="ucmg" />
+                </a>
+              </li>
+              <li class="mbtrdot comment-item" data-cid="44052041">
+                <a href="https://www.douban.com/people/ucmg/">ucmg</a>
+                <span class="pl">2025-11-12 08:25</span>
+                <div class="gact post-action content"><div class="comment-report"><a rel="nofollow" href="javascript:void(0)">投诉</a></div></div>
+                真正想看的留言内容
+                <div class="delete"><a href="https://www.douban.com/people/54654285/?del_comment=44052041&ck=ab12">删除</a></div>
+              </li>
+            </ul>
+          </div>
+          <div id="friend">
+            <h2>关注 <span class="pl">(<a href="https://www.douban.com/people/54654285/contacts">10</a>)</span></h2>
+            <dl class="obu">
+              <dt>
+                <a href="https://www.douban.com/people/139444387/">
+                  <div class="verify-avatar" style="background-image: url(https://img3.doubanio.com/f/shire/verify.png), url(https://img3.doubanio.com/icon/up139444387-12.jpg)"></div>
+                </a>
+              </dt>
+              <dd><a href="https://www.douban.com/people/139444387/">深焦DeepFocus</a></dd>
+            </dl>
+          </div>
+          <div id="group">
+            <h2>小组 <span class="pl">(<a href="https://www.douban.com/people/54654285/groups">1</a>)</span></h2>
+            <dl class="ob">
+              <dt><a href="https://www.douban.com/group/12345/"><img src="https://img3.doubanio.com/view/group/1.jpg" /></a></dt>
+              <dd><a href="https://www.douban.com/group/12345/">韩剧</a> <span>(468506)</span></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    `;
+    const { cleanup, doc } = createTestDoc(html, "/people/54654285/");
+    const profile = extractPeopleProfile(doc);
+
+    expect(profile?.statuses?.items).toStrictEqual([
+      {
+        actionPrefix: "听过",
+        canDelete: false,
+        canLike: true,
+        canReshare: true,
+        headline: "血男孩 听过 某张专",
+        href: "https://www.douban.com/people/54654285/status/5678901234/",
+        liked: false,
+        likes: 12,
+        quote: "今晚循环十遍",
+        replyCount: 3,
+        sid: "5678901234",
+        stars: 4,
+        targetHref: "https://music.douban.com/subject/100200/",
+        targetTitle: "某张专",
+        time: "2小时前",
+      },
+      {
+        actionPrefix: "说",
+        canDelete: true,
+        canLike: false,
+        canReshare: false,
+        headline: "窑山村霸 说:",
+        href: "https://www.douban.com/people/184621143/status/987654321/",
+        liked: false,
+        likes: 0,
+        quote: "自己发的广播",
+        replyCount: null,
+        sid: "987654321",
+        stars: null,
+        targetHref: null,
+        targetTitle: null,
+        time: "昨天",
+      },
+    ]);
+
+    expect(profile?.board).toStrictEqual({
+      allHref: "https://www.douban.com/people/54654285/board",
+      canPost: true,
+      items: [
+        {
+          author: "ucmg",
+          authorHref: "https://www.douban.com/people/ucmg/",
+          avatar: "https://img3.doubanio.com/icon/u12345-1.jpg",
+          canDelete: true,
+          cid: "44052041",
+          deleteHref:
+            "https://www.douban.com/people/54654285/?del_comment=44052041&ck=ab12",
+          text: "真正想看的留言内容",
+          time: "2025-11-12 08:25",
+        },
+      ],
+      postAction: "https://www.douban.com/people/54654285/",
+    });
+
+    expect(profile?.friends?.items[0]).toStrictEqual({
+      avatar: "https://img3.doubanio.com/icon/up139444387-12.jpg",
+      href: "https://www.douban.com/people/139444387/",
+      name: "深焦DeepFocus",
+    });
+
+    expect(profile?.archives).toStrictEqual([
+      {
+        allHref: "https://www.douban.com/people/54654285/groups",
+        countText: "1",
+        items: [
+          {
+            href: "https://www.douban.com/group/12345/",
+            img: "https://img3.doubanio.com/view/group/1.jpg",
+            meta: "(468506)",
+            title: "韩剧",
+          },
+        ],
+        kind: "group",
+        title: "小组",
+      },
+    ]);
+
+    cleanup();
+  });
 });

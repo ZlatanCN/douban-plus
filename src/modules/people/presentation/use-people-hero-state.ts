@@ -19,6 +19,7 @@ import type {
   PeopleIdentity,
 } from "../domain";
 import { buildBioLinesFromText } from "../domain";
+import { toErrorMessage } from "./social-shared";
 
 const TOAST_AUTO_HIDE_MS = 3600;
 
@@ -39,11 +40,6 @@ type BlacklistRequest = {
   nextBlocked: boolean;
   returnFocusEl: HTMLElement | null;
 };
-
-const toErrorMessage = (error: unknown, fallback: string): string =>
-  error instanceof Error && error.message.trim()
-    ? error.message.trim()
-    : fallback;
 
 const clearGroupChecks = (groups: PeopleFollowGroup[]): PeopleFollowGroup[] =>
   groups.map((group) => (group.checked ? { ...group, checked: false } : group));

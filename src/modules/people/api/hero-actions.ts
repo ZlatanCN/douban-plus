@@ -8,10 +8,13 @@ class PeopleAuthRequiredError extends Error {
 }
 
 type DoubanActionPayload = {
+  code?: unknown;
+  data?: unknown;
   err?: unknown;
   error?: unknown;
   msg?: unknown;
   r?: unknown;
+  reshare_id?: unknown;
   result?: unknown;
 };
 
@@ -128,27 +131,21 @@ const hasStandardError = (data: DoubanActionPayload): boolean => {
   if (data.r !== undefined && data.r !== 0 && data.r !== "0") {
     return true;
   }
+  if (data.code !== undefined && data.code !== 0 && data.code !== "0") {
+    return true;
+  }
   if (data.result === false) {
     return true;
   }
   return typeof data.err === "string" && Boolean(data.err) && data.err !== "ok";
 };
 
-const postDoubanForm = async (
-  url: string,
-  params: Record<string, string>,
-  fallbackMessage: string,
-  requireResultTrue = false
-): Promise<void> => {
-  const response = await fetch(url, {
-    body: new URLSearchParams(params),
-    credentials: "include",
-    headers: {
-      "X-Requested-With": "XMLHttpRequest",
-    },
-    method: "POST",
-  });
-
+const fetchDoubanText = async (
+  input: string,
+  init: RequestInit,
+  fallbackMessage: string
+): Promise<string> => {
+  const response = await fetch(input, init);
   assertAuthenticatedResponse(response);
   const text = await response.text();
   if (isHtmlLoginResponse(text)) {
@@ -157,13 +154,53 @@ const postDoubanForm = async (
   if (!response.ok) {
     throw new Error(`${fallbackMessage}（${response.status}）`);
   }
+  return text;
+};
 
-  const payload = parseActionPayloadText(text);
+const postDoubanFormRaw = async (
+  url: string,
+  params: Record<string, string>,
+  fallbackMessage: string,
+  extraHeaders?: Record<string, string>
+): Promise<{ payload: DoubanActionPayload | null; text: string }> => {
+  const text = await fetchDoubanText(
+    url,
+    {
+      body: new URLSearchParams(params),
+      credentials: "include",
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+        ...extraHeaders,
+      },
+      method: "POST",
+    },
+    fallbackMessage
+  );
+
+  return {
+    payload: parseActionPayloadText(text),
+    text,
+  };
+};
+
+const postDoubanForm = async (
+  url: string,
+  params: Record<string, string>,
+  fallbackMessage: string,
+  requireResultTrue = false,
+  extraHeaders?: Record<string, string>
+): Promise<DoubanActionPayload | null> => {
+  const { payload } = await postDoubanFormRaw(
+    url,
+    params,
+    fallbackMessage,
+    extraHeaders
+  );
   if (!payload) {
     if (requireResultTrue) {
       throw new Error(fallbackMessage);
     }
-    return;
+    return null;
   }
 
   if (
@@ -172,6 +209,7 @@ const postDoubanForm = async (
   ) {
     throw new Error(mapDoubanErrorMessage(payload, fallbackMessage));
   }
+  return payload;
 };
 
 const savePeopleSignature = async ({
@@ -365,18 +403,14 @@ const setPeopleBlacklist = async ({
     parsedUnban.pathname === "/contacts/blacklist" &&
     Boolean(parsedUnban.searchParams.get("remove"))
   ) {
-    const response = await fetch(safeUnbanUrl, {
-      credentials: "include",
-      method: "GET",
-    });
-    assertAuthenticatedResponse(response);
-    const text = await response.text();
-    if (isHtmlLoginResponse(text)) {
-      throw new PeopleAuthRequiredError("登录状态已失效，请重新登录后再试");
-    }
-    if (!response.ok) {
-      throw new Error(`移出黑名单失败（${response.status}）`);
-    }
+    await fetchDoubanText(
+      safeUnbanUrl,
+      {
+        credentials: "include",
+        method: "GET",
+      },
+      "移出黑名单失败"
+    );
     return;
   }
 
@@ -391,10 +425,21 @@ const setPeopleBlacklist = async ({
 };
 
 export {
+  assertAuthenticatedResponse,
+  fetchDoubanText,
   fetchPeopleFollowGroups,
   fetchPeopleIdentity,
+  hasStandardError,
+  isHtmlLoginResponse,
+  isRecord,
+  mapDoubanErrorMessage,
+  parseActionPayloadText,
   PeopleAuthRequiredError,
+  postDoubanForm,
+  postDoubanFormRaw,
+  requirePeopleCk,
   resolvePeopleCk,
+  resolveSafeActionUrl,
   savePeopleBio,
   savePeopleSignature,
   setPeopleBlacklist,

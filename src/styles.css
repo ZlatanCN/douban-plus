@@ -22,6 +22,7 @@
 @import "./modules/people/styles/hero.css";
 @import "./modules/people/styles/shelves.css";
 @import "./modules/people/styles/writing.css";
+@import "./modules/people/styles/statuses-appendix.css";
 @import "./modules/people/styles/responsive.css";
 @import "./modules/movie-home/styles/layout.css";
 @import "./modules/movie-home/styles/content.css";
