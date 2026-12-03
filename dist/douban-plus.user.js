@@ -12802,13 +12802,14 @@ input::placeholder {
 		const { id, slug } = extractIdAndSlug(doc, profileEl);
 		const signatureForm = headerEl.querySelector("form[action*=\"edit_signature\"]");
 		const introForm = profileEl.querySelector("form[action*=\"edit_intro\"]");
+		const introEditTrigger = profileEl.querySelector("#intro_disp_act, #intro_display a[href=\"#\"]");
 		const settingsLink = headerEl.querySelector("a[href*=\"/settings/\"]");
-		const perspective = signatureForm || introForm || settingsLink ? "self" : "stranger";
+		const perspective = signatureForm || settingsLink || introForm && introEditTrigger ? "self" : "stranger";
 		const avatarImg = profileEl.querySelector("img.userface") ?? headerEl.querySelector(".pic img");
 		const { bioParagraphs, bioText } = extractBio(doc, profileEl);
 		return {
 			avatar: normalizeAvatar(avatarImg?.getAttribute("src"), doc.baseURI),
-			bioEditAction: introForm?.getAttribute("action") ?? null,
+			bioEditAction: perspective === "self" ? introForm?.getAttribute("action") ?? null : null,
 			bioParagraphs,
 			bioText,
 			ck: doc.querySelector("input[name=\"ck\"]")?.value.trim() || null,

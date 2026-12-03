@@ -430,11 +430,18 @@ const extractIdentity = (
   const introForm = profileEl.querySelector<HTMLFormElement>(
     'form[action*="edit_intro"]'
   );
+  const introEditTrigger = profileEl.querySelector(
+    '#intro_disp_act, #intro_display a[href="#"]'
+  );
   const settingsLink = headerEl.querySelector<HTMLAnchorElement>(
     'a[href*="/settings/"]'
   );
+  // Douban renders a hidden form[action*="edit_intro"] even on visitor pages;
+  // require explicit self navigation or edit controls instead of the hidden form alone.
   const perspective: PeoplePerspective =
-    signatureForm || introForm || settingsLink ? "self" : "stranger";
+    signatureForm || settingsLink || (introForm && introEditTrigger)
+      ? "self"
+      : "stranger";
 
   const avatarImg =
     profileEl.querySelector<HTMLImageElement>("img.userface") ??
@@ -443,7 +450,10 @@ const extractIdentity = (
 
   return {
     avatar: normalizeAvatar(avatarImg?.getAttribute("src"), doc.baseURI),
-    bioEditAction: introForm?.getAttribute("action") ?? null,
+    bioEditAction:
+      perspective === "self"
+        ? (introForm?.getAttribute("action") ?? null)
+        : null,
     bioParagraphs,
     bioText,
     ck:

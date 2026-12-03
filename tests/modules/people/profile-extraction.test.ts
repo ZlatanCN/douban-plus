@@ -865,4 +865,49 @@ describe(extractPeopleProfile, () => {
 
     cleanup();
   });
+
+  it("keeps stranger perspective and common section when Douban renders hidden edit_intro without self controls", () => {
+    const html = `
+      <div id="wrapper">
+        <div id="db-usr-profile">
+          <div class="info"><h1>血男孩</h1></div>
+        </div>
+        <div id="profile">
+          <div class="user-info"><div class="pl">54654285(BloodzBoi)</div></div>
+          <div id="edit_intro" class="j edtext pl">
+            <span id="intro_display">你好，我叫血男孩</span>
+            <form style="display: none;" action="/j/people/BloodzBoi/edit_intro" name="edit_intro">
+              <textarea name="intro">你好，我叫血男孩</textarea>
+            </form>
+          </div>
+          <div class="user-opt">
+            <a href="#" id="54654285" class="a-btn-add mr10 add_contact">关注此人</a>
+            <a class="a-btn mr5" href="https://www.douban.com/doumail/write?to=54654285">发豆邮</a>
+          </div>
+        </div>
+        <div id="common">
+          <h2>我和血男孩共同的喜好(39)</h2>
+          <div id="common_54654285_">
+            <ul id="win">
+              <li class="aob"><a href="https://movie.douban.com/subject/6981153/" title="爱尔兰人"><img src="https://img9.doubanio.com/p1.webp" /></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    `;
+    const { cleanup, doc } = createTestDoc(html, "/people/54654285/");
+    const profile = extractPeopleProfile(doc);
+
+    expect({
+      bioEditAction: profile?.identity.bioEditAction,
+      commonUid: profile?.common?.uid,
+      perspective: profile?.identity.perspective,
+    }).toStrictEqual({
+      bioEditAction: null,
+      commonUid: "54654285",
+      perspective: "stranger",
+    });
+
+    cleanup();
+  });
 });
