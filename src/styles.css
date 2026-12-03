@@ -7,6 +7,7 @@
 @import "./shared/styles/tokens.css";
 @import "./shared/styles/base.css";
 @import "./shared/styles/loading.css";
+@import "./shared/styles/timeline-rail.css";
 @import "./shared/styles/sticky-nav.css";
 @import "./shared/styles/global-search.css";
 @import "./shared/styles/search-suggestions.css";

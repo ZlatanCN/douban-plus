@@ -108,7 +108,7 @@ const PersonageTimeline = ({
       title={title}
     >
       <div
-        class="atv-timeline"
+        class={`atv-timeline atv-timeline-rail${firstReleased === -1 ? "" : " atv-timeline-gradient"}`}
         style={{
           "--timeline-rows": groups.length,
           "--timeline-gradient-start":
@@ -117,7 +117,7 @@ const PersonageTimeline = ({
       >
         {groups.map(({ year, released, upcoming: scheduled }) => (
           <div
-            class={`atv-timeline-year-group${released.length ? "" : " is-upcoming"}`}
+            class={`atv-timeline-year-group atv-timeline-node${released.length ? "" : " is-upcoming is-hollow"}`}
             key={year}
           >
             <h3 class="atv-timeline-year-num">{year}</h3>
