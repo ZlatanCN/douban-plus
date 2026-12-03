@@ -1,5 +1,10 @@
+import { useState } from "preact/hooks";
+
 import { StickyNav } from "@/shared/components/layout";
 import { Section } from "@/shared/components/layout/section";
+import { LoginModal } from "@/shared/components/login-modal";
+import { ModalSession } from "@/shared/components/modal";
+import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import type { PeopleProfile } from "../domain";
 import {
@@ -90,6 +95,8 @@ type PeoplePageProps = {
 };
 
 const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
+  const login = useModalRequest<string>();
+  const [authRevision, setAuthRevision] = useState(0);
   const navSections = getPeopleNavSections(profile);
   const renderSections = getPeopleRenderSections(profile);
 
@@ -101,7 +108,12 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
         title={profile.identity.name}
       />
       <main class="atv-people">
-        <PeopleHero doc={doc} profile={profile} />
+        <PeopleHero
+          authRevision={authRevision}
+          doc={doc}
+          onRequireLogin={login.handleOpen}
+          profile={profile}
+        />
         {renderSections.map((section) => {
           if (section.kind === "common") {
             return (
@@ -130,6 +142,18 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           );
         })}
       </main>
+      {login.active ? (
+        <ModalSession request={login.active}>
+          <LoginModal
+            action={login.active.value}
+            onAuthenticated={() => {
+              setAuthRevision((revision) => revision + 1);
+              login.handleClose();
+            }}
+            onClose={login.handleClose}
+          />
+        </ModalSession>
+      ) : null}
     </>
   );
 };

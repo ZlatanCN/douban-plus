@@ -4,8 +4,15 @@
   }
 
   .atv-people-actions {
+    flex-wrap: wrap;
     padding-top: 0;
     grid-column: 1 / -1;
+  }
+
+  .atv-people-popover.is-mobile-start {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
   }
 
   .atv-people-ledger-cell {
@@ -40,6 +47,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .atv-people-icon-btn,
+  .atv-people-pill-btn,
+  .atv-people-inline-edit-trigger,
   .atv-people-ledger-cell,
   .atv-people-ledger-cell::after,
   .atv-people-ledger-num,
@@ -62,7 +71,13 @@
     transition: none;
   }
 
+  .atv-people-popover,
+  .atv-people-toast {
+    animation: none;
+  }
+
   .atv-people-icon-btn:active,
+  .atv-people-pill-btn:active,
   .atv-people-shelf-slot:active,
   .atv-people-book-spine:active,
   .atv-people-shelf-slot:hover .atv-people-phys-movie-disc,

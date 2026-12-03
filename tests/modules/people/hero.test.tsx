@@ -201,8 +201,11 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
       isEmptyAmbient: true,
     });
     expect(doc.querySelector("#atv-douban-root")?.textContent).not.toContain(
-      "添加签名档"
+      "(添加签名档)"
     );
+    expect(
+      doc.querySelector(".atv-people-signature.is-empty")?.textContent
+    ).toBe("添加签名档…");
 
     cleanup();
   });
@@ -326,7 +329,7 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
     }
   });
 
-  it("omits dead follow CTA pill, uses people-scoped action classes, and renders passive status badges only when following/blocked", () => {
+  it("renders people-scoped interactive action pills and controls for follow, following, and blocked states", () => {
     const { cleanup, doc } = createTestDoc(
       FULL_STRANGER_DOC,
       "/people/BloodzBoi/"
@@ -334,14 +337,19 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
     mountPeople(doc);
 
     expect({
-      actionsText: doc.querySelector(".atv-people-actions")?.textContent,
+      followLabel: doc.querySelector(".atv-people-pill-btn.is-primary")
+        ?.textContent,
+      hasMoreBtn: Boolean(
+        doc.querySelector('.atv-people-actions button[aria-label="更多"]')
+      ),
       legacyIconBtn: doc.querySelector(".atv-icon-btn"),
       legacyPillBtn: doc.querySelector(".atv-pill-btn"),
       mailAriaLabel: doc
         .querySelector(".atv-people-actions a.atv-people-icon-btn")
         ?.getAttribute("aria-label"),
     }).toStrictEqual({
-      actionsText: "",
+      followLabel: "关注",
+      hasMoreBtn: true,
       legacyIconBtn: null,
       legacyPillBtn: null,
       mailAriaLabel: "发豆邮",
@@ -375,16 +383,20 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
       />
     );
     expect({
-      blockedBadge: blockedRoot.querySelector(
-        ".atv-people-status-badge.is-blocked"
-      )?.textContent,
-      followingBadge: followingRoot.querySelector(".atv-people-status-badge")
+      blockedBtn: blockedRoot.querySelector(".atv-people-pill-btn.is-blocked")
         ?.textContent,
-      followingPillBtn: followingRoot.querySelector(".atv-pill-btn"),
+      followingBtn: followingRoot.querySelector(
+        ".atv-people-pill-btn.is-following"
+      )?.textContent,
+      hasGroupTagBtn: Boolean(
+        followingRoot.querySelector('button[aria-label="关注分组"]')
+      ),
+      legacyPillBtn: followingRoot.querySelector(".atv-pill-btn"),
     }).toStrictEqual({
-      blockedBadge: "已拉黑",
-      followingBadge: "已关注",
-      followingPillBtn: null,
+      blockedBtn: "已拉黑",
+      followingBtn: "已关注",
+      hasGroupTagBtn: true,
+      legacyPillBtn: null,
     });
   });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildBioLinesFromText,
   detectMediaForm,
   isDoubanDefaultCover,
   unwrapDoubanLink2,
@@ -909,5 +910,199 @@ describe(extractPeopleProfile, () => {
     });
 
     cleanup();
+  });
+
+  it("strips #remarkMod from heading name and extracts followGroups, unbanHref, and reportHref", () => {
+    const html = `
+      <div id="wrapper">
+        <div id="db-usr-profile">
+          <div class="info">
+            <h1>
+              血男孩
+              <div id="remarkMod">
+                <a id="editRemark" href="#">添加备注</a>
+              </div>
+              <div class="signature_display pl">full time digger</div>
+            </h1>
+          </div>
+        </div>
+        <div id="profile">
+          <div class="user-info"><div class="pl">54654285 (BloodzBoi)</div></div>
+          <div class="user-opt">
+            <span class="a_remove_contact">已关注</span>
+            <div class="set-group-list">
+              <ul>
+                <li><label><input type="checkbox" value="101" checked /> 影迷好友</label></li>
+                <li><label><input type="checkbox" value="102" /> 同城豆友</label></li>
+                <li class="last"><input type="checkbox" value="999" /> 忽略项</li>
+                <li class="create-new"><a href="#">创建新分组</a></li>
+              </ul>
+            </div>
+            <a class="a_unban" href="/contacts/blacklist?remove=54654285">移出黑名单</a>
+            <a href="https://www.douban.com/doumail/write?to=54654285">发豆邮</a>
+          </div>
+        </div>
+      </div>
+    `;
+    const { cleanup, doc } = createTestDoc(html, "/people/BloodzBoi/");
+    const profile = extractPeopleProfile(doc);
+
+    expect(profile?.identity).toMatchObject({
+      followGroups: [
+        { checked: true, id: "101", name: "影迷好友" },
+        { checked: false, id: "102", name: "同城豆友" },
+      ],
+      isBlocked: true,
+      isFollowing: true,
+      name: "血男孩",
+      reportHref:
+        "https://www.douban.com/misc/audit_report?url=https%3A%2F%2Fwww.douban.com%2Fpeople%2FBloodzBoi%2F&type=account",
+      signature: "full time digger",
+      unbanHref: new URL("/contacts/blacklist?remove=54654285", doc.baseURI)
+        .href,
+    });
+
+    cleanup();
+  });
+
+  it("provides all 3 canonical safe quick-create entries on self even when native modules are absent", () => {
+    const html = `
+      <div id="wrapper">
+        <div id="db-usr-profile">
+          <div class="info">
+            <h1>窑山村霸</h1>
+            <ul><li><a href="https://www.douban.com/settings/">设置</a></li></ul>
+          </div>
+        </div>
+        <div id="profile">
+          <div class="user-info"><div class="pl">184621143</div></div>
+        </div>
+      </div>
+    `;
+    const { cleanup, doc } = createTestDoc(html, "/people/184621143/");
+    const profile = extractPeopleProfile(doc);
+
+    expect(profile?.identity.createEntries).toStrictEqual([
+      { href: "https://www.douban.com/note/create", label: "写日记" },
+      {
+        href: "https://www.douban.com/photos/album/add",
+        label: "发照片 / 相册",
+      },
+      { href: "https://www.douban.com/doulist/new", label: "创建豆列" },
+    ]);
+
+    cleanup();
+  });
+
+  it("buildBioLinesFromText linkifies safe http(s) URLs across lines and keeps unsafe schemes as plain text", () => {
+    const lines = buildBioLinesFromText(
+      `你好，我叫血男孩\nLetterboxd · https://boxd.it/cllKb\nBad · ${UNSAFE_JS_URL}`
+    );
+
+    expect(lines).toStrictEqual([
+      [{ text: "你好，我叫血男孩", type: "text" }],
+      [
+        { text: "Letterboxd · ", type: "text" },
+        {
+          href: "https://boxd.it/cllKb",
+          text: "https://boxd.it/cllKb",
+          type: "link",
+        },
+      ],
+      [{ text: `Bad · ${UNSAFE_JS_URL}`, type: "text" }],
+    ]);
+  });
+
+  it("trims trailing sentence punctuation and unmatched closing parens from bio URLs while keeping balanced parens", () => {
+    const lines = buildBioLinesFromText(
+      "访问 https://boxd.it/cllKb.\n括号 (https://boxd.it/cllKb)\n维基 (https://en.wikipedia.org/wiki/Foo_(bar))."
+    );
+
+    expect(lines).toStrictEqual([
+      [
+        { text: "访问 ", type: "text" },
+        {
+          href: "https://boxd.it/cllKb",
+          text: "https://boxd.it/cllKb",
+          type: "link",
+        },
+        { text: ".", type: "text" },
+      ],
+      [
+        { text: "括号 (", type: "text" },
+        {
+          href: "https://boxd.it/cllKb",
+          text: "https://boxd.it/cllKb",
+          type: "link",
+        },
+        { text: ")", type: "text" },
+      ],
+      [
+        { text: "维基 (", type: "text" },
+        {
+          href: "https://en.wikipedia.org/wiki/Foo_(bar)",
+          text: "https://en.wikipedia.org/wiki/Foo_(bar)",
+          type: "link",
+        },
+        { text: ").", type: "text" },
+      ],
+    ]);
+  });
+
+  it("linkifies URLs in textarea bio fallback and strips fragment-only self edit anchors", () => {
+    const html = `
+      <div id="wrapper">
+        <div id="db-usr-profile">
+          <div class="info">
+            <h1>测试用户</h1>
+            <ul><li><a href="https://www.douban.com/settings/">设置</a></li></ul>
+          </div>
+        </div>
+        <div id="profile">
+          <div class="user-info"><div class="pl">184621143</div></div>
+          <div class="user-intro">
+            <span id="intro_display">狠话太逼真 ( <a href="#edit">编辑</a> )</span>
+          </div>
+        </div>
+      </div>
+    `;
+    const fragmentEdit = createTestDoc(html, "/people/184621143/");
+    const fragmentProfile = extractPeopleProfile(fragmentEdit.doc);
+    expect(fragmentProfile?.identity.bioText).toBe("狠话太逼真");
+    fragmentEdit.cleanup();
+
+    const textareaHtml = `
+      <div id="wrapper">
+        <div id="db-usr-profile">
+          <div class="info">
+            <h1>测试用户</h1>
+            <ul><li><a href="https://www.douban.com/settings/">设置</a></li></ul>
+          </div>
+        </div>
+        <div id="profile">
+          <div class="user-info"><div class="pl">184621143</div></div>
+          <div class="user-intro">
+            <span id="intro_display"></span>
+            <form action="/j/people/184621143/edit_intro">
+              <textarea name="intro">看片记录 (https://boxd.it/cllKb).</textarea>
+            </form>
+          </div>
+        </div>
+      </div>
+    `;
+    const textareaDoc = createTestDoc(textareaHtml, "/people/184621143/");
+    const textareaProfile = extractPeopleProfile(textareaDoc.doc);
+    expect(textareaProfile?.identity.bioParagraphs).toStrictEqual([
+      [
+        { text: "看片记录 (", type: "text" },
+        {
+          href: "https://boxd.it/cllKb",
+          text: "https://boxd.it/cllKb",
+          type: "link",
+        },
+        { text: ").", type: "text" },
+      ],
+    ]);
+    textareaDoc.cleanup();
   });
 });

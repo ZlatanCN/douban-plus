@@ -3,10 +3,12 @@ import { $$, safeText } from "@/shared/utils/dom";
 import type {
   PeopleBioPart,
   PeopleCreateEntry,
+  PeopleFollowGroup,
   PeopleIdentity,
   PeoplePerspective,
 } from "../domain";
 import {
+  buildBioLinesFromText,
   isDoubanDefaultCover,
   toSafeHttpUrl,
   unwrapDoubanLink2,
@@ -68,7 +70,7 @@ const extractDisplayName = (headerEl: Element): string => {
   }
   const clone = heading.cloneNode(true) as Element;
   for (const noise of clone.querySelectorAll(
-    "#edit_signature, .signature_display, #display, #edi, form, #error"
+    "#edit_signature, .signature_display, #display, #edi, form, #error, #remarkMod"
   )) {
     noise.remove();
   }
@@ -147,7 +149,7 @@ const isSelfEditAnchor = (el: Element): boolean => {
     return false;
   }
   const href = el.getAttribute("href")?.trim() ?? "";
-  return !href || href === "#" || toSafeHttpUrl(href) === null;
+  return !href || href.startsWith("#") || toSafeHttpUrl(href) === null;
 };
 
 const pushBioText = (line: PeopleBioPart[], text: string): void => {
@@ -286,14 +288,12 @@ const extractBio = (
   if (!raw) {
     return { bioParagraphs: [], bioText: "" };
   }
-  const bioParagraphs = raw
-    .split(/\r?\n/u)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((text): PeopleBioPart[] => [{ text, type: "text" }]);
+  const bioParagraphs = buildBioLinesFromText(raw);
   return {
     bioParagraphs,
-    bioText: bioParagraphs.map(([part]) => part?.text ?? "").join("\n"),
+    bioText: bioParagraphs
+      .map((line) => line.map((part) => part.text).join(""))
+      .join("\n"),
   };
 };
 
@@ -348,20 +348,34 @@ const extractMetadataLines = (profileEl: Element, baseHref: string) => {
 };
 
 const extractCreateEntries = (doc: Document): PeopleCreateEntry[] => {
-  const entries: PeopleCreateEntry[] = [];
-  const candidates: { selector: string; label: string }[] = [
-    { label: "写日记", selector: '#note a[href*="/note/create"]' },
-    { label: "发照片", selector: '#photo a[href*="/photos/album/upload"]' },
-    { label: "创建豆列", selector: '#doulist a[href*="/doulist/new"]' },
+  const candidates: {
+    fallbackHref: string;
+    label: string;
+    selector: string;
+  }[] = [
+    {
+      fallbackHref: "https://www.douban.com/note/create",
+      label: "写日记",
+      selector: '#note a[href*="/note/create"]',
+    },
+    {
+      fallbackHref: "https://www.douban.com/photos/album/add",
+      label: "发照片 / 相册",
+      selector:
+        '#photo a[href*="/photos/album/upload"], #photo a[href*="/photos/album/add"]',
+    },
+    {
+      fallbackHref: "https://www.douban.com/doulist/new",
+      label: "创建豆列",
+      selector: '#doulist a[href*="/doulist/new"]',
+    },
   ];
-  for (const { label, selector } of candidates) {
+  return candidates.map(({ fallbackHref, label, selector }) => {
     const link = doc.querySelector<HTMLAnchorElement>(selector);
-    const href = toSafeHttpUrl(link?.getAttribute("href"), doc.baseURI);
-    if (href) {
-      entries.push({ href, label });
-    }
-  }
-  return entries;
+    const href =
+      toSafeHttpUrl(link?.getAttribute("href"), doc.baseURI) ?? fallbackHref;
+    return { href, label };
+  });
 };
 
 const parseLinkCount = (
@@ -394,8 +408,42 @@ const extractFollowStats = (doc: Document) => {
   };
 };
 
+const parseFollowGroups = (root: ParentNode | null): PeopleFollowGroup[] => {
+  if (!root) {
+    return [];
+  }
+  const groups: PeopleFollowGroup[] = [];
+  for (const item of root.querySelectorAll(".set-group-list li")) {
+    if (
+      item.classList.contains("last") ||
+      item.classList.contains("create-new")
+    ) {
+      continue;
+    }
+    const checkbox = item.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]'
+    );
+    if (!checkbox) {
+      continue;
+    }
+    const id = checkbox.value.trim();
+    const label = item.querySelector("label");
+    const name = safeText(label ?? item);
+    if (!id || !name) {
+      continue;
+    }
+    groups.push({
+      checked: checkbox.checked,
+      id,
+      name,
+    });
+  }
+  return groups;
+};
+
 const extractActionFlags = (profileEl: Element, baseHref: string) => {
-  const followOptText = safeText(profileEl.querySelector(".user-opt"));
+  const userOpt = profileEl.querySelector(".user-opt");
+  const followOptText = safeText(userOpt);
   return {
     doumailHref: toSafeHttpUrl(
       profileEl
@@ -403,6 +451,7 @@ const extractActionFlags = (profileEl: Element, baseHref: string) => {
         ?.getAttribute("href"),
       baseHref
     ),
+    followGroups: parseFollowGroups(userOpt),
     isBlocked:
       followOptText.includes("已拉黑") ||
       followOptText.includes("移出黑名单") ||
@@ -410,7 +459,28 @@ const extractActionFlags = (profileEl: Element, baseHref: string) => {
     isFollowing:
       followOptText.includes("已关注") ||
       Boolean(profileEl.querySelector(".a_remove_contact")),
+    unbanHref: toSafeHttpUrl(
+      profileEl
+        .querySelector<HTMLAnchorElement>(".user-opt a.a_unban[href]")
+        ?.getAttribute("href"),
+      baseHref
+    ),
   };
+};
+
+const buildReportHref = (
+  doc: Document,
+  id: string,
+  slug: string | null
+): string => {
+  const segment = slug || id;
+  const canonicalProfileUrl = segment
+    ? `https://www.douban.com/people/${encodeURIComponent(segment)}/`
+    : (toSafeHttpUrl(
+        doc.defaultView?.location.href,
+        "https://www.douban.com/"
+      ) ?? "https://www.douban.com/");
+  return `https://www.douban.com/misc/audit_report?url=${encodeURIComponent(canonicalProfileUrl)}&type=account`;
 };
 
 const extractIdentity = (
@@ -466,6 +536,7 @@ const extractIdentity = (
     ...extractMetadataLines(profileEl, doc.baseURI),
     name,
     perspective,
+    reportHref: buildReportHref(doc, id, slug),
     settingsHref: toSafeHttpUrl(
       settingsLink?.getAttribute("href"),
       doc.baseURI
@@ -476,4 +547,4 @@ const extractIdentity = (
   };
 };
 
-export { extractIdentity };
+export { extractIdentity, parseFollowGroups };

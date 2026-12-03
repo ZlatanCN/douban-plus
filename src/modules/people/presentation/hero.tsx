@@ -1,5 +1,9 @@
+import { useEffect, useRef } from "preact/hooks";
+
+import { IconClose } from "@/shared/components/common/icons";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { scrollToSection } from "@/shared/components/layout";
+import { ModalSession } from "@/shared/components/modal";
 import { useLineClampDisclosure } from "@/shared/hooks/use-line-clamp-disclosure";
 
 import type { PeopleBioPart, PeopleIdentity, PeopleProfile } from "../domain";
@@ -7,40 +11,27 @@ import {
   getPeopleLedgerEntries,
   selectAmbientCovers,
 } from "../section-identity";
+import { PeopleHeroActions } from "./hero-actions";
+import { PeopleBlacklistModal } from "./hero-blacklist-modal";
+import { usePeopleHeroState } from "./use-people-hero-state";
+import type { BioState } from "./use-people-hero-state";
 
 const BIO_PREVIEW_LINE_COUNT = 4;
 
-const IconMail = () => (
+const IconEdit = () => (
   <svg
     aria-hidden="true"
     fill="none"
-    height="16"
+    height="14"
     stroke="currentColor"
     stroke-linecap="round"
     stroke-linejoin="round"
     stroke-width="1.75"
     viewBox="0 0 24 24"
-    width="16"
+    width="14"
   >
-    <rect height="14" rx="2" width="18" x="3" y="5" />
-    <path d="m3 7 9 6 9-6" />
-  </svg>
-);
-
-const IconSettings = () => (
-  <svg
-    aria-hidden="true"
-    fill="none"
-    height="16"
-    stroke="currentColor"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="1.75"
-    viewBox="0 0 24 24"
-    width="16"
-  >
-    <circle cx="12" cy="12" r="3" />
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
   </svg>
 );
 
@@ -61,83 +52,315 @@ const renderBioLine = (parts: PeopleBioPart[], interactive: boolean) =>
     return <span key={`${index}-${part.text}`}>{part.text}</span>;
   });
 
-const PeopleHeroActions = ({ identity }: { identity: PeopleIdentity }) => {
-  if (identity.perspective === "self") {
+const buildMetaItems = (
+  identity: PeopleIdentity
+): { key: string; label: string; href?: string | null }[] => {
+  const items: { key: string; label: string; href?: string | null }[] = [];
+  if (identity.location) {
+    items.push({
+      href: identity.locationHref,
+      key: "location",
+      label: `常居 ${identity.location}`,
+    });
+  } else if (identity.id) {
+    items.push({ key: "id", label: `ID ${identity.id}` });
+  }
+  if (identity.joinDate) {
+    items.push({ key: "join", label: `${identity.joinDate} 加入` });
+  }
+  if (identity.ipLocation) {
+    items.push({ key: "ip", label: `IP 属地 ${identity.ipLocation}` });
+  }
+  return items;
+};
+
+type HeroSignatureSectionProps = {
+  isEditing: boolean;
+  isSelf: boolean;
+  onCancel: () => void;
+  onDraftChange: (value: string) => void;
+  onSave: () => void;
+  onStartEdit: () => void;
+  saving: boolean;
+  signature: string | null;
+  signatureDraft: string;
+};
+
+const HeroSignatureSection = ({
+  isEditing,
+  isSelf,
+  onCancel,
+  onDraftChange,
+  onSave,
+  onStartEdit,
+  saving,
+  signature,
+  signatureDraft,
+}: HeroSignatureSectionProps) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const editTriggerRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef(false);
+
+  useEffect(() => {
+    if (isEditing) {
+      inputRef.current?.focus();
+      return;
+    }
+    if (restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      editTriggerRef.current?.focus();
+    }
+  }, [isEditing]);
+
+  const cancelAndRestoreFocus = () => {
+    restoreFocusRef.current = true;
+    onCancel();
+  };
+
+  if (isEditing) {
     return (
-      <div class="atv-people-actions">
-        <a
-          aria-label="账号设置"
-          class="atv-people-icon-btn"
-          href={identity.settingsHref ?? "https://www.douban.com/settings/"}
-          title="账号设置"
-        >
-          <IconSettings />
-        </a>
-      </div>
+      <form
+        class="atv-people-inline-editor"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave();
+        }}
+      >
+        <input
+          aria-label="签名档"
+          maxLength={30}
+          onInput={(event) => onDraftChange(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              cancelAndRestoreFocus();
+            }
+          }}
+          placeholder="输入签名档…"
+          ref={inputRef}
+          type="text"
+          value={signatureDraft}
+        />
+        <div class="atv-people-inline-editor-actions">
+          <button
+            class="atv-people-pill-btn is-primary is-compact"
+            disabled={saving}
+            onClick={onSave}
+            type="button"
+          >
+            保存
+          </button>
+          <button
+            class="atv-people-pill-btn is-ghost"
+            disabled={saving}
+            onClick={cancelAndRestoreFocus}
+            type="button"
+          >
+            取消
+          </button>
+        </div>
+      </form>
     );
   }
 
-  let statusBadge: preact.JSX.Element | null = null;
-  if (identity.isBlocked) {
-    statusBadge = (
-      <span class="atv-people-status-badge is-blocked">已拉黑</span>
-    );
-  } else if (identity.isFollowing) {
-    statusBadge = <span class="atv-people-status-badge">已关注</span>;
-  }
-
-  if (!statusBadge && !identity.doumailHref) {
+  if (!signature && !isSelf) {
     return null;
   }
 
   return (
-    <div class="atv-people-actions">
-      {statusBadge}
-      {identity.doumailHref ? (
-        <a
-          aria-label="发豆邮"
-          class="atv-people-icon-btn"
-          href={identity.doumailHref}
-          rel="noopener noreferrer"
-          target="_blank"
-          title="发豆邮"
+    <div class="atv-people-signature-row">
+      <p class={`atv-people-signature${signature ? "" : " is-empty"}`}>
+        {signature || "添加签名档…"}
+      </p>
+      {isSelf ? (
+        <button
+          aria-label="编辑签名档"
+          class="atv-people-inline-edit-trigger"
+          disabled={saving}
+          onClick={onStartEdit}
+          ref={editTriggerRef}
+          title="编辑签名档"
+          type="button"
         >
-          <IconMail />
-        </a>
+          <IconEdit />
+        </button>
+      ) : null}
+    </div>
+  );
+};
+
+type HeroBioSectionProps = {
+  bioDraft: string;
+  bioState: BioState;
+  isEditing: boolean;
+  isSelf: boolean;
+  onCancel: () => void;
+  onDraftChange: (value: string) => void;
+  onSave: () => void;
+  onStartEdit: () => void;
+  saving: boolean;
+};
+
+const HeroBioSection = ({
+  bioDraft,
+  bioState,
+  isEditing,
+  isSelf,
+  onCancel,
+  onDraftChange,
+  onSave,
+  onStartEdit,
+  saving,
+}: HeroBioSectionProps) => {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const editTriggerRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef(false);
+  const { canExpand, isExpanded, measurementRef, setIsExpanded } =
+    useLineClampDisclosure(bioState.bioText, BIO_PREVIEW_LINE_COUNT);
+
+  useEffect(() => {
+    if (isEditing) {
+      textareaRef.current?.focus();
+      return;
+    }
+    if (restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      editTriggerRef.current?.focus();
+    }
+  }, [isEditing]);
+
+  const cancelAndRestoreFocus = () => {
+    restoreFocusRef.current = true;
+    onCancel();
+  };
+
+  if (isEditing) {
+    return (
+      <form
+        class="atv-people-inline-editor is-bio"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave();
+        }}
+      >
+        <textarea
+          aria-label="个人简介"
+          onInput={(event) => onDraftChange(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              cancelAndRestoreFocus();
+            }
+          }}
+          placeholder="写点关于自己的介绍…"
+          ref={textareaRef}
+          rows={4}
+          value={bioDraft}
+        />
+        <div class="atv-people-inline-editor-actions">
+          <button
+            class="atv-people-pill-btn is-primary is-compact"
+            disabled={saving}
+            onClick={onSave}
+            type="button"
+          >
+            保存
+          </button>
+          <button
+            class="atv-people-pill-btn is-ghost"
+            disabled={saving}
+            onClick={cancelAndRestoreFocus}
+            type="button"
+          >
+            取消
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  const hasBio = bioState.bioParagraphs.length > 0;
+  if (!hasBio && !isSelf) {
+    return null;
+  }
+
+  const showExpand = canExpand && hasBio;
+
+  return (
+    <div class="atv-people-bio-wrap">
+      {hasBio ? (
+        <>
+          <div
+            class={`atv-people-bio-text${
+              showExpand && !isExpanded ? " is-clamped" : " is-expanded"
+            }`}
+          >
+            {bioState.bioParagraphs.map((line, index) => (
+              <p key={index}>{renderBioLine(line, true)}</p>
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            class="atv-people-bio-text atv-people-bio-measurement"
+            ref={measurementRef}
+          >
+            {bioState.bioParagraphs.map((line, index) => (
+              <p key={index}>{renderBioLine(line, false)}</p>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p class="atv-people-bio-empty">暂无个人简介</p>
+      )}
+      {showExpand || isSelf ? (
+        <div class="atv-people-bio-controls">
+          {showExpand ? (
+            <button
+              aria-expanded={isExpanded}
+              class="atv-people-bio-toggle"
+              onClick={() => setIsExpanded((expanded) => !expanded)}
+              type="button"
+            >
+              {isExpanded ? "收起" : "展开全部"}
+            </button>
+          ) : null}
+          {isSelf ? (
+            <button
+              class="atv-people-bio-edit-btn"
+              disabled={saving}
+              onClick={onStartEdit}
+              ref={editTriggerRef}
+              type="button"
+            >
+              编辑简介
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
 };
 
 type PeopleHeroProps = {
+  authRevision?: number;
   doc: Document;
+  onRequireLogin?: (action: string) => void;
   profile: PeopleProfile;
 };
 
-const PeopleHero = ({ doc, profile }: PeopleHeroProps) => {
+const PeopleHero = ({
+  authRevision = 0,
+  doc,
+  onRequireLogin,
+  profile,
+}: PeopleHeroProps) => {
   const { identity } = profile;
+  const isSelf = identity.perspective === "self";
   const ambientCovers = selectAmbientCovers(profile);
   const ledgerEntries = getPeopleLedgerEntries(profile);
-  const { canExpand, isExpanded, measurementRef, setIsExpanded } =
-    useLineClampDisclosure(identity.bioText, BIO_PREVIEW_LINE_COUNT);
+  const metaItems = buildMetaItems(identity);
   const avatarInitial = [...identity.name.trim()][0] ?? "豆";
-
-  const metaItems: { key: string; label: string; href?: string | null }[] = [];
-  if (identity.location) {
-    metaItems.push({
-      href: identity.locationHref,
-      key: "location",
-      label: `常居 ${identity.location}`,
-    });
-  } else if (identity.id) {
-    metaItems.push({ key: "id", label: `ID ${identity.id}` });
-  }
-  if (identity.joinDate) {
-    metaItems.push({ key: "join", label: `${identity.joinDate} 加入` });
-  }
-  if (identity.ipLocation) {
-    metaItems.push({ key: "ip", label: `IP 属地 ${identity.ipLocation}` });
-  }
+  const state = usePeopleHeroState(identity, onRequireLogin, authRevision);
 
   return (
     <section class="atv-people-hero">
@@ -187,11 +410,17 @@ const PeopleHero = ({ doc, profile }: PeopleHeroProps) => {
               ) : null}
             </div>
 
-            {identity.signature ? (
-              <div class="atv-people-signature-row">
-                <p class="atv-people-signature">{identity.signature}</p>
-              </div>
-            ) : null}
+            <HeroSignatureSection
+              isEditing={state.editingField === "signature"}
+              isSelf={isSelf}
+              onCancel={state.handleCancelEdit}
+              onDraftChange={state.handleSignatureDraftChange}
+              onSave={state.handleSaveSignature}
+              onStartEdit={state.handleStartEditSignature}
+              saving={state.savingEdit}
+              signature={state.signature}
+              signatureDraft={state.signatureDraft}
+            />
 
             {metaItems.length > 0 ? (
               <div class="atv-people-meta-row">
@@ -213,41 +442,33 @@ const PeopleHero = ({ doc, profile }: PeopleHeroProps) => {
               </div>
             ) : null}
 
-            {identity.bioParagraphs.length > 0 ? (
-              <div class="atv-people-bio-wrap">
-                <div
-                  class={`atv-people-bio-text${
-                    canExpand && !isExpanded ? " is-clamped" : " is-expanded"
-                  }`}
-                >
-                  {identity.bioParagraphs.map((line, index) => (
-                    <p key={index}>{renderBioLine(line, true)}</p>
-                  ))}
-                </div>
-                <div
-                  aria-hidden="true"
-                  class="atv-people-bio-text atv-people-bio-measurement"
-                  ref={measurementRef}
-                >
-                  {identity.bioParagraphs.map((line, index) => (
-                    <p key={index}>{renderBioLine(line, false)}</p>
-                  ))}
-                </div>
-                {canExpand ? (
-                  <button
-                    aria-expanded={isExpanded}
-                    class="atv-people-bio-toggle"
-                    onClick={() => setIsExpanded((expanded) => !expanded)}
-                    type="button"
-                  >
-                    {isExpanded ? "收起" : "展开全部"}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
+            <HeroBioSection
+              bioDraft={state.bioDraft}
+              bioState={state.bioState}
+              isEditing={state.editingField === "bio"}
+              isSelf={isSelf}
+              onCancel={state.handleCancelEdit}
+              onDraftChange={state.handleBioDraftChange}
+              onSave={state.handleSaveBio}
+              onStartEdit={state.handleStartEditBio}
+              saving={state.savingEdit}
+            />
           </div>
 
-          <PeopleHeroActions identity={identity} />
+          <PeopleHeroActions
+            doc={doc}
+            followGroups={state.followGroups}
+            identity={identity}
+            isBlocked={state.isBlocked}
+            isFollowing={state.isFollowing}
+            loadingGroups={state.loadingGroups}
+            onOpenBlacklistModal={state.handleOpenBlacklistModal}
+            onToggleFollow={state.handleToggleFollow}
+            onToggleGroup={state.handleToggleGroup}
+            pendingBlacklist={state.pendingBlacklist}
+            pendingFollow={state.pendingFollow}
+            pendingGroupIds={state.pendingGroupIds}
+          />
         </div>
 
         {ledgerEntries.length > 0 ? (
@@ -296,6 +517,35 @@ const PeopleHero = ({ doc, profile }: PeopleHeroProps) => {
           </div>
         ) : null}
       </div>
+
+      {state.blacklistModal.active ? (
+        <ModalSession request={state.blacklistModal.active}>
+          <PeopleBlacklistModal
+            isBlocked={!state.blacklistModal.active.value.nextBlocked}
+            name={identity.name}
+            onClose={state.handleCloseBlacklistModal}
+            onConfirm={state.handleConfirmBlacklist}
+          />
+        </ModalSession>
+      ) : null}
+
+      {state.toast ? (
+        <div
+          aria-live={state.toast.tone === "alert" ? "assertive" : "polite"}
+          class={`atv-people-toast${state.toast.tone === "alert" ? " is-error" : ""}`}
+          role={state.toast.tone}
+        >
+          <span class="atv-people-toast-msg">{state.toast.message}</span>
+          <button
+            aria-label="关闭提示"
+            class="atv-people-toast-close"
+            onClick={state.handleDismissToast}
+            type="button"
+          >
+            <IconClose size={14} />
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 };

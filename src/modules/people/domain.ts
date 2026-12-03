@@ -9,6 +9,12 @@ type PeopleCreateEntry = {
   href: string;
 };
 
+type PeopleFollowGroup = {
+  id: string;
+  name: string;
+  checked: boolean;
+};
+
 type PeopleIdentity = {
   perspective: PeoplePerspective;
   id: string;
@@ -27,6 +33,9 @@ type PeopleIdentity = {
   ck: string | null;
   isFollowing: boolean;
   isBlocked: boolean;
+  followGroups: PeopleFollowGroup[];
+  unbanHref: string | null;
+  reportHref: string;
   followersCount: number | null;
   followersHref: string | null;
   followingCount: number | null;
@@ -295,7 +304,72 @@ const unwrapDoubanLink2 = (
   }
 };
 
+const BIO_URL_PATTERN = /https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+/gu;
+const TRAILING_URL_PUNCTUATION = /[.,!?;:'"]$/u;
+
+const hasUnmatchedClosingParen = (value: string): boolean => {
+  let depth = 0;
+  for (const char of value) {
+    if (char === "(") {
+      depth += 1;
+    } else if (char === ")") {
+      depth -= 1;
+    }
+  }
+  return depth < 0;
+};
+
+const trimTrailingUrlPunctuation = (rawUrl: string): string => {
+  let url = rawUrl;
+  while (url.length > 0) {
+    if (TRAILING_URL_PUNCTUATION.test(url)) {
+      url = url.slice(0, -1);
+      continue;
+    }
+    if (url.endsWith(")") && hasUnmatchedClosingParen(url)) {
+      url = url.slice(0, -1);
+      continue;
+    }
+    break;
+  }
+  return url;
+};
+
+const buildBioLinesFromText = (text: string): PeopleBioPart[][] => {
+  const result: PeopleBioPart[][] = [];
+  for (const rawLine of text.split(/\r?\n/u)) {
+    const line = rawLine.trim();
+    if (!line) {
+      continue;
+    }
+    const parts: PeopleBioPart[] = [];
+    let cursor = 0;
+    for (const match of line.matchAll(BIO_URL_PATTERN)) {
+      const start = match.index;
+      const [rawUrl] = match;
+      const url = trimTrailingUrlPunctuation(rawUrl);
+      const safeUrl = toSafeHttpUrl(url);
+      if (!safeUrl) {
+        continue;
+      }
+      if (start > cursor) {
+        parts.push({ text: line.slice(cursor, start), type: "text" });
+      }
+      parts.push({ href: safeUrl, text: url, type: "link" });
+      cursor = start + url.length;
+    }
+    if (cursor < line.length) {
+      parts.push({ text: line.slice(cursor), type: "text" });
+    }
+    if (parts.length > 0) {
+      result.push(parts);
+    }
+  }
+  return result;
+};
+
 export {
+  buildBioLinesFromText,
   detectMediaForm,
   isDoubanDefaultCover,
   toSafeHttpUrl,
@@ -312,6 +386,7 @@ export type {
   PeopleCreateEntry,
   PeopleDoulistItem,
   PeopleDoulistsSection,
+  PeopleFollowGroup,
   PeopleFriendItem,
   PeopleFriendsSection,
   PeopleIdentity,
