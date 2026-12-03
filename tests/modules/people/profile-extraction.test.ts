@@ -171,16 +171,26 @@ const STRANGER_HTML = `
 
           <div id="book" class="mod">
             <h2>血男孩的书 · · · · · · (<span class="pl"><a href="https://book.douban.com/people/BloodzBoi/wish">28本想读</a> · <a href="https://book.douban.com/people/BloodzBoi/collect">28本读过</a></span>)</h2>
-            <ul class="list-s">
+            <div class="sub-title">想读</div>
+            <ul class="mbt">
               <li><a href="https://book.douban.com/subject/1082586/">厨室机密</a></li>
               <li><a href="https://book.douban.com/subject/21792275/">Get Jiro</a></li>
+            </ul>
+            <div class="sub-title">读过</div>
+            <ul class="mbt">
+              <li><a href="https://book.douban.com/subject/5993314/">安吉拉·卡特的精怪故事集</a></li>
             </ul>
           </div>
 
           <div id="game" class="mod">
             <h2>血男孩的游戏 · · · · · · (<span class="pl"><a href="https://www.douban.com/people/54654285/games?action=do">在玩1</a> · <a href="https://www.douban.com/people/54654285/games?action=wish">想玩13</a> · <a href="https://www.douban.com/people/54654285/games?action=collect">玩过273</a></span>)</h2>
-            <ul class="list-s">
+            <div class="sub-title">在玩</div>
+            <ul class="mbt">
               <li><a href="https://www.douban.com/game/36090797/">足球经理2023</a></li>
+            </ul>
+            <div class="sub-title">想玩</div>
+            <ul class="mbt">
+              <li><a href="https://www.douban.com/game/35494599/">不朽 IMMORTALITY</a></li>
             </ul>
           </div>
 
@@ -433,6 +443,23 @@ describe("people domain helpers", () => {
 });
 
 describe(extractPeopleProfile, () => {
+  it("keeps foreign movie names and suppresses native alias lists", () => {
+    const { doc, cleanup } = createTestDoc(STRANGER_HTML, "/people/BloodzBoi/");
+    const profile = extractPeopleProfile(doc);
+    const movieItems = profile?.shelves
+      .find(({ kind }) => kind === "movie")
+      ?.states.flatMap(({ items }) => items);
+
+    expect(profile?.common?.items[0]).toMatchObject({
+      subtitle: null,
+      title: "爱尔兰人",
+    });
+    expect(
+      movieItems?.find(({ title }) => title.startsWith("无耻之徒"))
+    ).toMatchObject({ subtitle: "Shameless Season 1" });
+    cleanup();
+  });
+
   it("returns null when #db-usr-profile or #profile is missing", () => {
     const missingProfile = createTestDoc(
       '<div id="wrapper"><div id="db-usr-profile"><div class="info"><h1>测试</h1></div></div></div>',
@@ -533,6 +560,27 @@ describe(extractPeopleProfile, () => {
 
     const bookShelf = profile?.shelves.find((s) => s.kind === "book");
     const gameShelf = profile?.shelves.find((s) => s.kind === "game");
+    expect(
+      bookShelf?.states.map(({ key, items }) => [
+        key,
+        items.map(({ title }) => title),
+      ])
+    ).toStrictEqual([
+      ["wish", ["厨室机密", "Get Jiro"]],
+      ["collect", ["安吉拉·卡特的精怪故事集"]],
+    ]);
+    expect(
+      gameShelf?.states.map(({ key, count, items }) => [
+        key,
+        count,
+        items.map(({ title }) => title),
+      ])
+    ).toStrictEqual([
+      ["do", 1, ["足球经理2023"]],
+      ["wish", 13, ["不朽"]],
+      ["collect", 273, []],
+    ]);
+
     expect({
       bookColumn: bookShelf?.column,
       bookCountGroups: bookShelf?.counts.length,
@@ -547,6 +595,50 @@ describe(extractPeopleProfile, () => {
       gameHasCovers: false,
     });
 
+    cleanup();
+  });
+
+  it("maps an in-progress book and a covered game to their native states", () => {
+    const { doc, cleanup } = createTestDoc(STRANGER_HTML, "/people/BloodzBoi/");
+    const book = doc.querySelector("#book");
+    book?.insertAdjacentHTML(
+      "beforeend",
+      `
+      <div class="sub-title">在读</div>
+      <ul class="mbt"><li><a href="https://book.douban.com/subject/42/">正在看的书</a></li></ul>
+    `
+    );
+    const game = doc.querySelector("#game");
+    game?.replaceChildren();
+    game?.insertAdjacentHTML(
+      "afterbegin",
+      `
+      <h2><span class="pl"><a href="games?action=collect">玩过1</a></span></h2>
+      <div class="obssin"><div class="substatus">玩过</div><ul><li>
+        <a href="https://www.douban.com/game/34844285/"><img alt="俄罗斯钓鱼4" src="https://img3.doubanio.com/lpic/s34321502.jpg"></a>
+      </li></ul></div>
+    `
+    );
+    const profile = extractPeopleProfile(doc);
+    expect(
+      profile?.shelves.find(({ kind }) => kind === "book")?.states
+    ).toContainEqual(
+      expect.objectContaining({
+        key: "do",
+        label: "在读",
+        items: [expect.objectContaining({ title: "正在看的书" })],
+      })
+    );
+    expect(
+      profile?.shelves.find(({ kind }) => kind === "game")?.states
+    ).toStrictEqual([
+      expect.objectContaining({
+        key: "collect",
+        label: "玩过",
+        count: 1,
+        items: [expect.objectContaining({ title: "俄罗斯钓鱼4" })],
+      }),
+    ]);
     cleanup();
   });
 
@@ -765,7 +857,8 @@ describe(extractPeopleProfile, () => {
           cover: null,
           href: "https://movie.douban.com/subject/2/",
           isDefaultCover: false,
-          mediaForm: null,
+          kind: "movie",
+          mediaForm: "movie",
           subtitle: null,
           title: "坏图",
         },

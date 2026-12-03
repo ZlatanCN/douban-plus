@@ -66,7 +66,12 @@ const getSpineVars = (title: string): Record<string, string> => {
   };
 };
 
-const ArchivalSleeve = ({ item }: { item: PeopleMediaItem }) => (
+type ArtworkItem = Pick<
+  PeopleMediaItem,
+  "cover" | "isDefaultCover" | "subtitle" | "title"
+>;
+
+const ArchivalSleeve = ({ item }: { item: ArtworkItem }) => (
   <div class="atv-people-archival-sleeve">
     <span class="atv-people-archival-sleeve-kicker">{item.subtitle ?? ""}</span>
     <span class="atv-people-archival-sleeve-title">{item.title}</span>
@@ -74,7 +79,7 @@ const ArchivalSleeve = ({ item }: { item: PeopleMediaItem }) => (
   </div>
 );
 
-const ArtifactArtwork = ({ item }: { item: PeopleMediaItem }) => {
+const ArtifactArtwork = ({ item }: { item: ArtworkItem }) => {
   const sleeve = <ArchivalSleeve item={item} />;
   const coverUrl = item.cover && !item.isDefaultCover ? item.cover : null;
   if (!coverUrl) {
@@ -91,15 +96,10 @@ const ArtifactArtwork = ({ item }: { item: PeopleMediaItem }) => {
   );
 };
 
-const PhysicalArtifact = ({
-  item,
-  kind,
-}: {
-  item: PeopleMediaItem;
-  kind: PeopleMediaKind;
-}) => {
+const PhysicalArtifact = ({ item }: { item: PeopleMediaItem }) => {
+  const { kind, mediaForm } = item;
   const morphology =
-    kind === "movie" && item.mediaForm === "series" ? "series" : kind;
+    kind === "movie" && mediaForm === "series" ? "series" : kind;
   const artwork = <ArtifactArtwork item={item} />;
 
   switch (morphology) {
@@ -147,7 +147,7 @@ const PhysicalArtifact = ({
         </div>
       );
     }
-    default: {
+    case "movie": {
       return (
         <div class="atv-people-phys-movie">
           <div aria-hidden="true" class="atv-people-phys-movie-disc" />
@@ -157,19 +157,24 @@ const PhysicalArtifact = ({
         </div>
       );
     }
+    default: {
+      return (
+        <div class="atv-people-shelf-flat-cover atv-people-phys-cover-inlay">
+          {artwork}
+        </div>
+      );
+    }
   }
 };
 
 type PhysicalShelfStageProps = {
   fading?: boolean;
   items: PeopleMediaItem[];
-  kind: PeopleMediaKind;
 };
 
 const PhysicalShelfStage = ({
   fading = false,
   items,
-  kind,
 }: PhysicalShelfStageProps) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const prevItemsRef = useRef(items);
@@ -192,7 +197,9 @@ const PhysicalShelfStage = ({
         <div class="atv-people-shelf-stage">
           {items.map((item, idx) => (
             <a
-              aria-label={item.title}
+              aria-label={
+                item.subtitle ? `${item.title} · ${item.subtitle}` : item.title
+              }
               class={
                 hoveredIndex === idx
                   ? "atv-people-shelf-slot is-hovered"
@@ -211,7 +218,7 @@ const PhysicalShelfStage = ({
               rel="noopener"
               target="_blank"
             >
-              <PhysicalArtifact item={item} kind={kind} />
+              <PhysicalArtifact item={item} />
             </a>
           ))}
         </div>
@@ -264,7 +271,11 @@ const SpinesShelfStage = ({ items }: { items: PeopleMediaItem[] }) => (
             rel="noopener"
             style={getSpineVars(item.title)}
             target="_blank"
-            title={item.title}
+            title={
+              item.kind === "game" && item.subtitle
+                ? `${item.title} · ${item.subtitle}`
+                : item.title
+            }
           >
             <span class="atv-people-book-spine-num">
               {String(idx + 1).padStart(2, "0")}
@@ -349,7 +360,7 @@ const CommonTastesSection = ({
           </button>
         </div>
       ) : null}
-      <PhysicalShelfStage fading={isFading} items={items} kind="movie" />
+      <PhysicalShelfStage fading={isFading} items={items} />
     </Section>
   );
 };
@@ -364,153 +375,203 @@ const formatSingleStateMoreText = (
   return `全部 ${count.toLocaleString("en-US")} ${SHELF_UNITS[kind]}`;
 };
 
-const resolveSingleStateHeader = (
-  shelf: PeopleMediaShelf,
-  active: PeopleMediaStateGroup | undefined
-): {
-  headingMeta: string | undefined;
-  moreHref: string | null;
-  moreText: string;
-} => {
-  if (shelf.counts.length > 1) {
-    const primaryCount =
-      shelf.counts.find((entry) => entry.key === "collect") ?? shelf.counts[0];
-    const totalSum = shelf.counts.reduce((sum, entry) => sum + entry.count, 0);
-    return {
-      headingMeta: primaryCount?.label ?? active?.label,
-      moreHref: primaryCount?.href ?? active?.href ?? null,
-      moreText: formatSingleStateMoreText(shelf.kind, totalSum),
-    };
+const tabIndexForKey = (
+  key: string,
+  currentIndex: number,
+  length: number
+): number | null => {
+  switch (key) {
+    case "ArrowRight": {
+      return (currentIndex + 1) % length;
+    }
+    case "ArrowLeft": {
+      return (currentIndex - 1 + length) % length;
+    }
+    case "Home": {
+      return 0;
+    }
+    case "End": {
+      return length - 1;
+    }
+    default: {
+      return null;
+    }
   }
-  const singleCount = active?.count ?? shelf.counts[0]?.count;
-  return {
-    headingMeta: active?.label,
-    moreHref: active?.href ?? shelf.counts[0]?.href ?? null,
-    moreText: formatSingleStateMoreText(shelf.kind, singleCount),
+};
+
+type ShelfStateTabsProps = {
+  activeKey: PeopleMediaStateKey | undefined;
+  labeled: boolean;
+  onSelect: (key: PeopleMediaStateKey) => void;
+  panelId: string;
+  sectionId: string;
+  states: readonly PeopleMediaStateGroup[];
+  title: string;
+};
+
+const ShelfStateTabs = ({
+  activeKey,
+  labeled,
+  onSelect,
+  panelId,
+  sectionId,
+  states,
+  title,
+}: ShelfStateTabsProps) => {
+  const tabRefs = useRef<
+    Partial<Record<PeopleMediaStateKey, HTMLButtonElement | null>>
+  >({});
+  const getTabId = (key: PeopleMediaStateKey) => `${sectionId}-tab-${key}`;
+
+  const handleKeyDown = (event: KeyboardEvent, currentIndex: number) => {
+    const nextIndex = tabIndexForKey(event.key, currentIndex, states.length);
+    const nextGroup = nextIndex === null ? undefined : states[nextIndex];
+    if (!nextGroup) {
+      return;
+    }
+    event.preventDefault();
+    onSelect(nextGroup.key);
+    tabRefs.current[nextGroup.key]?.focus();
   };
+
+  return (
+    <div
+      aria-label={`${title}状态`}
+      class={
+        labeled
+          ? "atv-people-segmented atv-people-shelf-labels"
+          : "atv-people-segmented"
+      }
+      role="tablist"
+    >
+      {states.map((group, index) => {
+        const isActive = group.key === activeKey;
+        return (
+          <button
+            aria-controls={panelId}
+            aria-selected={isActive ? "true" : "false"}
+            class={
+              isActive ? "atv-people-seg-btn is-active" : "atv-people-seg-btn"
+            }
+            id={getTabId(group.key)}
+            key={group.key}
+            onClick={() => onSelect(group.key)}
+            onKeyDown={(event) => handleKeyDown(event, index)}
+            ref={(el) => {
+              tabRefs.current[group.key] = el;
+            }}
+            role="tab"
+            tabIndex={isActive ? 0 : -1}
+            type="button"
+          >
+            {group.label}
+            {group.count === null ? null : (
+              <span class="atv-people-shelf-state-count">
+                {" "}
+                {group.count.toLocaleString("en-US")}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+type ShelfPanelProps = {
+  active: PeopleMediaStateGroup | undefined;
+  activeTabId: string | undefined;
+  labeled: boolean;
+  panelId: string;
+  shelf: PeopleMediaShelf;
+};
+
+const ShelfPanel = ({
+  active,
+  activeTabId,
+  labeled,
+  panelId,
+  shelf,
+}: ShelfPanelProps) => {
+  const items = active?.items ?? [];
+  const moreHref = active?.href;
+  const stage = shelf.hasCovers ? (
+    <PhysicalShelfStage items={items} />
+  ) : (
+    <SpinesShelfStage items={items} />
+  );
+  const listOnly =
+    moreHref && active ? (
+      <div class="atv-people-shelf-list-only">
+        <a href={moreHref}>查看{active.label}列表</a>
+      </div>
+    ) : null;
+  const content = items.length > 0 ? stage : listOnly;
+  if (!labeled) {
+    return content;
+  }
+  return (
+    <div aria-labelledby={activeTabId} id={panelId} role="tabpanel">
+      {content}
+    </div>
+  );
+};
+
+const shelfMoreLink = (
+  shelf: PeopleMediaShelf,
+  active: PeopleMediaStateGroup | undefined,
+  labeled: boolean
+) => {
+  const href = active?.href;
+  if (!href || !active.items.length) {
+    return;
+  }
+  const text = labeled
+    ? "全部"
+    : formatSingleStateMoreText(shelf.kind, active.count);
+  return { href, text };
 };
 
 const MediaShelfSection = ({ shelf }: { shelf: PeopleMediaShelf }) => {
   const [activeKey, setActiveKey] = useState<PeopleMediaStateKey>(
     () => shelf.states[0]?.key ?? "collect"
   );
-  const tabRefs = useRef<
-    Partial<Record<PeopleMediaStateKey, HTMLButtonElement | null>>
-  >({});
 
   const active =
     shelf.states.find((group) => group.key === activeKey) ?? shelf.states[0];
-  const isSingleState = shelf.states.length === 1;
   const isMultiState = shelf.states.length > 1;
-  const singleHeader = isSingleState
-    ? resolveSingleStateHeader(shelf, active)
-    : null;
-  const moreHref = singleHeader
-    ? singleHeader.moreHref
-    : (active?.href ?? shelf.counts[0]?.href ?? null);
-  const moreText = singleHeader ? singleHeader.moreText : "全部";
-  const moreLink = moreHref ? { href: moreHref, text: moreText } : undefined;
-  const items = active?.items ?? [];
+  const isReadingOrPlayingShelf =
+    shelf.kind === "book" || shelf.kind === "game";
   const sectionId = SHELF_SECTION_IDS[shelf.kind];
-  const panelId = `${sectionId}-panel`;
-  const getTabId = (key: PeopleMediaStateKey) => `${sectionId}-tab-${key}`;
-  const activeTabId = active ? getTabId(active.key) : undefined;
-
-  const handleTabKeyDown = (event: KeyboardEvent, currentIndex: number) => {
-    const { length } = shelf.states;
-    if (length <= 1) {
-      return;
-    }
-    let nextIndex: number | null = null;
-    switch (event.key) {
-      case "ArrowRight": {
-        nextIndex = (currentIndex + 1) % length;
-        break;
-      }
-      case "ArrowLeft": {
-        nextIndex = (currentIndex - 1 + length) % length;
-        break;
-      }
-      case "Home": {
-        nextIndex = 0;
-        break;
-      }
-      case "End": {
-        nextIndex = length - 1;
-        break;
-      }
-      default: {
-        return;
-      }
-    }
-    const nextGroup = shelf.states[nextIndex];
-    if (!nextGroup) {
-      return;
-    }
-    event.preventDefault();
-    setActiveKey(nextGroup.key);
-    tabRefs.current[nextGroup.key]?.focus();
-  };
-
-  const shelfStage = shelf.hasCovers ? (
-    <PhysicalShelfStage items={items} kind={shelf.kind} />
-  ) : (
-    <SpinesShelfStage items={items} />
-  );
-  const shelfContent = items.length > 0 ? shelfStage : null;
+  const moreLink = shelfMoreLink(shelf, active, isMultiState);
 
   return (
     <Section
       actions={
         isMultiState ? (
-          <div
-            aria-label={`${shelf.title}状态`}
-            class="atv-people-segmented"
-            role="tablist"
-          >
-            {shelf.states.map((group, index) => {
-              const isActive = group.key === active?.key;
-              return (
-                <button
-                  aria-controls={panelId}
-                  aria-selected={isActive ? "true" : "false"}
-                  class={
-                    isActive
-                      ? "atv-people-seg-btn is-active"
-                      : "atv-people-seg-btn"
-                  }
-                  id={getTabId(group.key)}
-                  key={group.key}
-                  onClick={() => setActiveKey(group.key)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  ref={(el) => {
-                    tabRefs.current[group.key] = el;
-                  }}
-                  role="tab"
-                  tabIndex={isActive ? 0 : -1}
-                  type="button"
-                >
-                  {group.count === null
-                    ? group.label
-                    : `${group.label} ${group.count.toLocaleString("en-US")}`}
-                </button>
-              );
-            })}
-          </div>
+          <ShelfStateTabs
+            activeKey={active?.key}
+            labeled={isReadingOrPlayingShelf}
+            onSelect={setActiveKey}
+            panelId={`${sectionId}-panel`}
+            sectionId={sectionId}
+            states={shelf.states}
+            title={shelf.title}
+          />
         ) : undefined
       }
-      headingMeta={singleHeader?.headingMeta}
+      headingMeta={isMultiState ? undefined : active?.label}
       id={sectionId}
       {...(moreLink ? { moreLink } : {})}
       title={shelf.title}
     >
-      {isMultiState ? (
-        <div aria-labelledby={activeTabId} id={panelId} role="tabpanel">
-          {shelfContent}
-        </div>
-      ) : (
-        shelfContent
-      )}
+      <ShelfPanel
+        active={active}
+        activeTabId={active ? `${sectionId}-tab-${active.key}` : undefined}
+        labeled={isMultiState}
+        panelId={`${sectionId}-panel`}
+        shelf={shelf}
+      />
     </Section>
   );
 };

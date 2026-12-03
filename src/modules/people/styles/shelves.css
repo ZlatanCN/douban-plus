@@ -41,6 +41,44 @@
   color: var(--atv-text-primary);
 }
 
+.atv-people-shelf-labels {
+  flex-wrap: wrap;
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-card);
+  max-inline-size: 100%;
+}
+
+.atv-people-shelf-labels .atv-people-seg-btn {
+  border: 1px solid transparent;
+  border-radius: var(--atv-radius-sm);
+  padding-inline: 8px;
+}
+
+.atv-people-shelf-labels .atv-people-seg-btn.is-active {
+  border-color: var(--atv-border-medium);
+}
+
+.atv-people-shelf-state-count {
+  color: var(--atv-text-secondary);
+  margin-inline-start: 3px;
+}
+
+.atv-people-shelf-list-only {
+  display: grid;
+  padding: 16px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-secondary);
+  font-size: var(--atv-type-body-sm);
+  min-block-size: 88px;
+  place-items: center;
+}
+
+.atv-people-shelf-list-only a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .atv-people-shelf-error {
   display: flex;
   align-items: center;
@@ -321,6 +359,12 @@
   border-radius: 2px;
   outline: 1px solid var(--atv-artwork-outline);
   outline-offset: -1px;
+}
+
+.atv-people-shelf-flat-cover {
+  z-index: 2;
+  height: auto;
+  aspect-ratio: 10 / 13.4;
 }
 
 /* Series Box Set */

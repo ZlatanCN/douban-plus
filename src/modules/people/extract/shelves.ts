@@ -3,7 +3,6 @@ import { $$, safeText } from "@/shared/utils/dom";
 import type {
   PeopleCommonSection,
   PeopleMediaCount,
-  PeopleMediaForm,
   PeopleMediaItem,
   PeopleMediaKind,
   PeopleMediaShelf,
@@ -20,28 +19,90 @@ const MEDIA_SHELF_ORDER: readonly {
   kind: PeopleMediaKind;
   defaultTitle: string;
 }[] = [
-  { defaultTitle: "电影", kind: "movie" },
-  { defaultTitle: "读书", kind: "book" },
+  { defaultTitle: "影视", kind: "movie" },
+  { defaultTitle: "书籍", kind: "book" },
   { defaultTitle: "音乐", kind: "music" },
   { defaultTitle: "游戏", kind: "game" },
 ];
 
+const isForeignMovieTitle = (name: string): boolean =>
+  !/\s[/／]|[/／]\s/u.test(name) &&
+  (/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(name) ||
+    (/\p{L}/u.test(name) && !/\p{Script=Han}/u.test(name)));
+
 const parseTitleParts = (
-  rawTitle: string
+  rawTitle: string,
+  kind: PeopleMediaKind | null
 ): { title: string; subtitle: string | null } => {
   const lines = rawTitle
     .split(/\r?\n/u)
     .map((line) => line.trim())
     .filter(Boolean);
-  const title = lines[0] ?? "";
+  const [title = "", ...secondaryLines] = lines;
+  if (kind === "movie") {
+    // The native tooltip can put a slash-separated alias list on this line.
+    const [original] = secondaryLines;
+    const subtitle =
+      secondaryLines.length === 1 &&
+      original &&
+      original.toLowerCase() !== title.toLowerCase() &&
+      isForeignMovieTitle(original)
+        ? original
+        : null;
+    return { subtitle, title };
+  }
+  if (kind === "music" && lines.length === 1) {
+    // Douban labels music covers as “artist - release”.
+    const parts = title.match(/^(?<artist>.+?)\s+-\s+(?<release>.+)$/u)?.groups;
+    if (parts?.artist && parts.release) {
+      return { subtitle: parts.artist.trim(), title: parts.release };
+    }
+  }
+  if (kind === "game" && lines.length === 1) {
+    // Douban puts both names in one label, separated by a space.
+    const parts = title.match(
+      /^(?<localized>.*?\p{Script=Han}.*?)\s+(?<original>\d*(?!\p{Script=Han})\p{L}.*)$/u
+    )?.groups;
+    if (parts?.localized && parts.original) {
+      return { subtitle: parts.original, title: parts.localized };
+    }
+  }
   const subtitle = lines.length > 1 ? lines.slice(1).join(" · ") : null;
   return { subtitle, title };
 };
 
+const getMediaKind = (href: string): PeopleMediaKind | null => {
+  const { hostname, pathname } = new URL(href);
+  if (/^\/game\/\d+\/?$/u.test(pathname)) {
+    return hostname === "www.douban.com" || hostname === "douban.com"
+      ? "game"
+      : null;
+  }
+  if (/^\/subject\/\d+\/?$/u.test(pathname)) {
+    switch (hostname) {
+      case "movie.douban.com": {
+        return "movie";
+      }
+      case "book.douban.com": {
+        return "book";
+      }
+      case "music.douban.com": {
+        return "music";
+      }
+      default: {
+        return null;
+      }
+    }
+  }
+  return null;
+};
+
+const MEDIA_ITEM_LINKS = 'a[href*="/subject/"], a[href*="/game/"]';
+
 const parseMediaAnchor = (
   anchor: HTMLAnchorElement,
-  kind: PeopleMediaKind | "common",
-  baseHref: string
+  baseHref: string,
+  shelfKind?: PeopleMediaKind
 ): PeopleMediaItem | null => {
   const href = toSafeHttpUrl(anchor.getAttribute("href"), baseHref);
   const img = anchor.querySelector("img");
@@ -49,26 +110,23 @@ const parseMediaAnchor = (
     anchor.getAttribute("title")?.trim() ||
     img?.getAttribute("alt")?.trim() ||
     safeText(anchor);
-  const { subtitle, title } = parseTitleParts(rawTitle);
-  if (!href || !title) {
+  if (!href) {
+    return null;
+  }
+  const kind = shelfKind ?? getMediaKind(href);
+  const { subtitle, title } = parseTitleParts(rawTitle, kind);
+  if (!title) {
     return null;
   }
 
   const cover = toSafeHttpUrl(img?.getAttribute("src"), baseHref);
-  const isDefaultCover = isDoubanDefaultCover(cover);
-
-  let mediaForm: PeopleMediaForm | null = null;
-  if (kind === "movie") {
-    mediaForm = detectMediaForm(title);
-  } else if (kind === "common" && detectMediaForm(title) === "series") {
-    mediaForm = "series";
-  }
 
   return {
     cover,
     href,
-    isDefaultCover,
-    mediaForm,
+    isDefaultCover: isDoubanDefaultCover(cover),
+    kind,
+    mediaForm: kind === "movie" ? detectMediaForm(title) : null,
     subtitle,
     title,
   };
@@ -78,8 +136,8 @@ const parseCommonItemsFromRoot = (
   root: ParentNode,
   baseHref: string
 ): PeopleMediaItem[] =>
-  $$<HTMLAnchorElement>('a[href*="/subject/"]', root).flatMap((anchor) => {
-    const parsed = parseMediaAnchor(anchor, "common", baseHref);
+  $$<HTMLAnchorElement>(MEDIA_ITEM_LINKS, root).flatMap((anchor) => {
+    const parsed = parseMediaAnchor(anchor, baseHref);
     return parsed ? [parsed] : [];
   });
 
@@ -188,11 +246,8 @@ const extractListItems = (
   kind: PeopleMediaKind,
   baseHref: string
 ): PeopleMediaItem[] =>
-  $$<HTMLAnchorElement>(
-    'a[href*="/subject/"], a[href*="/game/"]',
-    container
-  ).flatMap((anchor) => {
-    const parsed = parseMediaAnchor(anchor, kind, baseHref);
+  $$<HTMLAnchorElement>(MEDIA_ITEM_LINKS, container).flatMap((anchor) => {
+    const parsed = parseMediaAnchor(anchor, baseHref, kind);
     return parsed ? [parsed] : [];
   });
 
@@ -206,7 +261,7 @@ const extractSubstatusGroup = (
   const listEl =
     substatusEl.nextElementSibling?.localName === "ul"
       ? substatusEl.nextElementSibling
-      : substatusEl.parentElement?.querySelector("ul");
+      : null;
   if (!listEl) {
     return null;
   }
@@ -232,25 +287,35 @@ const extractShelfStates = (
   counts: PeopleMediaCount[],
   baseHref: string
 ): PeopleMediaStateGroup[] => {
-  const groups = $$(".substatus", sectionEl).flatMap((substatusEl) => {
+  const stateHeadings = $$(".substatus, .sub-title", sectionEl);
+  const groups = stateHeadings.flatMap((substatusEl) => {
     const group = extractSubstatusGroup(substatusEl, kind, counts, baseHref);
     return group ? [group] : [];
   });
 
-  if (groups.length === 0) {
+  const hasReadingOrPlayingStates = kind === "book" || kind === "game";
+  if (groups.length === 0 && stateHeadings.length === 0) {
     const fallbackItems = extractListItems(sectionEl, kind, baseHref);
     if (fallbackItems.length > 0) {
-      const [primaryCount] = counts;
+      const primaryCount =
+        hasReadingOrPlayingStates && counts.length > 1 ? undefined : counts[0];
       groups.push({
         count: primaryCount?.count ?? null,
         href: primaryCount?.href ?? null,
         items: fallbackItems,
-        key: primaryCount?.key ?? "collect",
-        label: primaryCount?.label ?? "全部",
+        key: primaryCount?.key ?? "other",
+        label: primaryCount?.label ?? "主页展示",
       });
     }
   }
 
+  if (hasReadingOrPlayingStates && groups.length > 0) {
+    for (const entry of counts) {
+      if (entry.count > 0 && !groups.some(({ key }) => key === entry.key)) {
+        groups.push({ ...entry, items: [] });
+      }
+    }
+  }
   return groups;
 };
 

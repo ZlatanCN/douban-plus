@@ -20,6 +20,7 @@ const makeItem = (
 ): PeopleMediaItem => ({
   cover: "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p1.webp",
   isDefaultCover: false,
+  kind: "movie",
   mediaForm: null,
   subtitle: null,
   ...overrides,
@@ -81,7 +82,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           label: "看过",
         },
       ],
-      title: "电影",
+      title: "影视",
     };
 
     const musicShelf: PeopleMediaShelf = {
@@ -98,6 +99,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://music.douban.com/subject/10/",
+              kind: "music",
               title: "WHO",
             }),
           ],
@@ -122,6 +124,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://book.douban.com/subject/20/",
+              kind: "book",
               title: "厨室机密",
             }),
           ],
@@ -129,7 +132,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           label: "读过",
         },
       ],
-      title: "读书",
+      title: "书籍",
     };
 
     const gameCoverShelf: PeopleMediaShelf = {
@@ -146,6 +149,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://www.douban.com/game/30/",
+              kind: "game",
               title: "艾尔登法环",
             }),
           ],
@@ -256,7 +260,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           label: "看过",
         },
       ],
-      title: "电影",
+      title: "影视",
     };
 
     const multiMusicShelf: PeopleMediaShelf = {
@@ -286,6 +290,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://music.douban.com/subject/100/",
+              kind: "music",
               title: "Curiosity Clicks",
             }),
           ],
@@ -298,6 +303,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://music.douban.com/subject/200/",
+              kind: "music",
               title: "WHO (REMIXES)",
             }),
           ],
@@ -405,16 +411,19 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
             makeItem({
               cover: null,
               href: "https://book.douban.com/subject/1082586/",
+              kind: "book",
               title: "厨室机密",
             }),
             makeItem({
               cover: null,
               href: "https://book.douban.com/subject/1082587/",
+              kind: "book",
               title: "巴黎烧了吗",
             }),
             makeItem({
               cover: null,
               href: "https://book.douban.com/subject/1082588/",
+              kind: "book",
               title: "置身事内",
             }),
           ],
@@ -428,6 +437,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
             makeItem({
               cover: null,
               href: "https://book.douban.com/subject/1082589/",
+              kind: "book",
               title: "单本想读书",
             }),
           ],
@@ -435,7 +445,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           label: "想读",
         },
       ],
-      title: "读书",
+      title: "书籍",
     };
 
     const root = renderIntoRoot(<MediaShelfSection shelf={asideBookShelf} />);
@@ -515,7 +525,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           label: "看过",
         },
       ],
-      title: "电影",
+      title: "影视",
     };
 
     const root = renderIntoRoot(<MediaShelfSection shelf={shelf} />);
@@ -639,6 +649,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://music.douban.com/subject/1/",
+              kind: "music",
               title: "在听专辑",
             }),
           ],
@@ -651,6 +662,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://music.douban.com/subject/2/",
+              kind: "music",
               title: "想听专辑",
             }),
           ],
@@ -663,6 +675,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           items: [
             makeItem({
               href: "https://music.douban.com/subject/3/",
+              kind: "music",
               title: "听过专辑",
             }),
           ],
@@ -786,6 +799,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
             makeItem({
               cover: null,
               href: "https://book.douban.com/subject/999/",
+              kind: "book",
               title: longTitle,
             }),
           ],
@@ -793,7 +807,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           label: "读过",
         },
       ],
-      title: "读书",
+      title: "书籍",
     };
 
     const root = renderIntoRoot(<MediaShelfSection shelf={shelf} />);
@@ -804,7 +818,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
     expect(heightVal).toMatch(/^\d+px$/u);
   });
 
-  it("renders multi-count aside single-state header with collect label and summed total without collapsing to first count", () => {
+  it("renders the visitor's coverless game shelf as book spines and retains its counts", () => {
     const asideGameShelf: PeopleMediaShelf = {
       column: "aside",
       counts: [
@@ -839,28 +853,46 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
             makeItem({
               cover: null,
               href: "https://www.douban.com/game/36090797/",
+              kind: "game",
+              subtitle: "Football Manager 2023",
               title: "足球经理2023",
             }),
           ],
           key: "do",
           label: "在玩",
         },
+        {
+          count: 273,
+          href: "https://www.douban.com/people/54654285/games?action=collect",
+          items: [],
+          key: "collect",
+          label: "玩过",
+        },
       ],
       title: "游戏",
     };
 
     const root = renderIntoRoot(<MediaShelfSection shelf={asideGameShelf} />);
-    expect({
-      leftMeta: root.querySelector(".atv-section-h-meta")?.textContent,
-      moreHref: root
-        .querySelector<HTMLAnchorElement>(".atv-section-more")
-        ?.getAttribute("href"),
-      moreText: root.querySelector(".atv-section-more")?.textContent,
-    }).toStrictEqual({
-      leftMeta: "玩过",
-      moreHref: "https://www.douban.com/people/54654285/games?action=collect",
-      moreText: "全部 287 款",
+    const spine = root.querySelector<HTMLAnchorElement>(
+      ".atv-people-book-spine"
+    );
+    expect({ href: spine?.href, title: spine?.title }).toStrictEqual({
+      href: "https://www.douban.com/game/36090797/",
+      title: "足球经理2023 · Football Manager 2023",
     });
+    expect(root.querySelector(".atv-people-phys-game-case")).toBeNull();
+    expect(root.querySelector(".atv-section-more")).toHaveProperty(
+      "href",
+      "https://www.douban.com/people/54654285/games?action=do"
+    );
+    act(() => {
+      root.querySelector<HTMLButtonElement>('[role="tab"]:last-child')?.click();
+    });
+    expect(root.querySelector('[role="tabpanel"] a')).toHaveProperty(
+      "href",
+      "https://www.douban.com/people/54654285/games?action=collect"
+    );
+    expect(root.querySelector(".atv-people-book-spine")).toBeNull();
   });
 
   it("excludes 0-item shelves from render sections, nav sections, and ledger scroll targets while keeping ledger counts", () => {
@@ -879,7 +911,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
       hasCovers: false,
       kind: "movie",
       states: [],
-      title: "电影",
+      title: "影视",
     };
     const populatedBookShelf: PeopleMediaShelf = {
       column: "aside",
@@ -903,6 +935,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
             makeItem({
               cover: null,
               href: "https://book.douban.com/subject/1082586/",
+              kind: "book",
               title: "厨室机密",
             }),
           ],
@@ -910,7 +943,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
           label: "读过",
         },
       ],
-      title: "读书",
+      title: "书籍",
     };
 
     const profile: PeopleProfile = {
@@ -961,14 +994,14 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
         key: entry.key,
         targetSectionId: entry.targetSectionId,
       })),
-      nav: getPeopleNavSections(profile),
+      nav: getPeopleNavSections(getPeopleRenderSections(profile)),
       renderIds: getPeopleRenderSections(profile).map((section) => section.id),
     }).toStrictEqual({
       ledgerTargets: [
         { count: 42, key: "movie", targetSectionId: null },
         { count: 28, key: "book", targetSectionId: "atv-people-book" },
       ],
-      nav: [{ id: "atv-people-book", label: "书影音" }],
+      nav: [{ id: "atv-people-book", label: "书籍" }],
       renderIds: ["atv-people-book"],
     });
   });

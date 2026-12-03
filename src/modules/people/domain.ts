@@ -55,6 +55,7 @@ type PeopleMediaItem = {
   href: string;
   cover: string | null;
   isDefaultCover: boolean;
+  kind: PeopleMediaKind | null;
   mediaForm: PeopleMediaForm | null;
 };
 
