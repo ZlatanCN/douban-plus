@@ -82,14 +82,14 @@ const PhotoSocialActions = ({
         <button
           aria-label={`喜欢这张照片，${numberFormatter.format(favoriteAction.count)}人`}
           aria-pressed={favoriteAction.isLiked}
-          class={`atv-photo-social-action${favoriteAction.isLiked ? " is-liked" : ""}`}
+          class={`atv-social-action${favoriteAction.isLiked ? " is-liked" : ""}`}
           disabled={favoritePending}
           onClick={onFavorite}
           title={favoriteAction.isLiked ? "取消喜欢" : "喜欢这张照片"}
           type="button"
         >
           <FavoriteIcon filled={favoriteAction.isLiked} />
-          <span class="atv-photo-social-action-count">
+          <span class="atv-social-action-count">
             {numberFormatter.format(favoriteAction.count)}
           </span>
         </button>
@@ -98,13 +98,13 @@ const PhotoSocialActions = ({
         <button
           aria-label={`推荐这张照片，${numberFormatter.format(recommendationForm.count)}人`}
           aria-expanded={recommendationOpen}
-          class={`atv-photo-social-action${recommendationOpen ? " is-open" : ""}`}
+          class={`atv-social-action${recommendationOpen ? " is-open" : ""}`}
           onClick={onToggleRecommendation}
           title="推荐这张照片"
           type="button"
         >
           <RecommendationIcon />
-          <span class="atv-photo-social-action-count">
+          <span class="atv-social-action-count">
             {numberFormatter.format(recommendationForm.count)}
           </span>
         </button>

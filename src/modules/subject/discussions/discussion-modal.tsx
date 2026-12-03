@@ -385,14 +385,14 @@ const DiscussionModal = ({
             <button
               aria-label={likeLabel}
               aria-pressed={post.liked}
-              class={`atv-photo-social-action atv-discussion-like${post.liked ? " is-liked" : ""}`}
+              class={`atv-social-action atv-discussion-like${post.liked ? " is-liked" : ""}`}
               disabled={liking}
               onClick={toggleLike}
               title={likeLabel}
               type="button"
             >
               <IconThumb height="16" width="16" />
-              <span aria-hidden="true" class="atv-photo-social-action-count">
+              <span aria-hidden="true" class="atv-social-action-count">
                 {post.likes}
               </span>
             </button>
@@ -410,7 +410,7 @@ const DiscussionModal = ({
           {post.canCollect && !loggedIn ? (
             <button
               aria-label="收藏讨论"
-              class="atv-photo-social-action"
+              class="atv-social-action"
               onClick={() => onLoginRequired("收藏讨论")}
               title="收藏讨论"
               type="button"

@@ -131,6 +131,31 @@ const IconArrow = (props: IconProps) => (
   </svg>
 );
 
+const IconCommentBubble = (props: IconProps) => (
+  <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" {...props}>
+    <path
+      d="M16.75 9.1c0 3.02-2.98 5.47-6.65 5.47-.56 0-1.1-.05-1.61-.16l-3.28 1.53.54-2.68A5.12 5.12 0 0 1 3.45 9.1c0-3.03 2.98-5.48 6.65-5.48s6.65 2.45 6.65 5.48Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      stroke-linejoin="round"
+    />
+  </svg>
+);
+
+const IconSend = (props: IconProps) => (
+  <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" {...props}>
+    <path
+      d="M10 15.5v-11m-4 4 4-4 4 4"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+);
+
 const IconThumb = (props: IconProps) => (
   <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" {...props}>
     <path
@@ -286,11 +311,13 @@ export {
   IconCheck,
   IconChevron,
   IconClose,
+  IconCommentBubble,
   IconExpand,
   IconFilmPlaceholder,
   IconImage,
   IconPlay,
   IconSearch,
+  IconSend,
   IconTicket,
   IconStarEmpty,
   IconStarFull,

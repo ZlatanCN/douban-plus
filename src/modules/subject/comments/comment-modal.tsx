@@ -80,7 +80,7 @@ const CommentModalContent = ({
         <time class="atv-comment-overlay-time">{comment.time}</time>
         <CommentVoteButton
           {...(canVote ? { canVote } : {})}
-          className="atv-photo-social-action atv-comment-overlay-votes"
+          className="atv-social-action atv-comment-overlay-votes"
           comment={comment}
           {...(onVoteStateChange
             ? {

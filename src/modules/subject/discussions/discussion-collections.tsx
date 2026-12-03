@@ -170,7 +170,7 @@ const DiscussionCollections = ({
     >
       <summary
         aria-label={collected ? "已收藏，管理豆列" : "收藏到豆列"}
-        class={`atv-photo-social-action${collected ? " is-liked" : ""}`}
+        class={`atv-social-action${collected ? " is-liked" : ""}`}
         onClick={(event) => {
           if (saving) {
             event.preventDefault();

@@ -93,9 +93,11 @@
   gap: 6px;
 }
 
-.atv-photo-social-action {
+.atv-social-action {
+  --atv-social-action-size: 36px;
+
   display: inline-flex;
-  min-height: 36px;
+  min-height: var(--atv-social-action-size);
   flex: 0 0 auto;
   align-items: center;
   padding: 0 11px;
@@ -118,34 +120,34 @@
   white-space: nowrap;
 }
 
-.atv-photo-social-action.is-liked {
+.atv-social-action.is-liked {
   border-color: var(--atv-accent-border-strong);
   background: var(--atv-accent-hover);
   color: var(--atv-accent-bright);
 }
 
-.atv-photo-social-action.is-open {
+.atv-social-action.is-open {
   border-color: var(--atv-accent-border-strong);
   color: var(--atv-accent-bright);
 }
 
-.atv-photo-social-action-count {
+.atv-social-action-count {
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-micro);
   font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-medium);
 }
 
-.atv-photo-social-action:disabled {
+.atv-social-action:disabled {
   cursor: wait;
   opacity: 0.55;
 }
 
-.atv-photo-social-action:not(:disabled):active {
+.atv-social-action:not(:disabled):active {
   transform: scale(0.97);
 }
 
-.atv-photo-social-action:focus-visible,
+.atv-social-action:focus-visible,
 .atv-photo-recommendation-buttons button:focus-visible {
   outline: 2px solid var(--atv-accent-bright);
   outline-offset: 3px;
@@ -896,14 +898,14 @@
     color: var(--atv-text-secondary);
   }
 
-  .atv-photo-social-action:not(:disabled):hover {
+  .atv-social-action:not(:disabled):hover {
     border-color: var(--atv-border-strong);
     background: var(--atv-bg-hover-strong);
     color: var(--atv-text-primary);
   }
 
-  .atv-photo-social-action.is-liked:not(:disabled):hover,
-  .atv-photo-social-action.is-open:not(:disabled):hover {
+  .atv-social-action.is-liked:not(:disabled):hover,
+  .atv-social-action.is-open:not(:disabled):hover {
     border-color: var(--atv-accent-border-strong);
     background: var(--atv-accent-hover);
     color: var(--atv-accent-bright);
@@ -984,8 +986,9 @@
     gap: 4px;
   }
 
-  .atv-photo-social-action {
-    min-height: 38px;
+  .atv-social-action {
+    --atv-social-action-size: 38px;
+
     padding: 0 7px;
   }
 
@@ -1009,7 +1012,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atv-photo-social-action,
+  .atv-social-action,
   .atv-photo-recommendation-composer textarea,
   .atv-photo-recommendation-buttons button,
   .atv-photo-comment-composer textarea,

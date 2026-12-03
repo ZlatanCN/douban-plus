@@ -152,12 +152,10 @@ describe(PhotoCommentsModal, () => {
       .spyOn(photoActions, "togglePhotoFavorite")
       .mockResolvedValue();
     const like = () =>
-      root.querySelector<HTMLButtonElement>(
-        ".atv-photo-social-action[aria-pressed]"
-      );
+      root.querySelector<HTMLButtonElement>(".atv-social-action[aria-pressed]");
     const recommend = () =>
       root.querySelector<HTMLButtonElement>(
-        ".atv-photo-social-action[aria-expanded]"
+        ".atv-social-action[aria-expanded]"
       );
     try {
       render(
