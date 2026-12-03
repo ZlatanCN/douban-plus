@@ -172,8 +172,8 @@ const postPeopleStatusComment = async ({
     {
       ck: resolvedCk,
       resp_type: "c_dict",
+      rv_comment: trimmed,
       sync_to_mb: "false",
-      text: trimmed,
     },
     "发送回应失败，请重试",
     false,

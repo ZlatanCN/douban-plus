@@ -121,21 +121,31 @@ describe("statuses and board API actions", () => {
   it("posts a status comment with c_dict payload and maps code != 0 errors", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(
-        Response.json({
-          code: 0,
-          data: {
-            author: {
-              avatar: "https://img3.doubanio.com/icon/u9-1.jpg",
-              name: "我自己",
-              url: "https://www.douban.com/people/184621143/",
-            },
-            create_time: "2026-12-03 18:00",
-            id: "7788",
-            text: "好听",
-          },
-        })
-      )
+      .mockImplementationOnce((_url, init) => {
+        if (
+          init?.body instanceof URLSearchParams &&
+          init.body.get("rv_comment") === "好听"
+        ) {
+          return Promise.resolve(
+            Response.json({
+              code: 0,
+              data: {
+                author: {
+                  avatar: "https://img3.doubanio.com/icon/u9-1.jpg",
+                  name: "我自己",
+                  url: "https://www.douban.com/people/184621143/",
+                },
+                create_time: "2026-12-03 18:00",
+                id: "7788",
+                text: "好听",
+              },
+            })
+          );
+        }
+        return Promise.resolve(
+          new Response("<h1>此应用出错了</h1>", { status: 500 })
+        );
+      })
       .mockResolvedValueOnce(
         Response.json({ code: 1002, msg: "不能回复该广播" })
       );
@@ -164,8 +174,8 @@ describe("statuses and board API actions", () => {
         body: new URLSearchParams({
           ck: "1LbU",
           resp_type: "c_dict",
+          rv_comment: "好听",
           sync_to_mb: "false",
-          text: "好听",
         }),
         method: "POST",
       })
