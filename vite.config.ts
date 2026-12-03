@@ -1,6 +1,39 @@
+import { readFileSync } from "node:fs";
+
 import preactPreset from "@preact/preset-vite";
 import { defineConfig } from "vite";
 import monkey from "vite-plugin-monkey";
+
+import {
+  enhancedPageRoutes,
+  matchesPageRoute,
+} from "./src/shared/runtime/page-routes.ts";
+import {
+  installStartupCover,
+  STARTUP_COVER_ID,
+} from "./src/shared/runtime/startup-cover.ts";
+
+const startupCss = ["tokens.css", "page-startup.css"]
+  .map((file) =>
+    readFileSync(new URL(`src/shared/styles/${file}`, import.meta.url), "utf-8")
+  )
+  .join("\n");
+
+const startupRoutes = Object.values(enhancedPageRoutes)
+  .map(
+    (route) =>
+      `{hostname:${JSON.stringify(route.hostname)},path:${route.path}${"exclude" in route ? `,exclude:${route.exclude}` : ""}}`
+  )
+  .join(",");
+
+// The plugin puts the generated text ahead of the async dev loader or production bundle.
+const startupScript = `;(() => {
+  if (window.self !== window.top) return;
+  const matchesPageRoute = ${matchesPageRoute.toString()};
+  if ([${startupRoutes}].some(route => matchesPageRoute(route, window.location))) {
+    (${installStartupCover.toString()})(document, ${JSON.stringify(startupCss)}, ${JSON.stringify(STARTUP_COVER_ID)});
+  }
+})();`;
 
 export default defineConfig({
   build: {
@@ -19,6 +52,8 @@ export default defineConfig({
         metaFileName: true,
       },
       entry: "src/main.ts",
+      generate: ({ mode, userscript }) =>
+        mode === "meta" ? userscript : `${userscript}\n\n${startupScript}`,
       server: {
         mountGmApi: true,
         open: true,
