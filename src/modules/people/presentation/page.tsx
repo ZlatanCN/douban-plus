@@ -33,8 +33,8 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   const login = useModalRequest<LoginRequest>();
   const [authRevision, setAuthRevision] = useState(0);
   const { dismiss, notice, notify } = usePeopleNotice();
-  const navSections = getPeopleNavSections(profile);
   const renderSections = getPeopleRenderSections(profile);
+  const navSections = getPeopleNavSections(renderSections);
   const isSelf = profile.identity.perspective === "self";
   const doulistCreateHref = isSelf
     ? (profile.doulists?.createHref ??

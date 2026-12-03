@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 
-import { IconArrow, IconClose } from "@/shared/components/common/icons";
+import { IconClose, IconSend } from "@/shared/components/common/icons";
 import { SafeImage } from "@/shared/components/common/safe-image";
 
 import { PeopleAuthRequiredError } from "../api/hero-actions";
@@ -190,25 +190,9 @@ const InlineComposerForm = ({
       disabled={busy || !draft.trim()}
       type="submit"
     >
-      <IconArrow />
+      <IconSend />
     </button>
   </form>
-);
-
-const IconCommentBubble = () => (
-  <svg
-    aria-hidden="true"
-    fill="none"
-    height="13"
-    stroke="currentColor"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="1.65"
-    viewBox="0 0 24 24"
-    width="13"
-  >
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-  </svg>
 );
 
 const IconReshareArrows = () => (
@@ -289,7 +273,7 @@ const InlineDeleteConfirm = ({
   return (
     <button
       aria-label={label}
-      class="atv-people-social-icon-btn is-danger"
+      class="atv-social-action atv-people-delete-action"
       disabled={busy}
       onClick={onStartConfirm}
       type="button"
@@ -300,7 +284,6 @@ const InlineDeleteConfirm = ({
 };
 
 export {
-  IconCommentBubble,
   IconReshareArrows,
   InlineComposerForm,
   InlineDeleteConfirm,

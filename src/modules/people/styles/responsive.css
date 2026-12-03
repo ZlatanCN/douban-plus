@@ -57,11 +57,7 @@
   }
 
   .atv-people-log-timeline {
-    padding-left: 18px;
-  }
-
-  .atv-people-status-card::before {
-    left: -17px;
+    --atv-people-log-indent: 18px;
   }
 }
 
@@ -100,7 +96,7 @@
   .atv-people-manuscript-sheet::before,
   .atv-people-note-title,
   .atv-people-status-card,
-  .atv-people-social-icon-btn {
+  .atv-people-composer-submit {
     transition: none;
   }
 
@@ -110,6 +106,7 @@
     animation: none;
   }
 
+  .atv-people-composer-submit:enabled:active,
   .atv-people-icon-btn:active,
   .atv-people-pill-btn:active,
   .atv-people-shelf-slot:active,

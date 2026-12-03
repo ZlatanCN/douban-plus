@@ -469,6 +469,12 @@
   font-size: var(--atv-type-caption);
 }
 
+.atv-people-popover-loading {
+  display: grid;
+  min-height: 40px;
+  place-items: center;
+}
+
 .atv-people-popover-item {
   display: flex;
   width: 100%;

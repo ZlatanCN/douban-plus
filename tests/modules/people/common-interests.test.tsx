@@ -129,7 +129,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
     };
     expect({
       ambient: selectAmbientCovers(selfProfile),
-      nav: getPeopleNavSections(selfProfile),
+      nav: getPeopleNavSections(getPeopleRenderSections(selfProfile)),
       sections: getPeopleRenderSections(selfProfile),
     }).toStrictEqual({
       ambient: [],
@@ -143,13 +143,98 @@ describe("CommonTastesSection & common_interest pagination", () => {
     };
     expect({
       ambient: selectAmbientCovers(emptyCommonProfile),
-      nav: getPeopleNavSections(emptyCommonProfile),
+      nav: getPeopleNavSections(getPeopleRenderSections(emptyCommonProfile)),
       sections: getPeopleRenderSections(emptyCommonProfile),
     }).toStrictEqual({
       ambient: [],
       nav: [],
       sections: [],
     });
+  });
+
+  it("preserves mixed media order and artwork on the profile and next page", async () => {
+    const firstPage = makeCommonItemsHtml([
+      {
+        href: "https://music.douban.com/subject/35195944/",
+        title: "Ghetto Kids",
+      },
+      {
+        href: "https://movie.douban.com/subject/1292052/",
+        title: "肖申克的救赎",
+      },
+      {
+        href: "https://movie.douban.com/subject/25822299/",
+        title: "东京罪恶 第一季",
+      },
+      { href: "https://book.douban.com/subject/1082586/", title: "厨室机密" },
+      { href: "/game/36090797/", title: "足球经理2023" },
+    ]);
+    const { cleanup, doc } = createTestDoc(
+      STRANGER_WITH_COMMON_CONTAINER.replace(
+        /<ul>[\s\S]+?<\/ul>/u,
+        `<base href="https://www.douban.com/"><ul>${firstPage}</ul>`
+      ),
+      "/people/BloodzBoi/"
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      Response.json({
+        err: "ok",
+        more_html: makeCommonItemsHtml([
+          { href: "/game/26611476/?from=common", title: "另一款游戏" },
+          {
+            href: "https://music.douban.com/subject/39099430/",
+            title: "精选 第一季",
+          },
+          { href: "https://www.douban.com/subject/100/", title: "其他作品" },
+        ]),
+        num: 3,
+        total: 8,
+      })
+    );
+    const artworkClasses = () =>
+      [
+        ...doc.querySelectorAll("#atv-people-common .atv-people-shelf-slot"),
+      ].map((slot) => slot.firstElementChild?.classList.item(0));
+
+    mountPeople(doc);
+    expect(pageTitles(doc)).toStrictEqual([
+      "Ghetto Kids",
+      "肖申克的救赎",
+      "东京罪恶 第一季",
+      "厨室机密",
+      "足球经理2023",
+    ]);
+    expect(artworkClasses()).toStrictEqual([
+      "atv-people-phys-vinyl",
+      "atv-people-phys-movie",
+      "atv-people-phys-series",
+      "atv-people-phys-book",
+      "atv-people-phys-game",
+    ]);
+    expect(
+      doc
+        .querySelector('#atv-people-common a[aria-label="足球经理2023"]')
+        ?.getAttribute("href")
+    ).toBe("https://www.douban.com/game/36090797/");
+
+    doc
+      .querySelector<HTMLButtonElement>(
+        '#atv-people-common button[aria-label="下一组"]'
+      )
+      ?.click();
+    await vi.waitFor(() =>
+      expect(pageTitles(doc)).toStrictEqual([
+        "另一款游戏",
+        "精选 第一季",
+        "其他作品",
+      ])
+    );
+    expect(artworkClasses()).toStrictEqual([
+      "atv-people-phys-game",
+      "atv-people-phys-vinyl",
+      "atv-people-shelf-flat-cover",
+    ]);
+    cleanup();
   });
 
   it("paginates forward and backward, reuses local cache without duplicate fetches, and updates totalCount", async () => {
@@ -301,6 +386,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
               cover: "https://img9.doubanio.com/p1.webp",
               href: "https://movie.douban.com/subject/1/",
               isDefaultCover: false,
+              kind: "movie",
               mediaForm: null,
               subtitle: null,
               title: "第1页作品",
@@ -414,6 +500,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
               cover: "https://img9.doubanio.com/p1.webp",
               href: "https://movie.douban.com/subject/1/",
               isDefaultCover: false,
+              kind: "movie",
               mediaForm: null,
               subtitle: null,
               title: "初始作品",
@@ -476,6 +563,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
               cover: "https://img9.doubanio.com/p1.webp",
               href: "https://movie.douban.com/subject/1/",
               isDefaultCover: false,
+              kind: "movie",
               mediaForm: null,
               subtitle: null,
               title: "单页作品",
@@ -497,6 +585,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
               cover: "https://img9.doubanio.com/p1.webp",
               href: "https://movie.douban.com/subject/1/",
               isDefaultCover: false,
+              kind: "movie",
               mediaForm: null,
               subtitle: null,
               title: "首页作品",
@@ -544,6 +633,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
           cover: "https://img9.doubanio.com/p1.webp",
           href: "https://movie.douban.com/subject/1/",
           isDefaultCover: false,
+          kind: "movie" as const,
           mediaForm: null,
           subtitle: null,
           title: "第一页",
@@ -627,6 +717,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
               cover: "https://img9.doubanio.com/p1.webp",
               href: "https://movie.douban.com/subject/1/",
               isDefaultCover: false,
+              kind: "movie",
               mediaForm: null,
               subtitle: null,
               title: "保留作品",
@@ -696,6 +787,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
               cover: "https://img9.doubanio.com/p1.webp",
               href: "https://movie.douban.com/subject/1/",
               isDefaultCover: false,
+              kind: "movie",
               mediaForm: null,
               subtitle: null,
               title: "第1页作品",
@@ -741,6 +833,7 @@ describe("CommonTastesSection & common_interest pagination", () => {
               cover: "https://img9.doubanio.com/p1.webp",
               href: "https://movie.douban.com/subject/1/",
               isDefaultCover: false,
+              kind: "movie",
               mediaForm: null,
               subtitle: null,
               title: "第1页",

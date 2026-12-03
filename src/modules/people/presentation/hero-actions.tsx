@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import { IconCheck } from "@/shared/components/common/icons";
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 
 import type { PeopleFollowGroup, PeopleIdentity } from "../domain";
 
@@ -101,7 +102,12 @@ const FollowGroupsPopoverBody = ({
   pendingGroupIds,
 }: FollowGroupsPopoverBodyProps) => {
   if (loadingGroups) {
-    return <div class="atv-people-popover-empty">加载分组中…</div>;
+    return (
+      <output class="atv-people-popover-loading">
+        <LoadingSpinner size="inline" />
+        <span class="atv-sr-only">正在加载关注分组</span>
+      </output>
+    );
   }
   if (followGroups.length === 0) {
     return <div class="atv-people-popover-empty">暂无自定义分组</div>;

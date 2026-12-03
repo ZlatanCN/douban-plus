@@ -184,37 +184,12 @@ const getPeopleRenderSections = (
 };
 
 const getPeopleNavSections = (
-  profile: PeopleProfile
-): StickyNavigationSection[] => {
-  const nav: StickyNavigationSection[] = [];
-
-  if (getVisibleCommon(profile)) {
-    nav.push({ id: "atv-people-common", label: "共同喜好" });
-  }
-
-  const firstShelf = profile.shelves.find(hasShelfItems);
-  if (firstShelf) {
-    nav.push({ id: SHELF_SECTION_IDS[firstShelf.kind], label: "书影音" });
-  }
-
-  if (hasVisibleDoulists(profile)) {
-    nav.push({ id: "atv-people-doulist", label: "豆列" });
-  }
-
-  if (hasVisibleWriting(profile)) {
-    nav.push({ id: "atv-people-writing", label: "评论与日记" });
-  }
-
-  if (profile.statuses) {
-    nav.push({ id: "atv-people-statuses", label: "广播" });
-  }
-
-  if (hasAppendixContent(profile)) {
-    nav.push({ id: "atv-people-appendix", label: "社交与档案" });
-  }
-
-  return nav;
-};
+  sections: readonly PeopleRenderSection[]
+): StickyNavigationSection[] =>
+  sections.map(({ id, kind, title }) => ({
+    id,
+    label: kind === "common" ? "共同喜好" : title,
+  }));
 
 const getPeopleLedgerEntries = (
   profile: PeopleProfile

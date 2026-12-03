@@ -38,8 +38,8 @@ const FULL_STRANGER_DOC = `
             <h2>血男孩的音乐 (<span class="pl"><a href="https://music.douban.com/people/BloodzBoi/collect">8201张听过</a></span>)</h2>
             <div class="substatus">听过</div>
             <ul>
-              <li class="aob"><a href="https://music.douban.com/subject/39099430/" title="WHO"><img src="https://img3.doubanio.com/view/subject/m/public/s35737567.webp" /></a></li>
-              <li class="aob"><a href="https://music.douban.com/subject/39044443/" title="EFFICACY"><img src="https://img3.doubanio.com/view/subject/m/public/s35699350.webp" /></a></li>
+              <li class="aob"><a href="https://music.douban.com/subject/39099430/" title="kuru - Stay true forever"><img src="https://img3.doubanio.com/view/subject/m/public/s35737567.webp" /></a></li>
+              <li class="aob"><a href="https://music.douban.com/subject/39044443/" title="逆流 - EFFICACY - Live"><img src="https://img3.doubanio.com/view/subject/m/public/s35699350.webp" /></a></li>
               <li class="aob"><a href="https://music.douban.com/subject/39044572/" title="Flux"><img src="https://img3.doubanio.com/view/subject/m/public/s35700277.webp" /></a></li>
             </ul>
           </div>
@@ -77,7 +77,12 @@ const FULL_STRANGER_DOC = `
           </div>
           <div id="game" class="mod">
             <h2>血男孩的游戏 (<span class="pl"><a href="https://www.douban.com/people/54654285/games?action=collect">玩过273</a></span>)</h2>
-            <ul><li><a href="https://www.douban.com/game/36090797/">足球经理2023</a></li></ul>
+            <ul>
+              <li><a href="https://www.douban.com/game/36090797/">足球经理2023 Football Manager 2023</a></li>
+              <li><a href="https://www.douban.com/game/26306857/">迈阿密热线2：空号 Hotline Miami 2: Wrong Number</a></li>
+              <li><a href="https://www.douban.com/game/30173608/">APE OUT</a></li>
+              <li><a href="https://www.douban.com/game/35494599/">不朽</a></li>
+            </ul>
           </div>
           <div id="statuses" class="mod">
             <h2>血男孩的广播 (<span class="pl"><a href="/people/BloodzBoi/statuses">全部</a></span>)</h2>
@@ -451,6 +456,62 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
     });
   });
 
+  it("shows the music release above its artist when the native label supplies both", () => {
+    const { doc, cleanup } = createTestDoc(
+      FULL_STRANGER_DOC,
+      "/people/BloodzBoi/"
+    );
+    mountPeople(doc);
+
+    const plaques = doc.querySelectorAll(
+      "#atv-people-music .atv-people-shelf-plaque"
+    );
+    expect(
+      [...plaques].map((plaque) => ({
+        artist:
+          plaque.querySelector(".atv-people-shelf-plaque-meta")?.textContent ??
+          null,
+        release: plaque.querySelector(".atv-people-shelf-plaque-title")
+          ?.textContent,
+      }))
+    ).toStrictEqual([
+      { artist: "kuru", release: "Stay true forever" },
+      { artist: "逆流", release: "EFFICACY - Live" },
+      { artist: null, release: "Flux" },
+    ]);
+    cleanup();
+  });
+
+  it("renders a visitor's native game list as book spines with bilingual tooltips", () => {
+    const { doc, cleanup } = createTestDoc(
+      FULL_STRANGER_DOC,
+      "/people/BloodzBoi/"
+    );
+    mountPeople(doc);
+
+    const spines = doc.querySelectorAll<HTMLAnchorElement>(
+      "#atv-people-game .atv-people-book-spine"
+    );
+    expect(
+      [...spines].map((spine) => ({
+        title: spine.querySelector(".atv-people-book-spine-title")?.textContent,
+        tooltip: spine.title,
+      }))
+    ).toStrictEqual([
+      {
+        title: "足球经理2023",
+        tooltip: "足球经理2023 · Football Manager 2023",
+      },
+      {
+        title: "迈阿密热线2：空号",
+        tooltip: "迈阿密热线2：空号 · Hotline Miami 2: Wrong Number",
+      },
+      { title: "APE OUT", tooltip: "APE OUT" },
+      { title: "不朽", tooltip: "不朽" },
+    ]);
+    cleanup();
+  });
+
   it("syncs StickyNav jump labels with populated sections only and creates matching DOM section targets", () => {
     const stranger = createTestDoc(FULL_STRANGER_DOC, "/people/BloodzBoi/");
     mountPeople(stranger.doc);
@@ -470,11 +531,27 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
       }))
     ).toStrictEqual([
       { hasTarget: true, label: "共同喜好" },
-      { hasTarget: true, label: "书影音" },
+      { hasTarget: true, label: "影视" },
+      { hasTarget: true, label: "书籍" },
+      { hasTarget: true, label: "音乐" },
+      { hasTarget: true, label: "游戏" },
       { hasTarget: true, label: "豆列" },
       { hasTarget: true, label: "评论与日记" },
       { hasTarget: true, label: "广播" },
       { hasTarget: true, label: "社交与档案" },
+    ]);
+    expect(
+      strangerNavLinks.slice(1, 5).map((link) => ({
+        id: link.dataset.sectionId,
+        heading: stranger.doc.querySelector(
+          `section[id="${link.dataset.sectionId}"] h2`
+        )?.textContent,
+      }))
+    ).toStrictEqual([
+      { heading: "影视", id: "atv-people-movie" },
+      { heading: "书籍", id: "atv-people-book" },
+      { heading: "音乐", id: "atv-people-music" },
+      { heading: "游戏", id: "atv-people-game" },
     ]);
     stranger.cleanup();
 
@@ -489,7 +566,7 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
         ".atv-stickynav-jumps a"
       ),
     ];
-    expect(selfNavLinks.map((a) => a.textContent)).toStrictEqual(["书影音"]);
+    expect(selfNavLinks.map((a) => a.textContent)).toStrictEqual(["影视"]);
     expect(
       selfMinimal.doc.querySelectorAll(".atv-people-ledger-cell")
     ).toHaveLength(1);

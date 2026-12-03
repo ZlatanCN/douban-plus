@@ -378,6 +378,14 @@ describe("StatusesSection & AppendixSection (#122)", () => {
     cleanups.push(() => render(null, hiddenRoot));
 
     const text = hiddenRoot.textContent ?? "";
+    const section = hiddenRoot.querySelector("#atv-people-appendix");
+    expect(section?.firstElementChild?.textContent).toBe("社交与档案");
+    expect(section?.querySelector(":scope > .atv-section-h-row")).toBeNull();
+    expect(
+      section?.querySelector(
+        `.atv-people-tray-head a[href="${SAMPLE_BOARD.allHref}"]`
+      )?.textContent
+    ).toBe("全部");
     expect({
       hasAllFollowing: text.includes("全部关注"),
       hasClosedHint: text.includes("主人已关闭留言板，仅展示历史留言"),

@@ -7,7 +7,6 @@ import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import type {
   PeopleIdentity,
-  PeopleMediaItem,
   PeopleNoteItem,
   PeopleNotesSection,
   PeopleReviewItem,
@@ -32,11 +31,9 @@ const IconComment = () => (
   </svg>
 );
 
-const toReviewArtworkItem = (review: PeopleReviewItem): PeopleMediaItem => ({
+const toReviewArtworkItem = (review: PeopleReviewItem) => ({
   cover: review.poster,
-  href: review.subjectHref ?? review.reviewUrl,
   isDefaultCover: review.isDefaultCover,
-  mediaForm: null,
   subtitle: null,
   title: review.subjectTitle || review.title,
 });

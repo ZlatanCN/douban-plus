@@ -243,12 +243,10 @@ const BoardTray = ({
         />
       ) : (
         <p class="atv-people-board-closed-hint">
-          主人已关闭留言板，仅展示历史留言
+          主人已关闭留言板{items.length > 0 ? "，仅展示历史留言" : ""}
         </p>
       )}
-      {items.length === 0 ? (
-        <p class="atv-people-social-muted">暂无留言</p>
-      ) : (
+      {items.length > 0 ? (
         <ul class="atv-people-board-list">
           {items.map((item, idx) => {
             const key = item.cid ?? `${item.author}-${item.time}-${idx}`;
@@ -299,7 +297,7 @@ const BoardTray = ({
             );
           })}
         </ul>
-      )}
+      ) : null}
     </div>
   );
 };
@@ -457,12 +455,6 @@ const AppendixSection = ({
   const nonEmptyArchives = archives.filter((group) => group.items.length > 0);
   const showFriendsTray = hasFriendsOrFollowers(friends, profileIdentity);
   const hasSideColumn = showFriendsTray || nonEmptyArchives.length > 0;
-  const moreHref =
-    board?.allHref ??
-    friends?.followingHref ??
-    profileIdentity.followersHref ??
-    null;
-  const moreLink = moreHref ? { href: moreHref, text: "全部" } : undefined;
   const { dismiss, notice, notify } = usePeopleNotice(onNotify);
 
   if (!board && !hasSideColumn) {
@@ -475,7 +467,7 @@ const AppendixSection = ({
       : "atv-people-appendix-grid is-single";
 
   return (
-    <Section id={id} {...(moreLink ? { moreLink } : {})} title={title}>
+    <Section id={id} title={title}>
       {onNotify ? null : (
         <PeopleNoticeToast notice={notice} onDismiss={dismiss} />
       )}

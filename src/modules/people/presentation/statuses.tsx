@@ -1,4 +1,5 @@
-import { IconThumb } from "@/shared/components/common/icons";
+import { IconCommentBubble, IconThumb } from "@/shared/components/common/icons";
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { Stars } from "@/shared/components/common/stars";
 import { Section } from "@/shared/components/layout/section";
 
@@ -8,7 +9,6 @@ import type {
   PeopleStatusItem,
 } from "../domain";
 import {
-  IconCommentBubble,
   IconReshareArrows,
   InlineComposerForm,
   InlineDeleteConfirm,
@@ -31,11 +31,19 @@ type StatusesSectionProps = {
   statuses: PeopleStatusesSection;
 };
 
-const StatusHeadline = ({ item }: { item: PeopleStatusItem }) => {
+const StatusHeadline = ({
+  isLatest,
+  item,
+}: {
+  isLatest: boolean;
+  item: PeopleStatusItem;
+}) => {
   const hasActionParts = Boolean(item.actionPrefix || item.targetTitle);
   return (
     <div class="atv-people-status-head">
-      <div class="atv-people-status-headline">
+      <div
+        class={`atv-people-status-headline atv-timeline-node${isLatest ? "" : " is-hollow"}`}
+      >
         {item.actionPrefix ? (
           <span class="atv-people-status-verb">{item.actionPrefix}</span>
         ) : null}
@@ -84,7 +92,10 @@ const StatusReplyDrawer = ({
 }) => (
   <div class="atv-people-reply-drawer">
     {thread.loading ? (
-      <p class="atv-people-social-muted">正在读取回应...</p>
+      <output class="atv-people-reply-loading">
+        <LoadingSpinner />
+        <span class="atv-sr-only">正在加载广播回应</span>
+      </output>
     ) : null}
     {thread.error ? (
       <div class="atv-people-reply-error">
@@ -98,8 +109,11 @@ const StatusReplyDrawer = ({
         </button>
       </div>
     ) : null}
-    {thread.loaded && !thread.error && thread.comments.length === 0 ? (
-      <p class="atv-people-social-muted">暂无回应</p>
+    {thread.loaded &&
+    !thread.loading &&
+    !thread.error &&
+    thread.comments.length === 0 ? (
+      <p class="atv-people-reply-empty">暂无回应</p>
     ) : null}
     {thread.comments.length > 0 ? (
       <ul class="atv-people-reply-list">
@@ -241,34 +255,39 @@ const StatusActionsBar = ({
         <button
           aria-label={likeLabel}
           aria-pressed={item.liked ? "true" : "false"}
-          class={`atv-people-social-icon-btn${item.liked ? " is-active" : ""}`}
+          class={`atv-social-action${item.liked ? " is-liked" : ""}`}
           disabled={actions.likePending}
           onClick={handlers.handleToggleLike}
           type="button"
         >
           <IconThumb />
-          {item.likes > 0 ? <span>{item.likes}</span> : null}
+          {item.likes > 0 ? (
+            <span aria-hidden="true" class="atv-social-action-count">
+              {item.likes.toLocaleString("zh-CN")}
+            </span>
+          ) : null}
         </button>
       ) : null}
       <button
         aria-expanded={actions.expanded ? "true" : "false"}
         aria-label={replyLabel}
-        class={`atv-people-social-icon-btn${actions.expanded ? " is-active" : ""}`}
+        class={`atv-social-action${actions.expanded ? " is-open" : ""}`}
         onClick={handlers.handleToggleReplies}
         type="button"
       >
         <IconCommentBubble />
-        {replyCount > 0 ? <span>{replyCount}</span> : null}
+        {replyCount > 0 ? (
+          <span aria-hidden="true" class="atv-social-action-count">
+            {replyCount.toLocaleString("zh-CN")}
+          </span>
+        ) : null}
       </button>
       {actions.isVisitor && item.canReshare ? (
-        <span
-          class="atv-people-popover-anchor"
-          {...(actions.isResharing ? { ref: reshareAnchorRef } : {})}
-        >
+        <span ref={actions.isResharing ? reshareAnchorRef : null}>
           <button
             aria-expanded={actions.isResharing ? "true" : "false"}
             aria-label="转发广播"
-            class={`atv-people-social-icon-btn${actions.isResharing ? " is-active" : ""}`}
+            class={`atv-social-action${actions.isResharing ? " is-open" : ""}`}
             onClick={handlers.handleToggleReshare}
             type="button"
           >
@@ -328,12 +347,12 @@ const StatusesSection = ({
       {state.items.length === 0 ? (
         <p class="atv-people-social-muted">暂无近期广播</p>
       ) : (
-        <ol class="atv-people-log-timeline">
+        <ol class="atv-people-log-timeline atv-timeline-rail atv-timeline-gradient">
           {state.items.map((item, idx) => {
             const expanded = state.expandedSids.has(item.sid);
             return (
               <li class="atv-people-status-card" key={item.sid}>
-                <StatusHeadline item={item} />
+                <StatusHeadline isLatest={idx === 0} item={item} />
                 {item.quote ? (
                   <blockquote class="atv-people-status-quote">
                     {item.quote}
