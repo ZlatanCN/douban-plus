@@ -73,7 +73,7 @@ describe(mountSubjectReviews, () => {
     }
   });
 
-  it("waits for a just-arriving native directory instead of permanently abandoning the page", () => {
+  it("waits for a just-arriving native directory instead of permanently abandoning the page", async () => {
     const { cleanup, doc } = createTestDoc(
       '<title>权力的游戏 第一季的剧评 (677)</title><main id="content"></main><div id="wrapper"></div>',
       "/subject/3016187/reviews"
@@ -91,7 +91,7 @@ describe(mountSubjectReviews, () => {
     /* eslint-enable promise/prefer-await-to-callbacks */
     const warning = vi.spyOn(console, "warn").mockImplementation(vi.fn());
 
-    mountSubjectReviews(doc);
+    const mounting = mountSubjectReviews(doc);
 
     expect(doc.querySelector("#atv-douban-root")).toBeNull();
     expect(callbacks).toHaveLength(1);
@@ -103,6 +103,7 @@ describe(mountSubjectReviews, () => {
     }
     content.innerHTML = reviewDirectory;
     callbacks.shift()?.(0);
+    await mounting;
 
     expect(doc.querySelector("#atv-douban-root")).not.toBeNull();
     expect(warning).not.toHaveBeenCalled();

@@ -10,11 +10,9 @@ import {
   installLoginFrameTheme,
   isDoubanLoginFrame,
 } from "@/shared/components/login-modal";
-import {
-  hasMatchingPage,
-  mountMatchingPage,
-} from "@/shared/runtime/page-mount";
+import { findMatchingPage } from "@/shared/runtime/page-mount";
 import type { PageMount } from "@/shared/runtime/page-mount";
+import { startEnhancedPage } from "@/shared/runtime/page-startup";
 import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 
 const pageMounts: readonly PageMount[] = [
@@ -29,21 +27,17 @@ const pageMounts: readonly PageMount[] = [
 ];
 
 const mountPageWhenReady = async (): Promise<void> => {
-  if (!hasMatchingPage(pageMounts)) {
+  const page = findMatchingPage(pageMounts);
+  if (!page) {
     return;
   }
 
-  await stickyNavPreference.initialize();
-  await import("./styles.css");
-
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      () => mountMatchingPage(pageMounts, document),
-      { once: true }
+  try {
+    await startEnhancedPage(document, page.mount, () =>
+      Promise.all([stickyNavPreference.initialize(), import("./styles.css")])
     );
-  } else {
-    mountMatchingPage(pageMounts, document);
+  } catch (error) {
+    console.warn("[ATV-Douban] 页面初始化失败，保留原生页面", error);
   }
 };
 

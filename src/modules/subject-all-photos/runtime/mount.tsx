@@ -4,6 +4,10 @@ import { extractSubjectAllPhotosPage } from "@/modules/subject-all-photos/extrac
 import { SubjectAllPhotosPage } from "@/modules/subject-all-photos/presentation/page";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
+import {
+  enhancedPageRoutes,
+  matchesPageRoute,
+} from "@/shared/runtime/page-routes";
 
 import {
   loadPhotoAspectRatio,
@@ -76,13 +80,12 @@ const mountPreparedSubjectAllPhotos = async (
 };
 
 const isSubjectAllPhotosPage = (location: PageLocation): boolean =>
-  location.hostname === "movie.douban.com" &&
-  /^\/subject\/\d+\/all_photos\/?$/u.test(location.pathname);
+  matchesPageRoute(enhancedPageRoutes.subjectAllPhotos, location);
 
-const mountSubjectAllPhotos = (
+const mountSubjectAllPhotos = async (
   doc: Document = document,
   preparePage: PrepareSubjectAllPhotosPage = prepareSubjectAllPhotosPage
-): void => {
+): Promise<void> => {
   if (doc.querySelector("#atv-douban-root")) {
     return;
   }
@@ -93,7 +96,7 @@ const mountSubjectAllPhotos = (
     return;
   }
 
-  void mountPreparedSubjectAllPhotos(doc, data, preparePage);
+  await mountPreparedSubjectAllPhotos(doc, data, preparePage);
 };
 
 const subjectAllPhotosPage: PageMount = {

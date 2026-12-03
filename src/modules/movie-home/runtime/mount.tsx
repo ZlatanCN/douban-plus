@@ -4,12 +4,16 @@ import { extractMovieHome } from "@/modules/movie-home/extract/page";
 import { createMovieHomePaging } from "@/modules/movie-home/paging";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
+import {
+  enhancedPageRoutes,
+  matchesPageRoute,
+} from "@/shared/runtime/page-routes";
 
 import { MovieHomePageRuntime } from "./page-runtime";
 import { getMovieHomePage, storeMovieHomePage } from "./paging-history";
 
 const isMovieHome = (location: PageLocation): boolean =>
-  location.hostname === "movie.douban.com" && location.pathname === "/";
+  matchesPageRoute(enhancedPageRoutes.movieHome, location);
 
 const mountMovieHome = (doc: Document = document): void => {
   if (doc.querySelector("#atv-douban-root")) {

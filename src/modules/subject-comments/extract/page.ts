@@ -1,3 +1,4 @@
+import { enhancedPageRoutes } from "@/shared/runtime/page-routes";
 import { $$, safeText } from "@/shared/utils/dom";
 
 import type {
@@ -13,7 +14,7 @@ import type {
 const MOVIE_ORIGIN = "https://movie.douban.com";
 
 const subjectIdFromPath = (pathname: string): string | null =>
-  pathname.match(/^\/subject\/(?<id>\d+)\/comments\/?$/u)?.groups?.id ?? null;
+  pathname.match(enhancedPageRoutes.subjectComments.path)?.groups?.id ?? null;
 
 const sourceUrl = (doc: Document, pageHref: string): URL => {
   const url = new URL(pageHref, MOVIE_ORIGIN);
