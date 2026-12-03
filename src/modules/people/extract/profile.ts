@@ -572,7 +572,7 @@ const extractPeopleProfile = (doc: Document): PeopleProfile | null => {
   return {
     archives: extractArchives(doc),
     board: extractBoard(doc),
-    common: extractCommonSection(doc),
+    common: extractCommonSection(doc, identity.id),
     doulists: extractDoulists(doc),
     friends: extractFriends(doc),
     identity,

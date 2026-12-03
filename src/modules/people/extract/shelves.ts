@@ -3,6 +3,7 @@ import { $$, safeText } from "@/shared/utils/dom";
 import type {
   PeopleCommonSection,
   PeopleMediaCount,
+  PeopleMediaForm,
   PeopleMediaItem,
   PeopleMediaKind,
   PeopleMediaShelf,
@@ -45,8 +46,8 @@ const parseMediaAnchor = (
   const href = toSafeHttpUrl(anchor.getAttribute("href"), baseHref);
   const img = anchor.querySelector("img");
   const rawTitle =
-    anchor.getAttribute("title") ??
-    img?.getAttribute("alt") ??
+    anchor.getAttribute("title")?.trim() ||
+    img?.getAttribute("alt")?.trim() ||
     safeText(anchor);
   const { subtitle, title } = parseTitleParts(rawTitle);
   if (!href || !title) {
@@ -56,33 +57,61 @@ const parseMediaAnchor = (
   const cover = toSafeHttpUrl(img?.getAttribute("src"), baseHref);
   const isDefaultCover = isDoubanDefaultCover(cover);
 
+  let mediaForm: PeopleMediaForm | null = null;
+  if (kind === "movie") {
+    mediaForm = detectMediaForm(title);
+  } else if (kind === "common" && detectMediaForm(title) === "series") {
+    mediaForm = "series";
+  }
+
   return {
     cover,
     href,
     isDefaultCover,
-    mediaForm: kind === "movie" ? detectMediaForm(title) : null,
+    mediaForm,
     subtitle,
     title,
   };
 };
 
-const extractCommonSection = (doc: Document): PeopleCommonSection | null => {
+const parseCommonItemsFromRoot = (
+  root: ParentNode,
+  baseHref: string
+): PeopleMediaItem[] =>
+  $$<HTMLAnchorElement>('a[href*="/subject/"]', root).flatMap((anchor) => {
+    const parsed = parseMediaAnchor(anchor, "common", baseHref);
+    return parsed ? [parsed] : [];
+  });
+
+const parseCommonItemsHtml = (
+  html: string,
+  baseHref = "https://www.douban.com/"
+): PeopleMediaItem[] => {
+  if (!html.trim()) {
+    return [];
+  }
+  const parsedDoc = new DOMParser().parseFromString(html, "text/html");
+  return parseCommonItemsFromRoot(parsedDoc, baseHref);
+};
+
+const extractCommonSection = (
+  doc: Document,
+  fallbackUid = ""
+): PeopleCommonSection | null => {
   const sectionEl = doc.querySelector("#common");
   if (!sectionEl) {
     return null;
   }
 
-  const items = $$<HTMLAnchorElement>(
-    'a[href*="/subject/"]',
-    sectionEl
-  ).flatMap((anchor) => {
-    const parsed = parseMediaAnchor(anchor, "common", doc.baseURI);
-    return parsed ? [parsed] : [];
-  });
-
+  const items = parseCommonItemsFromRoot(sectionEl, doc.baseURI);
   if (items.length === 0) {
     return null;
   }
+
+  const commonContainer = sectionEl.querySelector('[id^="common_"]');
+  const segments = (commonContainer?.getAttribute("id") ?? "").split("_");
+  const uid = segments[1] || fallbackUid;
+  const catId = segments[2] ?? "";
 
   const headingText = safeText(sectionEl.querySelector("h2"));
   const totalMatch = headingText.match(/\(\s*(?<count>\d+)\s*\)/u);
@@ -90,7 +119,7 @@ const extractCommonSection = (doc: Document): PeopleCommonSection | null => {
     ? Number(totalMatch.groups.count)
     : items.length;
 
-  return { items, totalCount };
+  return { catId, items, totalCount, uid };
 };
 
 const classifyStateKey = (href: string, label: string): PeopleMediaStateKey => {
@@ -263,4 +292,4 @@ const extractMediaShelves = (doc: Document): PeopleMediaShelf[] => {
   return shelves;
 };
 
-export { extractCommonSection, extractMediaShelves };
+export { extractCommonSection, extractMediaShelves, parseCommonItemsHtml };

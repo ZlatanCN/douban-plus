@@ -76,6 +76,8 @@ type PeopleMediaShelf = {
 };
 
 type PeopleCommonSection = {
+  uid: string;
+  catId: string;
   totalCount: number;
   items: PeopleMediaItem[];
 };

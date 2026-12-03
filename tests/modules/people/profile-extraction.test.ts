@@ -840,4 +840,29 @@ describe(extractPeopleProfile, () => {
 
     cleanup();
   });
+
+  it("falls back to img alt or anchor text when title attribute is empty or whitespace", () => {
+    const html = `
+      <div id="wrapper">
+        <div id="db-usr-profile"><div class="info"><h1>测试用户</h1></div></div>
+        <div id="profile"><div class="user-info"><div class="pl">1001</div></div></div>
+        <div id="common" class="mod">
+          <h2>共同的喜好(2)</h2>
+          <ul>
+            <li><a href="https://movie.douban.com/subject/10/" title=""><img alt="来自alt的片名" src="https://img9.doubanio.com/a.webp" /></a></li>
+            <li><a href="https://movie.douban.com/subject/11/" title="   ">来自文本的片名</a></li>
+          </ul>
+        </div>
+      </div>
+    `;
+    const { cleanup, doc } = createTestDoc(html, "/people/1001/");
+    const profile = extractPeopleProfile(doc);
+
+    expect(profile?.common?.items.map((item) => item.title)).toStrictEqual([
+      "来自alt的片名",
+      "来自文本的片名",
+    ]);
+
+    cleanup();
+  });
 });

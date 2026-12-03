@@ -8,15 +8,17 @@ import {
 } from "../section-identity";
 import type { PeopleRenderSection } from "../section-identity";
 import { PeopleHero } from "./hero";
+import { CommonTastesSection, MediaShelfSection } from "./shelves";
+
+type PlaceholderSection = Exclude<
+  PeopleRenderSection,
+  { kind: "common" } | { kind: "shelf" }
+>;
 
 const sectionMoreLink = (
-  section: PeopleRenderSection
+  section: PlaceholderSection
 ): { href: string; text: string } | undefined => {
   switch (section.kind) {
-    case "shelf": {
-      const href = section.shelf.counts[0]?.href;
-      return href ? { href, text: "全部" } : undefined;
-    }
     case "doulist": {
       const href = section.doulists.createdHref;
       return href ? { href, text: "全部" } : undefined;
@@ -35,21 +37,13 @@ const sectionMoreLink = (
       return href ? { href, text: "全部" } : undefined;
     }
     default: {
-      return undefined;
+      return section satisfies never;
     }
   }
 };
 
-const sectionSummaryText = (section: PeopleRenderSection): string => {
+const sectionSummaryText = (section: PlaceholderSection): string => {
   switch (section.kind) {
-    case "common": {
-      return `共同关注 ${section.common.totalCount} 部作品`;
-    }
-    case "shelf": {
-      return section.shelf.counts
-        .map((entry) => `${entry.label} ${entry.count.toLocaleString("en-US")}`)
-        .join(" · ");
-    }
     case "doulist": {
       return `${section.doulists.items.length} 个公开豆列`;
     }
@@ -109,6 +103,18 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
       <main class="atv-people">
         <PeopleHero doc={doc} profile={profile} />
         {renderSections.map((section) => {
+          if (section.kind === "common") {
+            return (
+              <CommonTastesSection
+                common={section.common}
+                doc={doc}
+                key={section.id}
+              />
+            );
+          }
+          if (section.kind === "shelf") {
+            return <MediaShelfSection key={section.id} shelf={section.shelf} />;
+          }
           const moreLink = sectionMoreLink(section);
           return (
             <Section

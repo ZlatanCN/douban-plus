@@ -72,10 +72,24 @@
 
 .atv-section-h-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 24px;
-  gap: 16px;
+  gap: 12px 16px;
+}
+
+.atv-section-h-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.atv-section-h-meta {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .atv-section-h-row .atv-section-h {
@@ -84,8 +98,9 @@
 
 .atv-section-h-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 12px 20px;
 }
 
 .atv-section-more {

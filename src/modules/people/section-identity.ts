@@ -55,6 +55,11 @@ type PeopleRenderSection = { id: string; title: string } & (
     }
 );
 
+const getVisibleCommon = (profile: PeopleProfile): PeopleCommonSection | null =>
+  profile.identity.perspective !== "self" && profile.common?.items.length
+    ? profile.common
+    : null;
+
 const selectAmbientCovers = (profile: PeopleProfile): string[] => {
   const seen = new Set<string>();
   const addCover = (url: string | null | undefined, isDefault: boolean) => {
@@ -64,7 +69,7 @@ const selectAmbientCovers = (profile: PeopleProfile): string[] => {
     seen.add(url);
   };
 
-  for (const item of profile.common?.items ?? []) {
+  for (const item of getVisibleCommon(profile)?.items ?? []) {
     addCover(item.cover, item.isDefaultCover);
     if (seen.size >= 4) {
       return [...seen];
@@ -92,6 +97,9 @@ const selectAmbientCovers = (profile: PeopleProfile): string[] => {
   return [...seen];
 };
 
+const hasShelfItems = (shelf: PeopleMediaShelf): boolean =>
+  shelf.states.some((state) => state.items.length > 0);
+
 const hasAppendixContent = (profile: PeopleProfile): boolean =>
   Boolean(
     profile.board?.canPost ||
@@ -106,9 +114,10 @@ const getPeopleRenderSections = (
 ): PeopleRenderSection[] => {
   const sections: PeopleRenderSection[] = [];
 
-  if (profile.common?.items.length) {
+  const visibleCommon = getVisibleCommon(profile);
+  if (visibleCommon) {
     sections.push({
-      common: profile.common,
+      common: visibleCommon,
       id: "atv-people-common",
       kind: "common",
       title: "共同的喜好",
@@ -116,12 +125,14 @@ const getPeopleRenderSections = (
   }
 
   for (const shelf of profile.shelves) {
-    sections.push({
-      id: SHELF_SECTION_IDS[shelf.kind],
-      kind: "shelf",
-      shelf,
-      title: shelf.title,
-    });
+    if (hasShelfItems(shelf)) {
+      sections.push({
+        id: SHELF_SECTION_IDS[shelf.kind],
+        kind: "shelf",
+        shelf,
+        title: shelf.title,
+      });
+    }
   }
 
   if (profile.doulists) {
@@ -171,11 +182,11 @@ const getPeopleNavSections = (
 ): StickyNavigationSection[] => {
   const nav: StickyNavigationSection[] = [];
 
-  if (profile.common?.items.length) {
+  if (getVisibleCommon(profile)) {
     nav.push({ id: "atv-people-common", label: "共同喜好" });
   }
 
-  const [firstShelf] = profile.shelves;
+  const firstShelf = profile.shelves.find(hasShelfItems);
   if (firstShelf) {
     nav.push({ id: SHELF_SECTION_IDS[firstShelf.kind], label: "书影音" });
   }
@@ -207,17 +218,15 @@ const getPeopleLedgerEntries = (
 
   for (const kind of shelfKinds) {
     const shelf = profile.shelves.find((entry) => entry.kind === kind);
-    const collectCount =
-      shelf?.counts.find((entry) => entry.key === "collect")?.count ?? null;
-    if (collectCount && collectCount > 0) {
+    const collectEntry = shelf?.counts.find((entry) => entry.key === "collect");
+    if (shelf && collectEntry && collectEntry.count > 0) {
       entries.push({
-        count: collectCount,
-        formattedCount: collectCount.toLocaleString("en-US"),
-        href:
-          shelf?.counts.find((entry) => entry.key === "collect")?.href ?? null,
+        count: collectEntry.count,
+        formattedCount: collectEntry.count.toLocaleString("en-US"),
+        href: collectEntry.href,
         key: kind,
         label: COLLECT_LABELS[kind],
-        targetSectionId: SHELF_SECTION_IDS[kind],
+        targetSectionId: hasShelfItems(shelf) ? SHELF_SECTION_IDS[kind] : null,
       });
     }
   }

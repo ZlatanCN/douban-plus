@@ -12,17 +12,83 @@
     flex: 1 1 30%;
     padding: 14px 12px;
   }
+
+  .atv-people-shelf-unit {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .atv-people-shelf-unit::-webkit-scrollbar {
+    display: none;
+  }
+
+  .atv-people-shelf-track {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .atv-people-shelf-stage,
+  .atv-people-shelf-plaques {
+    gap: 0 22px;
+    grid-auto-columns: 144px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    padding-inline: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .atv-people-icon-btn,
   .atv-people-ledger-cell,
   .atv-people-ledger-cell::after,
-  .atv-people-ledger-num {
+  .atv-people-ledger-num,
+  .atv-people-seg-btn,
+  .atv-people-shelf-retry,
+  .atv-people-shelf-unit,
+  .atv-people-shelf-plaque-title,
+  .atv-people-shelf-slot,
+  .atv-people-phys-movie-disc,
+  .atv-people-phys-movie-case,
+  .atv-people-phys-series-stack,
+  .atv-people-phys-series-box,
+  .atv-people-phys-vinyl-record,
+  .atv-people-phys-vinyl-sleeve,
+  .atv-people-phys-book-pages,
+  .atv-people-phys-book-board,
+  .atv-people-phys-game-case,
+  .atv-people-book-spine,
+  .atv-people-book-spine-title {
     transition: none;
   }
 
-  .atv-people-icon-btn:active {
+  .atv-people-icon-btn:active,
+  .atv-people-shelf-slot:active,
+  .atv-people-book-spine:active,
+  .atv-people-shelf-slot:hover .atv-people-phys-movie-disc,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-movie-disc,
+  .atv-people-shelf-slot:hover .atv-people-phys-movie-case,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-movie-case,
+  .atv-people-shelf-slot:hover .atv-people-phys-series-stack,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-series-stack,
+  .atv-people-shelf-slot:hover .atv-people-phys-series-box,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-series-box,
+  .atv-people-shelf-slot:hover .atv-people-phys-vinyl-record,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-vinyl-record,
+  .atv-people-shelf-slot:hover .atv-people-phys-vinyl-sleeve,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-vinyl-sleeve,
+  .atv-people-shelf-slot:hover .atv-people-phys-book-board,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-book-board,
+  .atv-people-shelf-slot:hover .atv-people-phys-book-pages,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-book-pages,
+  .atv-people-shelf-slot:hover .atv-people-phys-game-case,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-game-case,
+  .atv-people-book-spine:hover {
     transform: none;
+  }
+
+  .atv-people-book-spine.is-leaning:hover,
+  .atv-people-book-spine.is-leaning:active {
+    transform: rotate(-7deg);
   }
 }
