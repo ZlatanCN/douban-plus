@@ -14167,7 +14167,7 @@ input::placeholder {
 	};
 	var togglePeopleFollowGroup = async ({ ck, groupId, id, nextChecked }) => {
 		const resolvedCk = requirePeopleCk(ck);
-		await postDoubanForm(`/j/contact/${nextChecked ? "addtotag" : "removetag"}`, {
+		await postDoubanForm(`/j/contact/${nextChecked ? "addtotag" : "removefromtag"}`, {
 			ck: resolvedCk,
 			people: id,
 			tag: groupId

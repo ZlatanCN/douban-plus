@@ -301,7 +301,7 @@ describe("people hero-actions API", () => {
         nextChecked: false,
       })
     ).rejects.toThrow("关注分组更新失败");
-    expect(fetchMock.mock.calls[3]?.[0]).toBe("/j/contact/removetag");
+    expect(fetchMock.mock.calls[3]?.[0]).toBe("/j/contact/removefromtag");
   });
 
   it("handles blacklist and unban via GET /contacts/blacklist?remove= or POST /j/contact/unban", async () => {

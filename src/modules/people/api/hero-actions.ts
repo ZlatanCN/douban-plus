@@ -330,7 +330,7 @@ const togglePeopleFollowGroup = async ({
 }): Promise<void> => {
   const resolvedCk = requirePeopleCk(ck);
   await postDoubanForm(
-    `/j/contact/${nextChecked ? "addtotag" : "removetag"}`,
+    `/j/contact/${nextChecked ? "addtotag" : "removefromtag"}`,
     { ck: resolvedCk, people: id, tag: groupId },
     "关注分组更新失败，请重试",
     true
