@@ -1,0 +1,564 @@
+import { act } from "preact/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type {
+  PeopleDoulistsSection,
+  PeopleNotesSection,
+  PeopleProfile,
+  PeopleReviewsSection,
+} from "@/modules/people/domain";
+import { DoulistsSection } from "@/modules/people/presentation/doulists";
+import { PeoplePage } from "@/modules/people/presentation/page";
+import { WritingSection } from "@/modules/people/presentation/writing";
+import * as nativeLoginModule from "@/shared/components/login-modal/native-login-frame";
+import * as requestModule from "@/shared/utils/request";
+
+import { createTestDoc } from "../../helpers/doc";
+import { renderIntoRoot } from "../../helpers/render";
+
+const makeReviews = (
+  overrides: Partial<PeopleReviewsSection> = {}
+): PeopleReviewsSection => ({
+  allHref: "https://www.douban.com/people/BloodzBoi/reviews",
+  items: [
+    {
+      excerpt: "读完第一遍就想重读的后厨回忆录",
+      id: "22334455",
+      isDefaultCover: false,
+      poster: "https://img3.doubanio.com/view/subject/m/public/s123.jpg",
+      replyCount: 14,
+      reviewUrl: "https://book.douban.com/review/22334455/",
+      stars: 5,
+      subjectHref: "https://book.douban.com/subject/1082586/",
+      subjectTitle: "厨室机密",
+      title: "厨房里的摇滚精神",
+    },
+    {
+      excerpt: "没有原图时回退为暗黑替补封套",
+      id: "33445566",
+      isDefaultCover: true,
+      poster:
+        "https://asset.doubanio.com/cuphead/movie-static/pics/music_default_large.png",
+      replyCount: null,
+      reviewUrl: "https://music.douban.com/review/33445566/",
+      stars: 4,
+      subjectHref: "https://music.douban.com/subject/39099430/",
+      subjectTitle: "WHO (REMIXES)",
+      title: "深夜舞池的混音切片",
+    },
+  ],
+  totalCount: 48,
+  ...overrides,
+});
+
+const makeNotes = (
+  overrides: Partial<PeopleNotesSection> = {}
+): PeopleNotesSection => ({
+  allHref: "https://www.douban.com/people/BloodzBoi/notes",
+  createHref: null,
+  items: [
+    {
+      date: "2025-10-02 23:36:59",
+      excerpt: "今年的釜山电影节是我第一次孤身一人出国去看电影",
+      href: "https://www.douban.com/note/876325659/",
+      id: "876325659",
+      replyCount: 7,
+      title: "前几天去了釜山电影节",
+    },
+  ],
+  ...overrides,
+});
+
+const makeDoulists = (
+  overrides: Partial<PeopleDoulistsSection> = {}
+): PeopleDoulistsSection => ({
+  createHref: null,
+  createdCount: 12,
+  createdHref: "https://www.douban.com/people/BloodzBoi/doulists/",
+  followedCount: 2,
+  followedHref: "https://www.douban.com/people/BloodzBoi/doulists/collect",
+  items: [
+    {
+      count: 12,
+      countUnit: "部",
+      href: "https://www.douban.com/doulist/164939317/",
+      id: "164939317",
+      preview: [
+        "1.林中绿洲 Oase",
+        "2.夏日红炎 Les Roches Rouges",
+        "3.爱未知 M",
+      ],
+      title: "釜山国际电影节2026 - 我要看的",
+      updatedAt: "2026-09-23更新",
+    },
+    {
+      count: 10,
+      countUnit: null,
+      href: "https://www.douban.com/doulist/165395341/",
+      id: "165395341",
+      preview: [],
+      title: "我的 2026 十佳剧集",
+      updatedAt: null,
+    },
+  ],
+  ...overrides,
+});
+
+const makeMinimalProfile = (
+  overrides: Partial<PeopleProfile> = {}
+): PeopleProfile => ({
+  archives: [],
+  board: null,
+  common: null,
+  doulists: null,
+  friends: null,
+  identity: {
+    avatar: null,
+    bioEditAction: null,
+    bioParagraphs: [],
+    bioText: "",
+    ck: "ck123",
+    createEntries: [
+      { href: "https://www.douban.com/doulist/new", label: "创建豆列" },
+    ],
+    doumailHref: null,
+    followGroups: [],
+    followersCount: 3,
+    followersHref: null,
+    followingCount: 3,
+    followingHref: null,
+    id: "184621143",
+    ipLocation: null,
+    isBlocked: false,
+    isFollowing: false,
+    joinDate: null,
+    location: null,
+    locationHref: null,
+    name: "窑山村霸",
+    perspective: "self",
+    reportHref:
+      "https://www.douban.com/misc/audit_report?url=https%3A%2F%2Fwww.douban.com%2Fpeople%2F184621143%2F&type=account",
+    settingsHref: "https://www.douban.com/settings/",
+    signature: null,
+    signatureEditAction: "/j/people/184621143/edit_signature",
+    slug: null,
+    unbanHref: null,
+  },
+  notes: null,
+  reviews: null,
+  shelves: [],
+  statuses: null,
+  ...overrides,
+});
+
+describe("people DoulistsSection", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+  });
+
+  it("renders bound archival folders on a shelf ledge with index tabs, previews, and colophon", () => {
+    const root = renderIntoRoot(
+      <DoulistsSection createHref={null} doulists={makeDoulists()} />
+    );
+
+    const binders = [
+      ...root.querySelectorAll<HTMLAnchorElement>(".atv-people-folio-binder"),
+    ];
+    expect(binders).toHaveLength(2);
+    expect({
+      firstCountTab: binders[0]?.querySelector(".atv-people-folio-tab")
+        ?.textContent,
+      firstHref: binders[0]?.getAttribute("href"),
+      firstPreviews: [
+        ...(binders[0]?.querySelectorAll(".atv-people-folio-notes li") ?? []),
+      ].map((li) => li.textContent),
+      firstTitle: binders[0]?.querySelector(".atv-people-folio-title")
+        ?.textContent,
+      firstUpdated: binders[0]?.querySelector(".atv-people-folio-colophon")
+        ?.textContent,
+      hasCreateBtn: Boolean(root.querySelector('[aria-label="创建豆列"]')),
+      hasLedge: Boolean(root.querySelector(".atv-people-shelf-ledge")),
+      moreHref: root
+        .querySelector<HTMLAnchorElement>(".atv-section-more")
+        ?.getAttribute("href"),
+      secondCountTab: binders[1]?.querySelector(".atv-people-folio-tab")
+        ?.textContent,
+      secondHasPreview: Boolean(
+        binders[1]?.querySelector(".atv-people-folio-notes")
+      ),
+    }).toStrictEqual({
+      firstCountTab: "12 部",
+      firstHref: "https://www.douban.com/doulist/164939317/",
+      firstPreviews: [
+        "1.林中绿洲 Oase",
+        "2.夏日红炎 Les Roches Rouges",
+        "3.爱未知 M",
+      ],
+      firstTitle: "釜山国际电影节2026 - 我要看的",
+      firstUpdated: "豆列2026-09-23更新",
+      hasCreateBtn: false,
+      hasLedge: true,
+      moreHref: "https://www.douban.com/people/BloodzBoi/doulists/",
+      secondCountTab: "10 项",
+      secondHasPreview: false,
+    });
+  });
+
+  it("renders pure icon + create doulist link only on self perspective and hides 0-item doulists section & nav anchor on PeoplePage", () => {
+    const { cleanup, doc } = createTestDoc("<div></div>", "/people/184621143/");
+    const selfRoot = renderIntoRoot(
+      <DoulistsSection
+        createHref="https://www.douban.com/doulist/new"
+        doulists={makeDoulists({
+          createHref: "https://www.douban.com/doulist/new",
+        })}
+      />
+    );
+
+    const createLink = selfRoot.querySelector<HTMLAnchorElement>(
+      'a.atv-people-icon-btn[aria-label="创建豆列"]'
+    );
+    expect({
+      href: createLink?.getAttribute("href"),
+      textContent: createLink?.textContent.trim(),
+    }).toStrictEqual({
+      href: "https://www.douban.com/doulist/new",
+      textContent: "",
+    });
+
+    const emptyDoulistPage = renderIntoRoot(
+      <PeoplePage
+        doc={doc}
+        profile={makeMinimalProfile({
+          doulists: makeDoulists({ items: [] }),
+        })}
+      />
+    );
+    expect({
+      doulistSection: emptyDoulistPage.querySelector("#atv-people-doulist"),
+      navDoulistLink: emptyDoulistPage.querySelector(
+        '.atv-stickynav a[href="#atv-people-doulist"]'
+      ),
+    }).toStrictEqual({
+      doulistSection: null,
+      navDoulistLink: null,
+    });
+
+    cleanup();
+  });
+});
+
+describe("WritingSection & cross-subdomain ReviewContentModal", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+  });
+
+  it("switches between two-column and single-column layout, renders mini disc case + archival fallback + manuscript notes, and keeps subject/native links independent", () => {
+    const profile = makeMinimalProfile({
+      identity: {
+        ...makeMinimalProfile().identity,
+        name: "血男孩",
+        perspective: "stranger",
+      },
+      notes: makeNotes(),
+      reviews: makeReviews(),
+    });
+
+    const twoColRoot = renderIntoRoot(
+      <WritingSection
+        canVote={() => true}
+        isAuthenticated
+        notes={profile.notes}
+        onRequireLogin={vi.fn<() => void>()}
+        profileIdentity={profile.identity}
+        reviews={profile.reviews}
+      />
+    );
+
+    const grid = twoColRoot.querySelector(".atv-people-writing-grid");
+    const cards = twoColRoot.querySelectorAll(".atv-people-booklet-card");
+    const sheets = twoColRoot.querySelectorAll(".atv-people-manuscript-sheet");
+    expect({
+      cardCount: cards.length,
+      colMoreCount: twoColRoot.querySelectorAll(
+        ".atv-people-writing-col-title .atv-section-more"
+      ).length,
+      hasDefaultSleeveFallback: Boolean(
+        cards[1]?.querySelector(".atv-people-archival-sleeve")
+      ),
+      hasDiscPeek: Boolean(
+        cards[0]?.querySelector(".atv-people-mini-disc-peek")
+      ),
+      hasSingleClass: grid?.classList.contains("is-single"),
+      nativeHref: cards[0]
+        ?.querySelector<HTMLAnchorElement>(".atv-people-review-native-link")
+        ?.getAttribute("href"),
+      noteDate: sheets[0]?.querySelector(".atv-people-note-date")?.textContent,
+      noteReplies: sheets[0]?.querySelector(".atv-people-count-chip")
+        ?.textContent,
+      reviewReplies: cards[0]?.querySelector(".atv-people-count-chip")
+        ?.textContent,
+      sectionMoreCount: twoColRoot.querySelectorAll(
+        "#atv-people-writing > .atv-section-h-row .atv-section-more"
+      ).length,
+      sheetCount: sheets.length,
+      subjectHref: cards[0]
+        ?.querySelector<HTMLAnchorElement>(".atv-people-review-inline-link")
+        ?.getAttribute("href"),
+    }).toStrictEqual({
+      cardCount: 2,
+      colMoreCount: 2,
+      hasDefaultSleeveFallback: true,
+      hasDiscPeek: true,
+      hasSingleClass: false,
+      nativeHref: "https://book.douban.com/review/22334455/",
+      noteDate: "2025-10-02 23:36:59",
+      noteReplies: "7",
+      reviewReplies: "14",
+      sectionMoreCount: 0,
+      sheetCount: 1,
+      subjectHref: "https://book.douban.com/subject/1082586/",
+    });
+
+    // Single-column when only notes exist puts "全部" at the section header only
+    const singleNotesRoot = renderIntoRoot(
+      <WritingSection
+        canVote={() => true}
+        isAuthenticated
+        notes={profile.notes}
+        onRequireLogin={vi.fn<() => void>()}
+        profileIdentity={profile.identity}
+        reviews={null}
+      />
+    );
+    expect({
+      colMoreCount: singleNotesRoot.querySelectorAll(
+        ".atv-people-writing-col-title .atv-section-more"
+      ).length,
+      isSingle: singleNotesRoot
+        .querySelector(".atv-people-writing-grid")
+        ?.classList.contains("is-single"),
+      sectionMoreHref: singleNotesRoot
+        .querySelector<HTMLAnchorElement>(
+          "#atv-people-writing > .atv-section-h-row .atv-section-more"
+        )
+        ?.getAttribute("href"),
+    }).toStrictEqual({
+      colMoreCount: 0,
+      isSingle: true,
+      sectionMoreHref: "https://www.douban.com/people/BloodzBoi/notes",
+    });
+  });
+
+  it("opens cross-subdomain ReviewContentModal on card click, loads full review body, and shows explicit error + Douban original link on failure", async () => {
+    vi.stubGlobal(
+      "location",
+      new URL("https://www.douban.com/people/BloodzBoi/")
+    );
+    const gmGetSpy = vi
+      .spyOn(requestModule, "gmGet")
+      .mockImplementation((url) => {
+        if (url === "https://book.douban.com/review/22334455/") {
+          return Promise.resolve(`
+            <div class="main">
+              <div class="review-content"><p>跨子域完整书评正文内容</p></div>
+              <div class="main-panel-useful" data-rid="22334455">
+                <button class="useful_count">18</button>
+                <button class="useless_count">1</button>
+              </div>
+            </div>
+          `);
+        }
+        return Promise.reject(new Error("network failed"));
+      });
+
+    const { cleanup, doc } = createTestDoc("<div></div>", "/people/BloodzBoi/");
+    const profile = makeMinimalProfile({
+      identity: {
+        ...makeMinimalProfile().identity,
+        id: "54654285",
+        name: "血男孩",
+        perspective: "stranger",
+        slug: "BloodzBoi",
+      },
+      notes: makeNotes(),
+      reviews: makeReviews(),
+    });
+
+    const pageRoot = renderIntoRoot(<PeoplePage doc={doc} profile={profile} />);
+
+    // Clicking independent subject link must NOT open modal
+    const subjectLink = pageRoot.querySelector<HTMLAnchorElement>(
+      ".atv-people-review-inline-link"
+    );
+    subjectLink?.addEventListener("click", (event) => event.preventDefault());
+    act(() => {
+      subjectLink?.click();
+    });
+    expect(pageRoot.querySelector("#atv-review-modal")).toBeNull();
+
+    // Clicking first review open button loads book.douban.com full body
+    const openButtons = [
+      ...pageRoot.querySelectorAll<HTMLButtonElement>(
+        ".atv-people-booklet-open-btn"
+      ),
+    ];
+    act(() => {
+      openButtons[0]?.click();
+    });
+    await vi.waitFor(() =>
+      expect(
+        pageRoot.querySelector("#atv-review-modal .atv-review-modal-body")
+          ?.textContent
+      ).toContain("跨子域完整书评正文内容")
+    );
+
+    expect(gmGetSpy).toHaveBeenCalledWith(
+      "https://book.douban.com/review/22334455/",
+      "https://book.douban.com/review/22334455/"
+    );
+
+    // Close modal via close button
+    act(() => {
+      pageRoot
+        .querySelector<HTMLButtonElement>(
+          '#atv-review-modal [aria-label="关闭影评"]'
+        )
+        ?.click();
+    });
+    await vi.waitFor(() =>
+      expect(pageRoot.querySelector("#atv-review-modal")).toBeNull()
+    );
+
+    // Click second review (music.douban.com failure) -> shows explicit error and native Douban link
+    act(() => {
+      openButtons[1]?.click();
+    });
+    await vi.waitFor(() =>
+      expect(
+        pageRoot.querySelector("#atv-review-modal .atv-review-modal-error")
+      ).not.toBeNull()
+    );
+
+    const errorEl = pageRoot.querySelector(
+      "#atv-review-modal .atv-review-modal-error"
+    );
+    expect({
+      errorLinkHref: errorEl?.querySelector("a")?.getAttribute("href"),
+      errorText: errorEl?.textContent,
+    }).toStrictEqual({
+      errorLinkHref: "https://music.douban.com/review/33445566/",
+      errorText: "影评内容暂时加载失败在豆瓣原文中打开",
+    });
+
+    cleanup();
+  });
+
+  it("keeps ReviewContentModal open when unauthenticated vote triggers LoginModal and resumes vote after login", async () => {
+    vi.stubGlobal(
+      "location",
+      new URL("https://www.douban.com/people/BloodzBoi/")
+    );
+    let notifyLogin:
+      | ((state: nativeLoginModule.NativeLoginAdoptionState) => void)
+      | undefined;
+    vi.spyOn(nativeLoginModule, "mountNativeLoginFrame").mockImplementation(
+      (_host, onStateChange) => {
+        notifyLogin = onStateChange;
+        onStateChange({ kind: "ready" });
+        return () => {};
+      }
+    );
+    vi.spyOn(requestModule, "gmGet").mockImplementation((url) => {
+      if (url === "https://book.douban.com/review/22334455/") {
+        return Promise.resolve(`
+          <div class="main">
+            <div class="review-content"><p>书评正文</p></div>
+            <div class="main-panel-useful" data-rid="22334455">
+              <button class="useful_count">4</button>
+              <button class="useless_count">0</button>
+            </div>
+          </div>
+        `);
+      }
+      return Promise.resolve(JSON.stringify({ comments: [], total: 0 }));
+    });
+    const gmPostSpy = vi
+      .spyOn(requestModule, "gmPost")
+      .mockResolvedValue(
+        JSON.stringify({ r: 0, useful_count: 5, useless_count: 0 })
+      );
+
+    const { cleanup, doc } = createTestDoc("<div></div>", "/people/BloodzBoi/");
+    const profile = makeMinimalProfile({
+      identity: {
+        ...makeMinimalProfile().identity,
+        ck: null,
+        id: "54654285",
+        name: "血男孩",
+        perspective: "stranger",
+        slug: "BloodzBoi",
+      },
+      notes: null,
+      reviews: makeReviews(),
+    });
+
+    const pageRoot = renderIntoRoot(<PeoplePage doc={doc} profile={profile} />);
+    act(() => {
+      pageRoot
+        .querySelector<HTMLButtonElement>(".atv-people-booklet-open-btn")
+        ?.click();
+    });
+    await vi.waitFor(() =>
+      expect(
+        pageRoot.querySelector("#atv-review-modal .atv-review-modal-body")
+          ?.textContent
+      ).toContain("书评正文")
+    );
+
+    // Open comments sidebar and click Useful vote button -> triggers LoginModal
+    act(() => {
+      pageRoot
+        .querySelector<HTMLButtonElement>(
+          "#atv-review-modal .atv-reader-toggle"
+        )
+        ?.click();
+    });
+    await vi.waitFor(() =>
+      expect(
+        pageRoot.querySelector("#atv-review-modal .atv-vote-btn.up")
+      ).not.toBeNull()
+    );
+    act(() => {
+      pageRoot
+        .querySelector<HTMLButtonElement>("#atv-review-modal .atv-vote-btn.up")
+        ?.click();
+    });
+
+    await vi.waitFor(() =>
+      expect(
+        pageRoot.querySelector("#atv-login-modal-desc")?.textContent
+      ).toContain("给影评投票")
+    );
+
+    // Complete login -> LoginModal closes, ReviewContentModal stays open, and resumed vote updates count
+    vi.spyOn(requestModule, "getCk").mockReturnValue("fresh-ck");
+    act(() => {
+      notifyLogin?.({ kind: "authenticated" });
+    });
+
+    await vi.waitFor(() => {
+      expect(gmPostSpy).toHaveBeenCalledWith(
+        "https://book.douban.com/j/review/22334455/useful",
+        "ck=fresh-ck",
+        "https://book.douban.com/subject/1082586/",
+        { "x-csrf-token": "fresh-ck ck" }
+      );
+    });
+    expect(pageRoot.querySelector("#atv-review-modal")).not.toBeNull();
+    cleanup();
+  });
+});

@@ -43,6 +43,17 @@
     grid-template-columns: none;
     padding-inline: 16px;
   }
+
+  .atv-people-folio-stage {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .atv-people-writing-grid {
+    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -67,7 +78,18 @@
   .atv-people-phys-book-board,
   .atv-people-phys-game-case,
   .atv-people-book-spine,
-  .atv-people-book-spine-title {
+  .atv-people-book-spine-title,
+  .atv-people-folio-binder,
+  .atv-people-folio-tab,
+  .atv-people-folio-title,
+  .atv-people-booklet-card,
+  .atv-people-mini-disc-peek,
+  .atv-people-review-title,
+  .atv-people-review-inline-link,
+  .atv-people-review-native-link,
+  .atv-people-manuscript-sheet,
+  .atv-people-manuscript-sheet::before,
+  .atv-people-note-title {
     transition: none;
   }
 
@@ -98,7 +120,11 @@
   .atv-people-shelf-slot.is-hovered .atv-people-phys-book-pages,
   .atv-people-shelf-slot:hover .atv-people-phys-game-case,
   .atv-people-shelf-slot.is-hovered .atv-people-phys-game-case,
-  .atv-people-book-spine:hover {
+  .atv-people-book-spine:hover,
+  .atv-people-folio-binder:hover,
+  .atv-people-booklet-card:hover,
+  .atv-people-booklet-card:hover .atv-people-mini-disc-peek,
+  .atv-people-manuscript-sheet:hover {
     transform: none;
   }
 

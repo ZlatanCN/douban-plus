@@ -1,0 +1,445 @@
+/* ---------- People archival doulists, review booklets & manuscript notes ---------- */
+.atv-people-folio-stage {
+  display: grid;
+  align-items: end;
+  padding: 18px 20px 0;
+  background: radial-gradient(
+    ellipse 80% 90% at 50% 0%,
+    rgb(255 255 255 / 2.6%),
+    transparent 75%
+  );
+  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.atv-people-folio-binder {
+  position: relative;
+  display: flex;
+  min-height: 178px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 20px 18px 28px;
+  border: 1px solid rgb(255 255 255 / 11%);
+  border-radius: 3px 8px 4px 2px;
+  border-bottom: 0;
+  background: linear-gradient(180deg, #17171a 0%, #111114 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 11%),
+    4px 0 0 #0e0e11,
+    5px 0 0 rgb(255 255 255 / 7%),
+    0 14px 28px rgb(0 0 0 / 62%);
+  cursor: pointer;
+  transition:
+    transform 240ms var(--atv-ease-out),
+    border-color 200ms var(--atv-ease-out),
+    background 200ms var(--atv-ease-out),
+    box-shadow 240ms var(--atv-ease-out);
+}
+
+.atv-people-folio-binder::before {
+  position: absolute;
+  width: 14px;
+  border-radius: 3px 0 0 2px;
+  background: linear-gradient(
+    90deg,
+    #242429 0,
+    #16161a 9px,
+    #0a0a0c 11px,
+    rgb(255 255 255 / 12%) 12px,
+    transparent 14px
+  );
+  content: "";
+  inset: 0 auto 0 0;
+  pointer-events: none;
+}
+
+.atv-people-folio-tab {
+  position: absolute;
+  top: -11px;
+  right: 16px;
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 5px 5px 0 0;
+  border-bottom: 0;
+  background: #1c1c21;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
+  color: var(--atv-text-secondary);
+  font-family: var(--atv-font-mono);
+  font-size: var(--atv-type-micro);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 180ms var(--atv-ease-out),
+    border-color 180ms var(--atv-ease-out);
+}
+
+.atv-people-folio-title {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-title);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  transition: color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-people-folio-notes {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--atv-border-subtle);
+  margin: 12px 0 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  gap: 5px;
+  list-style: none;
+}
+
+.atv-people-folio-notes li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-people-folio-colophon {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  gap: 8px;
+}
+
+/* Reviews & Notes */
+.atv-people-writing-grid {
+  display: grid;
+  align-items: start;
+  gap: 36px;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+}
+
+.atv-people-writing-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.atv-people-writing-col-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 16px;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-title-md);
+  font-weight: var(--atv-font-weight-semibold);
+  gap: 12px;
+}
+
+.atv-people-writing-col-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.atv-people-booklet-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.atv-people-booklet-card {
+  position: relative;
+  display: grid;
+  padding: 20px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #17171a 0%, #111114 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 11%),
+    0 14px 30px -8px rgb(0 0 0 / 70%);
+  gap: 20px;
+  grid-template-columns: 74px minmax(0, 1fr);
+  transition:
+    transform var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color 180ms var(--atv-ease-out),
+    background 180ms var(--atv-ease-out);
+}
+
+.atv-people-booklet-open-btn {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  inset: 0;
+}
+
+.atv-people-mini-case-wrap {
+  position: relative;
+  width: 66px;
+  aspect-ratio: 10 / 13.4;
+  pointer-events: none;
+}
+
+.atv-people-mini-disc-peek {
+  position: absolute;
+  z-index: 1;
+  top: 12%;
+  right: -8px;
+  width: 78%;
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  background:
+    radial-gradient(
+      circle at center,
+      #0c0a09 0% 14%,
+      #252830 15% 32%,
+      transparent 33%
+    ),
+    conic-gradient(
+      from 30deg,
+      #2d3139,
+      #67768d,
+      #486f67,
+      #272a31,
+      #7c6f8c,
+      #2d3139
+    );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+  transition: transform 240ms var(--atv-ease-out);
+}
+
+.atv-people-mini-case {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 6px 3px 3px 4px;
+  border-radius: 3px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 12%) 0%,
+    #16161a 6px,
+    #111114 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 8px 18px rgb(0 0 0 / 55%);
+}
+
+.atv-people-mini-case .atv-people-archival-sleeve {
+  padding: 6px;
+}
+
+.atv-people-mini-case .atv-people-archival-sleeve-title {
+  font-size: var(--atv-type-micro);
+}
+
+.atv-people-review-body-col {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.atv-people-review-title {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-title-md);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  transition: color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-people-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption);
+  gap: 8px;
+}
+
+.atv-people-review-subject {
+  color: var(--atv-text-secondary);
+}
+
+.atv-people-review-inline-link,
+.atv-people-review-native-link {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  pointer-events: auto;
+  text-decoration: none;
+  transition: color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-people-review-native-link {
+  margin-left: auto;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+}
+
+.atv-people-review-stars {
+  color: var(--atv-rating-gold);
+}
+
+.atv-people-writing-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 64ch;
+  margin: 2px 0 0;
+  -webkit-box-orient: vertical;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-body-sm);
+  -webkit-line-clamp: 2;
+  line-height: 1.65;
+}
+
+.atv-people-writing-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  gap: 14px;
+}
+
+.atv-people-count-chip {
+  display: inline-flex;
+  align-items: center;
+  color: var(--atv-text-tertiary);
+  font-family: var(--atv-font-mono);
+  font-size: var(--atv-type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  gap: 5px;
+}
+
+.atv-people-manuscript-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.atv-people-manuscript-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 16px 22px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #141417 0%, #101013 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 11%),
+    0 10px 24px -8px rgb(0 0 0 / 65%);
+  gap: 8px;
+  transition:
+    transform var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color 180ms var(--atv-ease-out);
+}
+
+.atv-people-manuscript-sheet::before {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 9%);
+  content: "";
+  transition: background-color 180ms var(--atv-ease-out);
+}
+
+.atv-people-manuscript-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.atv-people-note-title {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-title);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  transition: color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-people-note-date {
+  flex: 0 0 auto;
+  color: var(--atv-text-tertiary);
+  font-family: var(--atv-font-mono);
+  font-size: var(--atv-type-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-people-folio-binder:focus-visible,
+.atv-people-booklet-open-btn:focus-visible,
+.atv-people-review-inline-link:focus-visible,
+.atv-people-review-native-link:focus-visible,
+.atv-people-manuscript-sheet:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-people-folio-binder:hover {
+    border-color: rgb(255 255 255 / 20%);
+    background: linear-gradient(180deg, #1d1d22 0%, #151518 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 11%),
+      6px 0 0 #0e0e11,
+      7px 0 0 rgb(255 255 255 / 11%),
+      0 20px 36px rgb(0 0 0 / 74%);
+    transform: translateY(-5px);
+  }
+
+  .atv-people-folio-binder:hover .atv-people-folio-title,
+  .atv-people-folio-binder:hover .atv-people-folio-tab {
+    color: var(--atv-accent-bright);
+  }
+
+  .atv-people-folio-binder:hover .atv-people-folio-tab {
+    border-color: var(--atv-accent-border);
+  }
+
+  .atv-people-booklet-card:hover {
+    border-color: var(--atv-border-medium);
+    background: linear-gradient(180deg, #1d1d22 0%, #151518 100%);
+    transform: translateY(-2px);
+  }
+
+  .atv-people-booklet-card:hover .atv-people-review-title {
+    color: var(--atv-accent-bright);
+  }
+
+  .atv-people-booklet-card:hover .atv-people-mini-disc-peek {
+    transform: translateX(7px) rotate(14deg);
+  }
+
+  .atv-people-review-inline-link:hover,
+  .atv-people-review-native-link:hover {
+    color: var(--atv-accent-bright);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .atv-people-manuscript-sheet:hover {
+    border-color: var(--atv-border-medium);
+    transform: translateY(-2px);
+  }
+
+  .atv-people-manuscript-sheet:hover::before {
+    background: var(--atv-accent-bright);
+  }
+
+  .atv-people-manuscript-sheet:hover .atv-people-note-title {
+    color: var(--atv-accent-bright);
+  }
+}

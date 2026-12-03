@@ -464,4 +464,4 @@ const PeopleHeroActions = ({
   );
 };
 
-export { PeopleHeroActions };
+export { IconPlus, PeopleHeroActions };

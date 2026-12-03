@@ -1105,4 +1105,123 @@ describe(extractPeopleProfile, () => {
     ]);
     textareaDoc.cleanup();
   });
+
+  it("extracts live Douban .doulist-left-list-item previews, .pl2.clst truncated review titles, and ul.mbt > li.mbtr2 notes", () => {
+    const html = `
+      <div id="wrapper">
+        <div id="db-usr-profile">
+          <div class="info"><h1>血男孩</h1></div>
+        </div>
+        <div id="profile">
+          <div class="user-info"><div class="pl">54654285</div></div>
+        </div>
+        <div id="doulist">
+          <h2>血男孩的豆列 (<span class="pl"><a href="https://www.douban.com/people/BloodzBoi/doulists/">创建12</a> · <a href="https://www.douban.com/people/BloodzBoi/doulists/collect">关注2</a></span>)</h2>
+          <div class="doulist-list doulist-left-list">
+            <div class="doulist-line">
+              <div class="doulist-list doulist-left-list-item">
+                <a href="https://www.douban.com/doulist/164939317/">釜山国际电影节2026 - 我要...</a>
+                <div class="desc">
+                  共12部
+                  <span class="update-time">2026-09-23更新</span>
+                  <div class="doulist-details">
+                    <p>1.林中绿洲 Oase</p>
+                    <p>2.夏日红炎 Les Roches Rouges</p>
+                    <p>3.爱未知 M</p>
+                    <p>...</p>
+                  </div>
+                </div>
+              </div>
+              <div class="doulist-list doulist-left-list-item">
+                <a href="https://www.douban.com/doulist/163435569/">血男孩的二零二六年度最佳</a>
+                <div class="desc">
+                  共5张
+                  <span class="update-time">2026-02-25更新</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="review">
+          <h2>血男孩的评论 (<span class="pl"><a href="https://www.douban.com/people/BloodzBoi/reviews">评论48</a></span>)</h2>
+          <ul class="tlst">
+            <li class="pl2 clst">
+              <a title="完整的书评标题很长被截断" href="https://book.douban.com/review/22334455/">完整的书评标...</a>
+            </li>
+            <li class="ilst">
+              <a href="https://book.douban.com/subject/1082586/" title="厨室机密"><img src="https://img3.doubanio.com/view/subject/m/public/s123.jpg" alt="厨室机密" /></a>
+            </li>
+            <li class="clst report-comment">
+              <span class="starb"><a href="https://www.douban.com/people/BloodzBoi/">血男孩</a> 评论: <a href="https://book.douban.com/subject/1082586/">Kitchen Confidential</a></span>
+              <span class="allstar50"></span>
+              <div class="review-short">读完第一遍就想重读</div>
+            </li>
+          </ul>
+        </div>
+        <div id="note">
+          <h2>血男孩的日记 (<span class="pl"><a href="https://www.douban.com/people/BloodzBoi/notes">全部</a></span>)</h2>
+          <div class="content">
+            <ul class="mbt">
+              <li class="mbtr2">
+                <div class="note-header pl2">
+                  <a title="前几天去了釜山电影节完整标题" href="https://www.douban.com/note/876325659/" class="ll">前几天去了釜山...</a>
+                  <br /><div><span class="pl">2025-10-02 23:36:59</span></div>
+                </div>
+                <div class="note" id="note_876325659_short">
+                  <div class="note-abstract">今年的釜山电影节是我第一次孤身一人出国去看电影...</div>
+                  <a href="https://www.douban.com/note/876325659/#comments">(7回应)</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    `;
+    const { cleanup, doc } = createTestDoc(html, "/people/BloodzBoi/");
+    const profile = extractPeopleProfile(doc);
+
+    expect(profile?.doulists?.items).toStrictEqual([
+      {
+        count: 12,
+        countUnit: "部",
+        href: "https://www.douban.com/doulist/164939317/",
+        id: "164939317",
+        preview: [
+          "1.林中绿洲 Oase",
+          "2.夏日红炎 Les Roches Rouges",
+          "3.爱未知 M",
+        ],
+        title: "釜山国际电影节2026 - 我要...",
+        updatedAt: "2026-09-23更新",
+      },
+      {
+        count: 5,
+        countUnit: "张",
+        href: "https://www.douban.com/doulist/163435569/",
+        id: "163435569",
+        preview: [],
+        title: "血男孩的二零二六年度最佳",
+        updatedAt: "2026-02-25更新",
+      },
+    ]);
+    expect(profile?.reviews?.items[0]).toMatchObject({
+      id: "22334455",
+      replyCount: null,
+      reviewUrl: "https://book.douban.com/review/22334455/",
+      stars: 5,
+      subjectHref: "https://book.douban.com/subject/1082586/",
+      subjectTitle: "厨室机密",
+      title: "完整的书评标题很长被截断",
+    });
+    expect(profile?.notes?.items[0]).toStrictEqual({
+      date: "2025-10-02 23:36:59",
+      excerpt: "今年的釜山电影节是我第一次孤身一人出国去看电影...",
+      href: "https://www.douban.com/note/876325659/",
+      id: "876325659",
+      replyCount: 7,
+      title: "前几天去了釜山电影节完整标题",
+    });
+
+    cleanup();
+  });
 });

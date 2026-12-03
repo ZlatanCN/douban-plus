@@ -96,6 +96,9 @@ type PeopleDoulistItem = {
   title: string;
   href: string;
   count: number | null;
+  countUnit: string | null;
+  updatedAt: string | null;
+  preview: string[];
 };
 
 type PeopleDoulistsSection = {
@@ -368,9 +371,23 @@ const buildBioLinesFromText = (text: string): PeopleBioPart[][] => {
   return result;
 };
 
+const buildPeopleProfileUrl = (
+  identity: Pick<PeopleIdentity, "id" | "slug">
+): string => {
+  const pathKey = identity.slug ?? identity.id;
+  return pathKey
+    ? `https://www.douban.com/people/${encodeURIComponent(pathKey)}/`
+    : "";
+};
+
+const extractSubjectIdFromHref = (href: string | null): string =>
+  href?.match(/\/subject\/(?<id>\d+)/u)?.groups?.id ?? "";
+
 export {
   buildBioLinesFromText,
+  buildPeopleProfileUrl,
   detectMediaForm,
+  extractSubjectIdFromHref,
   isDoubanDefaultCover,
   toSafeHttpUrl,
   unwrapDoubanLink2,

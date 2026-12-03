@@ -516,6 +516,7 @@ const MediaShelfSection = ({ shelf }: { shelf: PeopleMediaShelf }) => {
 };
 
 export {
+  ArtifactArtwork,
   CommonTastesSection,
   MediaShelfSection,
   PhysicalShelfStage,

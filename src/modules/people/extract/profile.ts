@@ -22,6 +22,20 @@ import { isDoubanDefaultCover, toSafeHttpUrl } from "../domain";
 import { extractIdentity } from "./identity";
 import { extractCommonSection, extractMediaShelves } from "./shelves";
 
+const linkTitleOrText = (link: Element | null): string =>
+  link?.getAttribute("title")?.trim() || safeText(link);
+
+const extractReplyCount = (text: string): number | null => {
+  const match = text.match(/\((?<n>\d+)回应\)/u);
+  return match?.groups?.n ? Number(match.groups.n) : null;
+};
+
+const stripTrailingReplyCount = (text: string): string =>
+  text.replace(/\s*\(\d+回应\)\s*$/u, "").trim();
+
+const extractDoulistId = (href: string): string | null =>
+  href.match(/\/doulist\/(?<id>\d+)/u)?.groups?.id ?? null;
+
 const parseStarsFromElement = (root: Element): number | null => {
   const starEl = root.querySelector('[class*="allstar"]');
   const match = starEl?.className.match(/allstar(?<val>[1-5])0\b/u);
@@ -56,11 +70,60 @@ const extractDoulistCounts = (sectionEl: Element, baseHref: string) => {
   return { createdCount, createdHref, followedCount, followedHref };
 };
 
+const parseDoulistDesc = (cardEl: Element) => {
+  const descEl = cardEl.querySelector(".desc");
+  const countText = descEl?.firstChild?.textContent?.trim() ?? safeText(descEl);
+  const countMatch = countText.match(
+    /(?<count>\d+)\s*(?<unit>[部本张款个条项篇]?)/u
+  );
+  const preview = $$(".doulist-details p", cardEl).flatMap((lineEl) => {
+    const line = safeText(lineEl);
+    return !line || line === "..." || line === "…" ? [] : [line];
+  });
+
+  return {
+    count: countMatch?.groups?.count ? Number(countMatch.groups.count) : null,
+    countUnit: countMatch?.groups?.unit || null,
+    preview,
+    updatedAt: safeText(cardEl.querySelector(".update-time")) || null,
+  };
+};
+
+const parseDoulistCardItem = (
+  cardEl: Element,
+  baseHref: string
+): PeopleDoulistItem | null => {
+  const link = cardEl.querySelector<HTMLAnchorElement>('a[href*="/doulist/"]');
+  const href = toSafeHttpUrl(link?.getAttribute("href"), baseHref);
+  if (!href || href.includes("/doulist/new")) {
+    return null;
+  }
+  const title = linkTitleOrText(link);
+  if (!title) {
+    return null;
+  }
+
+  return {
+    ...parseDoulistDesc(cardEl),
+    href,
+    id: extractDoulistId(href),
+    title,
+  };
+};
+
 const extractDoulistItems = (
   sectionEl: Element,
   baseHref: string
-): PeopleDoulistItem[] =>
-  $$<HTMLAnchorElement>('li a[href*="/doulist/"]', sectionEl).flatMap(
+): PeopleDoulistItem[] => {
+  const richCards = $$(".doulist-left-list-item", sectionEl);
+  if (richCards.length > 0) {
+    return richCards.flatMap((cardEl) => {
+      const parsed = parseDoulistCardItem(cardEl, baseHref);
+      return parsed ? [parsed] : [];
+    });
+  }
+
+  return $$<HTMLAnchorElement>('li a[href*="/doulist/"]', sectionEl).flatMap(
     (link) => {
       const href = toSafeHttpUrl(link.getAttribute("href"), baseHref);
       if (!href || href.includes("/doulist/new")) {
@@ -80,13 +143,17 @@ const extractDoulistItems = (
           count: countMatch?.groups?.count
             ? Number(countMatch.groups.count)
             : null,
+          countUnit: null,
           href,
-          id: href.match(/\/doulist\/(?<id>\d+)/u)?.groups?.id ?? null,
+          id: extractDoulistId(href),
+          preview: [],
           title,
+          updatedAt: null,
         },
       ];
     }
   );
+};
 
 const extractDoulists = (doc: Document): PeopleDoulistsSection | null => {
   const sectionEl = doc.querySelector("#doulist");
@@ -144,23 +211,22 @@ const extractSingleReview = (
   baseHref: string
 ): PeopleReviewItem | null => {
   const titleLink = itemEl.querySelector<HTMLAnchorElement>(
-    '.nlst a[href*="/review/"], h3 a[href*="/review/"], a[href*="/review/"]'
+    '.nlst a[href*="/review/"], h3 a[href*="/review/"], li.pl2 a[href*="/review/"], a[href*="/review/"]'
   );
-  const title = safeText(titleLink);
+  const title = linkTitleOrText(titleLink);
   const reviewUrl = toSafeHttpUrl(titleLink?.getAttribute("href"), baseHref);
   const id = reviewUrl?.match(/\/review\/(?<id>\d+)/u)?.groups?.id ?? "";
   if (!(title && reviewUrl && id)) {
     return null;
   }
 
-  const fullText = safeText(itemEl.querySelector(".review-short"));
-  const replyMatch = safeText(itemEl).match(/\((?<n>\d+)回应\)/u);
-
   return {
     ...extractReviewSubject(itemEl, baseHref),
-    excerpt: fullText.replace(/\s*\(\d+回应\)\s*$/u, "").trim(),
+    excerpt: stripTrailingReplyCount(
+      safeText(itemEl.querySelector(".review-short"))
+    ),
     id,
-    replyCount: replyMatch?.groups?.n ? Number(replyMatch.groups.n) : null,
+    replyCount: extractReplyCount(safeText(itemEl)),
     reviewUrl,
     stars: parseStarsFromElement(itemEl),
     title,
@@ -213,7 +279,7 @@ const extractSingleNote = (
       break;
     }
   }
-  const title = safeText(titleLink);
+  const title = linkTitleOrText(titleLink);
   if (!(title && href)) {
     return null;
   }
@@ -222,17 +288,19 @@ const extractSingleNote = (
   const dateMatch = itemText.match(
     /(?<date>\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}:\d{2})?)/u
   );
-  const replyMatch = itemText.match(/\((?<n>\d+)回应\)/u);
-  const excerpt = safeText(itemEl.querySelector(".note, .content"))
-    .replace(/\s*\(\d+回应\)\s*$/u, "")
-    .trim();
+  const excerpt = stripTrailingReplyCount(
+    safeText(
+      itemEl.querySelector(".note-abstract") ??
+        itemEl.querySelector(".note, .content")
+    )
+  );
 
   return {
     date: dateMatch?.groups?.date ?? null,
     excerpt,
     href,
     id: href.match(/\/note\/(?<id>\d+)/u)?.groups?.id ?? null,
-    replyCount: replyMatch?.groups?.n ? Number(replyMatch.groups.n) : null,
+    replyCount: extractReplyCount(itemText),
     title,
   };
 };
@@ -243,7 +311,10 @@ const extractNotes = (doc: Document): PeopleNotesSection | null => {
     return null;
   }
 
-  const items = $$(".note-item, ul.tlst", sectionEl).flatMap((itemEl) => {
+  const items = $$(
+    ".note-item, ul.tlst, ul.mbt > li.mbtr2, li.mbtr2",
+    sectionEl
+  ).flatMap((itemEl) => {
     const parsed = extractSingleNote(itemEl, doc.baseURI);
     return parsed ? [parsed] : [];
   });

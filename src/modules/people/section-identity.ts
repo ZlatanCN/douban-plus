@@ -100,6 +100,12 @@ const selectAmbientCovers = (profile: PeopleProfile): string[] => {
 const hasShelfItems = (shelf: PeopleMediaShelf): boolean =>
   shelf.states.some((state) => state.items.length > 0);
 
+const hasVisibleDoulists = (profile: PeopleProfile): boolean =>
+  Boolean(profile.doulists?.items.length);
+
+const hasVisibleWriting = (profile: PeopleProfile): boolean =>
+  Boolean(profile.reviews?.items.length || profile.notes?.items.length);
+
 const hasAppendixContent = (profile: PeopleProfile): boolean =>
   Boolean(
     profile.board?.canPost ||
@@ -135,7 +141,7 @@ const getPeopleRenderSections = (
     }
   }
 
-  if (profile.doulists) {
+  if (profile.doulists && hasVisibleDoulists(profile)) {
     sections.push({
       doulists: profile.doulists,
       id: "atv-people-doulist",
@@ -144,12 +150,12 @@ const getPeopleRenderSections = (
     });
   }
 
-  if (profile.reviews || profile.notes) {
+  if (hasVisibleWriting(profile)) {
     sections.push({
       id: "atv-people-writing",
       kind: "writing",
-      notes: profile.notes,
-      reviews: profile.reviews,
+      notes: profile.notes?.items.length ? profile.notes : null,
+      reviews: profile.reviews?.items.length ? profile.reviews : null,
       title: "评论与日记",
     });
   }
@@ -191,11 +197,11 @@ const getPeopleNavSections = (
     nav.push({ id: SHELF_SECTION_IDS[firstShelf.kind], label: "书影音" });
   }
 
-  if (profile.doulists) {
+  if (hasVisibleDoulists(profile)) {
     nav.push({ id: "atv-people-doulist", label: "豆列" });
   }
 
-  if (profile.reviews || profile.notes) {
+  if (hasVisibleWriting(profile)) {
     nav.push({ id: "atv-people-writing", label: "评论与日记" });
   }
 
@@ -239,7 +245,9 @@ const getPeopleLedgerEntries = (
       href: profile.doulists?.createdHref ?? null,
       key: "doulist",
       label: "豆列",
-      targetSectionId: "atv-people-doulist",
+      targetSectionId: hasVisibleDoulists(profile)
+        ? "atv-people-doulist"
+        : null,
     });
   }
 

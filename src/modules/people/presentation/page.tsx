@@ -6,32 +6,35 @@ import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
+import { resolvePeopleCk } from "../api/hero-actions";
 import type { PeopleProfile } from "../domain";
 import {
   getPeopleNavSections,
   getPeopleRenderSections,
 } from "../section-identity";
 import type { PeopleRenderSection } from "../section-identity";
+import { DoulistsSection } from "./doulists";
 import { PeopleHero } from "./hero";
 import { CommonTastesSection, MediaShelfSection } from "./shelves";
+import { WritingSection } from "./writing";
 
 type PlaceholderSection = Exclude<
   PeopleRenderSection,
-  { kind: "common" } | { kind: "shelf" }
+  | { kind: "common" }
+  | { kind: "doulist" }
+  | { kind: "shelf" }
+  | { kind: "writing" }
 >;
+
+type LoginRequest = {
+  action: string;
+  onAuthenticated?: (() => void) | undefined;
+};
 
 const sectionMoreLink = (
   section: PlaceholderSection
 ): { href: string; text: string } | undefined => {
   switch (section.kind) {
-    case "doulist": {
-      const href = section.doulists.createdHref;
-      return href ? { href, text: "全部" } : undefined;
-    }
-    case "writing": {
-      const href = section.reviews?.allHref ?? section.notes?.allHref;
-      return href ? { href, text: "全部" } : undefined;
-    }
     case "statuses": {
       const href = section.statuses.allHref;
       return href ? { href, text: "全部" } : undefined;
@@ -49,21 +52,6 @@ const sectionMoreLink = (
 
 const sectionSummaryText = (section: PlaceholderSection): string => {
   switch (section.kind) {
-    case "doulist": {
-      return `${section.doulists.items.length} 个公开豆列`;
-    }
-    case "writing": {
-      const parts: string[] = [];
-      if (section.reviews) {
-        parts.push(
-          `评论 ${section.reviews.totalCount ?? section.reviews.items.length}`
-        );
-      }
-      if (section.notes) {
-        parts.push(`日记 ${section.notes.items.length}`);
-      }
-      return parts.join(" · ");
-    }
     case "statuses": {
       return `${section.statuses.items.length} 条近期广播`;
     }
@@ -95,10 +83,22 @@ type PeoplePageProps = {
 };
 
 const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
-  const login = useModalRequest<string>();
+  const login = useModalRequest<LoginRequest>();
   const [authRevision, setAuthRevision] = useState(0);
   const navSections = getPeopleNavSections(profile);
   const renderSections = getPeopleRenderSections(profile);
+  const isSelf = profile.identity.perspective === "self";
+  const doulistCreateHref = isSelf
+    ? (profile.doulists?.createHref ??
+      profile.identity.createEntries.find((entry) =>
+        entry.href.includes("/doulist/new")
+      )?.href ??
+      null)
+    : null;
+  const canVoteReview = () => Boolean(resolvePeopleCk(profile.identity.ck));
+  const isAuthenticated = Boolean(
+    authRevision > 0 || resolvePeopleCk(profile.identity.ck)
+  );
 
   return (
     <>
@@ -111,7 +111,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
         <PeopleHero
           authRevision={authRevision}
           doc={doc}
-          onRequireLogin={login.handleOpen}
+          onRequireLogin={(action) => login.handleOpen({ action })}
           profile={profile}
         />
         {renderSections.map((section) => {
@@ -126,6 +126,30 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           }
           if (section.kind === "shelf") {
             return <MediaShelfSection key={section.id} shelf={section.shelf} />;
+          }
+          if (section.kind === "doulist") {
+            return (
+              <DoulistsSection
+                createHref={doulistCreateHref}
+                doulists={section.doulists}
+                key={section.id}
+              />
+            );
+          }
+          if (section.kind === "writing") {
+            return (
+              <WritingSection
+                canVote={canVoteReview}
+                isAuthenticated={isAuthenticated}
+                key={section.id}
+                notes={section.notes}
+                onRequireLogin={(action, onAuthenticated) =>
+                  login.handleOpen({ action, onAuthenticated })
+                }
+                profileIdentity={profile.identity}
+                reviews={section.reviews}
+              />
+            );
           }
           const moreLink = sectionMoreLink(section);
           return (
@@ -145,10 +169,12 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
       {login.active ? (
         <ModalSession request={login.active}>
           <LoginModal
-            action={login.active.value}
+            action={login.active.value.action}
             onAuthenticated={() => {
+              const continuation = login.active?.value.onAuthenticated;
               setAuthRevision((revision) => revision + 1);
               login.handleClose();
+              continuation?.();
             }}
             onClose={login.handleClose}
           />
