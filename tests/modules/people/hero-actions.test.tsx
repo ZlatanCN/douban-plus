@@ -175,12 +175,13 @@ describe("people hero-actions API", () => {
     restore();
   });
 
-  it("posts signature and bio updates with X-Requested-With and checks error payloads", async () => {
+  it("posts signature and bio updates with X-Requested-With and accepts Douban string r='0'", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json({ r: 0 }))
+      .mockResolvedValueOnce(Response.json({ r: "0", signature: "新签名" }))
+      .mockResolvedValueOnce(Response.json({ intro: "新简介", r: "0" }))
       .mockResolvedValueOnce(
-        Response.json({ err: "invalid", msg: "简介保存失败", r: 1 })
+        Response.json({ err: "invalid", msg: "简介保存失败", r: "1" })
       );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -189,6 +190,11 @@ describe("people hero-actions API", () => {
       ck: "1LbU",
       id: "184621143",
       signature: "新签名",
+    });
+    await savePeopleBio({
+      bio: "新简介",
+      ck: "1LbU",
+      id: "184621143",
     });
 
     const [sigUrl, sigInit] = fetchMock.mock.calls[0] ?? [];

@@ -125,7 +125,7 @@ const parseActionPayloadText = (text: string): DoubanActionPayload | null => {
 };
 
 const hasStandardError = (data: DoubanActionPayload): boolean => {
-  if (data.r !== undefined && data.r !== 0) {
+  if (data.r !== undefined && data.r !== 0 && data.r !== "0") {
     return true;
   }
   if (data.result === false) {

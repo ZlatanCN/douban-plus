@@ -14078,7 +14078,7 @@ input::placeholder {
 		}
 	};
 	var hasStandardError = (data) => {
-		if (data.r !== void 0 && data.r !== 0) return true;
+		if (data.r !== void 0 && data.r !== 0 && data.r !== "0") return true;
 		if (data.result === false) return true;
 		return typeof data.err === "string" && Boolean(data.err) && data.err !== "ok";
 	};
