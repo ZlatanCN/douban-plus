@@ -85,6 +85,54 @@ describe(DiscussionModal, () => {
     expect(root.textContent).not.toContain("加载更多回应");
   });
 
+  it("renders Bilibili video embeds inside the discussion body", async () => {
+    vi.mocked(gmGetResponse).mockResolvedValue({
+      finalUrl: href,
+      responseText: `
+        <div id="content">
+          <h1>导演正面回应了李小龙部分</h1>
+          <div class="post-content">
+            <div id="link-report">
+              <div>
+                <p>视频链接：</p>
+                <div class="video-wrapper">
+                  <div class="video-player-iframe">
+                    <iframe
+                      allow="fullscreen"
+                      allowfullscreen="allowfullscreen"
+                      frameborder="0"
+                      height="500"
+                      scrolling="no"
+                      src="https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8"
+                      width="620"
+                    ></iframe>
+                    <div class="video-title">昆汀·塔伦蒂诺 再谈《好莱坞往事》中对“李小龙”形象塑造的争议！_哔哩哔哩_bilibili</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`,
+      status: 200,
+    });
+
+    const root = renderIntoRoot(discussion(0));
+    const frame = await vi.waitFor(() => {
+      const iframe = root.querySelector(".atv-discussion-post-body iframe");
+      if (!iframe) {
+        throw new Error("Missing embedded video iframe");
+      }
+      return iframe;
+    });
+
+    expect(frame.getAttribute("src")).toContain(
+      "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8"
+    );
+    expect(
+      root.querySelector(".atv-discussion-post-body .video-title")?.textContent
+    ).toContain("昆汀·塔伦蒂诺");
+  });
+
   it.each([
     { matchingText: false, hash: "#c2" },
     { matchingText: true, hash: "" },
