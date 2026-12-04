@@ -36,6 +36,7 @@ type ModalShellProps = {
   id: string;
   onClose: () => void;
   onEscape?: () => boolean;
+  overlayContent?: ComponentChildren;
   surfaceMotion?: "fade" | "scale";
   surfaceClassName: string;
 };
@@ -49,6 +50,7 @@ const ModalShell = ({
   id,
   onClose,
   onEscape,
+  overlayContent,
   surfaceMotion = "scale",
   surfaceClassName,
 }: ModalShellProps) => {
@@ -208,6 +210,7 @@ const ModalShell = ({
         >
           {children}
         </div>
+        {overlayContent}
       </dialog>
     </ModalCloseContext.Provider>
   );

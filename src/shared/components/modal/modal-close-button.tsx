@@ -24,7 +24,7 @@ const ModalCloseButton = ({
       onClick={onClick}
       type="button"
     >
-      <IconClose size={size} />
+      <IconClose aria-hidden="true" size={size} />
     </button>
   );
 };

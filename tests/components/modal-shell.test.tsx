@@ -100,6 +100,7 @@ describe(ModalShell, () => {
   afterEach(() => {
     for (const root of renderedRoots) {
       render(null, root);
+      root.remove();
     }
     renderedRoots.length = 0;
     // Fire any pending timers to flush Preact's afterPaintEffects and clean up
@@ -239,6 +240,31 @@ describe(ModalShell, () => {
       reducedMotionProperties: { opacity: 0 },
       springConfig: { bounce: 0, duration: 0.35, type: "spring" },
     });
+  });
+
+  it("includes an overlay notice's dismiss button in the dialog tab order", async () => {
+    const root = trackedRenderIntoRoot(
+      <ModalShell
+        className="atv-test-modal"
+        id="atv-test-modal"
+        onClose={vi.fn<() => void>()}
+        overlayContent={<button type="button">关闭提示</button>}
+        surfaceClassName="atv-test-modal-surface"
+      >
+        <button type="button">关闭设置</button>
+      </ModalShell>
+    );
+    document.body.append(root);
+    await flushEffects();
+
+    const [close, dismiss] = root.querySelectorAll("button");
+    close?.focus();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Tab", shiftKey: true })
+    );
+    expect(document.activeElement).toBe(dismiss);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+    expect(document.activeElement).toBe(close);
   });
 
   it("keeps the surface at its normal geometry for reduced motion", () => {

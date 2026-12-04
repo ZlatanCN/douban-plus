@@ -43,9 +43,10 @@ const useModalAccessibility = ({
         }
         return;
       }
+      const overlay = overlayRef.current;
       const surface = surfaceRef.current;
-      if (surface) {
-        trapFocus(event, surface);
+      if (overlay && surface) {
+        trapFocus(event, overlay, surface);
       }
     };
     doc.addEventListener("keydown", onKeydown);
