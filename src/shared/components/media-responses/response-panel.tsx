@@ -246,6 +246,7 @@ const MediaResponsesList = ({
 const MediaResponseComposer = ({
   detail,
   draft,
+  offerOriginalPage = true,
   isLoginRequired,
   isSubmitting,
   message,
@@ -261,6 +262,7 @@ const MediaResponseComposer = ({
 }: {
   detail: MediaResponseData;
   draft: string;
+  offerOriginalPage?: boolean;
   isLoginRequired: boolean;
   isSubmitting: boolean;
   message: string;
@@ -294,9 +296,15 @@ const MediaResponseComposer = ({
         ) : (
           <div class="atv-photo-comment-login">
             <span>{subjectLabel}暂未开放回应</span>
-            <a href={detail.pageHref} rel="noopener noreferrer" target="_blank">
-              打开豆瓣查看回应 <span aria-hidden="true">↗</span>
-            </a>
+            {offerOriginalPage ? (
+              <a
+                href={detail.pageHref}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                打开豆瓣查看回应 <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
           </div>
         )}
       </div>

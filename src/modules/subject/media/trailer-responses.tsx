@@ -20,6 +20,7 @@ import { getCk } from "@/shared/utils/request";
 
 type TrailerResponsesProps = {
   active: boolean;
+  offerOriginalPage: boolean;
   authRevision: number;
   data: MediaResponseData | null;
   error: string;
@@ -56,6 +57,7 @@ const readTrailerResponses = async (
 const TrailerResponses = ({
   active,
   authRevision,
+  offerOriginalPage,
   data: detail,
   error,
   href,
@@ -238,7 +240,7 @@ const TrailerResponses = ({
           })
         }
         pageError={page.error}
-        photoHref={href}
+        {...(offerOriginalPage ? { photoHref: href } : {})}
         subjectLabel="这支预告片"
       />
       {detail ? (
@@ -247,6 +249,7 @@ const TrailerResponses = ({
             <MediaResponseComposer
               detail={detail}
               draft={editor.draft}
+              offerOriginalPage={offerOriginalPage}
               isLoginRequired={needsLogin}
               isSubmitting={editor.sending}
               message={editor.message}

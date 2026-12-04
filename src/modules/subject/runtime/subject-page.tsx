@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 
 import { PhotoCommentsModal, photoPageUrl } from "@/domains/photo-reader";
 import type { PhotoViewerSource } from "@/domains/photo-reader";
@@ -37,7 +37,7 @@ import {
   TrailerModal,
 } from "../media";
 import { CastDrawer } from "../media/cast-drawer";
-import { MediaDrawer } from "../media/media-drawer";
+import { createMediaDrawerSession, MediaDrawer } from "../media/media-drawer";
 import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
 import type { SubjectPageRuntime } from "./types";
@@ -128,6 +128,7 @@ const SubjectMediaModal = ({
         <PhotoCommentsModal
           authRevision={authRevision}
           category={modal.category ?? "剧照"}
+          offerOriginalPage={!modal.category}
           doc={doc}
           key={modal.photo.href}
           onClose={() => {
@@ -165,6 +166,9 @@ const SubjectPage = ({
   const activeReview = useModalRequest<Review>();
   const activeMediaModal = useModalRequest<ActiveMediaModal>();
   const mediaDrawer = useModalRequest<HTMLButtonElement>();
+  const mediaDrawerSession = useMemo(createMediaDrawerSession, [
+    data.subjectId,
+  ]);
 
   const loginAction = useModalRequest<LoginRequest>();
   const {
@@ -453,6 +457,7 @@ const SubjectPage = ({
               {loginModal}
             </>
           }
+          session={mediaDrawerSession}
           subjectId={data.subjectId}
           suspended={Boolean(activeMediaModal.active || activeLogin)}
         />

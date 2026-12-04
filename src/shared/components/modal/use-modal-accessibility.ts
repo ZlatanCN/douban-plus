@@ -12,9 +12,11 @@ type UseModalAccessibilityOptions = {
   surfaceRef: ElementRef<HTMLDivElement>;
 };
 
+type ModalEntry = { dismiss: () => void; overlay: HTMLDialogElement };
+
 const documentDialogs = new WeakMap<
   Document,
-  { overlays: HTMLDialogElement[]; previousOverflow: string }
+  { overlays: ModalEntry[]; previousOverflow: string }
 >();
 
 const useModalAccessibility = ({
@@ -40,21 +42,31 @@ const useModalAccessibility = ({
       previousOverflow: doc.body.style.overflow,
     };
     documentDialogs.set(doc, stack);
-    stack.overlays.push(overlay);
+    const entry = {
+      dismiss: () => {
+        if (!escapeHandlerRef.current?.()) {
+          onClose();
+        }
+      },
+      overlay,
+    };
+    stack.overlays.push(entry);
+    const activeEntry = () =>
+      stack.overlays.findLast((item) => item.overlay.isConnected) ??
+      stack.overlays.at(-1);
+    const onCancel = (event: Event): void => {
+      event.preventDefault();
+      activeEntry()?.dismiss();
+    };
     // eslint-disable-next-line react/immutability -- Lock scrolling until the last dialog closes.
     doc.body.style.overflow = "hidden";
     const onKeydown = (event: KeyboardEvent): void => {
-      const activeDialog =
-        stack.overlays.findLast((dialog) => dialog.isConnected) ??
-        stack.overlays.at(-1);
-      if (activeDialog !== overlay || event.defaultPrevented) {
+      if (activeEntry() !== entry || event.defaultPrevented) {
         return;
       }
       if (event.key === "Escape") {
         event.preventDefault();
-        if (!escapeHandlerRef.current?.()) {
-          onClose();
-        }
+        entry.dismiss();
         return;
       }
       const surface = surfaceRef.current;
@@ -62,16 +74,18 @@ const useModalAccessibility = ({
         trapFocus(event, overlay, surface);
       }
     };
+    overlay.addEventListener("cancel", onCancel);
     doc.addEventListener("keydown", onKeydown);
     const frame = requestAnimationFrame(() => {
-      if (initialFocus !== "native" && stack.overlays.at(-1) === overlay) {
+      if (initialFocus !== "native" && activeEntry() === entry) {
         surfaceRef.current?.focus({ preventScroll: true });
       }
     });
     return () => {
       cancelAnimationFrame(frame);
       doc.removeEventListener("keydown", onKeydown);
-      stack.overlays.splice(stack.overlays.indexOf(overlay), 1);
+      overlay.removeEventListener("cancel", onCancel);
+      stack.overlays.splice(stack.overlays.indexOf(entry), 1);
       if (stack.overlays.length === 0) {
         doc.body.style.overflow = stack.previousOverflow;
         documentDialogs.delete(doc);

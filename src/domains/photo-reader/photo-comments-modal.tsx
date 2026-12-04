@@ -39,6 +39,7 @@ import type { PhotoDetail } from "./types";
 
 type PhotoCommentsModalProps = {
   authRevision: number;
+  offerOriginalPage?: boolean;
   category: string;
   doc: Document;
   onLoginRequired: (action: string) => void;
@@ -49,6 +50,7 @@ type PhotoCommentsModalProps = {
 
 const PhotoCommentsModal = ({
   authRevision,
+  offerOriginalPage = true,
   category,
   doc,
   onLoginRequired,
@@ -425,6 +427,7 @@ const PhotoCommentsModal = ({
         <MediaResponseComposer
           detail={detail}
           draft={draft}
+          offerOriginalPage={offerOriginalPage}
           isLoginRequired={isLoginRequired}
           isSubmitting={isSubmitting}
           message={submitMessage}
@@ -483,7 +486,7 @@ const PhotoCommentsModal = ({
             onLoadMore={handleLoadMore}
             onReply={handleReply}
             pageError={pageError}
-            photoHref={photo.href}
+            {...(offerOriginalPage ? { photoHref: photo.href } : {})}
           />
           {detail ? (
             <footer class="atv-photo-comments-dock">

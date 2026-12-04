@@ -24,7 +24,20 @@ import {
 } from "./media-drawer-data";
 import type { MediaKind, MediaPage, MediaPhoto } from "./media-drawer-data";
 
+type MediaDrawerSession = {
+  overview: Map<string, Partial<Record<MediaKind, number>>>;
+  pages: Map<MediaKind, MediaPage>;
+  scroll: Map<MediaKind, number>;
+};
+
+const createMediaDrawerSession = (): MediaDrawerSession => ({
+  overview: new Map(),
+  pages: new Map(),
+  scroll: new Map(),
+});
+
 type MediaDrawerProps = {
+  session: MediaDrawerSession;
   subjectId: string;
   onClose: () => void;
   onOpenPhoto: (
@@ -56,14 +69,15 @@ const initialSize = { columns: 3, gap: 10, width: 0 };
 const masonryLayout = (
   photos: MediaPhoto[],
   skeleton: boolean,
-  size: MasonrySize
+  size: MasonrySize,
+  measured: Record<string, number>
 ) => {
   const { columns, gap, width } = size;
   const columnWidth = Math.max(0, (width - gap * (columns - 1)) / columns);
   const heights = Array.from({ length: columns }, () => 0);
   const ratios = skeleton
     ? skeletonTiles.map(() => 1.5)
-    : photos.map((photo) => photo.aspectRatio);
+    : photos.map((photo) => photo.aspectRatio || measured[photo.href] || 1);
   const positions = ratios.map((ratio) => {
     const top = Math.min(...heights);
     const column = heights.indexOf(top);
@@ -86,23 +100,27 @@ const mergePage = (
     return page;
   }
   const seen = new Set(previous.photos.map((photo) => photo.href));
-  return {
-    ...page,
-    count: page.count ?? previous.count,
-    photos: [
-      ...previous.photos,
-      ...page.photos.filter((photo) => !seen.has(photo.href)),
-    ],
-  };
+  const photos = [
+    ...previous.photos,
+    ...page.photos.filter((photo) => !seen.has(photo.href)),
+  ];
+  return { ...page, count: page.next ? null : photos.length, photos };
 };
 
 const useMediaTabs = (
   subjectId: string,
   kind: MediaKind,
+  session: MediaDrawerSession,
   suspended: boolean
 ) => {
-  const [tabs, setTabs] = useState<Partial<Record<MediaKind, TabState>>>({});
-  const [counts, setCounts] = useState<Partial<Record<MediaKind, number>>>({});
+  const [tabs, setTabs] = useState<Partial<Record<MediaKind, TabState>>>(() =>
+    Object.fromEntries(
+      [...session.pages].map(([key, page]) => [key, { page, status: "ready" }])
+    )
+  );
+  const [counts, setCounts] = useState<Partial<Record<MediaKind, number>>>(
+    () => session.overview.get(subjectId) ?? {}
+  );
   const requests = useRef(new Map<MediaKind, AbortController>());
   const tab = tabs[kind];
   const href = tab?.page ? tab.page.next : mediaPageHref(subjectId, kind);
@@ -118,11 +136,15 @@ const useMediaTabs = (
   }, []);
 
   useEffect(() => {
+    if (session.overview.has(subjectId)) {
+      return;
+    }
     const request = new AbortController();
     const readCounts = async () => {
       try {
         const result = await fetchMediaCounts(subjectId, request.signal);
         if (!request.signal.aborted) {
+          session.overview.set(subjectId, result);
           setCounts(result);
         }
       } catch {
@@ -131,43 +153,49 @@ const useMediaTabs = (
     };
     void readCounts();
     return () => request.abort();
-  }, [subjectId]);
+  }, [kind, session, subjectId]);
 
-  const load = useCallback(async (tabKind: MediaKind, url: string) => {
-    const pending = requests.current;
-    if (pending.has(tabKind)) {
-      return;
-    }
-    const request = new AbortController();
-    pending.set(tabKind, request);
-    setTabs((current) => ({
-      ...current,
-      [tabKind]: { ...current[tabKind], status: "loading" },
-    }));
-    const result = await fetchMediaPage(url, request.signal).catch(() => null);
-    if (request.signal.aborted) {
-      return;
-    }
-    pending.delete(tabKind);
-    if (!result || result.kind !== tabKind || result.next === url) {
+  const load = useCallback(
+    async (tabKind: MediaKind, url: string) => {
+      const pending = requests.current;
+      if (pending.has(tabKind)) {
+        return;
+      }
+      const request = new AbortController();
+      pending.set(tabKind, request);
       setTabs((current) => ({
         ...current,
-        [tabKind]: { ...current[tabKind], status: "error" },
+        [tabKind]: { ...current[tabKind], status: "loading" },
       }));
-      return;
-    }
-    setTabs((current) => ({
-      ...current,
-      [tabKind]: {
-        page: mergePage(current[tabKind]?.page, result),
-        status: "ready",
-      },
-    }));
-  }, []);
+      const result = await fetchMediaPage(url, request.signal).catch(
+        () => null
+      );
+      if (request.signal.aborted) {
+        return;
+      }
+      pending.delete(tabKind);
+      if (!result || result.kind !== tabKind || result.next === url) {
+        setTabs((current) => ({
+          ...current,
+          [tabKind]: { ...current[tabKind], status: "error" },
+        }));
+        return;
+      }
+      const page = mergePage(session.pages.get(tabKind), result);
+      session.pages.set(tabKind, page);
+      setTabs((current) => ({
+        ...current,
+        [tabKind]: { page, status: "ready" },
+      }));
+    },
+    [session]
+  );
 
   useEffect(() => {
-    void load("video", mediaPageHref(subjectId, "video"));
-  }, [load, subjectId]);
+    if (!session.pages.has("video")) {
+      void load("video", mediaPageHref(subjectId, "video"));
+    }
+  }, [load, session, subjectId]);
 
   useEffect(() => {
     if (!suspended && !tab && href) {
@@ -193,13 +221,52 @@ const MediaGrid = ({
 }) => {
   const gridRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(initialSize);
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const scrollAnchor = useRef(new Map<HTMLElement, number>());
   const video = kind === "video";
   const photos = page && page.kind !== "video" ? page.photos : noPhotos;
   const trailers = page?.kind === "video" ? page.trailers : noTrailers;
   const columnLayout = useMemo(
-    () => masonryLayout(photos, initialLoading && !video, size),
-    [photos, initialLoading, video, size]
+    () => masonryLayout(photos, initialLoading && !video, size, measured),
+    [photos, initialLoading, video, size, measured]
   );
+
+  useLayoutEffect(() => {
+    const panel = gridRef.current?.parentElement;
+    const anchors = scrollAnchor.current;
+    const [anchor] = anchors;
+    anchors.clear();
+    if (panel && anchor && panel.contains(anchor[0])) {
+      panel.scrollBy({
+        behavior: "instant",
+        top: anchor[0].offsetTop - anchor[1],
+      });
+    }
+  }, [columnLayout]);
+
+  const recordNaturalRatio = (photo: MediaPhoto, image: HTMLImageElement) => {
+    if (photo.aspectRatio || !image.naturalWidth || !image.naturalHeight) {
+      return;
+    }
+    const grid = gridRef.current;
+    const panel = grid?.parentElement;
+    const anchors = scrollAnchor.current;
+    if (grid && panel && !anchors.size && panel.scrollTop > 0) {
+      const { top } = panel.getBoundingClientRect();
+      const anchor = [
+        ...grid.querySelectorAll<HTMLButtonElement>("button"),
+      ].find((tile) => tile.getBoundingClientRect().bottom > top);
+      if (anchor) {
+        anchors.set(anchor, anchor.offsetTop);
+      }
+    }
+    const ratio = image.naturalWidth / image.naturalHeight;
+    setMeasured((current) =>
+      current[photo.href] === ratio
+        ? current
+        : { ...current, [photo.href]: ratio }
+    );
+  };
 
   useLayoutEffect(() => {
     const grid = gridRef.current;
@@ -258,7 +325,13 @@ const MediaGrid = ({
           style={columnLayout.positions[index]}
           type="button"
         >
-          <img alt="" decoding="async" loading="lazy" src={photo.src} />
+          <img
+            alt=""
+            decoding="async"
+            loading="lazy"
+            onLoad={(event) => recordNaturalRatio(photo, event.currentTarget)}
+            src={photo.src}
+          />
           <span aria-hidden="true" class="atv-media-drawer-zoom">
             <svg
               fill="none"
@@ -395,18 +468,24 @@ const mediaStatus = (tab: TabState | undefined) => {
 const MediaDrawerContent = ({
   onOpenPhoto,
   onOpenTrailer,
+  session,
   subjectId,
   suspended,
   titleId,
 }: Omit<MediaDrawerProps, "onClose"> & { titleId: string }) => {
   const close = useModalClose();
   const [activeIndex, setActiveIndex] = useState(0);
-  const scrollPositions = useRef(new Map<MediaKind, number>());
   const scrollRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const manualPages = useRef(new Map<MediaKind, number>());
   const panelId = useId();
   const { kind, label } = MEDIA_TABS[activeIndex] ?? MEDIA_TABS[0];
-  const { counts, href, load, tabs } = useMediaTabs(subjectId, kind, suspended);
+  const { counts, href, load, tabs } = useMediaTabs(
+    subjectId,
+    kind,
+    session,
+    suspended
+  );
   const tab = tabs[kind];
   const page = tab?.page;
   const initialLoading = !page && tab?.status !== "error";
@@ -416,15 +495,44 @@ const MediaDrawerContent = ({
     page?.kind === "video" ? page.trailers.length : (page?.photos.length ?? 0);
   const next = page?.next;
   useLayoutEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollPositions.current.get(kind) ?? 0;
+    const panel = scrollRef.current;
+    const saved = session.scroll.get(kind) ?? 0;
+    if (!panel) {
+      return;
     }
-  }, [kind]);
+    panel.scrollTop = 0;
+    const frame = requestAnimationFrame(() => {
+      panel.scrollTop = saved;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [kind, session]);
+
+  useLayoutEffect(() => {
+    const previousCount = manualPages.current.get(kind);
+    const panel = scrollRef.current;
+    if (previousCount === undefined || loading || !panel) {
+      return;
+    }
+    manualPages.current.delete(kind);
+    if (panel.ownerDocument.activeElement !== panel) {
+      return;
+    }
+    const tiles = [
+      ...panel.querySelectorAll<HTMLButtonElement>(
+        ".atv-media-drawer-masonry > button"
+      ),
+    ];
+    const target = failed
+      ? panel.querySelector<HTMLButtonElement>(".atv-media-drawer-tail button")
+      : (tiles[previousCount] ?? tiles.at(-1));
+    target?.focus();
+  }, [failed, kind, loading]);
 
   const tabId = (tabKind: MediaKind) => `${panelId}-${tabKind}`;
   const selectTab = (index: number) => {
     if (index !== activeIndex) {
-      scrollPositions.current.set(kind, scrollRef.current?.scrollTop ?? 0);
+      manualPages.current.delete(kind);
+      session.scroll.set(kind, scrollRef.current?.scrollTop ?? 0);
       setActiveIndex(index);
     }
   };
@@ -436,6 +544,9 @@ const MediaDrawerContent = ({
   };
   const retry = () => {
     if (href && !suspended) {
+      if (page) {
+        manualPages.current.set(kind, count);
+      }
       scrollRef.current?.focus({ preventScroll: true });
       void load(kind, href);
     }
@@ -464,7 +575,8 @@ const MediaDrawerContent = ({
         >
           {MEDIA_TABS.map(({ kind: tabKind, label: tabLabel }, index) => {
             const selected = index === activeIndex;
-            const total = tabs[tabKind]?.page?.count ?? counts[tabKind];
+            const total =
+              counts[tabKind] ?? tabs[tabKind]?.page?.count ?? undefined;
             return (
               <button
                 aria-controls={panelId}
@@ -505,6 +617,9 @@ const MediaDrawerContent = ({
         aria-labelledby={tabId(kind)}
         class="atv-media-drawer-scroll"
         id={panelId}
+        onScroll={(event) =>
+          session.scroll.set(kind, event.currentTarget.scrollTop)
+        }
         ref={scrollRef}
         role="tabpanel"
         tabIndex={0}
@@ -581,4 +696,4 @@ const MediaDrawer = ({
   );
 };
 
-export { MediaDrawer };
+export { createMediaDrawerSession, MediaDrawer };

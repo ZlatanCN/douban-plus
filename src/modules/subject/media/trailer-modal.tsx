@@ -302,6 +302,7 @@ const TrailerModal = ({
                 <TrailerResponses
                   active={active && open}
                   authRevision={authRevision}
+                  offerOriginalPage={offerOriginalPage}
                   data={responses[href] ?? null}
                   error={
                     active &&

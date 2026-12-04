@@ -100,12 +100,13 @@ const readPhotoPage = (
     !photos.length &&
     (next ||
       photoCursor(page) > 0 ||
-      article.querySelector("li[data-id] .cover"))
+      article.querySelector("li[data-id] .cover") ||
+      !article.querySelector(".poster-col3, .poster-col4, .photo-list"))
   ) {
     return null;
   }
   return {
-    count: next ? null : photoCursor(page) + photos.length,
+    count: next ? null : photos.length,
     kind,
     next: next?.href ?? null,
     photos,
@@ -117,6 +118,10 @@ const resolvePhotoRatios = async (
   signal: AbortSignal
 ): Promise<MediaPhoto[]> => {
   const resolved = [...photos];
+  const probeSignal = AbortSignal.any([
+    signal,
+    AbortSignal.timeout(imageTimeout),
+  ]);
   for (let start = 0; start < photos.length; start += imageConcurrency) {
     signal.throwIfAborted();
     // oxlint-disable-next-line eslint/no-await-in-loop -- Bound the number of simultaneous image requests.
@@ -129,9 +134,9 @@ const resolvePhotoRatios = async (
             window,
             photo.src,
             imageTimeout,
-            signal
+            probeSignal
           )) ||
-          1,
+          0,
       }))
     );
     resolved.splice(start, batch.length, ...batch);
@@ -158,13 +163,14 @@ const fetchMediaPage = async (
           ? readPhotoPage(doc, responseHref, kind)
           : null;
       }
-      if (
-        !doc.querySelector("#content h1") ||
-        !doc.querySelector("#content .article")
-      ) {
+      const list = doc.querySelector("#content .article #video-list-wp");
+      if (!(doc.querySelector("#content h1") && list)) {
         return null;
       }
       const trailers = trailerChoices(doc, responseHref);
+      if (!trailers.length && list.querySelector("a.pr-video")) {
+        return null;
+      }
       return { count: trailers.length, kind, next: null, trailers };
     },
     href,

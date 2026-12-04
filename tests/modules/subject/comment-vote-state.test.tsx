@@ -214,7 +214,7 @@ describe("media drawer on the subject page", () => {
           ?.querySelector(".atv-media-drawer")
           ?.hasAttribute("inert"),
       }).toStrictEqual({ requestedPhoto: true, inert: true });
-      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      dialog?.dispatchEvent(new Event("cancel", { cancelable: true }));
       await vi.waitFor(() =>
         expect(dialog?.querySelector("#atv-photo-comments-modal")).toBeNull()
       );
@@ -225,15 +225,33 @@ describe("media drawer on the subject page", () => {
       expect(more?.textContent).toBe("加载更多");
       more?.click();
       await vi.waitFor(() =>
-        expect(
-          dialog?.querySelectorAll('button[aria-label*="查看剧照"]')
-        ).toHaveLength(2)
+        expect({
+          activeLabel: document.activeElement?.getAttribute("aria-label"),
+          tab: dialog?.querySelector('[role="tab"][aria-selected="true"]')
+            ?.textContent,
+          tiles: dialog?.querySelectorAll('button[aria-label*="查看剧照"]')
+            .length,
+        }).toStrictEqual({
+          activeLabel: "查看剧照第 2 张",
+          tab: "剧照2",
+          tiles: 2,
+        })
       );
       expect(
         fetchMedia.mock.calls.filter(([href]) => href === next)
       ).toHaveLength(1);
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
       await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+      trigger?.click();
+      await vi.waitFor(() =>
+        expect({
+          requests: fetchMedia.mock.calls.filter(([href]) => href === next)
+            .length,
+          tiles: root.querySelectorAll(
+            '#atv-media-drawer button[aria-label*="查看剧照"]'
+          ).length,
+        }).toStrictEqual({ requests: 1, tiles: 2 })
+      );
     } finally {
       render(null, root);
       root.remove();

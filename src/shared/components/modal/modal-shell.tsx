@@ -235,12 +235,6 @@ const ModalShell = ({
         class={className}
         data-phase={cssDrawer ? phase : undefined}
         id={id}
-        onCancel={(event) => {
-          event.preventDefault();
-          if (!onEscape?.()) {
-            handleClose();
-          }
-        }}
         open={cssDrawer ? undefined : true}
         ref={overlayRef}
         style={{
