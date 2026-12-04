@@ -139,6 +139,81 @@ const openCommentModal = async (root: HTMLElement): Promise<HTMLElement> => {
   return modal as HTMLElement;
 };
 
+describe("cast drawer on the subject page", () => {
+  it("opens the complete native credits without navigating", async () => {
+    const fetchCredits = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(`<main id="content"><h1>电影 的全部演职员</h1>
+      <div id="celebrities"><div class="list-wrapper"><h2>演员 Cast</h2>
+        <ul class="celebrities-list"><li class="celebrity"><div class="info">
+          <span class="name">演员甲 Jane Example</span><span class="role">演员 (饰 哈里·S·杜鲁门总统 Harry S. Truman)</span>
+        </div></li></ul>
+      </div><div class="list-wrapper"><h2>声音部门 Sound Department</h2>
+        <ul class="celebrities-list"><li class="celebrity"><div class="info">
+          <span class="name">Alex Example</span><span class="role">ADR录音 ADR Recordist</span>
+        </div></li></ul>
+      </div></div></main>`)
+    );
+    vi.stubGlobal("fetch", fetchCredits);
+    const root = renderPage(
+      makeData({
+        celebrities: [{ avatar: "", link: "", name: "演员甲", role: "演员" }],
+      })
+    );
+    document.body.append(root);
+    try {
+      const trigger = root.querySelector<HTMLAnchorElement>(
+        "#atv-cast .atv-section-more"
+      );
+      expect(fetchCredits).not.toHaveBeenCalled();
+      trigger?.focus();
+      const click = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+      });
+      expect(trigger?.dispatchEvent(click)).toBeFalsy();
+      await vi.waitFor(() => {
+        const drawer = root.querySelector(".atv-cast-drawer-overlay");
+        expect(drawer).not.toBeNull();
+        expect(
+          Array.from(
+            drawer?.querySelectorAll(".atv-cast-drawer-role-primary") ?? [],
+            (role) => role.textContent
+          )
+        ).toStrictEqual(["哈里·S·杜鲁门总统", "ADR录音"]);
+        expect(
+          Array.from(
+            drawer?.querySelectorAll(".atv-cast-drawer-role-original") ?? [],
+            (role) => role.textContent
+          )
+        ).toStrictEqual(["Harry S. Truman", "ADR Recordist"]);
+      });
+      expect(fetchCredits.mock.calls[0]?.[0]).toBe(
+        "https://movie.douban.com/subject/1292052/celebrities"
+      );
+      const overlay = root.querySelector<HTMLDialogElement>(
+        ".atv-cast-drawer-overlay"
+      );
+      overlay
+        ?.querySelector(".atv-cast-drawer")
+        ?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      overlay?.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, detail: 1 })
+      );
+      await Promise.resolve();
+      expect(overlay?.isConnected).toBeTruthy();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await vi.waitFor(() =>
+        expect(root.querySelector(".atv-cast-drawer-overlay")).toBeNull()
+      );
+      await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+    } finally {
+      render(null, root);
+      root.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe("comment vote state across cards and modals", () => {
   beforeEach(() => {
     document.body.innerHTML = "";

@@ -14,7 +14,6 @@ import {
 } from "@/shared/utils/springs";
 
 import {
-  ENTERING_SURFACE_TRANSFORM,
   EXITING_SURFACE_TRANSFORM,
   finishClosingAnimation,
   prefersReducedMotion,
@@ -26,6 +25,14 @@ import { useModalSession } from "./modal-session";
 import { useModalAccessibility } from "./use-modal-accessibility";
 
 type ModalPhase = "open" | "closing";
+type SurfaceMotion = "drawer" | "fade" | "scale";
+
+const surfaceTransform = (motion: SurfaceMotion, opening: boolean): string => {
+  if (motion === "fade") {
+    return "none";
+  }
+  return opening ? "scale(1) translateY(0)" : EXITING_SURFACE_TRANSFORM;
+};
 
 type ModalShellProps = {
   ariaDescribedBy?: string;
@@ -37,7 +44,7 @@ type ModalShellProps = {
   onClose: () => void;
   onEscape?: () => boolean;
   overlayContent?: ComponentChildren;
-  surfaceMotion?: "fade" | "scale";
+  surfaceMotion?: SurfaceMotion;
   surfaceClassName: string;
 };
 
@@ -63,6 +70,7 @@ const ModalShell = ({
   const animationIdRef = useRef(0);
   const animationsRef = useRef<ModalAnimation[]>([]);
   const session = useModalSession();
+  const cssDrawer = surfaceMotion === "drawer";
   const previousSessionRef = useRef(session);
 
   useEffect(() => {
@@ -111,13 +119,11 @@ const ModalShell = ({
       const surfaceAnimation = animateWithReducedMotion(surface, {
         properties: {
           opacity: opening ? 1 : 0,
-          ...(surfaceMotion === "scale"
-            ? {
-                transform: opening
-                  ? "scale(1) translateY(0)"
-                  : EXITING_SURFACE_TRANSFORM,
-              }
-            : {}),
+          ...(surfaceMotion === "fade"
+            ? {}
+            : {
+                transform: surfaceTransform(surfaceMotion, opening),
+              }),
         },
         reducedMotionProperties: { opacity: opening ? 1 : 0 },
         springConfig: springConfigs.modalSurface,
@@ -143,8 +149,29 @@ const ModalShell = ({
     previousSessionRef.current = session;
     didFinishCloseRef.current = false;
     setPhase("open");
-    animateModal("open");
-  }, [animateModal, session]);
+    if (!cssDrawer) {
+      animateModal("open");
+    }
+  }, [animateModal, cssDrawer, session]);
+
+  useLayoutEffect(() => {
+    if (!cssDrawer || phase !== "closing") {
+      return;
+    }
+
+    const transitions = surfaceRef.current?.getAnimations?.() ?? [];
+    let current = true;
+    const finishAfterTransition = async () => {
+      await Promise.allSettled(transitions.map(({ finished }) => finished));
+      if (current) {
+        finishClose();
+      }
+    };
+    void finishAfterTransition();
+    return () => {
+      current = false;
+    };
+  }, [cssDrawer, finishClose, phase]);
 
   const handleClose = useCallback((): void => {
     if (didFinishCloseRef.current) {
@@ -152,10 +179,15 @@ const ModalShell = ({
     }
     didFinishCloseRef.current = false;
     setPhase("closing");
-    animateModal("closed");
-  }, [animateModal]);
+    if (!cssDrawer) {
+      animateModal("closed");
+    }
+  }, [animateModal, cssDrawer]);
 
   useEffect(() => {
+    if (cssDrawer) {
+      return;
+    }
     const animationId = animationIdRef.current;
     const frame = requestAnimationFrame(() => {
       if (animationId === animationIdRef.current) {
@@ -169,9 +201,22 @@ const ModalShell = ({
         stopMotionAnimation(animation);
       }
     };
-  }, [animateModal]);
+  }, [animateModal, cssDrawer]);
+
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!cssDrawer || !overlay) {
+      return;
+    }
+    if (overlay.isConnected && typeof overlay.showModal === "function") {
+      overlay.showModal();
+    } else {
+      overlay.setAttribute("open", "");
+    }
+  }, [cssDrawer]);
 
   useModalAccessibility({
+    ...(cssDrawer ? { initialFocus: "native" } : {}),
     onClose: handleClose,
     ...(onEscape ? { onEscape } : {}),
     overlayRef,
@@ -186,11 +231,18 @@ const ModalShell = ({
         aria-labelledby={ariaLabelledBy}
         aria-modal="true"
         class={className}
+        data-phase={cssDrawer ? phase : undefined}
         id={id}
-        open
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!onEscape?.()) {
+            handleClose();
+          }
+        }}
+        open={cssDrawer ? undefined : true}
         ref={overlayRef}
         style={{
-          opacity: 0,
+          opacity: cssDrawer ? undefined : 0,
           pointerEvents: phase === "open" ? "auto" : "none",
         }}
       >
@@ -199,13 +251,16 @@ const ModalShell = ({
           onClick={(event) => event.stopPropagation()}
           ref={surfaceRef}
           role="none"
-          style={{
-            opacity: 0,
-            transform:
-              reducedMotion || surfaceMotion === "fade"
-                ? "none"
-                : ENTERING_SURFACE_TRANSFORM,
-          }}
+          style={
+            cssDrawer
+              ? undefined
+              : {
+                  opacity: 0,
+                  transform: reducedMotion
+                    ? "none"
+                    : surfaceTransform(surfaceMotion, false),
+                }
+          }
           tabindex={-1}
         >
           {children}

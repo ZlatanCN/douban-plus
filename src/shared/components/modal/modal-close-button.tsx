@@ -2,6 +2,7 @@ import { IconClose } from "@/shared/components/common/icons";
 
 type ModalCloseButtonProps = {
   ariaLabel: string;
+  autoFocus?: boolean;
   className?: string;
   onClick: () => void;
   size?: 16 | 18 | 22;
@@ -9,6 +10,7 @@ type ModalCloseButtonProps = {
 
 const ModalCloseButton = ({
   ariaLabel,
+  autoFocus,
   className = "atv-modal-close",
   onClick,
   size = 16,
@@ -20,6 +22,7 @@ const ModalCloseButton = ({
   return (
     <button
       aria-label={ariaLabel}
+      autoFocus={autoFocus}
       class={buttonClass}
       onClick={onClick}
       type="button"

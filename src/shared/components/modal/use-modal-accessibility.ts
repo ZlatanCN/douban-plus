@@ -5,6 +5,7 @@ import { trapFocus } from "./focus-trap";
 type ElementRef<T extends HTMLElement> = { current: T | null };
 
 type UseModalAccessibilityOptions = {
+  initialFocus?: "native";
   onClose: () => void;
   onEscape?: () => boolean;
   overlayRef: ElementRef<HTMLDialogElement>;
@@ -17,6 +18,7 @@ const documentDialogs = new WeakMap<
 >();
 
 const useModalAccessibility = ({
+  initialFocus,
   onClose,
   onEscape,
   overlayRef,
@@ -62,8 +64,8 @@ const useModalAccessibility = ({
     };
     doc.addEventListener("keydown", onKeydown);
     const frame = requestAnimationFrame(() => {
-      if (stack.overlays.at(-1) === overlay) {
-        surfaceRef.current?.focus();
+      if (initialFocus !== "native" && stack.overlays.at(-1) === overlay) {
+        surfaceRef.current?.focus({ preventScroll: true });
       }
     });
     return () => {
@@ -75,20 +77,29 @@ const useModalAccessibility = ({
         documentDialogs.delete(doc);
       }
     };
-  }, [onClose, overlayRef, surfaceRef]);
+  }, [initialFocus, onClose, overlayRef, surfaceRef]);
 
   useEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay) {
       return;
     }
+    let pressOnBackdrop = false;
+    const onPointerDown = (event: PointerEvent): void => {
+      pressOnBackdrop = event.target === overlay;
+    };
     const onClick = (event: MouseEvent): void => {
-      if (event.target === overlay) {
+      if (event.target === overlay && (pressOnBackdrop || event.detail === 0)) {
         onClose();
       }
+      pressOnBackdrop = false;
     };
+    overlay.addEventListener("pointerdown", onPointerDown);
     overlay.addEventListener("click", onClick);
-    return () => overlay.removeEventListener("click", onClick);
+    return () => {
+      overlay.removeEventListener("pointerdown", onPointerDown);
+      overlay.removeEventListener("click", onClick);
+    };
   }, [onClose, overlayRef]);
 };
 

@@ -36,6 +36,7 @@ import {
   StreamingSection,
   TrailerModal,
 } from "../media";
+import { CastDrawer } from "../media/cast-drawer";
 import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
 import type { SubjectPageRuntime } from "./types";
@@ -48,6 +49,7 @@ type SubjectPageProps = {
 };
 
 type ActiveMediaModal =
+  | { href: string; trigger: HTMLAnchorElement; type: "cast" }
   | { image: ImageModalSource; type: "poster" }
   | { photo: PhotoViewerSource; type: "photo" }
   | { trailer: Trailer; type: "video" };
@@ -55,6 +57,78 @@ type ActiveMediaModal =
 type LoginRequest = {
   action: string;
   onAuthenticated?: (interest: DoubanData["interest"]) => void;
+};
+
+const SubjectMediaModal = ({
+  authRevision,
+  data,
+  doc,
+  modal,
+  onClose,
+  onLoginRequired,
+}: {
+  authRevision: number;
+  data: DoubanData;
+  doc: Document;
+  modal: ActiveMediaModal;
+  onClose: () => void;
+  onLoginRequired: (action: string) => void;
+}) => {
+  switch (modal.type) {
+    case "cast": {
+      return (
+        <CastDrawer
+          href={modal.href}
+          onClose={() => {
+            onClose();
+            requestAnimationFrame(() =>
+              modal.trigger.focus({ preventScroll: true })
+            );
+          }}
+        />
+      );
+    }
+    case "poster": {
+      return (
+        <PosterModal
+          alt={modal.image.alt}
+          onClose={onClose}
+          {...(modal.image.previewSrc
+            ? { previewSrc: modal.image.previewSrc }
+            : {})}
+          src={modal.image.src}
+        />
+      );
+    }
+    case "video": {
+      return (
+        <TrailerModal
+          authRevision={authRevision}
+          onClose={onClose}
+          onLoginRequired={onLoginRequired}
+          trailer={modal.trailer}
+          trailers={data.trailers}
+        />
+      );
+    }
+    case "photo": {
+      return (
+        <PhotoCommentsModal
+          authRevision={authRevision}
+          category="剧照"
+          doc={doc}
+          key={modal.photo.href}
+          onClose={onClose}
+          onLoginRequired={onLoginRequired}
+          photo={modal.photo}
+          title={data.title.primary}
+        />
+      );
+    }
+    default: {
+      return null;
+    }
+  }
 };
 
 const SubjectPage = ({
@@ -205,7 +279,13 @@ const SubjectPage = ({
           ? { moreLink: runtime.seriesMoreLink }
           : {})}
       />
-      <CastSection celebrities={data.celebrities} subjectId={data.subjectId} />
+      <CastSection
+        celebrities={data.celebrities}
+        onOpen={(href, trigger) =>
+          activeMediaModal.handleOpen({ href, trigger, type: "cast" })
+        }
+        subjectId={data.subjectId}
+      />
       <PhotosSection
         data={{
           photos: runtime.photoResolution.photos,
@@ -300,40 +380,15 @@ const SubjectPage = ({
           />
         </ModalSession>
       ) : null}
-      {activeMediaModal.active?.value.type === "poster" ? (
+      {activeMediaModal.active ? (
         <ModalSession request={activeMediaModal.active}>
-          <PosterModal
-            alt={activeMediaModal.active.value.image.alt}
-            onClose={activeMediaModal.handleClose}
-            {...(activeMediaModal.active.value.image.previewSrc
-              ? { previewSrc: activeMediaModal.active.value.image.previewSrc }
-              : {})}
-            src={activeMediaModal.active.value.image.src}
-          />
-        </ModalSession>
-      ) : null}
-      {activeMediaModal.active?.value.type === "video" ? (
-        <ModalSession request={activeMediaModal.active}>
-          <TrailerModal
+          <SubjectMediaModal
             authRevision={photoAuthRevision}
-            onClose={activeMediaModal.handleClose}
-            onLoginRequired={requestLogin}
-            trailer={activeMediaModal.active.value.trailer}
-            trailers={data.trailers}
-          />
-        </ModalSession>
-      ) : null}
-      {activeMediaModal.active?.value.type === "photo" ? (
-        <ModalSession request={activeMediaModal.active}>
-          <PhotoCommentsModal
-            authRevision={photoAuthRevision}
-            category="剧照"
+            data={data}
             doc={doc}
-            key={activeMediaModal.active.value.photo.href}
+            modal={activeMediaModal.active.value}
             onClose={activeMediaModal.handleClose}
             onLoginRequired={requestLogin}
-            photo={activeMediaModal.active.value.photo}
-            title={data.title.primary}
           />
         </ModalSession>
       ) : null}

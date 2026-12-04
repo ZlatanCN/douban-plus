@@ -1,25 +1,38 @@
 import type { Celebrity } from "@/modules/subject/domain";
 import { Section } from "@/shared/components/layout/section";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
 
 type CastSectionProps = {
   celebrities: Celebrity[];
+  onOpen: (href: string, trigger: HTMLAnchorElement) => void;
   subjectId: string;
 };
 
-const CastSection = ({ celebrities, subjectId }: CastSectionProps) =>
+const CastSection = ({ celebrities, onOpen, subjectId }: CastSectionProps) =>
   celebrities.length ? (
     <Section
+      actions={
+        subjectId ? (
+          <a
+            aria-haspopup="dialog"
+            class="atv-section-more"
+            href={`https://movie.douban.com/subject/${subjectId}/celebrities`}
+            onClick={(event) => {
+              const trigger = event.currentTarget;
+              handleNativeNavigationLink(event, false, () =>
+                onOpen(trigger.href, trigger)
+              );
+            }}
+            rel="noopener"
+            target="_blank"
+          >
+            查看全部 →
+          </a>
+        ) : null
+      }
       id="atv-cast"
-      {...(subjectId
-        ? {
-            moreLink: {
-              href: `https://movie.douban.com/subject/${subjectId}/celebrities`,
-              text: "查看全部 →",
-            },
-          }
-        : {})}
       title={getSubjectSectionCopy("cast")}
     >
       <div class="atv-carousel atv-cast-carousel">
