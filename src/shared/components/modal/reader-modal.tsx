@@ -11,6 +11,7 @@ import {
 import { ModalCommentPanel } from "./modal-comment-panel";
 import { ModalCommentToolbar } from "./modal-comment-toolbar";
 import { ModalShell } from "./modal-shell";
+import { useArticleImagePreview } from "./use-article-image-preview";
 
 const ReaderModal = ({
   articleLabel,
@@ -41,7 +42,7 @@ const ReaderModal = ({
     article: DOMRect | null;
   }>({ open: false, header: null, article: null });
   const headerRef = useRef<HTMLElement>(null);
-  const articleRef = useRef<HTMLElement>(null);
+  const { articleRef, imagePreview } = useArticleImagePreview<HTMLElement>();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const { open } = layout;
   const commentsId = `${id}-comments`;
@@ -70,7 +71,7 @@ const ReaderModal = ({
         stopMotionAnimation(articleAnimation);
       }
     };
-  }, [layout]);
+  }, [articleRef, layout]);
 
   const toggle = () => {
     const headerRect = headerRef.current?.getBoundingClientRect() ?? null;
@@ -82,56 +83,59 @@ const ReaderModal = ({
   };
 
   return (
-    <ModalShell
-      ariaLabelledBy={titleId}
-      className="atv-modal-overlay atv-reader-overlay"
-      id={id}
-      onClose={onClose}
-      onEscape={() => {
-        if (!open) {
-          return false;
-        }
-        toggle();
-        return true;
-      }}
-      surfaceClassName="atv-reader-surface"
-      surfaceMotion="fade"
-    >
-      <section class="atv-reader-layout" data-comments-open={open}>
-        <header class="atv-reader-header" ref={headerRef}>
-          <div class="atv-reader-heading">
-            {header}
-            <ModalCommentToolbar
-              buttonRef={toggleRef}
-              className="atv-reader-tools"
-              closeClassName="atv-reader-close"
-              closeLabel={closeLabel}
-              commentLabel={commentLabel}
-              controls={commentsId}
-              count={commentCount}
-              expanded={open}
-              onToggle={toggle}
-              toggleClassName="atv-reader-toggle"
-            />
-          </div>
-        </header>
-        <main
-          aria-label={articleLabel}
-          class="atv-reader-article"
-          ref={articleRef}
-        >
-          {children}
-        </main>
-        <ModalCommentPanel
-          className="atv-reader-comments"
-          id={commentsId}
-          label={commentLabel}
-          open={open}
-        >
-          {renderComments(open)}
-        </ModalCommentPanel>
-      </section>
-    </ModalShell>
+    <>
+      <ModalShell
+        ariaLabelledBy={titleId}
+        className="atv-modal-overlay atv-reader-overlay"
+        id={id}
+        onClose={onClose}
+        onEscape={() => {
+          if (!open) {
+            return false;
+          }
+          toggle();
+          return true;
+        }}
+        surfaceClassName="atv-reader-surface"
+        surfaceMotion="fade"
+      >
+        <section class="atv-reader-layout" data-comments-open={open}>
+          <header class="atv-reader-header" ref={headerRef}>
+            <div class="atv-reader-heading">
+              {header}
+              <ModalCommentToolbar
+                buttonRef={toggleRef}
+                className="atv-reader-tools"
+                closeClassName="atv-reader-close"
+                closeLabel={closeLabel}
+                commentLabel={commentLabel}
+                controls={commentsId}
+                count={commentCount}
+                expanded={open}
+                onToggle={toggle}
+                toggleClassName="atv-reader-toggle"
+              />
+            </div>
+          </header>
+          <main
+            aria-label={articleLabel}
+            class="atv-reader-article"
+            ref={articleRef}
+          >
+            {children}
+          </main>
+          <ModalCommentPanel
+            className="atv-reader-comments"
+            id={commentsId}
+            label={commentLabel}
+            open={open}
+          >
+            {renderComments(open)}
+          </ModalCommentPanel>
+        </section>
+      </ModalShell>
+      {imagePreview}
+    </>
   );
 };
 

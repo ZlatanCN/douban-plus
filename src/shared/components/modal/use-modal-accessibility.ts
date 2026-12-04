@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 
 import { trapFocus } from "./focus-trap";
 
@@ -11,6 +11,11 @@ type UseModalAccessibilityOptions = {
   surfaceRef: ElementRef<HTMLDivElement>;
 };
 
+const documentDialogs = new WeakMap<
+  Document,
+  { overlays: HTMLDialogElement[]; previousOverflow: string }
+>();
+
 const useModalAccessibility = ({
   onClose,
   onEscape,
@@ -22,38 +27,53 @@ const useModalAccessibility = ({
     escapeHandlerRef.current = onEscape;
   }, [onEscape]);
 
-  useEffect(() => {
-    const doc = overlayRef.current?.ownerDocument;
-    if (!doc?.body) {
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) {
       return;
     }
-    const previousOverflow = doc.body.style.overflow;
-    // eslint-disable-next-line react/immutability -- Lock scrolling in the dialog's host document while it is open.
+    const doc = overlay.ownerDocument;
+    const stack = documentDialogs.get(doc) ?? {
+      overlays: [],
+      previousOverflow: doc.body.style.overflow,
+    };
+    documentDialogs.set(doc, stack);
+    stack.overlays.push(overlay);
+    // eslint-disable-next-line react/immutability -- Lock scrolling until the last dialog closes.
     doc.body.style.overflow = "hidden";
     const onKeydown = (event: KeyboardEvent): void => {
-      const activeDialog = [
-        ...doc.querySelectorAll('dialog[open][aria-modal="true"]'),
-      ].at(-1);
-      if (activeDialog && activeDialog !== overlayRef.current) {
+      const activeDialog =
+        stack.overlays.findLast((dialog) => dialog.isConnected) ??
+        stack.overlays.at(-1);
+      if (activeDialog !== overlay || event.defaultPrevented) {
         return;
       }
       if (event.key === "Escape") {
+        event.preventDefault();
         if (!escapeHandlerRef.current?.()) {
           onClose();
         }
         return;
       }
-      const overlay = overlayRef.current;
       const surface = surfaceRef.current;
-      if (overlay && surface) {
+      if (surface) {
         trapFocus(event, overlay, surface);
       }
     };
     doc.addEventListener("keydown", onKeydown);
-    requestAnimationFrame(() => surfaceRef.current?.focus());
+    const frame = requestAnimationFrame(() => {
+      if (stack.overlays.at(-1) === overlay) {
+        surfaceRef.current?.focus();
+      }
+    });
     return () => {
+      cancelAnimationFrame(frame);
       doc.removeEventListener("keydown", onKeydown);
-      doc.body.style.overflow = previousOverflow;
+      stack.overlays.splice(stack.overlays.indexOf(overlay), 1);
+      if (stack.overlays.length === 0) {
+        doc.body.style.overflow = stack.previousOverflow;
+        documentDialogs.delete(doc);
+      }
     };
   }, [onClose, overlayRef, surfaceRef]);
 

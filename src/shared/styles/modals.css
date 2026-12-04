@@ -18,6 +18,15 @@
   overscroll-behavior: contain;
 }
 
+.atv-article-image-preview {
+  cursor: zoom-in;
+}
+
+.atv-article-image-preview:focus-visible {
+  outline: 2px solid var(--atv-accent-outline);
+  outline-offset: 2px;
+}
+
 .atv-modal-img {
   max-width: 90vw;
   max-height: 90dvh;

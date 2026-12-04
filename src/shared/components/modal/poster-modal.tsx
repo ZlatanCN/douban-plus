@@ -15,6 +15,7 @@ type ImageModalSource = {
 };
 
 type PosterModalProps = ImageModalSource & {
+  ariaLabel?: string;
   onClose: () => void;
 };
 
@@ -61,9 +62,15 @@ const PosterModalContent = ({ alt, previewSrc, src }: ImageModalSource) => {
   );
 };
 
-const PosterModal = ({ alt, onClose, previewSrc, src }: PosterModalProps) => (
+const PosterModal = ({
+  alt,
+  ariaLabel = "海报预览",
+  onClose,
+  previewSrc,
+  src,
+}: PosterModalProps) => (
   <ModalShell
-    ariaLabel="海报预览"
+    ariaLabel={ariaLabel}
     className="atv-modal-overlay"
     id={MODAL_ID}
     onClose={onClose}

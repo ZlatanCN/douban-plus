@@ -1,3 +1,4 @@
+import type { Ref } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 
 import { HtmlContent } from "@/shared/components/common/html-content";
@@ -5,6 +6,7 @@ import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
 import { ReaderModal } from "@/shared/components/modal/reader-modal";
+import { useArticleImagePreview } from "@/shared/components/modal/use-article-image-preview";
 import { playEntrance, springConfigs } from "@/shared/utils/springs";
 import type { VotePersistOptions } from "@/shared/voting/vote-state";
 
@@ -43,12 +45,14 @@ type ReviewModalBodyProps = Omit<
   ReviewModalProps,
   "comments" | "isAuthenticated" | "onClose" | "onCommentLoginRequired"
 > & {
+  contentRef?: Ref<HTMLDivElement>;
   showHeader?: boolean;
 };
 
 const ReviewModalBody = ({
   canVote,
   content,
+  contentRef,
   onAuthenticationRequired,
   onVote,
   onVoteStateChange,
@@ -75,6 +79,7 @@ const ReviewModalBody = ({
         <HtmlContent
           aria-live="polite"
           class={`atv-review-modal-body is-${content.status}`}
+          {...(contentRef ? { contentRef } : {})}
           {...(content.html ? { html: content.html } : {})}
         >
           {content.status === "error" ? (
@@ -124,11 +129,10 @@ const ReviewModalClose = () => {
   return <ModalCloseButton ariaLabel="关闭影评" onClick={close} />;
 };
 
-const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
-  const { comments, review, showVotes = true } = props;
-
-  if (!comments) {
-    return (
+const ReviewArticleModal = ({ onClose, ...props }: ReviewModalProps) => {
+  const { articleRef, imagePreview } = useArticleImagePreview<HTMLDivElement>();
+  return (
+    <>
       <ModalShell
         ariaLabelledBy="atv-review-modal-title"
         className="atv-review-modal"
@@ -137,9 +141,18 @@ const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
         surfaceClassName="atv-review-modal-scroll"
       >
         <ReviewModalClose />
-        <ReviewModalBody {...props} />
+        <ReviewModalBody {...props} contentRef={articleRef} />
       </ModalShell>
-    );
+      {imagePreview}
+    </>
+  );
+};
+
+const ReviewModal = ({ onClose, ...props }: ReviewModalProps) => {
+  const { comments, review, showVotes = true } = props;
+
+  if (!comments) {
+    return <ReviewArticleModal {...props} onClose={onClose} />;
   }
 
   const commentCount = comments.status === "loaded" ? comments.total : null;
