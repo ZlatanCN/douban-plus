@@ -60,6 +60,12 @@
   vertical-align: 1px;
 }
 
+.atv-account-badge.is-bound {
+  border-color: var(--atv-accent-border);
+  background: var(--atv-accent-active);
+  color: var(--atv-accent-bright);
+}
+
 .atv-account-controls,
 .atv-account-avatar {
   display: flex;

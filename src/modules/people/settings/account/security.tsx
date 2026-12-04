@@ -19,8 +19,9 @@ const credentialRow = (
   label: string,
   description: string,
   badge: string,
-  action: string
-) => ({ action, badge, description, label });
+  action: string,
+  bound = false
+) => ({ action, badge, bound, description, label });
 
 const Security = ({
   account,
@@ -56,25 +57,29 @@ const Security = ({
       "手机号",
       "用于安全验证和找回账号。",
       account.phone || "未绑定",
-      account.phone ? "换绑手机" : "绑定手机"
+      account.phone ? "换绑手机" : "绑定手机",
+      Boolean(account.phone)
     ),
     email: credentialRow(
       "绑定邮箱",
       "用于登录、找回密码和接收安全提醒。",
       account.email || "未绑定",
-      "绑定邮箱"
+      "绑定邮箱",
+      Boolean(account.email)
     ),
     wechat: credentialRow(
       "微信账号",
       "使用微信快捷登录豆瓣。",
       account.wechat.bound ? "已绑定" : "未绑定",
-      account.wechat.bound ? "解绑微信" : "绑定微信"
+      account.wechat.bound ? "解绑微信" : "绑定微信",
+      account.wechat.bound
     ),
     weibo: credentialRow(
       "新浪微博",
       "使用微博快捷登录豆瓣。",
       account.weibo.bound ? "已绑定" : "未绑定",
-      account.weibo.bound ? "解绑微博" : "绑定微博"
+      account.weibo.bound ? "解绑微博" : "绑定微博",
+      account.weibo.bound
     ),
   };
 
@@ -89,7 +94,15 @@ const Security = ({
             <div class="atv-account-row">
               <div class="atv-account-copy">
                 <strong>{row.label}</strong>{" "}
-                <span class="atv-account-badge">{row.badge}</span>
+                <span
+                  class={
+                    row.bound
+                      ? "atv-account-badge is-bound"
+                      : "atv-account-badge"
+                  }
+                >
+                  {row.badge}
+                </span>
                 <p>{row.description}</p>
               </div>
               {id === "email" && account.email ? null : (
