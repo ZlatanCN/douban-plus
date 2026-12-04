@@ -351,6 +351,7 @@
 }
 
 .atv-photo-comments-dock-compact {
+  position: relative;
   display: flex;
   min-width: 0;
   align-items: center;
