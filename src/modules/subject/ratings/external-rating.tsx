@@ -46,6 +46,12 @@ const SOURCE_LINK_LABEL = {
   rt: "在烂番茄打开评分",
 } as const satisfies Record<ExternalRatingProps["source"], string>;
 
+const SOURCE_LOADING_LABEL = {
+  imdb: "正在加载 IMDb 评分",
+  metacritic: "正在加载 Metacritic 评分",
+  rt: "正在加载烂番茄评分",
+} as const satisfies Record<ExternalRatingProps["source"], string>;
+
 const renderImdbRating = (rating: ImdbRating): JSX.Element => (
   <>
     <div class="atv-rating-panel-score">{rating.score.toFixed(1)}</div>
@@ -155,10 +161,13 @@ const renderExternalRatingContent = (
     return null;
   }
   return (
-    <div
-      aria-hidden="true"
-      class="atv-rating-panel-skeleton atv-skeleton-block"
-    />
+    <>
+      <span class="atv-sr-only">{SOURCE_LOADING_LABEL[props.source]}</span>
+      <div
+        aria-hidden="true"
+        class="atv-rating-panel-skeleton atv-skeleton-block"
+      />
+    </>
   );
 };
 

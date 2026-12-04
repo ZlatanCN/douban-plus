@@ -363,7 +363,7 @@
   min-inline-size: 66px;
 }
 
-.atv-discussion-collection-panel button:disabled:not([aria-busy="true"]) {
+.atv-discussion-collection-panel button:disabled {
   cursor: default;
   opacity: 0.6;
 }

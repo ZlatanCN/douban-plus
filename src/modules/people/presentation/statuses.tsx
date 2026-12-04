@@ -200,7 +200,7 @@ const ResharePopover = ({
       </button>
       <button
         aria-busy={busy}
-        aria-label="确认转发"
+        aria-label={busy ? "正在转发广播" : "确认转发"}
         class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
         disabled={busy}
         onClick={onSubmit}

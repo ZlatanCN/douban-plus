@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 
 import { SettingsChoices as Choices } from "../choices";
+import { SettingsSkeletonRows } from "../skeleton";
 import {
   DURATIONS,
   FIELDS,
@@ -437,15 +438,7 @@ const PreferenceEditor = ({
             class="atv-skeleton-block atv-settings-skeleton-title"
           />
           <div aria-hidden="true" class="atv-preferences-card">
-            {[0, 1, 2, 3].map((row) => (
-              <div class="atv-settings-skeleton-row" key={row}>
-                <div class="atv-settings-skeleton-lines">
-                  <span class="atv-skeleton-block atv-settings-skeleton-line" />
-                  <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
-                </div>
-                <span class="atv-skeleton-block atv-settings-skeleton-pill" />
-              </div>
-            ))}
+            <SettingsSkeletonRows count={4} />
           </div>
         </div>
       </div>

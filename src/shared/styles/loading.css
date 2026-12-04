@@ -52,6 +52,11 @@
   position: relative;
 }
 
+button.atv-busy-btn[aria-busy="true"]:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
 .atv-busy-btn-label {
   display: inline-flex;
   align-items: center;
@@ -115,7 +120,7 @@
   .atv-skeleton-block {
     animation:
       atv-fadein var(--atv-duration-press) var(--atv-ease-out) 120ms both,
-      atv-skeleton-breath 1.5s var(--atv-ease-in-out) 120ms 3;
+      atv-skeleton-breath 1.5s var(--atv-ease-in-out) 240ms 3;
   }
 }
 

@@ -544,9 +544,7 @@ const LayoutSettingsPanel = ({
           )}
         </section>
       </div>
-      <footer
-        class={`atv-account-settings-dock atv-progress-rail${busy ? " is-loading" : ""}`}
-      >
+      <footer class="atv-account-settings-dock">
         <output class="atv-settings-status" data-dirty={dirty}>
           {dirty ? "布局顺序已调整，尚未保存" : "已与豆瓣同步"}
         </output>

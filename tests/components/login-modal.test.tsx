@@ -130,7 +130,7 @@ describe(LoginModal, () => {
       root.querySelector<HTMLElement>(".atv-login-modal-status")?.hidden
     ).toBeTruthy();
     expect(root.querySelector("output.atv-sr-only")?.textContent).toBe(
-      "正在同步登录状态"
+      "登录成功，正在继续测试"
     );
     expect(
       root.querySelector(".atv-login-modal-loading .atv-loading-spinner")

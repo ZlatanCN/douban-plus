@@ -40,7 +40,7 @@
   flex-shrink: 0;
 }
 
-.atv-personage-action:disabled:not([aria-busy="true"]) {
+.atv-personage-action:disabled {
   cursor: default;
   opacity: 0.55;
 }
@@ -199,25 +199,22 @@
   border-top: 1px solid var(--atv-border-subtle);
 }
 
-.atv-personage-list-skeleton > div::before,
-.atv-personage-list-skeleton > div::after {
+.atv-personage-list-skeleton-dot,
+.atv-personage-list-skeleton-bar {
   border-radius: 999px;
-  animation: atv-skeleton-breath 1.5s ease-in-out 120ms 3;
-  background: var(--atv-border-subtle);
-  content: "";
 }
 
-.atv-personage-list-skeleton > div::before {
+.atv-personage-list-skeleton-dot {
   width: 13px;
   height: 13px;
 }
 
-.atv-personage-list-skeleton > div::after {
+.atv-personage-list-skeleton-bar {
   width: 48%;
   height: 9px;
 }
 
-.atv-personage-list-skeleton > div:last-child::after {
+.atv-personage-list-skeleton > div:last-child .atv-personage-list-skeleton-bar {
   width: 32%;
 }
 
@@ -368,12 +365,5 @@
 
   .atv-personage-collection-header {
     padding-inline-start: 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .atv-personage-list-skeleton > div::before,
-  .atv-personage-list-skeleton > div::after {
-    animation: none;
   }
 }

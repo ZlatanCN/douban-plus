@@ -13,12 +13,16 @@ type LoginModalProps = {
   onClose: () => void;
 };
 
-const statusForLoginState = (state: NativeLoginAdoptionState): string => {
+const statusForLoginState = (
+  state: NativeLoginAdoptionState,
+  action: string
+): string => {
   if (state.kind === "loading" || state.kind === "mounted") {
     return "正在载入豆瓣登录组件";
   }
   if (state.kind === "authenticated") {
-    return "正在同步登录状态";
+    const trimmed = action.trim();
+    return trimmed ? `登录成功，正在继续${trimmed}` : "正在同步登录状态";
   }
   return "";
 };
@@ -84,7 +88,7 @@ const LoginModal = ({ action, onAuthenticated, onClose }: LoginModalProps) => {
     state.kind === "mounted";
   const iframeReady = state.kind === "ready";
   const error = state.kind === "error" ? state.message : "";
-  const status = statusForLoginState(state);
+  const status = statusForLoginState(state, action);
   const handleStateChange = useCallback(
     (nextState: NativeLoginAdoptionState): void => {
       setState(nextState);

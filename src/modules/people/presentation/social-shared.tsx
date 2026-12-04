@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 
 import { IconClose, IconSend } from "@/shared/components/common/icons";
-import {
-  BusyButtonContent,
-  LoadingSpinner,
-} from "@/shared/components/common/loading-spinner";
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 
 import { PeopleAuthRequiredError } from "../api/hero-actions";
@@ -198,11 +195,13 @@ const InlineComposerForm = ({
     <button
       aria-busy={busy}
       aria-label={busy ? `正在${submitLabel}` : submitLabel}
-      class="atv-people-composer-submit"
+      class="atv-people-composer-submit atv-busy-btn"
       disabled={busy || !draft.trim()}
       type="submit"
     >
-      {busy ? <LoadingSpinner size="inline" tone="current" /> : <IconSend />}
+      <BusyButtonContent busy={busy} busyLabel={`正在${submitLabel}`}>
+        <IconSend />
+      </BusyButtonContent>
     </button>
   </form>
 );

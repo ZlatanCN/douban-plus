@@ -349,8 +349,14 @@ const CollectionContent = ({
                         aria-hidden="true"
                         class="atv-personage-list-skeleton"
                       >
-                        <div />
-                        <div />
+                        <div>
+                          <span class="atv-skeleton-block atv-personage-list-skeleton-dot" />
+                          <span class="atv-skeleton-block atv-personage-list-skeleton-bar" />
+                        </div>
+                        <div>
+                          <span class="atv-skeleton-block atv-personage-list-skeleton-dot" />
+                          <span class="atv-skeleton-block atv-personage-list-skeleton-bar" />
+                        </div>
                       </div>
                     )}
                   </>

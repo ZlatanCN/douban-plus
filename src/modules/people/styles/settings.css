@@ -280,6 +280,10 @@
   background: var(--atv-accent);
 }
 
+.atv-account-settings-dock.is-loading .atv-settings-status::before {
+  animation: atv-skeleton-breath 1.2s var(--atv-ease-in-out) 120ms 3;
+}
+
 .atv-account-settings-dock {
   display: flex;
   min-height: 58px;
@@ -455,5 +459,9 @@
 @media (prefers-reduced-motion: reduce) {
   .atv-settings-tab {
     transition: none;
+  }
+
+  .atv-account-settings-dock.is-loading .atv-settings-status::before {
+    animation: none;
   }
 }

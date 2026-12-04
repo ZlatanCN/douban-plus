@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 
+import { SettingsSkeletonRows } from "../skeleton";
 import { AppGrants, Danger } from "./actions";
 import { Captcha } from "./captcha";
 import type { ChallengeProof, PendingChallenge } from "./captcha";
@@ -156,35 +157,14 @@ const AccountSettingsPanel = ({
           ) : (
             <div aria-busy="true" class="atv-settings-skeleton">
               <output class="atv-sr-only">正在加载账号资料</output>
-              <div aria-hidden="true" class="atv-settings-skeleton-row">
-                <div class="atv-settings-skeleton-media">
-                  <span class="atv-skeleton-block atv-settings-skeleton-avatar" />
-                  <div class="atv-settings-skeleton-lines">
-                    <span class="atv-skeleton-block atv-settings-skeleton-line" />
-                    <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
-                  </div>
-                </div>
-                <span class="atv-skeleton-block atv-settings-skeleton-pill" />
-              </div>
+              <SettingsSkeletonRows count={1} withAvatar />
               <div aria-hidden="true" class="atv-settings-skeleton-grid">
                 <span class="atv-skeleton-block atv-settings-skeleton-input" />
                 <span class="atv-skeleton-block atv-settings-skeleton-input" />
                 <span class="atv-skeleton-block atv-settings-skeleton-input" />
                 <span class="atv-skeleton-block atv-settings-skeleton-input" />
               </div>
-              {[0, 1, 2].map((row) => (
-                <div
-                  aria-hidden="true"
-                  class="atv-settings-skeleton-row"
-                  key={row}
-                >
-                  <div class="atv-settings-skeleton-lines">
-                    <span class="atv-skeleton-block atv-settings-skeleton-line" />
-                    <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
-                  </div>
-                  <span class="atv-skeleton-block atv-settings-skeleton-pill" />
-                </div>
-              ))}
+              <SettingsSkeletonRows count={3} />
             </div>
           )}
         </div>
@@ -325,6 +305,7 @@ const AccountSettingsPanel = ({
           busy={busy}
           nickname={account.profile.nickname}
           run={runDanger}
+          submitting={activeAction === "danger" && !pending}
         />
       </div>
       <footer

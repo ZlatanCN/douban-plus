@@ -125,28 +125,28 @@ const Security = ({
                 {id === "password" ? (
                   <PasswordForm
                     account={account}
-                    busy={submitting}
                     finish={finish}
                     run={run}
+                    submitting={submitting}
                   />
                 ) : null}
                 {id === "email" || id === "phone" ? (
                   <VerificationForm
                     account={account}
-                    busy={submitting}
                     channel={id}
                     finish={finish}
-                    run={run}
                     report={report}
+                    run={run}
+                    submitting={submitting}
                   />
                 ) : null}
                 {id === "wechat" || id === "weibo" ? (
                   <ProviderForm
                     account={account}
-                    busy={submitting}
                     finish={finish}
                     provider={id}
                     run={run}
+                    submitting={submitting}
                   />
                 ) : null}
               </fieldset>
@@ -160,14 +160,14 @@ const Security = ({
 
 const PasswordForm = ({
   account,
-  busy,
-  run,
   finish,
+  run,
+  submitting,
 }: {
   account: Account;
-  busy: boolean;
-  run: Run;
   finish: (message: string) => Promise<void>;
+  run: Run;
+  submitting: boolean;
 }) => {
   const [old, setOld] = useState("");
   const [next, setNext] = useState("");
@@ -257,13 +257,13 @@ const PasswordForm = ({
         </output>
       </div>
       <button
-        aria-busy={busy}
+        aria-busy={submitting}
         class="atv-account-button is-primary atv-busy-btn"
         disabled={!valid || repeat !== next || (account.hasPassword && !old)}
         type="submit"
       >
         <BusyButtonContent
-          busy={busy}
+          busy={submitting}
           busyLabel={account.hasPassword ? "正在修改密码" : "正在设置密码"}
         >
           {account.hasPassword ? "确认修改" : "设置密码"}
@@ -370,33 +370,19 @@ const VerificationFields = ({
   </div>
 );
 
-const VerificationForm = ({
-  account,
-  busy,
-  channel,
-  finish,
-  run,
-  report,
+const verificationMeta = ({
+  area,
+  code,
+  isPhone,
+  stage,
+  target,
 }: {
-  account: Account;
-  busy: boolean;
-  channel: "email" | "phone";
-  finish: (message: string) => Promise<void>;
-  run: Run;
-  report: Report;
+  area: string;
+  code: string;
+  isPhone: boolean;
+  stage: string;
+  target: string;
 }) => {
-  const id = useId();
-  const isPhone = channel === "phone";
-  const rebind = isPhone && Boolean(account.phone);
-  const [oldPhone, setOldPhone] = useState("");
-  const [stage, setStage] = useState(rebind ? "old" : "destination");
-  const [area, setArea] = useState("+86");
-  const [target, setTarget] = useState("");
-  const [code, setCode] = useState("");
-  const [deadline, setDeadline] = useState(0);
-  const [remaining, setRemaining] = useState(0);
-  const referer = `${accountOrigin}/passport/${rebind ? "unbind_phone" : `bind_${channel}`}`;
-  const prefix = rebind ? "rebind" : "bind";
   const codeStage = stage === "code";
   const targetLabel = isPhone ? "新手机号" : "邮箱地址";
   const destinationLabel = stage === "old" ? "原手机号" : targetLabel;
@@ -410,9 +396,62 @@ const VerificationForm = ({
     : /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
   const targetValid = destinationValid && (!isPhone || areaValid);
   const codeValid = /^\d+$/u.test(code.trim());
-  const areaError = isPhone && !areaValid;
-  const destinationError = Boolean(value) && !destinationValid;
-  const codeError = Boolean(code.trim()) && !codeValid;
+  return {
+    areaCode,
+    areaError: isPhone && !areaValid,
+    codeError: Boolean(code.trim()) && !codeValid,
+    codeStage,
+    codeValid,
+    destinationError: Boolean(value) && !destinationValid,
+    destinationLabel,
+    submitLabel,
+    targetValid,
+    value,
+  };
+};
+
+const VerificationForm = ({
+  account,
+  channel,
+  finish,
+  report,
+  run,
+  submitting,
+}: {
+  account: Account;
+  channel: "email" | "phone";
+  finish: (message: string) => Promise<void>;
+  report: Report;
+  run: Run;
+  submitting: boolean;
+}) => {
+  const id = useId();
+  const isPhone = channel === "phone";
+  const rebind = isPhone && Boolean(account.phone);
+  const [oldPhone, setOldPhone] = useState("");
+  const [stage, setStage] = useState(rebind ? "old" : "destination");
+  const [activeTrigger, setActiveTrigger] = useState<"resend" | "submit">(
+    "submit"
+  );
+  const [area, setArea] = useState("+86");
+  const [target, setTarget] = useState("");
+  const [code, setCode] = useState("");
+  const [deadline, setDeadline] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  const referer = `${accountOrigin}/passport/${rebind ? "unbind_phone" : `bind_${channel}`}`;
+  const prefix = rebind ? "rebind" : "bind";
+  const {
+    areaCode,
+    areaError,
+    codeError,
+    codeStage,
+    codeValid,
+    destinationError,
+    destinationLabel,
+    submitLabel,
+    targetValid,
+    value,
+  } = verificationMeta({ area, code, isPhone, stage, target });
   const targetFields = (): Record<string, string> =>
     isPhone ? { area_code: areaCode, number: value } : { email: value };
 
@@ -428,7 +467,8 @@ const VerificationForm = ({
     return () => clearInterval(timer);
   }, [deadline]);
 
-  const send = () =>
+  const send = (trigger: "resend" | "submit") => {
+    setActiveTrigger(trigger);
     run(async (proof) => {
       await accountPost(
         `${prefix}/request_${channel}_code`,
@@ -441,12 +481,17 @@ const VerificationForm = ({
       setStage("code");
       report(isPhone ? "短信验证码已发送" : "邮箱验证码已发送");
     });
+  };
+
+  const submitBusy = submitting && activeTrigger === "submit";
+  const resendBusy = submitting && activeTrigger === "resend";
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         if (stage === "old" && targetValid) {
+          setActiveTrigger("submit");
           run(async (proof) => {
             await accountPost(
               "rebind/check_old_phone",
@@ -459,8 +504,9 @@ const VerificationForm = ({
             setStage("destination");
           });
         } else if (stage === "destination" && targetValid) {
-          send();
+          send("submit");
         } else if (codeStage && codeValid) {
+          setActiveTrigger("submit");
           run(async (proof) => {
             await accountPost(
               `${prefix}/complete`,
@@ -496,24 +542,30 @@ const VerificationForm = ({
       />
       <div class="atv-account-controls">
         <button
-          aria-busy={busy}
+          aria-busy={submitBusy}
           class="atv-account-button is-primary atv-busy-btn"
           disabled={codeStage ? !codeValid : !targetValid}
           type="submit"
         >
-          <BusyButtonContent busy={busy} busyLabel={`正在${submitLabel}`}>
+          <BusyButtonContent busy={submitBusy} busyLabel={`正在${submitLabel}`}>
             {submitLabel}
           </BusyButtonContent>
         </button>
         {codeStage ? (
           <>
             <button
-              class="atv-account-button"
+              aria-busy={resendBusy}
+              class="atv-account-button atv-busy-btn"
               disabled={remaining > 0}
-              onClick={send}
+              onClick={() => send("resend")}
               type="button"
             >
-              {remaining ? `${remaining} 秒后重新发送` : "重新发送"}
+              <BusyButtonContent
+                busy={resendBusy}
+                busyLabel="正在重新发送验证码"
+              >
+                {remaining ? `${remaining} 秒后重新发送` : "重新发送"}
+              </BusyButtonContent>
             </button>
             <button
               class="atv-account-button"
@@ -534,16 +586,16 @@ const VerificationForm = ({
 
 const ProviderForm = ({
   account,
-  busy,
   finish,
   provider,
   run,
+  submitting,
 }: {
   account: Account;
-  busy: boolean;
   finish: (message: string) => Promise<void>;
   provider: keyof typeof providers;
   run: Run;
+  submitting: boolean;
 }) => {
   const [confirm, setConfirm] = useState(false);
   const { connect, id: expectedId, name, slug } = providers[provider];
@@ -563,7 +615,7 @@ const ProviderForm = ({
             打开{name}授权
           </a>
           <button
-            aria-busy={busy}
+            aria-busy={submitting}
             class="atv-account-button is-primary atv-busy-btn"
             onClick={() =>
               run(async () => {
@@ -577,7 +629,7 @@ const ProviderForm = ({
             type="button"
           >
             <BusyButtonContent
-              busy={busy}
+              busy={submitting}
               busyLabel={`正在检查${name}绑定状态`}
             >
               检查绑定状态
@@ -596,7 +648,7 @@ const ProviderForm = ({
           : `解绑后将无法使用${name}快捷登录。`}
       </p>
       <button
-        aria-busy={busy}
+        aria-busy={submitting}
         class="atv-account-button is-danger atv-busy-btn"
         onClick={() => {
           if (!confirm) {
@@ -623,7 +675,7 @@ const ProviderForm = ({
         }}
         type="button"
       >
-        <BusyButtonContent busy={busy} busyLabel={`正在解绑${name}`}>
+        <BusyButtonContent busy={submitting} busyLabel={`正在解绑${name}`}>
           {confirm ? "确认解绑" : "继续解绑"}
         </BusyButtonContent>
       </button>

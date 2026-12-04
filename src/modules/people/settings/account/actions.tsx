@@ -1,5 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
+
+import { SettingsSkeletonRows } from "../skeleton";
 import {
   advanceDeletion,
   isInputType,
@@ -77,30 +80,13 @@ const AppGrants = ({ report }: { report: Report }) => {
         {!error && !items ? (
           <>
             <output class="atv-sr-only">正在加载应用授权</output>
-            {[0, 1].map((row) => (
-              <div
-                aria-hidden="true"
-                class="atv-settings-skeleton-row"
-                key={row}
-              >
-                <div class="atv-settings-skeleton-lines">
-                  <span class="atv-skeleton-block atv-settings-skeleton-line" />
-                  <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
-                </div>
-                <span class="atv-skeleton-block atv-settings-skeleton-pill" />
-              </div>
-            ))}
+            <SettingsSkeletonRows count={2} />
           </>
         ) : null}
         {items?.length === 0 && pending ? (
           <>
             <output class="atv-sr-only">正在取消应用授权</output>
-            <div aria-hidden="true" class="atv-settings-skeleton-row">
-              <div class="atv-settings-skeleton-lines">
-                <span class="atv-skeleton-block atv-settings-skeleton-line" />
-              </div>
-              <span class="atv-skeleton-block atv-settings-skeleton-pill" />
-            </div>
+            <SettingsSkeletonRows count={1} singleLine />
           </>
         ) : null}
         {items?.length === 0 && !pending ? (
@@ -135,10 +121,12 @@ const Danger = ({
   busy,
   nickname,
   run,
+  submitting,
 }: {
   busy: boolean;
   nickname: string;
   run: Run;
+  submitting: boolean;
 }) => {
   const [open, setOpen] = useState(false);
   const [confirmation, setConfirmation] = useState("");
@@ -199,6 +187,7 @@ const Danger = ({
                 key={`${step.referer}|${step.action}`}
                 step={step}
                 disabled={busy || confirmation !== nickname}
+                submitting={submitting}
                 advance={(fields) =>
                   run(async () => {
                     const next = await advanceDeletion(step, fields);
@@ -213,12 +202,18 @@ const Danger = ({
               />
             ) : (
               <button
-                class="atv-account-button is-danger"
+                aria-busy={submitting}
+                class="atv-account-button is-danger atv-busy-btn"
                 disabled={busy || !nickname || confirmation !== nickname}
                 onClick={() => run(async () => setStep(await startDeletion()))}
                 type="button"
               >
-                继续注销账号
+                <BusyButtonContent
+                  busy={submitting}
+                  busyLabel="正在加载注销确认"
+                >
+                  继续注销账号
+                </BusyButtonContent>
               </button>
             )}
           </div>
@@ -231,14 +226,18 @@ const Danger = ({
 const NativeDeletionStep = ({
   step,
   disabled,
+  submitting,
   advance,
 }: {
   step: DeletionStep;
   disabled: boolean;
+  submitting: boolean;
   advance: (fields: URLSearchParams) => void;
 }) => {
   const [remaining, setRemaining] = useState(step.wait);
   const [reason, setReason] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const stepBusy = submitting && submitted;
   useEffect(() => {
     if (!step.wait) {
       return;
@@ -266,6 +265,7 @@ const NativeDeletionStep = ({
             fields.append(key, value);
           }
         }
+        setSubmitted(true);
         advance(fields);
       }}
     >
@@ -341,12 +341,15 @@ const NativeDeletionStep = ({
           </label>
         ))}
         <button
-          class="atv-account-button is-danger"
+          aria-busy={stepBusy}
+          class="atv-account-button is-danger atv-busy-btn"
           disabled={remaining > 0}
           type="submit"
         >
-          {step.submit}
-          {remaining > 0 ? `（${remaining} 秒）` : ""}
+          <BusyButtonContent busy={stepBusy} busyLabel={`正在${step.submit}`}>
+            {step.submit}
+            {remaining > 0 ? `（${remaining} 秒）` : ""}
+          </BusyButtonContent>
         </button>
       </fieldset>
     </form>
