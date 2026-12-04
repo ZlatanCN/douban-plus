@@ -290,11 +290,12 @@ const fetchPeopleDocument = async ({
 }: {
   id: string;
   signal?: AbortSignal;
-}): Promise<Document | null> => {
+}): Promise<{ doc: Document; pathname: string } | null> => {
   if (!id) {
     return null;
   }
-  const response = await fetch(`/people/${encodeURIComponent(id)}/`, {
+  const path = `/people/${encodeURIComponent(id)}/`;
+  const response = await fetch(path, {
     credentials: "include",
     ...(signal ? { signal } : {}),
   });
@@ -306,7 +307,10 @@ const fetchPeopleDocument = async ({
   if (isHtmlLoginResponse(html)) {
     throw new PeopleAuthRequiredError("登录状态已失效，请重新登录后再试");
   }
-  return new DOMParser().parseFromString(html, "text/html");
+  return {
+    doc: new DOMParser().parseFromString(html, "text/html"),
+    pathname: response.url ? new URL(response.url).pathname : path,
+  };
 };
 
 const fetchPeopleIdentity = async ({
@@ -316,16 +320,17 @@ const fetchPeopleIdentity = async ({
   id: string;
   signal?: AbortSignal;
 }): Promise<PeopleIdentity | null> => {
-  const doc = await fetchPeopleDocument({ id, ...(signal ? { signal } : {}) });
-  if (!doc) {
+  const page = await fetchPeopleDocument({ id, ...(signal ? { signal } : {}) });
+  if (!page) {
     return null;
   }
+  const { doc, pathname } = page;
   const headerEl = doc.querySelector("#db-usr-profile");
   const profileEl = doc.querySelector("#profile");
   if (!headerEl || !profileEl) {
     return null;
   }
-  return extractIdentity(doc, headerEl, profileEl);
+  return extractIdentity(doc, headerEl, profileEl, pathname);
 };
 
 const fetchPeopleFollowGroups = async ({
@@ -339,13 +344,14 @@ const fetchPeopleFollowGroups = async ({
     return [];
   }
   try {
-    const doc = await fetchPeopleDocument({
+    const page = await fetchPeopleDocument({
       id,
       ...(signal ? { signal } : {}),
     });
-    if (!doc) {
+    if (!page) {
       return [];
     }
+    const { doc } = page;
     return parseFollowGroups(doc.querySelector("#profile .user-opt") ?? doc);
   } catch (error) {
     if (error instanceof PeopleAuthRequiredError) {

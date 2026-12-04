@@ -40,6 +40,7 @@
 // @connect      music.douban.com
 // @connect      m.douban.com
 // @connect      www.douban.com
+// @connect      accounts.douban.com
 // @connect      graphql.imdb.com
 // @connect      www.imdb.com
 // @connect      www.wikidata.org

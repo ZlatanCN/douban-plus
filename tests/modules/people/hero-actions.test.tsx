@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   fetchPeopleFollowGroups,
+  fetchPeopleIdentity,
   PeopleAuthRequiredError,
   resolvePeopleCk,
   savePeopleBio,
@@ -1108,6 +1109,25 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
     }
   });
 
+  it("retains the numeric profile identity when a fresh response redirects to a custom slug", async () => {
+    const response = new Response(SELF_UI_HTML);
+    Object.defineProperty(response, "url", {
+      value: "https://www.douban.com/people/new-profile-slug/",
+    });
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(response);
+    try {
+      await expect(
+        fetchPeopleIdentity({ id: "184621143" })
+      ).resolves.toMatchObject({
+        id: "184621143",
+        perspective: "self",
+        slug: "new-profile-slug",
+      });
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
+
   it("opens account settings from the self profile and switches panels with the keyboard", async () => {
     const { cleanup, doc } = createTestDoc(SELF_UI_HTML, "/people/184621143/");
     const read = vi
@@ -1131,7 +1151,10 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
       expect({
         count: tabs?.length,
         initial: tabs?.[0]?.getAttribute("aria-selected"),
-      }).toStrictEqual({ count: 7, initial: "true" });
+        liveRegions: dialog?.querySelectorAll(
+          '.atv-sr-only:is(output, [role="alert"])'
+        ).length,
+      }).toStrictEqual({ count: 7, initial: "true", liveRegions: 2 });
       act(() => {
         tabs?.[0]?.dispatchEvent(
           new KeyboardEvent("keydown", { key: "End", bubbles: true })

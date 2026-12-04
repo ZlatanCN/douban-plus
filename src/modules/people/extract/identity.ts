@@ -105,7 +105,8 @@ const extractFormOrLinkId = (doc: Document, profileEl: Element): string => {
 
 const extractIdAndSlug = (
   doc: Document,
-  profileEl: Element
+  profileEl: Element,
+  pathname: string
 ): { id: string; slug: string | null } => {
   const infoText = textWithLineBreaks(
     profileEl.querySelector(".user-info .pl")
@@ -121,8 +122,7 @@ const extractIdAndSlug = (
   }
 
   const pathSegment =
-    doc.defaultView?.location.pathname.match(/^\/people\/(?<seg>[^/]+)\/?$/u)
-      ?.groups?.seg ?? "";
+    pathname.match(/^\/people\/(?<seg>[^/]+)\/?$/u)?.groups?.seg ?? "";
   const numericId =
     infoText.match(/(?:^|\s)(?<id>\d{4,})(?:\s|$)/mu)?.groups?.id ??
     extractFormOrLinkId(doc, profileEl);
@@ -486,14 +486,15 @@ const buildReportHref = (
 const extractIdentity = (
   doc: Document,
   headerEl: Element,
-  profileEl: Element
+  profileEl: Element,
+  pathname = doc.defaultView?.location.pathname ?? ""
 ): PeopleIdentity | null => {
   const name = extractDisplayName(headerEl);
   if (!name) {
     return null;
   }
 
-  const { id, slug } = extractIdAndSlug(doc, profileEl);
+  const { id, slug } = extractIdAndSlug(doc, profileEl, pathname);
   const signatureForm = headerEl.querySelector<HTMLFormElement>(
     'form[action*="edit_signature"]'
   );
