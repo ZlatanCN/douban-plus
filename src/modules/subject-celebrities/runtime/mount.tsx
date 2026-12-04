@@ -1,6 +1,6 @@
 import { render } from "preact";
 
-import { extractSubjectCelebritiesPage } from "@/modules/subject-celebrities/extract/page";
+import { extractSubjectCelebritiesPage } from "@/domains/subject-credits";
 import { SubjectCelebritiesPage } from "@/modules/subject-celebrities/presentation/page";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";

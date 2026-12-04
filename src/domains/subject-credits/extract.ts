@@ -5,7 +5,7 @@ import type {
   SubjectCelebritiesPageData,
   SubjectCelebrityCredit,
   SubjectCelebrityGroup,
-} from "../domain";
+} from "./types";
 
 const subjectIdFromPath = (pathname: string): string | null =>
   pathname.match(/^\/subject\/(?<id>\d+)\/celebrities\/?$/u)?.groups?.id ??
@@ -19,18 +19,29 @@ const backgroundImageUrls = (style: string): string[] =>
     (match) => match.groups?.url ?? []
   );
 
-const extractAvatar = (credit: Element): string | null => {
-  const style = credit.querySelector(".avatar")?.getAttribute("style") ?? "";
-  return backgroundImageUrls(style).at(-1) ?? null;
+const creditUrl = (href: string | null, base: string): string | null => {
+  const url = href ? URL.parse(href, base) : null;
+  return url && (url.protocol === "https:" || url.protocol === "http:")
+    ? url.href
+    : null;
 };
 
-const extractWorks = (credit: Element): CelebrityWork[] =>
+const extractAvatar = (credit: Element, base: string): string | null => {
+  const style = credit.querySelector(".avatar")?.getAttribute("style") ?? "";
+  return creditUrl(backgroundImageUrls(style).at(-1) ?? null, base);
+};
+
+const extractWorks = (credit: Element, base: string): CelebrityWork[] =>
   $$<HTMLAnchorElement>(".works a[href]", credit).flatMap((link) => {
     const title = safeText(link);
-    return title ? [{ href: link.href, title }] : [];
+    const href = creditUrl(link.getAttribute("href"), base);
+    return title && href ? [{ href, title }] : [];
   });
 
-const extractCredit = (credit: Element): SubjectCelebrityCredit | null => {
+const extractCredit = (
+  credit: Element,
+  base: string
+): SubjectCelebrityCredit | null => {
   const nameLink = credit.querySelector<HTMLAnchorElement>(
     ".info .name a[href], .info a.name[href]"
   );
@@ -45,15 +56,18 @@ const extractCredit = (credit: Element): SubjectCelebrityCredit | null => {
   }
 
   return {
-    avatar: extractAvatar(credit),
+    avatar: extractAvatar(credit, base),
     credit: safeText(credit.querySelector(".info .role, .role")) || null,
-    href: profileLink?.href ?? null,
+    href: creditUrl(profileLink?.getAttribute("href") ?? null, base),
     name,
-    works: extractWorks(credit),
+    works: extractWorks(credit, base),
   };
 };
 
-const extractGroups = (doc: Document): SubjectCelebrityGroup[] | null => {
+const extractGroups = (
+  doc: Document,
+  base: string
+): SubjectCelebrityGroup[] | null => {
   const groups = $$<HTMLElement>("#celebrities > .list-wrapper", doc);
   const extractedGroups: SubjectCelebrityGroup[] = [];
 
@@ -68,7 +82,7 @@ const extractGroups = (doc: Document): SubjectCelebrityGroup[] | null => {
       ".celebrities-list > li.celebrity",
       group
     )) {
-      const extractedCredit = extractCredit(credit);
+      const extractedCredit = extractCredit(credit, base);
       if (!extractedCredit) {
         return null;
       }
@@ -82,13 +96,16 @@ const extractGroups = (doc: Document): SubjectCelebrityGroup[] | null => {
 };
 
 const extractSubjectCelebritiesPage = (
-  doc: Document
+  doc: Document,
+  pageUrl?: URL
 ): SubjectCelebritiesPageData | null => {
   const subjectId = subjectIdFromPath(
-    doc.defaultView?.location.pathname ?? doc.location.pathname
+    pageUrl?.pathname ??
+      doc.defaultView?.location.pathname ??
+      doc.location.pathname
   );
   const title = titleFromHeading(safeText(doc.querySelector("#content h1")));
-  const groups = extractGroups(doc);
+  const groups = extractGroups(doc, pageUrl?.href ?? doc.baseURI);
   if (!subjectId || !title || !groups || groups.length === 0) {
     return null;
   }
@@ -100,4 +117,4 @@ const extractSubjectCelebritiesPage = (
   };
 };
 
-export { extractSubjectCelebritiesPage };
+export { extractSubjectCelebritiesPage, subjectIdFromPath };

@@ -1,9 +1,10 @@
 import { useMemo } from "preact/hooks";
 
-import type { SubjectCelebritiesPageData } from "@/modules/subject-celebrities/domain";
+import { chineseLabel } from "@/domains/subject-credits";
+import type { SubjectCelebritiesPageData } from "@/domains/subject-credits";
 import { StickyNav } from "@/shared/components/layout";
 
-import { compactGroupLabel, creditGroupId, CreditGroup } from "./credit-group";
+import { creditGroupId, CreditGroup } from "./credit-group";
 
 type SubjectCelebritiesPageProps = {
   data: SubjectCelebritiesPageData;
@@ -15,7 +16,7 @@ const SubjectCelebritiesPage = ({ data, doc }: SubjectCelebritiesPageProps) => {
     () =>
       data.groups.map((group, index) => ({
         id: creditGroupId(index),
-        label: compactGroupLabel(group.title),
+        label: chineseLabel(group.title),
       })),
     [data.groups]
   );

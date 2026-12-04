@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { SubjectCelebritiesPageData } from "@/modules/subject-celebrities/domain";
+import type { SubjectCelebritiesPageData } from "@/domains/subject-credits";
 import { SubjectCelebritiesPage } from "@/modules/subject-celebrities/presentation/page";
 
 const data: SubjectCelebritiesPageData = {
