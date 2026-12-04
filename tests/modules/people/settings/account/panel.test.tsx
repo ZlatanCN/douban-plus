@@ -3,6 +3,7 @@ import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  advanceDeletion,
   parseAppGrants,
   parseDeletionStep,
 } from "@/modules/people/settings/account/forms";
@@ -45,7 +46,6 @@ const mount = async (grants = emptyGrants) => {
       <AccountSettingsPanel
         doc={document}
         onProfileChanged={onProfileChanged}
-        profileHref="https://www.douban.com/people/owner/"
         report={report}
       />,
       root
@@ -173,6 +173,22 @@ describe("Douban account forms", () => {
         )
       )
     ).toThrow("豆瓣返回的授权列表无法解析。");
+  });
+
+  it("distinguishes a confirmed deletion from an unknown terminal response", async () => {
+    const url = "https://accounts.douban.com/suicide/2";
+    const step = parseDeletionStep(
+      '<form method="post" action="/suicide/3"><button type="submit">继续</button></form>',
+      url
+    );
+    const terminal = "https://accounts.douban.com/suicide/3";
+    vi.mocked(gmPostResponse)
+      .mockResolvedValueOnce(response(terminal, "<h1>豆瓣账号已注销</h1>"))
+      .mockResolvedValueOnce(response(terminal, "<h1>请进行安全验证</h1>"));
+    await expect(advanceDeletion(step, step.hidden)).resolves.toBe("completed");
+    await expect(advanceDeletion(step, step.hidden)).resolves.toBe(
+      "unconfirmed"
+    );
   });
 
   it("rejects deletion forms posting outside the native flow", () => {

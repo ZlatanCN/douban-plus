@@ -25,11 +25,11 @@
 @import "./modules/people/styles/writing.css";
 @import "./modules/people/styles/statuses-appendix.css";
 @import "./modules/people/styles/responsive.css";
-@import "./modules/people/settings/styles.css";
-@import "./modules/people/settings/account/styles.css";
-@import "./modules/people/settings/blacklist/styles.css";
-@import "./modules/people/settings/layout/styles.css";
-@import "./modules/people/settings/preferences/styles.css";
+@import "./modules/people/styles/settings.css";
+@import "./modules/people/styles/settings-account.css";
+@import "./modules/people/styles/settings-blacklist.css";
+@import "./modules/people/styles/settings-layout.css";
+@import "./modules/people/styles/settings-preferences.css";
 @import "./modules/movie-home/styles/layout.css";
 @import "./modules/movie-home/styles/content.css";
 @import "./modules/movie-home/styles/recent-hot.css";

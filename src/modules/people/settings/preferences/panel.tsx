@@ -521,6 +521,8 @@ const PreferenceEditor = ({
   );
 };
 
-export const PreferencesPanel = (props: PreferencesPanelProps) => (
+const PreferencesPanel = (props: PreferencesPanelProps) => (
   <PreferenceEditor key={props.tab} {...props} />
 );
+
+export { PreferencesPanel };

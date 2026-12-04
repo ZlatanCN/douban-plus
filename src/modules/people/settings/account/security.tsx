@@ -10,6 +10,11 @@ type Run = (task: (proof?: ChallengeProof) => Promise<void>) => void;
 type Report = (message: string, error?: boolean) => void;
 type Drawer = "password" | "phone" | "email" | "wechat" | "weibo";
 
+const providers = {
+  wechat: { connect: "wechat", id: "110", name: "微信", slug: "wechat" },
+  weibo: { connect: "sina_weibo", id: "104", name: "微博", slug: "sina" },
+};
+
 const credentialRow = (
   label: string,
   description: string,
@@ -19,14 +24,12 @@ const credentialRow = (
 
 const Security = ({
   account,
-  doc,
   busy,
   run,
   report,
   refresh,
 }: {
   account: Account;
-  doc: Document;
   busy: boolean;
   run: Run;
   report: Report;
@@ -59,7 +62,7 @@ const Security = ({
       "绑定邮箱",
       "用于登录、找回密码和接收安全提醒。",
       account.email || "未绑定",
-      account.email ? "更换邮箱" : "绑定邮箱"
+      "绑定邮箱"
     ),
     wechat: credentialRow(
       "微信账号",
@@ -89,15 +92,17 @@ const Security = ({
                 <span class="atv-account-badge">{row.badge}</span>
                 <p>{row.description}</p>
               </div>
-              <button
-                aria-expanded={drawer === id}
-                class="atv-account-button"
-                disabled={busy}
-                onClick={() => setDrawer(drawer === id ? null : id)}
-                type="button"
-              >
-                {drawer === id ? "收起" : row.action}
-              </button>
+              {id === "email" && account.email ? null : (
+                <button
+                  aria-expanded={drawer === id}
+                  class="atv-account-button"
+                  disabled={busy}
+                  onClick={() => setDrawer(drawer === id ? null : id)}
+                  type="button"
+                >
+                  {drawer === id ? "收起" : row.action}
+                </button>
+              )}
             </div>
             {drawer === id ? (
               <fieldset class="atv-account-drawer" disabled={busy}>
@@ -116,7 +121,6 @@ const Security = ({
                 {id === "wechat" || id === "weibo" ? (
                   <ProviderForm
                     account={account}
-                    doc={doc}
                     finish={finish}
                     provider={id}
                     run={run}
@@ -387,66 +391,47 @@ const VerificationForm = ({
 
 const ProviderForm = ({
   account,
-  doc,
   finish,
   provider,
   run,
 }: {
   account: Account;
-  doc: Document;
   finish: (message: string) => Promise<void>;
-  provider: "wechat" | "weibo";
+  provider: keyof typeof providers;
   run: Run;
 }) => {
   const [confirm, setConfirm] = useState(false);
-  const [opened, setOpened] = useState(false);
-  const { bound } = account[provider];
-  const name = provider === "wechat" ? "微信" : "微博";
-  const slug = provider === "wechat" ? "wechat" : "sina";
-  const entry = new URL(
-    `/connect/${provider === "wechat" ? "wechat" : "sina_weibo"}/?from=douban-web`,
-    accountOrigin
-  );
+  const { connect, id: expectedId, name, slug } = providers[provider];
+  const entry = new URL(`/connect/${connect}/?from=douban-web`, accountOrigin);
 
-  if (!bound) {
+  if (!account[provider].bound) {
     return (
       <>
-        <p>在{name}授权窗口完成确认后，返回这里检查绑定状态。</p>
+        <p>在新标签页完成{name}授权，然后回到这里检查绑定状态。</p>
         <div class="atv-account-controls">
           <a
             class="atv-account-button"
             href={entry.href}
-            onClick={(event) => {
-              event.preventDefault();
-              doc.defaultView?.open(
-                entry.href,
-                "_blank",
-                "noopener,noreferrer,popup"
-              );
-              setOpened(true);
-            }}
             rel="noopener noreferrer"
             target="_blank"
           >
             打开{name}授权
           </a>
-          {opened ? (
-            <button
-              class="atv-account-button is-primary"
-              onClick={() =>
-                run(async () => {
-                  const current = await loadAccount();
-                  if (!current[provider].bound) {
-                    throw new Error(`${name}尚未完成绑定。`);
-                  }
-                  await finish(`已绑定${name}账号`);
-                })
-              }
-              type="button"
-            >
-              检查绑定状态
-            </button>
-          ) : null}
+          <button
+            class="atv-account-button is-primary"
+            onClick={() =>
+              run(async () => {
+                const current = await loadAccount();
+                if (!current[provider].bound) {
+                  throw new Error(`${name}尚未完成绑定。`);
+                }
+                await finish(`已绑定${name}账号`);
+              })
+            }
+            type="button"
+          >
+            检查绑定状态
+          </button>
         </div>
       </>
     );
@@ -468,7 +453,7 @@ const ProviderForm = ({
           }
           run(async () => {
             const { id } = account[provider];
-            if (id !== (provider === "wechat" ? "110" : "104")) {
+            if (id !== expectedId) {
               throw new Error("豆瓣未提供可识别的解绑方式。");
             }
             const url = new URL(`/passport/unbind_${slug}`, accountOrigin);

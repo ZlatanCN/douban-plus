@@ -2,7 +2,7 @@ import { useId } from "preact/hooks";
 
 type Choice = { description?: string; label: string; value: string };
 
-export const SettingsChoices = ({
+const SettingsChoices = ({
   label,
   value,
   options,
@@ -65,3 +65,5 @@ export const SettingsChoices = ({
     </div>
   );
 };
+
+export { SettingsChoices };

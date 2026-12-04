@@ -6,7 +6,7 @@ import { SettingsChoices } from "../choices";
 import { loadRegions } from "./native";
 import type { Place, Profile, Region } from "./native";
 
-const domainPattern = /^[a-z][a-z0-9_-]{0,14}$/iu;
+const domainPattern = /^[A-Za-z][A-Za-z0-9_-]{0,14}$/u;
 
 const ProfileEditor = ({
   saved,

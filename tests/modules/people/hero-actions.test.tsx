@@ -1128,8 +1128,10 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
         return modal;
       });
       const tabs = dialog?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-      expect(tabs).toHaveLength(7);
-      expect(tabs?.[0]?.getAttribute("aria-selected")).toBe("true");
+      expect({
+        count: tabs?.length,
+        initial: tabs?.[0]?.getAttribute("aria-selected"),
+      }).toStrictEqual({ count: 7, initial: "true" });
       act(() => {
         tabs?.[0]?.dispatchEvent(
           new KeyboardEvent("keydown", { key: "End", bubbles: true })
@@ -1142,6 +1144,20 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
             []),
         ].map(({ id }) => id)
       ).toStrictEqual([tabs?.[6]?.getAttribute("aria-controls")]);
+      const backwards = new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        key: "Tab",
+        shiftKey: true,
+      });
+      act(() => {
+        tabs?.[6]?.focus();
+        tabs?.[6]?.dispatchEvent(backwards);
+      });
+      expect({
+        staysInside: dialog?.contains(doc.activeElement),
+        wrapped: backwards.defaultPrevented,
+      }).toStrictEqual({ staysInside: true, wrapped: true });
       act(() =>
         dialog
           ?.querySelector<HTMLButtonElement>('button[aria-label="关闭设置"]')

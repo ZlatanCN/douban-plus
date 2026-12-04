@@ -23,11 +23,16 @@ const useModalAccessibility = ({
   }, [onEscape]);
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const doc = overlayRef.current?.ownerDocument;
+    if (!doc?.body) {
+      return;
+    }
+    const previousOverflow = doc.body.style.overflow;
+    // eslint-disable-next-line react/immutability -- Lock scrolling in the dialog's host document while it is open.
+    doc.body.style.overflow = "hidden";
     const onKeydown = (event: KeyboardEvent): void => {
       const activeDialog = [
-        ...document.querySelectorAll('dialog[open][aria-modal="true"]'),
+        ...doc.querySelectorAll('dialog[open][aria-modal="true"]'),
       ].at(-1);
       if (activeDialog && activeDialog !== overlayRef.current) {
         return;
@@ -43,11 +48,11 @@ const useModalAccessibility = ({
         trapFocus(event, surface);
       }
     };
-    document.addEventListener("keydown", onKeydown);
+    doc.addEventListener("keydown", onKeydown);
     requestAnimationFrame(() => surfaceRef.current?.focus());
     return () => {
-      document.removeEventListener("keydown", onKeydown);
-      document.body.style.overflow = previousOverflow;
+      doc.removeEventListener("keydown", onKeydown);
+      doc.body.style.overflow = previousOverflow;
     };
   }, [onClose, overlayRef, surfaceRef]);
 

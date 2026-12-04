@@ -275,7 +275,23 @@ const startDeletion = async () => {
 
 const advanceDeletion = async (step: DeletionStep, fields: URLSearchParams) => {
   const response = await postForm(step.action, fields, step.referer);
-  return parseDeletionStep(response.responseText, response.finalUrl);
+  try {
+    return parseDeletionStep(response.responseText, response.finalUrl);
+  } catch {
+    const current = within(response.finalUrl, deletionUrl, deletionPath);
+    const doc = new DOMParser().parseFromString(
+      response.responseText,
+      "text/html"
+    );
+    const confirmed =
+      current &&
+      [...doc.querySelectorAll("h1, h2, [role=status]")].some((heading) =>
+        /^(?:豆瓣)?账号(?:已成功注销|已注销|注销成功)[。！]?$/u.test(
+          heading.textContent.trim()
+        )
+      );
+    return confirmed ? "completed" : "unconfirmed";
+  }
 };
 
 export {

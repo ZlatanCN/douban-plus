@@ -18,7 +18,6 @@ import type { Report, Run } from "./security";
 
 type AccountSettingsPanelProps = {
   doc: Document;
-  profileHref: string;
   onProfileChanged: () => void;
   report: Report;
 };
@@ -265,7 +264,6 @@ const AccountSettingsPanel = ({
       <Security
         account={account}
         busy={busy}
-        doc={doc}
         refresh={refresh}
         report={report}
         run={run}
@@ -310,5 +308,5 @@ const AccountSettingsPanel = ({
   );
 };
 
-export { AccountSettingsPanel, AccountSettingsPanel as AccountPanel };
+export { AccountSettingsPanel };
 export type { AccountSettingsPanelProps };

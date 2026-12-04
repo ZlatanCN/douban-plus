@@ -7,8 +7,8 @@ const PATHS = {
   privacy: "/settings/privacy",
 };
 
-export type PreferenceTab = keyof typeof PATHS;
-export type PreferenceValues = Record<string, string>;
+type PreferenceTab = keyof typeof PATHS;
+type PreferenceValues = Record<string, string>;
 
 type NativeField = readonly [
   name: string,
@@ -215,10 +215,8 @@ const serializePreferences = (
   return body;
 };
 
-export const sameValues = (
-  left: PreferenceValues,
-  right: PreferenceValues
-): boolean => Object.keys(left).every((key) => left[key] === right[key]);
+const sameValues = (left: PreferenceValues, right: PreferenceValues): boolean =>
+  Object.keys(left).every((key) => left[key] === right[key]);
 
 const readPreferences = async (
   tab: PreferenceTab,
@@ -238,7 +236,7 @@ const readPreferences = async (
 // A modal may be reopened while an earlier save is still on the wire.
 const pendingWrites = new Map<PreferenceTab, Promise<NativePreferences>>();
 
-export const loadPreferences = async (
+const loadPreferences = async (
   tab: PreferenceTab,
   signal: AbortSignal
 ): Promise<NativePreferences> => {
@@ -273,7 +271,7 @@ const submitPreferences = async (
   return readPreferences(tab);
 };
 
-export const savePreferences = async (
+const savePreferences = async (
   tab: PreferenceTab,
   native: NativePreferences,
   values: PreferenceValues
@@ -290,5 +288,13 @@ export const savePreferences = async (
   }
 };
 
-export { DURATIONS, FIELDS, MAILBOX_SCOPES, PRIVACY_TIMELINE };
-export type { NativePreferences };
+export {
+  DURATIONS,
+  FIELDS,
+  loadPreferences,
+  MAILBOX_SCOPES,
+  PRIVACY_TIMELINE,
+  sameValues,
+  savePreferences,
+};
+export type { NativePreferences, PreferenceTab, PreferenceValues };

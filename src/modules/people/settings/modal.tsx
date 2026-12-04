@@ -5,7 +5,7 @@ import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
 import type { PeopleIdentity } from "../domain";
-import { AccountPanel } from "./account/panel";
+import { AccountSettingsPanel } from "./account/panel";
 import { BlacklistSettingsPanel } from "./blacklist/panel";
 import { LayoutSettingsPanel } from "./layout/panel";
 import { PreferencesPanel } from "./preferences/panel";
@@ -115,7 +115,13 @@ const SettingsContent = ({
     }
     switch (id) {
       case "account": {
-        return <AccountPanel {...panelProps} />;
+        return (
+          <AccountSettingsPanel
+            doc={doc}
+            onProfileChanged={onProfileChanged}
+            report={panelProps.report}
+          />
+        );
       }
       case "blacklist": {
         return (

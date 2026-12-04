@@ -116,6 +116,9 @@ const Danger = ({
   const [open, setOpen] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [step, setStep] = useState<DeletionStep | null>(null);
+  const [result, setResult] = useState<"completed" | "unconfirmed" | null>(
+    null
+  );
   const toggle = () => {
     setOpen(!open);
     setConfirmation("");
@@ -141,7 +144,16 @@ const Danger = ({
             {open ? "收起" : "注销账号"}
           </button>
         </div>
-        {open ? (
+        {open && result ? (
+          <div class="atv-account-drawer">
+            <p role={result === "completed" ? "status" : "alert"}>
+              {result === "completed"
+                ? "豆瓣已确认账号注销。"
+                : "未能确认注销结果。请先核对豆瓣账号状态，再决定是否继续。"}
+            </p>
+          </div>
+        ) : null}
+        {open && !result ? (
           <div class="atv-account-drawer">
             <label class="atv-account-field">
               请输入当前昵称「{nickname}」以继续。
@@ -159,7 +171,13 @@ const Danger = ({
                 disabled={busy || confirmation !== nickname}
                 advance={(fields) =>
                   run(async () => {
-                    setStep(await advanceDeletion(step, fields));
+                    const next = await advanceDeletion(step, fields);
+                    if (typeof next === "string") {
+                      setStep(null);
+                      setResult(next);
+                    } else {
+                      setStep(next);
+                    }
                   })
                 }
               />

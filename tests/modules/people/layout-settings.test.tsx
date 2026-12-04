@@ -2,6 +2,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { parseLayout } from "@/modules/people/settings/layout/layout";
 import { LayoutSettingsPanel } from "@/modules/people/settings/layout/panel";
 import { gmGetResponse, gmPostResponse } from "@/shared/utils/request";
 
@@ -18,9 +19,26 @@ const BOOK =
 const EMPTY = '<div class="sort" id="apps"></div>';
 const NOTE = '<div class="sort vonly" id="note"><h2>日记</h2></div>';
 const GROUP = '<div class="sort" id="group"><h2>小组</h2></div>';
-const profileHtml = (left: string, right: string) => `
+const otherModules = [
+  "doulist",
+  "drama",
+  "event",
+  "game",
+  "minisite",
+  "movie",
+  "music",
+  "online",
+  "photo",
+  "podcasts",
+  "review",
+  "board",
+];
+const emptySlots = otherModules
+  .map((id) => `<div class="sort" id="${id}"></div>`)
+  .join("");
+const profileHtml = (left: string, right: string, afterSlots = "") => `
   <div class="article">${left}</div>
-  <div class="aside">${right}</div>
+  <div class="aside">${right}${emptySlots}${afterSlots}</div>
   <script src="https://asset.doubanio.com/cuphead/sns-static/legacy/misc/mine_dragdrop.5a89f.js"></script>
 `;
 const original = profileHtml(BOOK + EMPTY + NOTE, GROUP);
@@ -137,6 +155,16 @@ describe(LayoutSettingsPanel, () => {
     }
   });
 
+  it("rejects a native layout with a missing slot", () => {
+    const incomplete = original.replace(
+      '<div class="sort" id="podcasts"></div>',
+      ""
+    );
+    expect(() => parseLayout(buildDoc(incomplete))).toThrow(
+      "豆瓣主页布局不完整"
+    );
+  });
+
   it("filters empty modules without dropping them from the native order and supports undo", async () => {
     await openLayout();
     expect({
@@ -150,7 +178,7 @@ describe(LayoutSettingsPanel, () => {
     });
     await click("下移 我读（读书）");
     expect(document.activeElement).toBe(button("上移 我读（读书）"));
-    await click("显示全部 4 个模块");
+    await click("显示全部 16 个模块");
     expect(ids("left")).toStrictEqual(["note", "apps", "book"]);
     await click("撤销");
     expect(ids("left")).toStrictEqual(["book", "apps", "note"]);
@@ -183,7 +211,10 @@ describe(LayoutSettingsPanel, () => {
       expect(report).toHaveBeenCalledWith("未能确认保存，已保留布局草稿", true)
     );
     expect(post(0)).toStrictEqual({
-      body: { ck: "ck-layout", layout: "l:apps,note;r:group,book:reading" },
+      body: {
+        ck: "ck-layout",
+        layout: `l:apps,note;r:group,${otherModules.join(",")},book:reading`,
+      },
       url: ORDER_URL,
     });
     expect({
@@ -197,7 +228,7 @@ describe(LayoutSettingsPanel, () => {
     });
 
     vi.mocked(gmGetResponse).mockResolvedValue(
-      response(PROFILE, profileHtml(EMPTY + NOTE, GROUP + BOOK))
+      response(PROFILE, profileHtml(EMPTY + NOTE, GROUP, BOOK))
     );
     await click("保存更改");
     await vi.waitFor(() =>
