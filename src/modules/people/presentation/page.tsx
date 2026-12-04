@@ -1,16 +1,17 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 
 import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
-import { resolvePeopleCk } from "../api/hero-actions";
-import type { PeopleProfile } from "../domain";
+import { fetchPeopleIdentity, resolvePeopleCk } from "../api/hero-actions";
+import type { PeopleIdentity, PeopleProfile } from "../domain";
 import {
   getPeopleNavSections,
   getPeopleRenderSections,
 } from "../section-identity";
+import { AccountSettingsModal } from "../settings/modal";
 import { AppendixSection } from "./appendix";
 import { DoulistsSection } from "./doulists";
 import { PeopleHero } from "./hero";
@@ -31,6 +32,37 @@ type PeoplePageProps = {
 
 const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   const login = useModalRequest<LoginRequest>();
+  const settings = useModalRequest<HTMLElement>();
+  const [profileRevision, setProfileRevision] = useState(0);
+  const [refreshedIdentity, setRefreshedIdentity] =
+    useState<PeopleIdentity | null>(null);
+  const baseIdentity = profile.identity;
+  const currentIdentity =
+    refreshedIdentity?.id === baseIdentity.id
+      ? refreshedIdentity
+      : baseIdentity;
+
+  useEffect(() => {
+    if (!profileRevision || baseIdentity.perspective !== "self") {
+      return;
+    }
+    const request = new AbortController();
+    const refreshIdentity = async (): Promise<void> => {
+      try {
+        const fresh = await fetchPeopleIdentity({
+          id: baseIdentity.id,
+          signal: request.signal,
+        });
+        if (!request.signal.aborted && fresh?.perspective === "self") {
+          setRefreshedIdentity(fresh);
+        }
+      } catch {
+        // Keep the last confirmed profile when refresh fails.
+      }
+    };
+    void refreshIdentity();
+    return () => request.abort();
+  }, [baseIdentity.id, baseIdentity.perspective, profileRevision]);
   const [authRevision, setAuthRevision] = useState(0);
   const { dismiss, notice, notify } = usePeopleNotice();
   const renderSections = getPeopleRenderSections(profile);
@@ -53,15 +85,34 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
       <StickyNav
         doc={doc}
         sections={navSections}
-        title={profile.identity.name}
+        title={currentIdentity.name}
       />
       <PeopleNoticeToast notice={notice} onDismiss={dismiss} />
+      {isSelf && settings.active ? (
+        <ModalSession request={settings.active}>
+          <AccountSettingsModal
+            doc={doc}
+            identity={currentIdentity}
+            onClose={() => {
+              const trigger = settings.active?.value;
+              settings.handleClose();
+              if (trigger) {
+                doc.defaultView?.requestAnimationFrame(() => trigger.focus());
+              }
+            }}
+            onProfileChanged={() =>
+              setProfileRevision((revision) => revision + 1)
+            }
+          />
+        </ModalSession>
+      ) : null}
       <main class="atv-people">
         <PeopleHero
           authRevision={authRevision}
           doc={doc}
           onRequireLogin={(action) => login.handleOpen({ action })}
-          profile={profile}
+          onOpenSettings={settings.handleOpen}
+          profile={{ ...profile, identity: currentIdentity }}
         />
         {renderSections.map((section) => {
           if (section.kind === "common") {

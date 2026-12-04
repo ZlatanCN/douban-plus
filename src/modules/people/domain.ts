@@ -41,7 +41,6 @@ type PeopleIdentity = {
   followingCount: number | null;
   followingHref: string | null;
   doumailHref: string | null;
-  settingsHref: string | null;
   createEntries: PeopleCreateEntry[];
 };
 

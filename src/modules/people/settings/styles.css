@@ -1,0 +1,341 @@
+.atv-account-settings {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: min(940px, calc(100vw - 32px));
+  height: min(680px, 86dvh);
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-lg);
+  background: var(--atv-bg-card);
+  box-shadow: var(--atv-shadow-modal);
+  color: var(--atv-text-primary);
+  font-family: var(--atv-font-sans);
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.atv-account-settings-accent {
+  position: absolute;
+  z-index: 2;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--atv-accent) 18%,
+    var(--atv-accent-bright) 50%,
+    var(--atv-accent) 82%,
+    transparent
+  );
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.atv-settings-rail {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  padding: 18px 12px 14px;
+  background: linear-gradient(var(--atv-bg-secondary), var(--atv-bg-card));
+  border-inline-end: 1px solid var(--atv-border-subtle);
+}
+
+.atv-settings-user {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px 16px;
+  border-block-end: 1px solid var(--atv-border-subtle);
+  gap: 10px;
+  margin-block-end: 10px;
+}
+
+.atv-settings-user-avatar {
+  display: grid;
+  overflow: hidden;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: 50%;
+  background: var(--atv-bg-secondary);
+  color: var(--atv-text-emphasis);
+  font-size: 14px;
+  font-weight: 600;
+  place-items: center;
+}
+
+.atv-settings-user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atv-settings-user-meta {
+  min-width: 0;
+}
+
+.atv-settings-user-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-settings-user-id {
+  color: var(--atv-text-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  margin-block-start: 1px;
+}
+
+.atv-settings-nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.atv-settings-nav-section {
+  padding: 10px 10px 4px;
+  color: var(--atv-text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.atv-settings-tab-slot:first-child .atv-settings-nav-section {
+  padding-block-start: 2px;
+}
+
+.atv-settings-tab {
+  display: flex;
+  width: 100%;
+  min-height: 37px;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  appearance: none;
+  background: transparent;
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  gap: 10px;
+  text-align: start;
+  transition:
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-settings-tab[aria-selected="true"] {
+  border-color: var(--atv-border-subtle);
+  background: linear-gradient(
+    var(--atv-bg-hover-strong),
+    var(--atv-bg-elevated)
+  );
+  color: var(--atv-text-primary);
+}
+
+.atv-settings-tab svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  opacity: 0.78;
+}
+
+.atv-settings-tab[aria-selected="true"] svg {
+  color: var(--atv-accent-bright);
+  opacity: 1;
+}
+
+.atv-settings-tab:active {
+  transform: scale(0.98);
+}
+
+.atv-settings-tab:focus-visible {
+  outline: 2px solid var(--atv-accent);
+  outline-offset: -2px;
+}
+
+.atv-settings-tab-label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.atv-settings-tab-count {
+  padding: 1px 6px;
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-bg-elevated);
+  color: var(--atv-text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-settings-main {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  background: var(--atv-bg-card);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.atv-settings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 26px 16px;
+  border-block-end: 1px solid var(--atv-border-subtle);
+  gap: 16px;
+}
+
+.atv-account-settings .atv-settings-title {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-family: var(--atv-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.atv-settings-subtitle {
+  margin: 4px 0 0;
+  color: var(--atv-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.atv-settings-header .atv-account-settings-close {
+  position: static;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.atv-settings-panel {
+  --atv-settings-padding: 26px;
+
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 20px var(--atv-settings-padding) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--atv-border-medium) transparent;
+  scrollbar-width: thin;
+}
+
+.atv-settings-panel > :first-child {
+  flex: 1 0 auto;
+}
+
+.atv-settings-panel[hidden] {
+  display: none;
+}
+
+.atv-account-settings-dock {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  min-height: 58px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px var(--atv-settings-padding);
+  background: var(--atv-bg-card);
+  border-block-start: 1px solid var(--atv-border-subtle);
+  gap: 12px;
+  inset-block-end: 0;
+  margin-block-start: 20px;
+  margin-inline: calc(-1 * var(--atv-settings-padding));
+}
+
+.atv-settings-notice {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  max-width: calc(100% - 32px);
+  align-items: center;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-secondary);
+  box-shadow: var(--atv-shadow-popover);
+  color: var(--atv-text-primary);
+  font-size: 13px;
+  gap: 10px;
+  inset-block-start: 68px;
+  inset-inline-end: 16px;
+}
+
+.atv-settings-notice.is-error {
+  border-color: color-mix(in srgb, var(--atv-danger) 40%, transparent);
+}
+
+.atv-settings-notice .atv-modal-close {
+  position: static;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-settings-tab[aria-selected="false"]:hover {
+    background: var(--atv-bg-hover);
+    color: var(--atv-text-primary);
+  }
+}
+
+@media (width <= 720px) {
+  .atv-account-settings {
+    width: calc(100% - 20px);
+    height: min(760px, 88dvh);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .atv-settings-rail {
+    padding: 10px 10px 8px;
+    border-block-end: 1px solid var(--atv-border-subtle);
+    border-inline-end: 0;
+  }
+
+  .atv-settings-user,
+  .atv-settings-nav-section {
+    display: none;
+  }
+
+  .atv-settings-nav {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .atv-settings-tab {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .atv-settings-header {
+    padding: 14px 16px 12px;
+  }
+
+  .atv-settings-panel {
+    --atv-settings-padding: 16px;
+
+    padding-block-start: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-settings-tab {
+    transition: none;
+  }
+}

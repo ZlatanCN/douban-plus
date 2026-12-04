@@ -53,7 +53,6 @@ const BASE_IDENTITY: PeopleIdentity = {
   name: "血男孩",
   perspective: "stranger",
   reportHref: "https://www.douban.com/misc/audit_report?type=account",
-  settingsHref: null,
   signature: "full time digger",
   signatureEditAction: null,
   slug: "BloodzBoi",

@@ -138,7 +138,6 @@ const makeMinimalProfile = (
     perspective: "self",
     reportHref:
       "https://www.douban.com/misc/audit_report?url=https%3A%2F%2Fwww.douban.com%2Fpeople%2F184621143%2F&type=account",
-    settingsHref: "https://www.douban.com/settings/",
     signature: null,
     signatureEditAction: "/j/people/184621143/edit_signature",
     slug: null,

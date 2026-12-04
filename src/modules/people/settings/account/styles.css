@@ -1,0 +1,304 @@
+.atv-account-group + .atv-account-group {
+  margin-block-start: 22px;
+}
+
+.atv-account-group h3 {
+  margin: 0 0 10px;
+  color: var(--atv-text-emphasis);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.atv-account-card {
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-lg);
+  margin: 0;
+  background: var(--atv-bg-elevated);
+}
+
+.atv-account-card.is-danger {
+  border-color: color-mix(in srgb, var(--atv-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--atv-danger) 5%, transparent);
+}
+
+.atv-account-row {
+  display: flex;
+  min-height: 67px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.atv-account-card > * + * {
+  border-block-start: 1px solid var(--atv-border-subtle);
+}
+
+.atv-account-panel p,
+.atv-account-row p {
+  margin: 0;
+  color: var(--atv-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.atv-account-copy {
+  min-width: 0;
+  color: var(--atv-text-emphasis);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.atv-account-copy p {
+  margin-block-start: 4px;
+}
+
+.atv-account-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-secondary);
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+.atv-account-controls,
+.atv-account-avatar,
+.atv-account-domain {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.atv-account-controls {
+  flex-wrap: wrap;
+}
+
+.atv-account-profile-avatar .atv-account-avatar > :first-child {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+}
+
+.atv-account-avatar > :first-child {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--atv-radius-pill);
+  object-fit: cover;
+}
+
+.atv-account-domain {
+  color: var(--atv-text-secondary);
+  font-size: 12px;
+}
+
+.atv-account-panel
+  :is(input, select, textarea):not([type="checkbox"], [type="file"]) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-card);
+  color: var(--atv-text-primary);
+  font: inherit;
+  font-size: 16px;
+}
+
+.atv-account-row > input,
+.atv-account-domain input {
+  width: 180px;
+}
+
+.atv-account-profile-grid {
+  display: grid;
+  padding: 14px 16px;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.atv-account-profile-field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+}
+
+.atv-account-profile-visibility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--atv-text-secondary);
+  font-size: 12px;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+.atv-account-place-trigger {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-card);
+  color: var(--atv-text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  text-align: start;
+}
+
+.atv-account-profile-field .atv-account-domain input {
+  width: 100%;
+}
+
+.atv-account-profile-field .atv-account-drawer {
+  margin: 0;
+}
+
+.atv-account-panel [aria-invalid="true"] {
+  border-color: var(--atv-danger);
+}
+
+.atv-account-panel .atv-account-error {
+  color: var(--atv-danger);
+}
+
+.atv-account-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-emphasis);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.atv-account-button.is-primary {
+  border-color: var(--atv-accent-border);
+  background: var(--atv-accent);
+  color: var(--atv-text-on-accent);
+}
+
+.atv-account-button.is-danger {
+  border-color: color-mix(in srgb, var(--atv-danger) 45%, transparent);
+  color: var(--atv-danger);
+}
+
+.atv-account-button:not(.is-primary, :disabled):hover {
+  background: var(--atv-bg-hover-strong);
+}
+
+.atv-account-button.is-primary:not(:disabled):hover {
+  background: var(--atv-accent-bright);
+}
+
+.atv-account-button:disabled,
+.atv-account-upload:has(input:disabled) {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.atv-account-panel :is(button, input, select, textarea, a):focus-visible,
+.atv-account-upload:focus-within {
+  outline: 2px solid var(--atv-accent-outline);
+  outline-offset: 2px;
+}
+
+.atv-account-upload input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+  inset: 0;
+  opacity: 0;
+}
+
+.atv-account-drawer {
+  display: grid;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-md);
+  margin: 0 12px 12px;
+  background: var(--atv-bg-card);
+  gap: 10px;
+  justify-items: start;
+}
+
+.atv-account-drawer form {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  justify-items: start;
+}
+
+.atv-account-fields,
+.atv-account-field {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  gap: 8px;
+}
+
+.atv-account-field.is-checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.atv-account-field {
+  color: var(--atv-text-emphasis);
+  font-size: 13px;
+}
+
+.atv-account-challenge-frame {
+  width: 100%;
+  height: 320px;
+  border: 0;
+  border-radius: var(--atv-radius-sm);
+}
+
+.atv-account-panel .atv-account-settings-dock {
+  color: var(--atv-text-secondary);
+  font-size: 12px;
+}
+
+@media (width <= 560px) {
+  .atv-account-profile-grid {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atv-account-profile-avatar {
+    flex-wrap: nowrap;
+  }
+
+  .atv-account-row {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .atv-account-row > .atv-account-copy {
+    flex: 1 1 100%;
+  }
+}

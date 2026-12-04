@@ -152,6 +152,7 @@ type PeopleHeroActionsProps = {
   isFollowing: boolean;
   loadingGroups: boolean;
   onOpenBlacklistModal: (trigger?: HTMLElement | null) => void;
+  onOpenSettings: (trigger: HTMLElement) => void;
   onToggleFollow: () => void;
   onToggleGroup: (groupId: string) => void;
   pendingBlacklist: boolean;
@@ -167,6 +168,7 @@ const PeopleHeroActions = ({
   isFollowing,
   loadingGroups,
   onOpenBlacklistModal,
+  onOpenSettings,
   onToggleFollow,
   onToggleGroup,
   pendingBlacklist,
@@ -337,15 +339,19 @@ const PeopleHeroActions = ({
             </div>
           ) : null}
         </div>
-        <a
+        <button
+          aria-haspopup="dialog"
           aria-label="账号设置"
           class="atv-people-icon-btn"
-          href={identity.settingsHref ?? "https://www.douban.com/settings/"}
-          onClick={() => setOpenPopover(null)}
+          onClick={(event) => {
+            setOpenPopover(null);
+            onOpenSettings(event.currentTarget);
+          }}
           title="账号设置"
+          type="button"
         >
           <IconSettings />
-        </a>
+        </button>
       </div>
     );
   }

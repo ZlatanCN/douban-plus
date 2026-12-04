@@ -976,7 +976,6 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
         perspective: "stranger",
         reportHref:
           "https://www.douban.com/misc/audit_report?url=https%3A%2F%2Fwww.douban.com%2Fpeople%2F54654285%2F&type=account",
-        settingsHref: null,
         signature: null,
         signatureEditAction: null,
         slug: null,

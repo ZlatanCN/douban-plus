@@ -345,6 +345,7 @@ type PeopleHeroProps = {
   authRevision?: number;
   doc: Document;
   onRequireLogin?: (action: string) => void;
+  onOpenSettings?: (trigger: HTMLElement) => void;
   profile: PeopleProfile;
 };
 
@@ -352,6 +353,7 @@ const PeopleHero = ({
   authRevision = 0,
   doc,
   onRequireLogin,
+  onOpenSettings,
   profile,
 }: PeopleHeroProps) => {
   const { identity } = profile;
@@ -463,6 +465,7 @@ const PeopleHero = ({
             isFollowing={state.isFollowing}
             loadingGroups={state.loadingGroups}
             onOpenBlacklistModal={state.handleOpenBlacklistModal}
+            onOpenSettings={(trigger) => onOpenSettings?.(trigger)}
             onToggleFollow={state.handleToggleFollow}
             onToggleGroup={state.handleToggleGroup}
             pendingBlacklist={state.pendingBlacklist}

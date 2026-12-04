@@ -717,7 +717,6 @@ describe(extractPeopleProfile, () => {
       joinDate: "2018-09-16",
       name: "窑山村霸",
       perspective: "self",
-      settingsHref: "https://www.douban.com/settings/",
       signature: null,
       slug: null,
     });
@@ -892,7 +891,6 @@ describe(extractPeopleProfile, () => {
         joinDate: "2018-09-16",
         location: "假北京",
         locationHref: null,
-        settingsHref: null,
         slug: "custom-slug",
       },
       notes: null,

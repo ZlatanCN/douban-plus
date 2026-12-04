@@ -537,10 +537,6 @@ const extractIdentity = (
     name,
     perspective,
     reportHref: buildReportHref(doc, id, slug),
-    settingsHref: toSafeHttpUrl(
-      settingsLink?.getAttribute("href"),
-      doc.baseURI
-    ),
     signature: extractSignature(headerEl),
     signatureEditAction: signatureForm?.getAttribute("action") ?? null,
     slug,

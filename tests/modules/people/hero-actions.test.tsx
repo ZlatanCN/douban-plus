@@ -15,6 +15,7 @@ import { extractPeopleProfile } from "@/modules/people/extract/profile";
 import { PeopleHero } from "@/modules/people/presentation/hero";
 import { mountPeople } from "@/modules/people/runtime/mount";
 import * as nativeLoginFrameModule from "@/shared/components/login-modal/native-login-frame";
+import * as request from "@/shared/utils/request";
 
 import { createTestDoc, mockCookie } from "../../helpers/doc";
 import { renderIntoRoot } from "../../helpers/render";
@@ -108,16 +109,18 @@ const renderSelfHero = (html = SELF_UI_HTML) => {
   if (!profile) {
     throw new Error("Expected self profile");
   }
+  const onOpenSettings = vi.fn<(trigger: HTMLElement) => void>();
   const onRequireLogin = vi.fn<(action: string) => void>();
   const root = renderIntoRoot(
     <PeopleHero
       doc={document}
+      onOpenSettings={onOpenSettings}
       onRequireLogin={onRequireLogin}
       profile={profile}
     />
   );
   document.body.append(root);
-  return { onRequireLogin, profile, root };
+  return { onOpenSettings, onRequireLogin, profile, root };
 };
 
 const renderStrangerHero = (html = STRANGER_UI_HTML) => {
@@ -705,14 +708,13 @@ describe("PeopleHero self perspective interactions", () => {
     expect(root.querySelector(".atv-people-popover")).toBeNull();
   });
 
-  it("renders settings gear href and supports keyboard nav and focusout on create popover", () => {
-    const { root } = renderSelfHero();
-    const settingsLink = root.querySelector<HTMLAnchorElement>(
-      'a[aria-label="账号设置"]'
+  it("opens account settings and supports keyboard nav and focusout on create popover", () => {
+    const { onOpenSettings, root } = renderSelfHero();
+    const settingsButton = root.querySelector<HTMLButtonElement>(
+      'button[aria-label="账号设置"]'
     );
-    expect(settingsLink?.getAttribute("href")).toBe(
-      "https://www.douban.com/settings/"
-    );
+    settingsButton?.click();
+    expect(onOpenSettings).toHaveBeenCalledExactlyOnceWith(settingsButton);
 
     const createBtn = root.querySelector<HTMLButtonElement>(
       'button[aria-label="新建"]'
@@ -764,7 +766,7 @@ describe("PeopleHero self perspective interactions", () => {
     ]);
 
     act(() => {
-      settingsLink?.click();
+      settingsButton?.click();
     });
     expect(root.querySelector(".atv-people-popover")).toBeNull();
 
@@ -1103,6 +1105,54 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
       ).toBe("已拉黑");
     } finally {
       restoreCookie();
+    }
+  });
+
+  it("opens account settings from the self profile and switches panels with the keyboard", async () => {
+    const { cleanup, doc } = createTestDoc(SELF_UI_HTML, "/people/184621143/");
+    const read = vi
+      .spyOn(request, "gmGetResponse")
+      .mockRejectedValue(new Error("Offline fixture"));
+
+    try {
+      mountPeople(doc);
+      const trigger = doc.querySelector<HTMLButtonElement>(
+        'button[aria-label="账号设置"]'
+      );
+      expect(trigger).not.toBeNull();
+      act(() => trigger?.click());
+
+      const dialog = await vi.waitFor(() => {
+        const modal = doc.querySelector("#atv-account-settings");
+        expect(modal).not.toBeNull();
+        return modal;
+      });
+      const tabs = dialog?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      expect(tabs).toHaveLength(7);
+      expect(tabs?.[0]?.getAttribute("aria-selected")).toBe("true");
+      act(() => {
+        tabs?.[0]?.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "End", bubbles: true })
+        );
+      });
+      expect(tabs?.[6]?.getAttribute("aria-selected")).toBe("true");
+      expect(
+        [
+          ...(dialog?.querySelectorAll('[role="tabpanel"]:not([hidden])') ??
+            []),
+        ].map(({ id }) => id)
+      ).toStrictEqual([tabs?.[6]?.getAttribute("aria-controls")]);
+      act(() =>
+        dialog
+          ?.querySelector<HTMLButtonElement>('button[aria-label="关闭设置"]')
+          ?.click()
+      );
+      await vi.waitFor(() =>
+        expect(doc.querySelector("#atv-account-settings")).toBeNull()
+      );
+    } finally {
+      read.mockRestore();
+      cleanup();
     }
   });
 

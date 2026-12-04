@@ -67,6 +67,7 @@ export default defineConfig({
           "music.douban.com",
           "m.douban.com",
           "www.douban.com",
+          "accounts.douban.com",
           "graphql.imdb.com",
           "www.imdb.com",
           "www.wikidata.org",
