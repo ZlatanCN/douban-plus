@@ -2,22 +2,22 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions -- Native details toggle and key events drive the disclosure. */
 import { useId, useRef, useState } from "preact/hooks";
 
-import { resolveDoulistMembership } from "@/domains/doulist";
 import { IconCheck, IconClose } from "@/shared/components/common/icons";
 import {
   BusyButtonContent,
   LoadingSpinner,
 } from "@/shared/components/common/loading-spinner";
 
+import { DoulistListCreator } from "./doulist-list-creator";
+import { resolveDoulistMembership } from "./membership";
 import {
-  createDiscussionList,
-  readDiscussionLists,
-  setDiscussionCollection,
-} from "./discussion-detail";
-import type { DiscussionList } from "./discussion-detail";
-import { DiscussionListCreator } from "./discussion-list-creator";
+  createRexxarDoulist,
+  readRexxarDoulists,
+  setRexxarCollection,
+} from "./rexxar-doulist";
+import type { RexxarDoulistItem } from "./rexxar-doulist";
 
-const DiscussionBookmark = ({ collected }: { collected: boolean }) => (
+const DoulistBookmark = ({ collected }: { collected: boolean }) => (
   <svg
     aria-hidden="true"
     fill={collected ? "currentColor" : "none"}
@@ -34,19 +34,21 @@ const DiscussionBookmark = ({ collected }: { collected: boolean }) => (
   </svg>
 );
 
-const DiscussionCollections = ({
+const DoulistCollections = ({
   apiPath,
   collected,
+  count,
   onChange,
 }: {
   apiPath: string;
   collected: boolean;
+  count?: number;
   onChange: (collected: boolean) => void;
 }) => {
   const titleId = useId();
   const trigger = useRef<HTMLElement>(null);
   const details = useRef<HTMLDetailsElement>(null);
-  const [lists, setLists] = useState<DiscussionList[]>([]);
+  const [lists, setLists] = useState<RexxarDoulistItem[]>([]);
   const [nextStart, setNextStart] = useState<number | null>(0);
   const [loading, setLoading] = useState(false);
   const [listError, setListError] = useState(false);
@@ -57,6 +59,10 @@ const DiscussionCollections = ({
   const [saveError, setSaveError] = useState("");
   const selected = lists.find((list) => list.id === selectedId);
   const saveLabel = selected?.is_collected ? "移出豆列" : "确定";
+  const summaryLabel = (() => {
+    const base = collected ? "已收藏，管理豆列" : "收藏到豆列";
+    return typeof count === "number" ? `${base}（${count}）` : base;
+  })();
 
   const resetDraft = () => {
     setSelectedId("");
@@ -81,7 +87,7 @@ const DiscussionCollections = ({
     setLoading(true);
     setListError(false);
     try {
-      const page = await readDiscussionLists(apiPath, nextStart);
+      const page = await readRexxarDoulists(apiPath, nextStart);
       setLists((current) => {
         const ids = new Set(current.map((list) => list.id));
         return [...current, ...page.lists.filter((list) => !ids.has(list.id))];
@@ -96,7 +102,7 @@ const DiscussionCollections = ({
   const createList = async (title: string, cover: File | null) => {
     setSaving(true);
     try {
-      const list = await createDiscussionList(title, cover);
+      const list = await createRexxarDoulist(title, cover);
       setLists((current) => [
         list,
         ...current.filter(({ id }) => id !== list.id),
@@ -133,7 +139,7 @@ const DiscussionCollections = ({
     setSaveError("");
     onChange(nextCollected ?? collected);
     try {
-      const confirmed = await setDiscussionCollection(
+      const confirmed = await setRexxarCollection(
         apiPath,
         selected,
         reason.trim()
@@ -172,17 +178,22 @@ const DiscussionCollections = ({
       ref={details}
     >
       <summary
-        aria-label={collected ? "已收藏，管理豆列" : "收藏到豆列"}
-        class={`atv-social-action${collected ? " is-liked" : ""}`}
+        aria-label={summaryLabel}
+        class={`atv-social-action${typeof count === "number" ? " atv-discussion-like" : ""}${collected ? " is-liked" : ""}`}
         onClick={(event) => {
           if (saving) {
             event.preventDefault();
           }
         }}
         ref={trigger}
-        title={collected ? "已收藏，管理豆列" : "收藏到豆列"}
+        title={summaryLabel}
       >
-        <DiscussionBookmark collected={collected} />
+        <DoulistBookmark collected={collected} />
+        {typeof count === "number" ? (
+          <span aria-hidden="true" class="atv-social-action-count">
+            {count}
+          </span>
+        ) : null}
       </summary>
       <section
         aria-labelledby={titleId}
@@ -190,7 +201,7 @@ const DiscussionCollections = ({
       >
         <header class="atv-discussion-collection-heading">
           <span class="atv-discussion-collection-mark">
-            <DiscussionBookmark collected={collected} />
+            <DoulistBookmark collected={collected} />
           </span>
           <h3 id={titleId}>{creating ? "新建豆列" : "收藏到豆列"}</h3>
           <button
@@ -205,7 +216,7 @@ const DiscussionCollections = ({
         </header>
         <div class="atv-discussion-collection-body">
           {creating ? (
-            <DiscussionListCreator
+            <DoulistListCreator
               busy={saving}
               onCancel={() => setCreating(false)}
               onCreate={createList}
@@ -350,4 +361,4 @@ const DiscussionCollections = ({
   );
 };
 
-export { DiscussionBookmark, DiscussionCollections };
+export { DoulistBookmark, DoulistCollections };

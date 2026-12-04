@@ -1,5 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
+import {
+  DoulistBookmark,
+  DoulistCollections,
+  setRexxarReaction,
+} from "@/domains/doulist";
 import type { DiscussionTopic } from "@/modules/subject/domain";
 import { HtmlContent } from "@/shared/components/common/html-content";
 import { IconThumb } from "@/shared/components/common/icons";
@@ -20,15 +25,10 @@ import type {
 import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
 import { ReaderModal } from "@/shared/components/modal/reader-modal";
 
-import {
-  DiscussionBookmark,
-  DiscussionCollections,
-} from "./discussion-collections";
 import { DiscussionCommentVote } from "./discussion-comment-vote";
 import {
   readDiscussionPage,
   setDiscussionCommentLike,
-  setDiscussionLike,
 } from "./discussion-detail";
 import type { DiscussionDetail } from "./discussion-detail";
 
@@ -243,7 +243,7 @@ const DiscussionModal = ({
     setLikeError("");
     applyLike(!detail.liked);
     try {
-      applyLike(await setDiscussionLike(detail.apiPath, !detail.liked));
+      applyLike(await setRexxarReaction(detail.apiPath, !detail.liked));
     } catch {
       applyLike(detail.liked);
       setLikeError("点赞状态更新失败，请重试");
@@ -398,7 +398,7 @@ const DiscussionModal = ({
             </button>
           ) : null}
           {post.canCollect && loggedIn ? (
-            <DiscussionCollections
+            <DoulistCollections
               apiPath={post.apiPath}
               collected={post.collected}
               key={authRevision}
@@ -415,7 +415,7 @@ const DiscussionModal = ({
               title="收藏讨论"
               type="button"
             >
-              <DiscussionBookmark collected={false} />
+              <DoulistBookmark collected={false} />
             </button>
           ) : null}
         </div>

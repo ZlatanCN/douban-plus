@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DiscussionCollections } from "@/modules/subject/discussions/discussion-collections";
+import { DoulistCollections } from "@/domains/doulist";
 
 import { renderIntoRoot } from "../../helpers/render";
 
@@ -11,11 +11,7 @@ const openCollections = async (payload: object) => {
   vi.stubGlobal("fetch", request);
   const onChange = vi.fn<(collected: boolean) => void>();
   const root = renderIntoRoot(
-    <DiscussionCollections
-      apiPath="discussion/42"
-      collected
-      onChange={onChange}
-    />
+    <DoulistCollections apiPath="discussion/42" collected onChange={onChange} />
   );
   const details = root.querySelector("details");
   if (!details) {

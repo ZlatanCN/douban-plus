@@ -1,14 +1,10 @@
-const resolveDoulistMembership = (
-  memberships: readonly (boolean | undefined)[],
-  complete: boolean
-): boolean | undefined => {
-  if (memberships.includes(true)) {
-    return true;
-  }
-  if (complete && memberships.every((membership) => membership === false)) {
-    return false;
-  }
-  return undefined;
-};
-
-export { resolveDoulistMembership };
+export { DoulistBookmark, DoulistCollections } from "./doulist-collections";
+export { DoulistListCreator } from "./doulist-list-creator";
+export { resolveDoulistMembership } from "./membership";
+export {
+  createRexxarDoulist,
+  readRexxarDoulists,
+  setRexxarCollection,
+  setRexxarReaction,
+} from "./rexxar-doulist";
+export type { RexxarDoulistItem } from "./rexxar-doulist";

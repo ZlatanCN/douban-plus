@@ -439,6 +439,27 @@
   gap: 3px;
 }
 
+.atv-photo-comment-author-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.atv-comment-author-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--atv-accent-border);
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-accent-hover);
+  color: var(--atv-accent-bright);
+  font-size: var(--atv-type-micro);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.4;
+}
+
 .atv-photo-comment-author {
   overflow: hidden;
   color: var(--atv-text-primary);
@@ -609,6 +630,62 @@
 .atv-photo-comment-reply-action:active {
   background-color: var(--atv-accent-hover);
   color: var(--atv-accent-bright);
+}
+
+.atv-comment-delete-action {
+  display: inline-flex;
+  min-width: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  color: var(--atv-text-tertiary);
+}
+
+.atv-comment-delete-confirm {
+  display: flex;
+  align-items: center;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+  gap: 8px;
+  margin-block-start: 8px;
+  margin-inline-start: var(--atv-comment-content-indent);
+}
+
+.atv-photo-comment-reply > .atv-comment-delete-confirm {
+  margin-inline-start: 32px;
+}
+
+.atv-comment-delete-confirm-btn,
+.atv-comment-delete-cancel-btn {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-pill);
+  appearance: none;
+  background: transparent;
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--atv-type-micro);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-comment-delete-confirm-btn {
+  border-color: var(--atv-danger);
+  background: var(--atv-danger);
+  color: var(--atv-text-on-accent);
+}
+
+.atv-comment-delete-confirm-btn:focus-visible,
+.atv-comment-delete-cancel-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+.atv-comment-delete-confirm-btn:disabled,
+.atv-comment-delete-cancel-btn:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 .atv-photo-comment-reply-context {

@@ -43,7 +43,7 @@ const cropCover = async (image: HTMLImageElement, position: number) => {
   return new File([blob], "cover.jpg", { type: blob.type });
 };
 
-const DiscussionListCreator = ({
+const DoulistListCreator = ({
   busy,
   onCancel,
   onCreate,
@@ -183,8 +183,8 @@ const DiscussionListCreator = ({
               裁剪位置
               <input
                 disabled={submitting}
-                min="0"
                 max="100"
+                min="0"
                 onInput={(event) =>
                   setPosition(event.currentTarget.valueAsNumber)
                 }
@@ -224,4 +224,4 @@ const DiscussionListCreator = ({
   );
 };
 
-export { DiscussionListCreator };
+export { DoulistListCreator };

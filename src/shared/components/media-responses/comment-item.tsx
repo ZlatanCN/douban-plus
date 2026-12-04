@@ -3,6 +3,7 @@ import type { ComponentChildren } from "preact";
 const CommentByline = ({
   actions,
   avatar,
+  badge,
   date,
   href,
   name,
@@ -10,6 +11,7 @@ const CommentByline = ({
 }: {
   actions?: ComponentChildren;
   avatar?: string | null;
+  badge?: ComponentChildren;
   date: string;
   href?: string | null;
   name: string;
@@ -29,18 +31,21 @@ const CommentByline = ({
       </span>
     )}
     <div class="atv-photo-comment-author-meta">
-      {href ? (
-        <a
-          class="atv-photo-comment-author"
-          href={href}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          {name}
-        </a>
-      ) : (
-        <span class="atv-photo-comment-author">{name}</span>
-      )}
+      <div class="atv-photo-comment-author-line">
+        {href ? (
+          <a
+            class="atv-photo-comment-author"
+            href={href}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {name}
+          </a>
+        ) : (
+          <span class="atv-photo-comment-author">{name}</span>
+        )}
+        {badge}
+      </div>
       {date ? <time class="atv-photo-comment-time">{date}</time> : null}
     </div>
     {actions ? (

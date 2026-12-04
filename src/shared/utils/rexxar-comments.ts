@@ -5,11 +5,16 @@ import { isDoubanImageUrl } from "./douban-image-url";
 type RexxarComment = {
   author: {
     avatar: string | null;
+    id?: string;
     name: string;
     url: string | null;
   };
   createdAt: string;
   id: string;
+  ipLocation?: string;
+  isAuthor?: boolean;
+  liked?: boolean;
+  likes?: number;
   nextReplyStart: number;
   pendingReplies: RexxarComment[];
   reference: { author: string; id: string; text: string } | null;
@@ -100,16 +105,28 @@ const parseRexxarComment = (value: unknown): RexxarComment | null => {
     .filter((reply): reply is RexxarComment => reply !== null);
   const totalReplies = nonNegativeInteger(value.total_replies, replies.length);
   const avatar = author?.avatar;
+  const authorId = parseCommentId(author?.id);
   const authorUrl = author?.url;
+  const ipLocation =
+    typeof value.ip_location === "string" ? value.ip_location.trim() : "";
 
   return {
     author: {
       avatar: isDoubanImageUrl(avatar) ? avatar : null,
+      ...(authorId ? { id: authorId } : {}),
       name: commentAuthorName(author),
       url: isDoubanProfileUrl(authorUrl) ? authorUrl : null,
     },
     createdAt: typeof value.create_time === "string" ? value.create_time : "",
     id,
+    ...(ipLocation ? { ipLocation } : {}),
+    ...(value.is_from_creator === true ? { isAuthor: true } : {}),
+    ...(typeof value.reaction_type === "number"
+      ? { liked: value.reaction_type === 1 }
+      : {}),
+    ...(typeof value.vote_count === "number"
+      ? { likes: nonNegativeInteger(value.vote_count, 0) }
+      : {}),
     nextReplyStart: rawReplies.length,
     pendingReplies: [],
     reference: parseReference(value.ref_comment),
@@ -137,7 +154,7 @@ const parsePayload = (body: string): unknown => {
 
 type RexxarCommentTopic = {
   id: string;
-  kind: "photo" | "review";
+  kind: "note" | "photo" | "review";
   pageHref: string;
 };
 
@@ -390,10 +407,87 @@ const submitRexxarComment = async (
   return comment;
 };
 
+const postRexxarAction = async (
+  topic: RexxarCommentTopic,
+  endpoint: string,
+  params: URLSearchParams,
+  fallbackError: string
+): Promise<unknown> => {
+  const ck = getCk();
+  const topicOrigin = new URL(topic.pageHref).origin;
+  const response = await gmPostResponse(
+    endpoint,
+    params.toString(),
+    topic.pageHref,
+    {
+      Accept: "application/json, text/javascript, */*; q=0.01",
+      Origin: topicOrigin,
+      ...(ck ? { "X-CSRF-Token": ck } : {}),
+    },
+    { acceptErrorStatus: true }
+  );
+  const ok = response.status >= 200 && response.status < 300;
+  const payload = response.responseText
+    ? tryParsePayload(response.responseText)
+    : null;
+  if (!ok) {
+    throw new Error(payloadErrorMessage(payload) || fallbackError);
+  }
+  const apiError = apiErrorMessage(payload);
+  if (apiError) {
+    throw new Error(apiError);
+  }
+  return payload;
+};
+
+const reactRexxarComment = async (
+  topic: RexxarCommentTopic,
+  commentId: string,
+  liked: boolean
+): Promise<{ liked: boolean; likes?: number }> => {
+  const endpoint = `https://m.douban.com/rexxar/api/v2/${topic.kind}/comment/${encodeURIComponent(commentId)}/react`;
+  const params = new URLSearchParams({
+    ck: getCk(),
+    reaction_type: liked ? "1" : "0",
+  });
+  const payload = await postRexxarAction(
+    topic,
+    endpoint,
+    params,
+    "点赞回应失败，请重试"
+  );
+  const confirmedLiked =
+    isRecord(payload) && typeof payload.reaction_type === "number"
+      ? payload.reaction_type === 1
+      : liked;
+  const likes =
+    isRecord(payload) && typeof payload.vote_count === "number"
+      ? nonNegativeInteger(payload.vote_count, 0)
+      : undefined;
+  return {
+    liked: confirmedLiked,
+    ...(likes === undefined ? {} : { likes }),
+  };
+};
+
+const deleteRexxarComment = async (
+  topic: RexxarCommentTopic,
+  commentId: string
+): Promise<void> => {
+  const endpoint = topicApiUrl(topic, "delete_comment").href;
+  const params = new URLSearchParams({
+    cid: commentId,
+    ck: getCk(),
+  });
+  await postRexxarAction(topic, endpoint, params, "删除回应失败，请重试");
+};
+
 export {
   canAddRexxarComment,
+  deleteRexxarComment,
   fetchRexxarCommentPage,
   fetchRexxarCommentReplies,
+  reactRexxarComment,
   rexxarCommentPageSize,
   submitRexxarComment,
 };
