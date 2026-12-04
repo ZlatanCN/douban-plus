@@ -210,28 +210,6 @@
   min-width: 0;
 }
 
-.atv-subject-comments-stream::before {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 2px;
-  background: var(--atv-accent-bright);
-  content: "";
-  opacity: 0;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition:
-    opacity var(--atv-duration-feedback) var(--atv-ease-out),
-    transform var(--atv-duration-feedback) var(--atv-ease-out);
-}
-
-.atv-subject-comments-stream.is-loading::before {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
 .atv-subject-comments-results {
   opacity: 1;
   transition: opacity 160ms var(--atv-ease-out);
@@ -579,7 +557,6 @@
   }
 
   .atv-subject-comments-results,
-  .atv-subject-comments-stream::before,
   .atv-subject-comments-navigation-failure button {
     transition: none;
   }

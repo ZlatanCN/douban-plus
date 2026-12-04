@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import { IconImage } from "@/shared/components/common/icons";
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 
 const cropCover = async (image: HTMLImageElement, position: number) => {
   const { naturalHeight: height, naturalWidth: width } = image;
@@ -207,13 +208,16 @@ const DiscussionListCreator = ({
           返回
         </button>
         <button
-          class="atv-discussion-collection-primary"
+          aria-busy={submitting}
+          class="atv-discussion-collection-primary atv-busy-btn"
           disabled={
             !title.trim() || submitting || busy || Boolean(cover && !imageReady)
           }
           type="submit"
         >
-          {submitting ? "正在创建…" : "创建"}
+          <BusyButtonContent busy={submitting} busyLabel="正在创建豆列">
+            创建
+          </BusyButtonContent>
         </button>
       </div>
     </form>

@@ -98,7 +98,16 @@ const PhotosSection = ({
           </button>
         ))}
         {resolvingPhotos && data.trailers.length === 0 ? (
-          <div aria-busy="true" class="atv-photo-rail-reserve" />
+          <div aria-busy="true" class="atv-photo-rail-reserve">
+            <span class="atv-sr-only">正在加载剧照</span>
+            {[0, 1, 2].map((tile) => (
+              <span
+                aria-hidden="true"
+                class="atv-skeleton-block atv-photo-rail-skeleton"
+                key={tile}
+              />
+            ))}
+          </div>
         ) : null}
         {resolvingPhotos
           ? null

@@ -165,28 +165,6 @@
   min-width: 0;
 }
 
-.atv-subject-reviews-stream::before {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 2px;
-  background: var(--atv-accent-bright);
-  content: "";
-  opacity: 0;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition:
-    opacity var(--atv-duration-feedback) var(--atv-ease-out),
-    transform var(--atv-duration-feedback) var(--atv-ease-out);
-}
-
-.atv-subject-reviews-stream.is-loading::before {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
 .atv-subject-reviews-results {
   opacity: 1;
   transition: opacity 160ms var(--atv-ease-out);
@@ -520,8 +498,7 @@
   .atv-subject-reviews-back,
   .atv-subject-reviews-write,
   .atv-subject-reviews-option,
-  .atv-subject-reviews-results,
-  .atv-subject-reviews-stream::before {
+  .atv-subject-reviews-results {
     transition: none;
   }
 

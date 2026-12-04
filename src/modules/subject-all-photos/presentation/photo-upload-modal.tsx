@@ -14,7 +14,6 @@ type PhotoUploadModalProps = {
 };
 
 const PHOTO_UPLOAD_FRAME_STYLE_ID = "atv-photo-upload-frame-theme";
-const MIN_UPLOAD_FRAME_LOADING_MS = 320;
 const PHOTO_UPLOAD_FRAME_DOM_EVIDENCE =
   "body, #db-global-nav, #db-nav-movie, #db-nav-sns, #footer, #wrapper, #content, #content > h1, #content .grid-16-8, #content .article, #content .aside, #content h2, #content a, #content .pl, #content .bold, #content .mod, #content .upload-step, #content .step1-current, #content .step2, #content .step2-current, #content #upload, #content #upload-root, #content #complete, #content #opt-bar, #content .info, #content #info-setting, #content .upload-info, #content .item, #content .info-pic, #content .info-desc, #content .type, #content .country, #content .textarea-mirror, #content .textarea-error-highlight, #content .submit, #content .filepond--root, #content .filepond--panel-root, #content .filepond--drop-label, #content .filepond--label-action, #content .filepond--drip, #content input, #content select, #content textarea, #content button, #content ol, #content li";
 
@@ -905,8 +904,6 @@ const PhotoUploadModal = ({
   title,
 }: PhotoUploadModalProps) => {
   const frameHostRef = useRef<HTMLDivElement>(null);
-  const frameReadyTimerRef = useRef<number | null>(null);
-  const hasScheduledInitialReadyRef = useRef(false);
   const metadataSubmittedRef = useRef(false);
   const [frameReady, setFrameReady] = useState(false);
   const [frameError, setFrameError] = useState(false);
@@ -921,11 +918,6 @@ const PhotoUploadModal = ({
 
     setFrameReady(false);
     setFrameProgress("");
-    hasScheduledInitialReadyRef.current = false;
-    if (frameReadyTimerRef.current !== null) {
-      doc.defaultView?.clearTimeout(frameReadyTimerRef.current);
-      frameReadyTimerRef.current = null;
-    }
     if (!safeHref) {
       setFrameError(true);
       setFrameReady(true);
@@ -933,7 +925,6 @@ const PhotoUploadModal = ({
     }
 
     setFrameError(false);
-    const loadingStartedAt = doc.defaultView?.performance.now() ?? Date.now();
     const frame = createPhotoUploadFrame(doc, `${title} 图片上传`);
     const onLoad = (): void => {
       const frameState = prepareUploadFrame(
@@ -952,22 +943,7 @@ const PhotoUploadModal = ({
       }
       setFrameProgress("");
       setFrameError(frameState === "error");
-      if (frameState === "error" || hasScheduledInitialReadyRef.current) {
-        setFrameReady(true);
-        return;
-      }
-
-      hasScheduledInitialReadyRef.current = true;
-      const now = doc.defaultView?.performance.now() ?? Date.now();
-      const remainingLoadingTime = Math.max(
-        0,
-        MIN_UPLOAD_FRAME_LOADING_MS - (now - loadingStartedAt)
-      );
-      frameReadyTimerRef.current =
-        doc.defaultView?.setTimeout(() => {
-          frameReadyTimerRef.current = null;
-          setFrameReady(true);
-        }, remainingLoadingTime) ?? null;
+      setFrameReady(true);
     };
     const onError = (): void => {
       setFrameError(true);
@@ -982,10 +958,6 @@ const PhotoUploadModal = ({
     return () => {
       frame.removeEventListener("load", onLoad);
       frame.removeEventListener("error", onError);
-      if (frameReadyTimerRef.current !== null) {
-        doc.defaultView?.clearTimeout(frameReadyTimerRef.current);
-        frameReadyTimerRef.current = null;
-      }
       if (frame.parentElement === host) {
         frame.remove();
       }
@@ -1035,9 +1007,7 @@ const PhotoUploadModal = ({
               ) : (
                 <>
                   <LoadingSpinner />
-                  <span class="atv-photo-upload-loading-label">
-                    {frameProgress}
-                  </span>
+                  <span class="atv-sr-only">{frameProgress}</span>
                 </>
               )}
             </output>

@@ -40,7 +40,7 @@
   flex-shrink: 0;
 }
 
-.atv-personage-action:disabled {
+.atv-personage-action:disabled:not([aria-busy="true"]) {
   cursor: default;
   opacity: 0.55;
 }
@@ -202,6 +202,7 @@
 .atv-personage-list-skeleton > div::before,
 .atv-personage-list-skeleton > div::after {
   border-radius: 999px;
+  animation: atv-skeleton-breath 1.5s ease-in-out 120ms 3;
   background: var(--atv-border-subtle);
   content: "";
 }
@@ -367,5 +368,12 @@
 
   .atv-personage-collection-header {
     padding-inline-start: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-personage-list-skeleton > div::before,
+  .atv-personage-list-skeleton > div::after {
+    animation: none;
   }
 }

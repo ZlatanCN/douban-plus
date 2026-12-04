@@ -147,8 +147,18 @@
 }
 
 .atv-photo-rail-reserve {
+  display: flex;
+  overflow: hidden;
   height: 225px;
   flex: 0 0 100%;
+  gap: 16px;
+}
+
+.atv-photo-rail-skeleton {
+  height: 100%;
+  flex: 0 0 auto;
+  border-radius: var(--atv-radius-sm);
+  aspect-ratio: 16 / 9;
 }
 
 /* ---------- Recommendations ---------- */

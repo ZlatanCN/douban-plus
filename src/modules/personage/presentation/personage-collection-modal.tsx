@@ -3,7 +3,10 @@ import { useEffect, useId, useState } from "preact/hooks";
 
 import { resolveDoulistMembership } from "@/domains/doulist";
 import { IconCheck, IconSearch } from "@/shared/components/common/icons";
-import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import {
+  BusyButtonContent,
+  LoadingSpinner,
+} from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
@@ -217,11 +220,10 @@ const CollectionContent = ({
 
   const next = active?.next ?? null;
   let submitLabel = removing ? "移除收藏" : "保存收藏";
+  let busySubmitLabel = removing ? "正在移除收藏" : "正在保存收藏";
   if (creating) {
     submitLabel = "创建豆列";
-  }
-  if (busy) {
-    submitLabel = "正在保存…";
+    busySubmitLabel = "正在创建豆列";
   }
 
   return (
@@ -420,11 +422,14 @@ const CollectionContent = ({
             {creating ? "返回" : "完成"}
           </button>
           <button
-            class="atv-personage-action is-primary"
+            aria-busy={busy}
+            class="atv-personage-action is-primary atv-busy-btn"
             disabled={busy || (creating ? !name.trim() : !selected)}
             type="submit"
           >
-            {submitLabel}
+            <BusyButtonContent busy={busy} busyLabel={busySubmitLabel}>
+              {submitLabel}
+            </BusyButtonContent>
           </button>
         </footer>
       </form>

@@ -122,12 +122,6 @@
   visibility: hidden;
 }
 
-.atv-photo-upload-loading-label {
-  color: var(--atv-text-primary);
-  font-size: var(--atv-type-body);
-  font-weight: var(--atv-font-weight-medium);
-}
-
 .atv-photo-upload-frame-state a {
   color: var(--atv-accent-bright);
   font-weight: var(--atv-font-weight-semibold);

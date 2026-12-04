@@ -4,7 +4,10 @@ import { useId, useRef, useState } from "preact/hooks";
 
 import { resolveDoulistMembership } from "@/domains/doulist";
 import { IconCheck, IconClose } from "@/shared/components/common/icons";
-import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import {
+  BusyButtonContent,
+  LoadingSpinner,
+} from "@/shared/components/common/loading-spinner";
 
 import {
   createDiscussionList,
@@ -273,9 +276,30 @@ const DiscussionCollections = ({
               {nextStart === null && !lists.length ? (
                 <p class="atv-discussion-collection-empty">还没有可用的豆列</p>
               ) : null}
-              {loading || (nextStart === 0 && !listError) ? (
+              {lists.length === 0 &&
+              (loading || (nextStart === 0 && !listError)) ? (
+                <div
+                  aria-busy="true"
+                  class="atv-discussion-collection-skeleton"
+                >
+                  <output class="atv-sr-only">正在加载豆列</output>
+                  {[0, 1].map((row) => (
+                    <div
+                      aria-hidden="true"
+                      class="atv-discussion-collection-skeleton-row"
+                      key={row}
+                    >
+                      <span class="atv-skeleton-block atv-discussion-collection-skeleton-line" />
+                      <span class="atv-skeleton-block atv-discussion-collection-skeleton-check" />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {lists.length > 0 &&
+              (loading || (nextStart === 0 && !listError)) ? (
                 <output class="atv-discussion-collection-status">
-                  <LoadingSpinner size="inline" /> 正在加载豆列…
+                  <LoadingSpinner size="inline" />
+                  <span class="atv-sr-only">正在加载更多豆列</span>
                 </output>
               ) : null}
               {nextStart !== null &&
@@ -309,12 +333,15 @@ const DiscussionCollections = ({
               取消
             </button>
             <button
-              class="atv-discussion-collection-primary"
+              aria-busy={saving}
+              class="atv-discussion-collection-primary atv-busy-btn"
               disabled={!selected || saving}
               onClick={saveSelection}
               type="button"
             >
-              {saving ? "保存中…" : saveLabel}
+              <BusyButtonContent busy={saving} busyLabel="正在保存豆列收藏">
+                {saveLabel}
+              </BusyButtonContent>
             </button>
           </footer>
         )}

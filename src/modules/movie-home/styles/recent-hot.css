@@ -101,11 +101,12 @@
 }
 
 .atv-movie-home-recent-hot-panel {
+  position: relative;
   min-width: 0;
 }
 
 .atv-movie-home-recent-hot-panel.is-loading .atv-movie-home-recent-hot-grid {
-  opacity: 0.82;
+  opacity: 0.72;
 }
 
 .atv-movie-home-recent-hot-skeleton {

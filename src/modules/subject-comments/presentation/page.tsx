@@ -162,7 +162,7 @@ const SubjectCommentsPage = ({
           <section
             aria-busy={isBrowsingLocked}
             aria-label="短评列表"
-            class={`atv-subject-comments-stream${isBrowsingLocked ? " is-loading" : ""}`}
+            class={`atv-subject-comments-stream atv-progress-rail${isBrowsingLocked ? " is-loading" : ""}`}
           >
             <p aria-live="polite" class="atv-sr-only">
               {pending ? `正在加载${pending.label}短评` : ""}

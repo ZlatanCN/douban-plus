@@ -136,7 +136,7 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
       {controls}
       <div
         aria-busy={loading}
-        class={`atv-movie-home-recent-hot-panel${loading ? " is-loading" : ""}`}
+        class={`atv-movie-home-recent-hot-panel atv-progress-rail${loading ? " is-loading" : ""}`}
       >
         {loading ? (
           <span aria-live="polite" class="atv-sr-only">
@@ -170,8 +170,8 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
           <div aria-hidden="true" class="atv-movie-home-recent-hot-skeleton">
             {recentHotSkeletonCards.map((index) => (
               <div class="atv-movie-home-recent-hot-skeleton-card" key={index}>
-                <div class="atv-movie-home-recent-hot-skeleton-poster" />
-                <div class="atv-movie-home-recent-hot-skeleton-title" />
+                <div class="atv-movie-home-recent-hot-skeleton-poster atv-skeleton-block" />
+                <div class="atv-movie-home-recent-hot-skeleton-title atv-skeleton-block" />
               </div>
             ))}
           </div>

@@ -154,7 +154,12 @@ const renderExternalRatingContent = (
   if (props.resolved) {
     return null;
   }
-  return <div class="atv-rating-panel-skeleton" />;
+  return (
+    <div
+      aria-hidden="true"
+      class="atv-rating-panel-skeleton atv-skeleton-block"
+    />
+  );
 };
 
 const ExternalRating = (props: ExternalRatingProps) => {
@@ -189,6 +194,7 @@ const ExternalRating = (props: ExternalRatingProps) => {
   );
   return (
     <div
+      aria-busy={!props.rating && !props.resolved}
       ref={setRef}
       class={`${SOURCE_CLASS[props.source]} ${ratingStateClass(
         Boolean(props.rating),
