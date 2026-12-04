@@ -46,6 +46,7 @@ type ModalShellProps = {
   overlayContent?: ComponentChildren;
   surfaceMotion?: SurfaceMotion;
   surfaceClassName: string;
+  surfaceInert?: boolean;
 };
 
 const ModalShell = ({
@@ -60,6 +61,7 @@ const ModalShell = ({
   overlayContent,
   surfaceMotion = "scale",
   surfaceClassName,
+  surfaceInert,
 }: ModalShellProps) => {
   const overlayRef = useRef<HTMLDialogElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -248,6 +250,7 @@ const ModalShell = ({
       >
         <div
           class={surfaceClassName}
+          inert={surfaceInert}
           onClick={(event) => event.stopPropagation()}
           ref={surfaceRef}
           role="none"

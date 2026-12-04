@@ -15,6 +15,7 @@ type VideoModalProps = {
   acquisition: TrailerAcquisitionState;
   toolbar?: ComponentChildren;
   commentsOpen?: boolean;
+  offerOriginalPage?: boolean;
   onClose: () => void;
   onCollapseComments?: () => void;
   playlist?: ComponentChildren;
@@ -25,9 +26,11 @@ type VideoModalProps = {
 
 const VideoModalContent = ({
   acquisition,
+  offerOriginalPage,
   showClose = true,
   trailer,
 }: Pick<VideoModalProps, "acquisition" | "trailer"> & {
+  offerOriginalPage: boolean;
   showClose?: boolean;
 }) => {
   const close = useModalClose();
@@ -48,7 +51,7 @@ const VideoModalContent = ({
       poster={trailer.thumbUrl}
       src={acquisition.status === "loaded" ? acquisition.embedUrl : undefined}
       title={trailer.title || "预告片"}
-      trailerHref={trailer.trailerPageUrl}
+      {...(offerOriginalPage ? { trailerHref: trailer.trailerPageUrl } : {})}
     />
   );
 };
@@ -56,6 +59,7 @@ const VideoModalContent = ({
 const VideoModal = ({
   acquisition,
   commentsOpen = false,
+  offerOriginalPage = true,
   onClose,
   onCollapseComments,
   playlist,
@@ -86,6 +90,7 @@ const VideoModal = ({
         <div class="atv-trailer-stage" {...(stageRef ? { ref: stageRef } : {})}>
           <VideoModalContent
             acquisition={acquisition}
+            offerOriginalPage={offerOriginalPage}
             showClose={false}
             trailer={trailer}
           />
@@ -101,7 +106,11 @@ const VideoModal = ({
         </ModalCommentPanel>
       </div>
     ) : (
-      <VideoModalContent acquisition={acquisition} trailer={trailer} />
+      <VideoModalContent
+        acquisition={acquisition}
+        offerOriginalPage={offerOriginalPage}
+        trailer={trailer}
+      />
     )}
   </ModalShell>
 );

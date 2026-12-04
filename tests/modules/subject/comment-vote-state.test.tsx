@@ -139,6 +139,109 @@ const openCommentModal = async (root: HTMLElement): Promise<HTMLElement> => {
   return modal as HTMLElement;
 };
 
+const nativePhoto = (id: string) => `<li data-id="${id}"><div class="cover">
+  <a href="/photos/photo/${id}/"><img width="400" height="200" src="https://img2.doubanio.com/view/photo/m/public/p${id}.jpg"></a>
+  </div></li>`;
+
+describe("media drawer on the subject page", () => {
+  it("paginates native photos and returns from the photo reader to the same tile", async () => {
+    const movie = "https://movie.douban.com/subject/1292052";
+    const photo = "https://movie.douban.com/photos/photo/2868715711/";
+    const next = `${movie}/photos?type=S&start=30&sortby=like`;
+    const fetchMedia = vi.fn<typeof fetch>().mockImplementation((input) => {
+      const href = String(input);
+      if (href === `${movie}/photos?type=S`) {
+        return Promise.resolve(
+          new Response(`<main id="content"><h1>电影的剧照</h1><div class="article">
+          <ul>${nativePhoto("2868715711")}</ul>
+          <div class="paginator"><span class="next"><a href="${next.replaceAll("&", "&amp;")}">后页</a></span></div>
+          </div></main>`)
+        );
+      }
+      if (href === next) {
+        return Promise.resolve(
+          new Response(`<main id="content"><h1>电影的剧照</h1><div class="article">
+          <ul>${nativePhoto("2868715711")}${nativePhoto("2903950722")}</ul></div></main>`)
+        );
+      }
+      return Promise.resolve(new Response("", { status: 404 }));
+    });
+    vi.stubGlobal("fetch", fetchMedia);
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const root = renderPage(
+      makeData({
+        trailers: [
+          {
+            duration: "01:10",
+            thumbUrl: "",
+            title: "预告片",
+            trailerPageUrl: "https://movie.douban.com/trailer/1/",
+          },
+        ],
+      })
+    );
+    document.body.append(root);
+    try {
+      const trigger = root.querySelector<HTMLButtonElement>(
+        "#atv-photos button[aria-haspopup=dialog]"
+      );
+      expect(fetchMedia).not.toHaveBeenCalled();
+      expect(trigger).not.toBeNull();
+      trigger?.click();
+      const dialog = await vi.waitFor(() => {
+        const drawer =
+          root.querySelector<HTMLDialogElement>("#atv-media-drawer");
+        expect(drawer).not.toBeNull();
+        return drawer;
+      });
+      const tile = await vi.waitFor(() => {
+        const button = dialog?.querySelector<HTMLButtonElement>(
+          'button[aria-label*="查看剧照"]'
+        );
+        expect(button).not.toBeNull();
+        return button;
+      });
+      tile?.focus();
+      tile?.click();
+      await vi.waitFor(() =>
+        expect(
+          dialog?.querySelector("#atv-photo-comments-modal")
+        ).not.toBeNull()
+      );
+      expect({
+        requestedPhoto: fetchMedia.mock.calls.some(([href]) => href === photo),
+        inert: dialog
+          ?.querySelector(".atv-media-drawer")
+          ?.hasAttribute("inert"),
+      }).toStrictEqual({ requestedPhoto: true, inert: true });
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await vi.waitFor(() =>
+        expect(dialog?.querySelector("#atv-photo-comments-modal")).toBeNull()
+      );
+      await vi.waitFor(() => expect(document.activeElement).toBe(tile));
+      const more = dialog?.querySelector<HTMLButtonElement>(
+        ".atv-media-drawer-tail button"
+      );
+      expect(more?.textContent).toBe("加载更多");
+      more?.click();
+      await vi.waitFor(() =>
+        expect(
+          dialog?.querySelectorAll('button[aria-label*="查看剧照"]')
+        ).toHaveLength(2)
+      );
+      expect(
+        fetchMedia.mock.calls.filter(([href]) => href === next)
+      ).toHaveLength(1);
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+    } finally {
+      render(null, root);
+      root.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe("cast drawer on the subject page", () => {
   it("opens the complete native credits without navigating", async () => {
     const fetchCredits = vi.fn<typeof fetch>().mockResolvedValue(

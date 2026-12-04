@@ -37,6 +37,7 @@ import {
   TrailerModal,
 } from "../media";
 import { CastDrawer } from "../media/cast-drawer";
+import { MediaDrawer } from "../media/media-drawer";
 import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
 import type { SubjectPageRuntime } from "./types";
@@ -51,8 +52,13 @@ type SubjectPageProps = {
 type ActiveMediaModal =
   | { href: string; trigger: HTMLAnchorElement; type: "cast" }
   | { image: ImageModalSource; type: "poster" }
-  | { photo: PhotoViewerSource; type: "photo" }
-  | { trailer: Trailer; type: "video" };
+  | { category?: string; photo: PhotoViewerSource; type: "photo" }
+  | {
+      origin?: HTMLElement;
+      trailer: Trailer;
+      trailers?: Trailer[];
+      type: "video";
+    };
 
 type LoginRequest = {
   action: string;
@@ -104,10 +110,16 @@ const SubjectMediaModal = ({
       return (
         <TrailerModal
           authRevision={authRevision}
-          onClose={onClose}
+          onClose={() => {
+            onClose();
+            requestAnimationFrame(() =>
+              modal.origin?.focus({ preventScroll: true })
+            );
+          }}
           onLoginRequired={onLoginRequired}
+          offerOriginalPage={!modal.origin}
           trailer={modal.trailer}
-          trailers={data.trailers}
+          trailers={modal.trailers ?? data.trailers}
         />
       );
     }
@@ -115,10 +127,17 @@ const SubjectMediaModal = ({
       return (
         <PhotoCommentsModal
           authRevision={authRevision}
-          category="剧照"
+          category={modal.category ?? "剧照"}
           doc={doc}
           key={modal.photo.href}
-          onClose={onClose}
+          onClose={() => {
+            onClose();
+            if (modal.category) {
+              requestAnimationFrame(() =>
+                modal.photo.origin?.focus({ preventScroll: true })
+              );
+            }
+          }}
           onLoginRequired={onLoginRequired}
           photo={modal.photo}
           title={data.title.primary}
@@ -145,6 +164,7 @@ const SubjectPage = ({
   const activeComment = useModalRequest<Comment>();
   const activeReview = useModalRequest<Review>();
   const activeMediaModal = useModalRequest<ActiveMediaModal>();
+  const mediaDrawer = useModalRequest<HTMLButtonElement>();
 
   const loginAction = useModalRequest<LoginRequest>();
   const {
@@ -240,6 +260,29 @@ const SubjectPage = ({
     [requestLogin, reviewVotes, runtime.actions]
   );
 
+  const mediaModal = activeMediaModal.active ? (
+    <ModalSession request={activeMediaModal.active}>
+      <SubjectMediaModal
+        authRevision={photoAuthRevision}
+        data={data}
+        doc={doc}
+        modal={activeMediaModal.active.value}
+        onClose={activeMediaModal.handleClose}
+        onLoginRequired={requestLogin}
+      />
+    </ModalSession>
+  ) : null;
+  const loginModal = activeLogin ? (
+    <ModalSession request={activeLogin}>
+      <LoginModal
+        action={activeLogin.value.action}
+        onAuthenticated={handleLoginAuthenticated}
+        onClose={handleCloseLogin}
+      />
+    </ModalSession>
+  ) : null;
+  const mediaDrawerTrigger = mediaDrawer.active?.value;
+
   return (
     <>
       <SubjectStickyNav
@@ -292,6 +335,7 @@ const SubjectPage = ({
           subjectId: data.subjectId,
           trailers: data.trailers,
         }}
+        onOpenAll={mediaDrawer.handleOpen}
         onOpenImage={(photo, origin) => {
           const href = photoPageUrl(photo.link)?.href;
           if (href) {
@@ -380,27 +424,44 @@ const SubjectPage = ({
           />
         </ModalSession>
       ) : null}
-      {activeMediaModal.active ? (
-        <ModalSession request={activeMediaModal.active}>
-          <SubjectMediaModal
-            authRevision={photoAuthRevision}
-            data={data}
-            doc={doc}
-            modal={activeMediaModal.active.value}
-            onClose={activeMediaModal.handleClose}
-            onLoginRequired={requestLogin}
-          />
-        </ModalSession>
-      ) : null}
-      {activeLogin ? (
-        <ModalSession request={activeLogin}>
-          <LoginModal
-            action={activeLogin.value.action}
-            onAuthenticated={handleLoginAuthenticated}
-            onClose={handleCloseLogin}
-          />
-        </ModalSession>
-      ) : null}
+      {mediaDrawerTrigger ? (
+        <MediaDrawer
+          onClose={() => {
+            mediaDrawer.handleClose();
+            requestAnimationFrame(() =>
+              mediaDrawerTrigger.focus({ preventScroll: true })
+            );
+          }}
+          onOpenPhoto={(photo, category, origin) =>
+            activeMediaModal.handleOpen({
+              category,
+              photo: { ...photo, origin },
+              type: "photo",
+            })
+          }
+          onOpenTrailer={(trailer, trailers, origin) =>
+            activeMediaModal.handleOpen({
+              origin,
+              trailer,
+              trailers,
+              type: "video",
+            })
+          }
+          overlayContent={
+            <>
+              {mediaModal}
+              {loginModal}
+            </>
+          }
+          subjectId={data.subjectId}
+          suspended={Boolean(activeMediaModal.active || activeLogin)}
+        />
+      ) : (
+        <>
+          {mediaModal}
+          {loginModal}
+        </>
+      )}
       {interestMarking.form}
     </>
   );

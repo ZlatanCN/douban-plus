@@ -11,7 +11,7 @@ type VideoPlayerProps = {
   poster: string;
   src: string | undefined;
   title: string;
-  trailerHref: string;
+  trailerHref?: string;
 };
 
 const clockTime = (seconds: number): string => {
@@ -26,16 +26,18 @@ const VideoPlaybackStatus = ({
   waiting,
 }: {
   failed: boolean;
-  trailerHref: string;
+  trailerHref?: string | undefined;
   waiting: boolean;
 }) => {
   if (failed) {
     return (
       <div class="atv-video-player-error">
         <p>视频暂时无法播放</p>
-        <a href={trailerHref} rel="noopener noreferrer" target="_blank">
-          在豆瓣打开
-        </a>
+        {trailerHref ? (
+          <a href={trailerHref} rel="noopener noreferrer" target="_blank">
+            在豆瓣打开
+          </a>
+        ) : null}
       </div>
     );
   }

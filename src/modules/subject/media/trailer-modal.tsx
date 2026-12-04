@@ -28,6 +28,7 @@ const pageSize = 3;
 
 type TrailerModalProps = {
   authRevision?: number;
+  offerOriginalPage?: boolean;
   onClose: () => void;
   onLoginRequired?: (action: string) => void;
   trailer: Trailer;
@@ -53,6 +54,7 @@ const withoutFragment = (trailer: Trailer): Trailer => {
 
 const TrailerModal = ({
   authRevision = 0,
+  offerOriginalPage = true,
   onClose,
   onLoginRequired = noop,
   trailer,
@@ -229,6 +231,7 @@ const TrailerModal = ({
           onToggle={toggle}
         />
       }
+      offerOriginalPage={offerOriginalPage}
       onClose={onClose}
       onCollapseComments={toggle}
       stageRef={stageRef}

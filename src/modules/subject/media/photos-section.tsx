@@ -13,6 +13,7 @@ type PhotosSectionProps = {
     subjectId: string;
     trailers: Trailer[];
   };
+  onOpenAll: (trigger: HTMLButtonElement) => void;
   onOpenImage?: (photo: ResolvedPhoto, origin: HTMLElement) => void;
   onOpenVideo?: (trailer: Trailer) => void;
   resolvingPhotos?: boolean;
@@ -52,6 +53,7 @@ const PhotoTile = ({
 
 const PhotosSection = ({
   data,
+  onOpenAll,
   onOpenImage = noop,
   onOpenVideo = noop,
   resolvingPhotos = false,
@@ -65,15 +67,19 @@ const PhotosSection = ({
 
   return (
     <Section
+      actions={
+        data.subjectId ? (
+          <button
+            aria-haspopup="dialog"
+            class="atv-section-more atv-media-drawer-trigger"
+            onClick={(event) => onOpenAll(event.currentTarget)}
+            type="button"
+          >
+            查看全部 →
+          </button>
+        ) : null
+      }
       id="atv-photos"
-      {...(data.subjectId
-        ? {
-            moreLink: {
-              href: `https://movie.douban.com/subject/${data.subjectId}/all_photos`,
-              text: "查看全部 →",
-            },
-          }
-        : {})}
       title={getSubjectSectionCopy("media")}
     >
       <div class="atv-carousel atv-photos">

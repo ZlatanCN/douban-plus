@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Trailer } from "@/modules/subject/domain";
 import { PhotosSection } from "@/modules/subject/media";
 import type { ResolvedPhoto } from "@/modules/subject/runtime/types";
+import { noop } from "@/shared/utils/dom";
 
 import { renderIntoRoot } from "../../helpers/render";
 
@@ -38,14 +39,19 @@ const makeData = (
 
 describe(PhotosSection, () => {
   it("renders nothing when photos and trailers are empty", () => {
-    const root = renderIntoRoot(<PhotosSection data={makeData()} />);
+    const root = renderIntoRoot(
+      <PhotosSection data={makeData()} onOpenAll={noop} />
+    );
 
     expect(root.firstElementChild).toBeNull();
   });
 
   it("renders section tag and header text when media exists", () => {
     const root = renderIntoRoot(
-      <PhotosSection data={makeData({ photos: [makePhoto()] })} />
+      <PhotosSection
+        data={makeData({ photos: [makePhoto()] })}
+        onOpenAll={noop}
+      />
     );
     const section = root.querySelector<HTMLElement>("#atv-photos");
 
@@ -53,21 +59,29 @@ describe(PhotosSection, () => {
     expect(section?.querySelector("h2")?.textContent).toBe("影像");
   });
 
-  it("renders all-photos link with href, target and rel", () => {
+  it("opens the media drawer from the section action", () => {
+    const onOpenAll = vi.fn<(trigger: HTMLButtonElement) => void>();
     const root = renderIntoRoot(
-      <PhotosSection data={makeData({ photos: [makePhoto()] })} />
+      <PhotosSection
+        data={makeData({ photos: [makePhoto()] })}
+        onOpenAll={onOpenAll}
+      />
     );
-    const link = root.querySelector<HTMLAnchorElement>(".atv-section-more");
+    const button = root.querySelector<HTMLButtonElement>(
+      "button[aria-haspopup=dialog]"
+    );
 
-    expect(link?.textContent).toBe("查看全部 →");
-    expect(link?.href).toContain("/subject/1292052/all_photos");
-    expect(link?.target).toBe("_blank");
-    expect(link?.rel).toBe("noopener");
+    expect(button?.textContent).toBe("查看全部 →");
+    expect(root.querySelector("a.atv-section-more")).toBeNull();
+    button?.click();
+
+    expect(onOpenAll).toHaveBeenCalledExactlyOnceWith(button);
   });
 
   it("renders trailers before photos", () => {
     const root = renderIntoRoot(
       <PhotosSection
+        onOpenAll={noop}
         data={makeData({
           photos: [makePhoto()],
           trailers: [makeTrailer({ title: "预告片1" })],
@@ -87,6 +101,7 @@ describe(PhotosSection, () => {
   it("keeps a resolved photo's geometry fixed and falls back safely on error", () => {
     const root = renderIntoRoot(
       <PhotosSection
+        onOpenAll={noop}
         data={makeData({ photos: [makePhoto({ aspectRatio: 3 / 4 })] })}
       />
     );
@@ -114,6 +129,7 @@ describe(PhotosSection, () => {
     });
     const root = renderIntoRoot(
       <PhotosSection
+        onOpenAll={noop}
         data={makeData({ photos: [photo] })}
         onOpenImage={onOpenImage}
       />
@@ -132,7 +148,7 @@ describe(PhotosSection, () => {
 
   it("reserves the stable rail height while photos resolve without a trailer", () => {
     const root = renderIntoRoot(
-      <PhotosSection data={makeData()} resolvingPhotos />
+      <PhotosSection data={makeData()} onOpenAll={noop} resolvingPhotos />
     );
 
     expect(root.querySelector("#atv-photos")).not.toBeNull();
@@ -143,6 +159,7 @@ describe(PhotosSection, () => {
   it("keeps the trailer available but withholds unresolved static photos", () => {
     const root = renderIntoRoot(
       <PhotosSection
+        onOpenAll={noop}
         data={makeData({ trailers: [makeTrailer()] })}
         resolvingPhotos
       />

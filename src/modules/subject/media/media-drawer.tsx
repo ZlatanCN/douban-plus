@@ -1,0 +1,584 @@
+import type { ComponentChildren, RefObject } from "preact";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
+
+import type { Trailer } from "@/modules/subject/domain";
+import { IconPlay } from "@/shared/components/common/icons";
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import { ModalCloseButton } from "@/shared/components/modal/modal-close-button";
+import { useModalClose } from "@/shared/components/modal/modal-close-context";
+import { ModalShell } from "@/shared/components/modal/modal-shell";
+
+import {
+  fetchMediaCounts,
+  fetchMediaPage,
+  mediaPageHref,
+  MEDIA_TABS,
+} from "./media-drawer-data";
+import type { MediaKind, MediaPage, MediaPhoto } from "./media-drawer-data";
+
+type MediaDrawerProps = {
+  subjectId: string;
+  onClose: () => void;
+  onOpenPhoto: (
+    photo: MediaPhoto,
+    category: string,
+    trigger: HTMLElement
+  ) => void;
+  onOpenTrailer: (
+    trailer: Trailer,
+    trailers: Trailer[],
+    trigger: HTMLElement
+  ) => void;
+  suspended: boolean;
+};
+
+type TabState = {
+  page?: MediaPage;
+  status: "loading" | "ready" | "error";
+};
+
+type MasonrySize = { width: number; columns: number; gap: number };
+
+const formatter = new Intl.NumberFormat("zh-CN");
+const skeletonTiles = Array.from({ length: 9 }, (_, index) => index);
+const noPhotos: MediaPhoto[] = [];
+const noTrailers: Trailer[] = [];
+const initialSize = { columns: 3, gap: 10, width: 0 };
+
+const masonryLayout = (
+  photos: MediaPhoto[],
+  skeleton: boolean,
+  size: MasonrySize
+) => {
+  const { columns, gap, width } = size;
+  const columnWidth = Math.max(0, (width - gap * (columns - 1)) / columns);
+  const heights = Array.from({ length: columns }, () => 0);
+  const ratios = skeleton
+    ? skeletonTiles.map(() => 1.5)
+    : photos.map((photo) => photo.aspectRatio);
+  const positions = ratios.map((ratio) => {
+    const top = Math.min(...heights);
+    const column = heights.indexOf(top);
+    heights[column] = top + columnWidth / ratio + gap;
+    return {
+      aspectRatio: ratio,
+      insetInlineStart: `${column * (columnWidth + gap)}px`,
+      top: `${top}px`,
+      width: `${columnWidth}px`,
+    };
+  });
+  return { height: Math.max(0, Math.max(...heights) - gap), positions };
+};
+
+const mergePage = (
+  previous: MediaPage | undefined,
+  page: MediaPage
+): MediaPage => {
+  if (!previous || previous.kind === "video" || page.kind === "video") {
+    return page;
+  }
+  const seen = new Set(previous.photos.map((photo) => photo.href));
+  return {
+    ...page,
+    count: page.count ?? previous.count,
+    photos: [
+      ...previous.photos,
+      ...page.photos.filter((photo) => !seen.has(photo.href)),
+    ],
+  };
+};
+
+const useMediaTabs = (
+  subjectId: string,
+  kind: MediaKind,
+  suspended: boolean
+) => {
+  const [tabs, setTabs] = useState<Partial<Record<MediaKind, TabState>>>({});
+  const [counts, setCounts] = useState<Partial<Record<MediaKind, number>>>({});
+  const requests = useRef(new Map<MediaKind, AbortController>());
+  const tab = tabs[kind];
+  const href = tab?.page ? tab.page.next : mediaPageHref(subjectId, kind);
+
+  useLayoutEffect(() => {
+    const pending = requests.current;
+    return () => {
+      for (const request of pending.values()) {
+        request.abort();
+      }
+      pending.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const readCounts = async () => {
+      try {
+        const result = await fetchMediaCounts(subjectId, request.signal);
+        if (!request.signal.aborted) {
+          setCounts(result);
+        }
+      } catch {
+        // Individual pages can still supply counts.
+      }
+    };
+    void readCounts();
+    return () => request.abort();
+  }, [subjectId]);
+
+  const load = useCallback(async (tabKind: MediaKind, url: string) => {
+    const pending = requests.current;
+    if (pending.has(tabKind)) {
+      return;
+    }
+    const request = new AbortController();
+    pending.set(tabKind, request);
+    setTabs((current) => ({
+      ...current,
+      [tabKind]: { ...current[tabKind], status: "loading" },
+    }));
+    const result = await fetchMediaPage(url, request.signal).catch(() => null);
+    if (request.signal.aborted) {
+      return;
+    }
+    pending.delete(tabKind);
+    if (!result || result.kind !== tabKind || result.next === url) {
+      setTabs((current) => ({
+        ...current,
+        [tabKind]: { ...current[tabKind], status: "error" },
+      }));
+      return;
+    }
+    setTabs((current) => ({
+      ...current,
+      [tabKind]: {
+        page: mergePage(current[tabKind]?.page, result),
+        status: "ready",
+      },
+    }));
+  }, []);
+
+  useEffect(() => {
+    void load("video", mediaPageHref(subjectId, "video"));
+  }, [load, subjectId]);
+
+  useEffect(() => {
+    if (!suspended && !tab && href) {
+      void load(kind, href);
+    }
+  }, [href, kind, load, suspended, tab]);
+
+  return { counts, href, load, tabs };
+};
+
+const MediaGrid = ({
+  initialLoading,
+  kind,
+  label,
+  onOpenPhoto,
+  onOpenTrailer,
+  page,
+}: Pick<MediaDrawerProps, "onOpenPhoto" | "onOpenTrailer"> & {
+  initialLoading: boolean;
+  kind: MediaKind;
+  label: string;
+  page: MediaPage | undefined;
+}) => {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState(initialSize);
+  const video = kind === "video";
+  const photos = page && page.kind !== "video" ? page.photos : noPhotos;
+  const trailers = page?.kind === "video" ? page.trailers : noTrailers;
+  const columnLayout = useMemo(
+    () => masonryLayout(photos, initialLoading && !video, size),
+    [photos, initialLoading, video, size]
+  );
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) {
+      return;
+    }
+    const measure = () => {
+      const width = grid.clientWidth;
+      const style = getComputedStyle(grid);
+      const columns =
+        Number(style.getPropertyValue("--atv-media-drawer-columns")) ||
+        initialSize.columns;
+      const gap = Number(style.columnGap.replace("px", "")) || initialSize.gap;
+      setSize((current) =>
+        current.width === width &&
+        current.columns === columns &&
+        current.gap === gap
+          ? current
+          : { columns, gap, width }
+      );
+    };
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(measure);
+      observer.observe(grid);
+      return () => observer.disconnect();
+    }
+  }, []);
+
+  return (
+    <div
+      aria-hidden={initialLoading || undefined}
+      class={
+        video
+          ? "atv-media-drawer-grid atv-media-drawer-videos"
+          : "atv-media-drawer-grid atv-media-drawer-masonry"
+      }
+      ref={gridRef}
+      style={video ? undefined : { height: `${columnLayout.height}px` }}
+    >
+      {initialLoading
+        ? skeletonTiles.map((index) => (
+            <div
+              class="atv-media-drawer-tile atv-media-drawer-placeholder atv-skeleton-block"
+              key={index}
+              style={video ? undefined : columnLayout.positions[index]}
+            />
+          ))
+        : null}
+      {photos.map((photo, index) => (
+        <button
+          aria-label={`查看${label}第 ${index + 1} 张`}
+          class="atv-media-drawer-tile"
+          key={photo.href}
+          onClick={(event) => onOpenPhoto(photo, label, event.currentTarget)}
+          style={columnLayout.positions[index]}
+          type="button"
+        >
+          <img alt="" decoding="async" loading="lazy" src={photo.src} />
+          <span aria-hidden="true" class="atv-media-drawer-zoom">
+            <svg
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.65"
+              viewBox="0 0 24 24"
+            >
+              <path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4" />
+            </svg>
+          </span>
+        </button>
+      ))}
+      {trailers.map((trailer) => (
+        <div key={trailer.trailerPageUrl}>
+          <button
+            aria-label={`播放${trailer.title}`}
+            class="atv-media-drawer-tile"
+            onClick={(event) =>
+              onOpenTrailer(trailer, trailers, event.currentTarget)
+            }
+            type="button"
+          >
+            {trailer.thumbUrl ? (
+              <img
+                alt=""
+                decoding="async"
+                loading="lazy"
+                src={trailer.thumbUrl}
+              />
+            ) : null}
+            <span class="atv-media-drawer-play">
+              <IconPlay />
+            </span>
+            {trailer.duration ? (
+              <span aria-hidden="true" class="atv-media-drawer-duration">
+                {trailer.duration}
+              </span>
+            ) : null}
+          </button>
+          <p class="atv-media-drawer-video-title">{trailer.title}</p>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const MediaTail = ({
+  failed,
+  kind,
+  load,
+  loading,
+  next,
+  onRetry,
+  scrollRef,
+  suspended,
+}: {
+  failed: boolean;
+  kind: MediaKind;
+  load: (kind: MediaKind, href: string) => Promise<void>;
+  loading: boolean;
+  next: string;
+  onRetry: () => void;
+  scrollRef: RefObject<HTMLDivElement | null>;
+  suspended: boolean;
+}) => {
+  const tailRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = scrollRef.current;
+    const tail = tailRef.current;
+    if (
+      suspended ||
+      loading ||
+      failed ||
+      !root ||
+      !tail ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      return;
+    }
+    let observing = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (observing && entry?.isIntersecting) {
+          observer.disconnect();
+          void load(kind, next);
+        }
+      },
+      { root, rootMargin: "0px 0px 220px" }
+    );
+    observer.observe(tail);
+    return () => {
+      observing = false;
+      observer.disconnect();
+    };
+  }, [failed, kind, load, loading, next, scrollRef, suspended]);
+
+  return (
+    <div
+      class="atv-media-drawer-tail"
+      data-loading={loading || undefined}
+      ref={tailRef}
+    >
+      {loading ? <LoadingSpinner /> : null}
+      {failed || typeof IntersectionObserver === "undefined" ? (
+        <button
+          class="atv-media-drawer-action"
+          disabled={loading || suspended}
+          onClick={onRetry}
+          type="button"
+        >
+          {failed ? "重新加载影像" : "加载更多"}
+        </button>
+      ) : null}
+    </div>
+  );
+};
+
+const mediaStatus = (tab: TabState | undefined) => {
+  if (!tab || tab.status === "loading") {
+    return tab?.page ? "正在读取更多影像" : "正在读取影像";
+  }
+  if (tab.status === "error") {
+    return tab.page ? "影像加载失败" : "";
+  }
+  const count =
+    tab.page?.kind === "video"
+      ? tab.page.trailers.length
+      : tab.page?.photos.length;
+  return count ? `已显示 ${count} 项` : "";
+};
+
+const MediaDrawerContent = ({
+  onOpenPhoto,
+  onOpenTrailer,
+  subjectId,
+  suspended,
+  titleId,
+}: Omit<MediaDrawerProps, "onClose"> & { titleId: string }) => {
+  const close = useModalClose();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const scrollPositions = useRef(new Map<MediaKind, number>());
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const { kind, label } = MEDIA_TABS[activeIndex] ?? MEDIA_TABS[0];
+  const { counts, href, load, tabs } = useMediaTabs(subjectId, kind, suspended);
+  const tab = tabs[kind];
+  const page = tab?.page;
+  const initialLoading = !page && tab?.status !== "error";
+  const loading = initialLoading || tab?.status === "loading";
+  const failed = tab?.status === "error";
+  const count =
+    page?.kind === "video" ? page.trailers.length : (page?.photos.length ?? 0);
+  const next = page?.next;
+  useLayoutEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollPositions.current.get(kind) ?? 0;
+    }
+  }, [kind]);
+
+  const tabId = (tabKind: MediaKind) => `${panelId}-${tabKind}`;
+  const selectTab = (index: number) => {
+    if (index !== activeIndex) {
+      scrollPositions.current.set(kind, scrollRef.current?.scrollTop ?? 0);
+      setActiveIndex(index);
+    }
+  };
+  const focusTab = (index: number) => {
+    selectTab(index);
+    const buttons =
+      tabsRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    buttons?.[index]?.focus({ preventScroll: true });
+  };
+  const retry = () => {
+    if (href && !suspended) {
+      scrollRef.current?.focus({ preventScroll: true });
+      void load(kind, href);
+    }
+  };
+
+  return (
+    <>
+      <header class="atv-media-drawer-header">
+        <div class="atv-media-drawer-context">
+          <h2 class="atv-media-drawer-title" id={titleId}>
+            全部影像
+          </h2>
+          <ModalCloseButton
+            ariaLabel="关闭影像抽屉"
+            autoFocus
+            className="atv-media-drawer-close"
+            onClick={close}
+            size={18}
+          />
+        </div>
+        <div
+          aria-label="影像分类"
+          class="atv-media-drawer-tabs"
+          ref={tabsRef}
+          role="tablist"
+        >
+          {MEDIA_TABS.map(({ kind: tabKind, label: tabLabel }, index) => {
+            const selected = index === activeIndex;
+            const total = tabs[tabKind]?.page?.count ?? counts[tabKind];
+            return (
+              <button
+                aria-controls={panelId}
+                aria-selected={selected}
+                class="atv-media-drawer-tab"
+                id={tabId(tabKind)}
+                key={tabKind}
+                onClick={() => selectTab(index)}
+                onKeyDown={(event) => {
+                  const last = MEDIA_TABS.length - 1;
+                  const targets: Record<string, number | undefined> = {
+                    ArrowLeft: index === 0 ? last : index - 1,
+                    ArrowRight: index === last ? 0 : index + 1,
+                    End: last,
+                    Home: 0,
+                  };
+                  const target = targets[event.key];
+                  if (target !== undefined) {
+                    event.preventDefault();
+                    focusTab(target);
+                  }
+                }}
+                role="tab"
+                tabIndex={selected ? 0 : -1}
+                type="button"
+              >
+                {tabLabel}
+                {total === undefined ? null : (
+                  <small>{formatter.format(total)}</small>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+      <div
+        aria-busy={initialLoading}
+        aria-labelledby={tabId(kind)}
+        class="atv-media-drawer-scroll"
+        id={panelId}
+        ref={scrollRef}
+        role="tabpanel"
+        tabIndex={0}
+      >
+        <MediaGrid
+          initialLoading={initialLoading}
+          kind={kind}
+          label={label}
+          onOpenPhoto={onOpenPhoto}
+          onOpenTrailer={onOpenTrailer}
+          page={page}
+        />
+        {failed && !page ? (
+          <div class="atv-media-drawer-empty">
+            <strong role="alert">无法获取影像</strong>
+            <button
+              class="atv-media-drawer-action atv-media-drawer-action-primary"
+              onClick={retry}
+              type="button"
+            >
+              重试
+            </button>
+          </div>
+        ) : null}
+        {page && !count && !next ? (
+          <div class="atv-media-drawer-empty">
+            <strong>暂无{label}</strong>
+            <button
+              class="atv-media-drawer-action"
+              onClick={() => focusTab(activeIndex === 0 ? 1 : 0)}
+              type="button"
+            >
+              浏览其他分类
+            </button>
+          </div>
+        ) : null}
+        {next ? (
+          <MediaTail
+            failed={failed}
+            kind={kind}
+            load={load}
+            loading={loading}
+            next={next}
+            onRetry={retry}
+            scrollRef={scrollRef}
+            suspended={suspended}
+          />
+        ) : null}
+      </div>
+      <output class="atv-sr-only">{mediaStatus(tab)}</output>
+    </>
+  );
+};
+
+const MediaDrawer = ({
+  onClose,
+  overlayContent,
+  ...props
+}: MediaDrawerProps & { overlayContent?: ComponentChildren }) => {
+  const titleId = useId();
+  return (
+    <ModalShell
+      ariaLabelledBy={titleId}
+      className="atv-modal-overlay atv-media-drawer-overlay"
+      id="atv-media-drawer"
+      onClose={onClose}
+      overlayContent={overlayContent}
+      surfaceClassName="atv-media-drawer"
+      surfaceInert={props.suspended}
+      surfaceMotion="drawer"
+    >
+      <MediaDrawerContent {...props} key={props.subjectId} titleId={titleId} />
+    </ModalShell>
+  );
+};
+
+export { MediaDrawer };
