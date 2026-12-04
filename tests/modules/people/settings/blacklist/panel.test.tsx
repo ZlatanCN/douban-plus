@@ -198,6 +198,23 @@ describe(BlacklistSettingsPanel, () => {
     expect(onProfileChanged).not.toHaveBeenCalled();
   });
 
+  it("ignores a removal result after the settings panel closes", async () => {
+    const deferred = Promise.withResolvers<Response>();
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(TWO_MEMBERS))
+      .mockReturnValueOnce(deferred.promise);
+    const { onProfileChanged, report } = await mount();
+
+    act(() => button("移出黑名单（Ada）").click());
+    act(() => render(null, root));
+    await act(() => {
+      deferred.resolve(new Response(EMPTY_PAGE));
+    });
+
+    expect(onProfileChanged).not.toHaveBeenCalled();
+    expect(report).not.toHaveBeenCalled();
+  });
+
   it("shows a retryable error for unexpected HTML and recognizes a verified empty list", async () => {
     vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response(listPage("<p>unexpected</p>")))

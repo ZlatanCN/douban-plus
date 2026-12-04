@@ -74,10 +74,10 @@ const parseLayout = (doc: Document): Layout => {
     right: parseColumn(rightColumn),
   };
   const ids = [...layout.left, ...layout.right].map(({ id }) => id);
-  const present = new Set(ids);
   if (
-    present.size !== ids.length ||
-    [...MODULE_LABELS.keys()].some((id) => !present.has(id))
+    !ids.length ||
+    ids.some((id) => !id.trim()) ||
+    new Set(ids).size !== ids.length
   ) {
     throw new Error("豆瓣主页布局不完整");
   }

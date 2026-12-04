@@ -1,10 +1,3 @@
-.atv-preferences-panel {
-  display: flex;
-  min-height: 100%;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .atv-preferences-fields {
   display: grid;
   min-width: 0;
@@ -27,26 +20,13 @@
   padding-inline: 2px;
 }
 
-.atv-preferences-group-head h3 {
-  margin: 0;
-  color: var(--atv-text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .atv-preferences-card {
   overflow: hidden;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #16161a, #121215);
-  box-shadow: inset 0 1px 0 var(--atv-border-subtle);
 }
 
 .atv-preferences-card.is-caution {
-  border-color: rgb(198 143 78 / 32%);
-  background:
-    linear-gradient(180deg, var(--atv-caution-surface), rgb(198 143 78 / 4%)),
-    #131316;
+  border-color: color-mix(in srgb, var(--atv-content-caution) 32%, transparent);
+  background: var(--atv-caution-surface);
 }
 
 .atv-preferences-row {
@@ -105,7 +85,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #d8d8de;
+  background: var(--atv-text-emphasis);
   box-shadow: 0 1px 3px rgb(0 0 0 / 50%);
   content: "";
   transition: transform 220ms var(--atv-ease-out);
@@ -122,7 +102,7 @@
 }
 
 .atv-preferences-switch.is-caution[aria-checked="true"] {
-  border-color: rgb(228 178 119 / 65%);
+  border-color: var(--atv-content-caution);
   background: var(--atv-content-caution);
 }
 
@@ -176,7 +156,7 @@
 
 .atv-preferences-choice-input:checked + .atv-preferences-option-label {
   border-color: var(--atv-border-medium);
-  background: #25252b;
+  background: var(--atv-bg-tertiary);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 10%),
     0 2px 6px rgb(0 0 0 / 35%);
@@ -192,9 +172,9 @@
 
 .atv-preferences-choice-input:checked
   + .atv-preferences-option-label.is-caution {
-  border-color: rgb(198 143 78 / 32%);
+  border-color: color-mix(in srgb, var(--atv-content-caution) 32%, transparent);
   background: var(--atv-caution-surface);
-  color: #e4b277;
+  color: var(--atv-content-caution);
 }
 
 .atv-preferences-choice-input:focus-visible + .atv-preferences-option-label,
@@ -308,7 +288,7 @@
 }
 
 .atv-preferences-pillars h4 {
-  color: #e4b277;
+  color: var(--atv-content-caution);
 }
 
 .atv-preferences-bullets,
@@ -339,36 +319,6 @@
   cursor: pointer;
   font: inherit;
   font-size: 12px;
-}
-
-.atv-preferences-panel .atv-account-settings-dock {
-  margin-top: auto;
-}
-
-.atv-preferences-status {
-  display: inline-flex;
-  align-items: center;
-  color: var(--atv-text-tertiary);
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  gap: 8px;
-}
-
-.atv-preferences-status::before {
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: var(--atv-accent);
-  content: "";
-}
-
-.atv-preferences-status[data-dirty="true"] {
-  color: var(--atv-text-emphasis);
-}
-
-.atv-preferences-status[data-dirty="true"]::before {
-  background: var(--atv-accent-bright);
-  box-shadow: 0 0 8px var(--atv-accent-glow);
 }
 
 .atv-preferences-actions {
@@ -413,7 +363,7 @@
   }
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .atv-preferences-option:has(:enabled:not(:checked)):hover
     .atv-preferences-option-label,
   .atv-preferences-text-button:enabled:hover,

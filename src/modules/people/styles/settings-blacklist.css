@@ -10,22 +10,14 @@
   gap: 20px;
 }
 
-.atv-blacklist-title {
-  margin: 0;
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-semibold);
-  padding-inline: 2px;
-}
-
 .atv-blacklist-search {
   width: 100%;
   min-height: 38px;
   box-sizing: border-box;
   padding: 7px 11px;
-  border: 1px solid var(--atv-border-subtle);
+  border: 1px solid var(--atv-border-medium);
   border-radius: var(--atv-radius-sm);
-  background: rgb(0 0 0 / 32%);
+  background: var(--atv-bg-card);
   color: var(--atv-text-primary);
   font: inherit;
   font-size: var(--atv-type-body-lg);
@@ -37,18 +29,14 @@
   font-size: var(--atv-type-body-sm);
 }
 
-.atv-blacklist-search:focus {
+.atv-blacklist-search:focus-visible {
   border-color: var(--atv-accent-border-strong);
-  background: rgb(0 0 0 / 46%);
-  outline: none;
+  outline: 2px solid var(--atv-accent-outline);
+  outline-offset: 2px;
 }
 
 .atv-blacklist-card {
   overflow: hidden;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #16161a 0%, #121215 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
 }
 
 .atv-blacklist-members {
@@ -174,20 +162,4 @@
 .atv-blacklist-dock {
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption-sm);
-}
-
-.atv-blacklist-status {
-  display: inline-flex;
-  align-items: center;
-  color: var(--atv-text-secondary);
-  gap: 8px;
-}
-
-.atv-blacklist-status::before {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--atv-accent);
-  content: "";
 }

@@ -132,6 +132,16 @@ const LayoutSettingsPanel = ({
   );
   const focusRestore = useRef(false);
   const writing = useRef(false);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react/immutability -- Track whether the panel can receive write results.
+    mounted.current = true;
+    return () => {
+      // eslint-disable-next-line react/immutability -- Ignore results once the panel closes.
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -231,27 +241,29 @@ const LayoutSettingsPanel = ({
     writing.current = true;
     stopDragging();
     setPending(action);
-    let confirmed: Layout | undefined;
-    try {
-      confirmed = await (action === "save"
+    const confirmed = await (
+      action === "save"
         ? saveLayout(doc, profileHref, draft)
-        : restoreLayout(doc, profileHref));
-    } catch {
-      report(
-        action === "save"
-          ? "未能确认保存，已保留布局草稿"
-          : "恢复初始布局失败，请重试",
-        true
-      );
-    }
+        : restoreLayout(doc, profileHref)
+    ).catch(() => null);
     // eslint-disable-next-line react/immutability -- Release the write lock after the request settles.
     writing.current = false;
+    if (!mounted.current) {
+      return;
+    }
     setPending(null);
     setConfirmRestore(false);
     if (confirmed) {
       setState({ draft: confirmed, saved: confirmed });
       report(action === "save" ? "已保存页面布局" : "已恢复豆瓣初始页面布局");
       onProfileChanged();
+    } else {
+      report(
+        action === "save"
+          ? "未能确认保存，已保留布局草稿"
+          : "恢复初始布局失败，请重试",
+        true
+      );
     }
   };
 
@@ -260,7 +272,7 @@ const LayoutSettingsPanel = ({
       <div class="atv-layout-panel">
         <section class="atv-layout-group">
           <header class="atv-layout-heading">
-            <h3>自定义左右双栏顺序</h3>
+            <h3 class="atv-settings-group-title">自定义左右双栏顺序</h3>
             {hasEmpty && (
               <button
                 class="atv-layout-visibility"
@@ -396,12 +408,20 @@ const LayoutSettingsPanel = ({
                           <span class="atv-layout-grip">
                             <Grip />
                           </span>
-                          <span class="atv-layout-item-name" title={item.label}>
-                            {item.label}
+                          <span class="atv-layout-item-label">
+                            <span
+                              class="atv-layout-item-name"
+                              title={item.label}
+                            >
+                              {item.label}
+                            </span>
+                            {item.empty && (
+                              <span class="atv-layout-item-tag">空</span>
+                            )}
+                            {item.verticalOnly && (
+                              <span class="atv-layout-item-tag">仅限本栏</span>
+                            )}
                           </span>
-                          {item.empty && (
-                            <span class="atv-layout-item-tag">空</span>
-                          )}
                           <span class="atv-layout-item-tools">
                             <MoveButton
                               direction="up"
@@ -422,11 +442,7 @@ const LayoutSettingsPanel = ({
                               disabled={busy || item.verticalOnly}
                               label={`将 ${item.label} ${moveTitle}`}
                               onClick={() => move(otherSide, otherSide)}
-                              title={
-                                item.verticalOnly
-                                  ? "此模块只能在当前列内移动"
-                                  : moveTitle
-                              }
+                              title={moveTitle}
                             />
                           </span>
                         </li>
@@ -438,15 +454,15 @@ const LayoutSettingsPanel = ({
             })}
           </div>
           <p class="atv-layout-description">
-            保存后同步至豆瓣原生主页布局。Douban Plus
-            会按主栏和辅栏顺序显示书影音，主栏可显示封面展架。
+            保存后同步豆瓣原生「我的豆瓣」的双栏布局。Douban Plus
+            按固定顺序展示各分区，书影音游的封面或书脊样式将在刷新主页后更新。
           </p>
           <output class="atv-layout-announcement">{announcement}</output>
         </section>
 
         <section class="atv-layout-restore">
           <div>
-            <h3>恢复到初始布局设置</h3>
+            <h3 class="atv-settings-group-title">恢复到初始布局设置</h3>
             <p class="atv-layout-description">
               一键还原为豆瓣默认顺序（日记和评论 / 相册 / 书影音在左栏，豆列 /
               小组在右栏）
@@ -493,8 +509,8 @@ const LayoutSettingsPanel = ({
           )}
         </section>
       </div>
-      <footer class="atv-account-settings-dock atv-layout-dock">
-        <output class={`atv-layout-status${dirty ? " is-dirty" : ""}`}>
+      <footer class="atv-account-settings-dock">
+        <output class="atv-settings-status" data-dirty={dirty}>
           {dirty ? "布局顺序已调整，尚未保存" : "已与豆瓣同步"}
         </output>
         <div class="atv-layout-actions">

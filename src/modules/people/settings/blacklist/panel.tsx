@@ -75,23 +75,29 @@ const BlacklistSettingsPanel = ({
     const previous = state.members;
     const members = previous.filter(({ id }) => id !== member.id);
     if (doc.activeElement === button) {
-      (members.length ? search.current : panel.current)?.focus({
-        preventScroll: true,
-      });
+      (members.length ? search.current : panel.current)?.focus();
     }
     setState({ kind: "ready", members, removing: true });
     let confirmed: BlacklistMember[];
     try {
       confirmed = await removeBlacklistMember(member.id);
     } catch (error) {
-      setState({ kind: "ready", members: previous });
-      report(blacklistError(error, "移出黑名单失败，请重试"), true);
+      if (panel.current) {
+        setState({ kind: "ready", members: previous });
+        report(blacklistError(error, "移出黑名单失败，请重试"), true);
+      }
       return;
     }
-    setState({ kind: "ready", members: confirmed });
+    if (!panel.current) {
+      return;
+    }
     if (!confirmed.length) {
+      if (doc.activeElement === search.current) {
+        panel.current.focus();
+      }
       setQuery("");
     }
+    setState({ kind: "ready", members: confirmed });
     onProfileChanged();
     report(`已将「${member.name}」移出黑名单`);
   };
@@ -111,12 +117,12 @@ const BlacklistSettingsPanel = ({
       <div class="atv-blacklist-pane" ref={panel} tabIndex={-1}>
         {count ? (
           <section class="atv-blacklist-group">
-            <h3 class="atv-blacklist-title">已拉黑成员（{count}）</h3>
+            <h3 class="atv-settings-group-title">已拉黑成员（{count}）</h3>
             <input
               aria-label="按昵称或 ID 筛选黑名单成员"
               class="atv-blacklist-search"
               onInput={(event) => setQuery(event.currentTarget.value)}
-              placeholder="按昵称或 ID 筛选黑名单成员..."
+              placeholder="按昵称或 ID 筛选黑名单成员…"
               ref={search}
               type="search"
               value={query}
@@ -124,7 +130,10 @@ const BlacklistSettingsPanel = ({
           </section>
         ) : null}
 
-        <div class="atv-blacklist-card" aria-busy={state.kind === "loading"}>
+        <div
+          aria-busy={state.kind === "loading"}
+          class="atv-settings-card atv-blacklist-card"
+        >
           {state.kind === "loading" ? (
             <output class="atv-blacklist-empty">正在读取黑名单…</output>
           ) : null}
@@ -218,8 +227,8 @@ const BlacklistSettingsPanel = ({
         </div>
 
         <section class="atv-blacklist-group">
-          <h3 class="atv-blacklist-title">黑名单生效说明</h3>
-          <div class="atv-blacklist-card">
+          <h3 class="atv-settings-group-title">黑名单生效说明</h3>
+          <div class="atv-settings-card atv-blacklist-card">
             <div class="atv-blacklist-effects">
               <p class="atv-blacklist-label">被加入黑名单的人将不能：</p>
               <ul>
@@ -235,7 +244,7 @@ const BlacklistSettingsPanel = ({
         </section>
       </div>
       <footer class="atv-account-settings-dock atv-blacklist-dock">
-        <span class="atv-blacklist-status">黑名单改动即时生效</span>
+        <span class="atv-settings-status">黑名单改动即时生效</span>
         <output aria-live="polite">
           {count === null ? "" : `当前共 ${count} 人`}
         </output>

@@ -88,7 +88,7 @@ const Group = ({
 }) => (
   <section class="atv-preferences-group">
     <div class="atv-preferences-group-head">
-      <h3>{title}</h3>
+      <h3 class="atv-settings-group-title">{title}</h3>
       {action}
     </div>
     {children}
@@ -469,29 +469,30 @@ const PreferenceEditor = ({
         report("豆瓣未应用部分更改，已显示当前设置", true);
       }
     } else {
-      setDraft(native.values);
-      report("保存失败，已恢复上次读取的设置", true);
+      report("保存失败，已保留未保存的更改", true);
     }
   };
 
   const idleStatus =
     dirty > 0 ? `已修改 ${dirty} 项，尚未保存` : "已与豆瓣同步";
   return (
-    <div class="atv-preferences-panel">
-      <fieldset
-        aria-label={TAB_LABELS[tab]}
-        class="atv-preferences-fields"
-        disabled={saving}
-      >
-        <Panel
-          update={(changes) =>
-            setDraft((current) => ({ ...current, ...changes }))
-          }
-          values={draft}
-        />
-      </fieldset>
+    <>
+      <div>
+        <fieldset
+          aria-label={TAB_LABELS[tab]}
+          class="atv-preferences-fields"
+          disabled={saving}
+        >
+          <Panel
+            update={(changes) =>
+              setDraft((current) => ({ ...current, ...changes }))
+            }
+            values={draft}
+          />
+        </fieldset>
+      </div>
       <footer class="atv-account-settings-dock">
-        <output class="atv-preferences-status" data-dirty={dirty > 0}>
+        <output class="atv-settings-status" data-dirty={dirty > 0}>
           {saving ? "正在保存…" : idleStatus}
         </output>
         <div class="atv-preferences-actions">
@@ -517,7 +518,7 @@ const PreferenceEditor = ({
           </button>
         </div>
       </footer>
-    </div>
+    </>
   );
 };
 

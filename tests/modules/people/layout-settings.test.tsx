@@ -155,14 +155,66 @@ describe(LayoutSettingsPanel, () => {
     }
   });
 
-  it("rejects a native layout with a missing slot", () => {
-    const incomplete = original.replace(
-      '<div class="sort" id="podcasts"></div>',
-      ""
+  it("accepts a subset of native modules and labels an unfamiliar draggable module from its heading", () => {
+    const layout = parseLayout(
+      buildDoc(`
+        <div class="article"><div class="sort" id="new"><h2>新模块 · 全部</h2></div></div>
+        <div class="aside"></div>
+        <script src="/mine_dragdrop.5a89f.js"></script>
+      `)
     );
-    expect(() => parseLayout(buildDoc(incomplete))).toThrow(
-      "豆瓣主页布局不完整"
+    expect(layout).toStrictEqual({
+      left: [
+        {
+          empty: false,
+          id: "new",
+          label: "新模块",
+          token: "new",
+          verticalOnly: false,
+        },
+      ],
+      right: [],
+    });
+  });
+
+  it.each([
+    [
+      "empty columns",
+      '<div class="article"></div><div class="aside"></div>',
+      "豆瓣主页布局不完整",
+    ],
+    [
+      "duplicate module IDs across columns",
+      `<div class="article">${BOOK}</div><div class="aside">${BOOK}</div>`,
+      "豆瓣主页布局不完整",
+    ],
+    [
+      "a draggable module with a blank ID",
+      '<div class="article"><div class="sort" id=" "></div></div><div class="aside"></div>',
+      "豆瓣主页布局不完整",
+    ],
+    [
+      "a missing sidebar",
+      `<div class="article">${BOOK}</div>`,
+      "未找到可编辑的豆瓣主页布局，请确认已登录",
+    ],
+  ])("rejects a native layout with %s", (_reason, columns, message) => {
+    const script = '<script src="/mine_dragdrop.5a89f.js"></script>';
+    expect(() => parseLayout(buildDoc(columns + script))).toThrow(message);
+  });
+
+  it("rejects a layout without the native drag-and-drop script", () => {
+    const page = `<div class="article">${BOOK}</div><div class="aside"></div>`;
+    expect(() => parseLayout(buildDoc(page))).toThrow(
+      "未找到可编辑的豆瓣主页布局，请确认已登录"
     );
+  });
+
+  it("explains the column restriction next to the module name", async () => {
+    await openLayout();
+    const move = button("将 我的日记 移至右侧栏");
+    expect(move.disabled).toBeTruthy();
+    expect(move.closest("li")?.textContent).toContain("仅限本栏");
   });
 
   it("filters empty modules without dropping them from the native order and supports undo", async () => {
@@ -239,6 +291,41 @@ describe(LayoutSettingsPanel, () => {
       saveDisabled: button("保存更改").disabled,
     }).toStrictEqual({ refreshes: 1, saveDisabled: true });
   });
+
+  it.each(["save", "restore"] as const)(
+    "ignores a late %s result after the layout panel closes",
+    async (action) => {
+      const { onProfileChanged, report } = await openLayout();
+      const pending = Promise.withResolvers<ReturnType<typeof response>>();
+      vi.mocked(gmPostResponse).mockResolvedValue(response(ORDER_URL, ""));
+      if (action === "save") {
+        vi.mocked(gmGetResponse).mockReturnValueOnce(pending.promise);
+        await click("将 我读（读书） 移至右侧栏");
+        await click("保存更改");
+      } else {
+        vi.mocked(gmPostResponse).mockReturnValueOnce(pending.promise);
+        await click("恢复初始布局");
+        await click("确认恢复");
+      }
+      const root = mounted;
+      if (!root) {
+        throw new Error("Missing layout panel");
+      }
+      await act(() => render(null, root));
+      await act(async () => {
+        if (action === "save") {
+          pending.resolve(
+            response(PROFILE, profileHtml(EMPTY + NOTE, GROUP, BOOK))
+          );
+        } else {
+          pending.reject(new Error("Network failure"));
+        }
+        await pending.promise.catch(() => null);
+      });
+      expect(report).not.toHaveBeenCalled();
+      expect(onProfileChanged).not.toHaveBeenCalled();
+    }
+  );
 
   it("only restores after confirmation and returns focus on cancel", async () => {
     await openLayout();

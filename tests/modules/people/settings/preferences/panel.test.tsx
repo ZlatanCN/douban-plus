@@ -258,16 +258,16 @@ describe(PreferencesPanel, () => {
     }
   });
 
-  it("stages bulk changes to notifications and rolls back after a failed save", async () => {
+  it("keeps staged notification changes available to retry after a failed save", async () => {
     const deferred = Promise.withResolvers<Response>();
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response(notifications(1)))
-      .mockReturnValueOnce(deferred.promise);
+      .mockReturnValueOnce(deferred.promise)
+      .mockResolvedValueOnce(new Response(notifications(0)));
     const { report } = await mount("notifications");
     click(button("全部开启"));
     click(button("全部关闭"));
-    expect(root.textContent).toContain("已开启 0/5");
     click(button("保存更改"));
     expect(root.querySelector("fieldset")?.disabled).toBeTruthy();
     const [url, init] = fetchMock.mock.calls[1] ?? [];
@@ -285,8 +285,25 @@ describe(PreferencesPanel, () => {
     ]);
     deferred.resolve(new Response("error", { status: 500 }));
     await vi.waitUntil(() => !root.querySelector("fieldset")?.disabled);
-    expect(root.textContent).toContain("已开启 1/5");
-    expect(report).toHaveBeenCalledWith("保存失败，已恢复上次读取的设置", true);
+    expect(root.textContent).toContain("已开启 0/5");
+    expect({
+      canRetry: !button("保存更改").disabled,
+      notice: report.mock.lastCall,
+    }).toStrictEqual({
+      canRetry: true,
+      notice: ["保存失败，已保留未保存的更改", true],
+    });
+
+    await save();
+    expect({
+      notice: report.mock.lastCall,
+      retry: payload(fetchMock.mock.calls[2]?.[1]),
+      saved: button("保存更改").disabled,
+    }).toStrictEqual({
+      notice: ["已保存邮件提醒"],
+      retry: payload(init),
+      saved: true,
+    });
   });
 
   it("offers a retry when native HTML lacks the settings form", async () => {
