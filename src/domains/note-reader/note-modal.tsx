@@ -15,8 +15,6 @@ import { HtmlContent } from "@/shared/components/common/html-content";
 import { IconReshareArrows, IconThumb } from "@/shared/components/common/icons";
 import { RexxarComments } from "@/shared/components/media-responses/rexxar-comments";
 import { useRexxarComments } from "@/shared/components/media-responses/use-rexxar-comments";
-import { PosterModal } from "@/shared/components/modal/poster-modal";
-import type { ImageModalSource } from "@/shared/components/modal/poster-modal";
 import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
 import { ReaderModal } from "@/shared/components/modal/reader-modal";
 import { playEntrance, springConfigs } from "@/shared/utils/springs";
@@ -221,19 +219,15 @@ const NoteArticleBody = ({
   copyright,
   error,
   noteId,
-  onOpenImage,
   onRetry,
   tags,
-  title,
 }: {
   bodyHtml: string | null;
   copyright: string;
   error: boolean;
   noteId: string | null;
-  onOpenImage: (image: ImageModalSource) => void;
   onRetry: () => void;
   tags: NoteTag[];
-  title: string;
 }) => {
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -242,19 +236,6 @@ const NoteArticleBody = ({
       playEntrance(bodyRef.current, springConfigs.reviewBodyEntrance);
     }
   }, [noteId]);
-
-  const handleBodyClick = (event: MouseEvent): void => {
-    const { target } = event;
-    if (!(target instanceof HTMLImageElement)) {
-      return;
-    }
-    const src = target.currentSrc || target.src;
-    if (!src) {
-      return;
-    }
-    event.preventDefault();
-    onOpenImage({ alt: target.alt || title || "日记配图", src });
-  };
 
   if (error && !noteId) {
     return (
@@ -272,8 +253,7 @@ const NoteArticleBody = ({
   }
 
   return (
-    /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Delegated click preview for inline note images. */
-    <div onClick={handleBodyClick} ref={bodyRef}>
+    <div ref={bodyRef}>
       <HtmlContent
         aria-live="polite"
         class="atv-review-modal-body atv-note-modal-body is-loaded"
@@ -299,7 +279,6 @@ const NoteContentModal = ({
     error?: boolean;
     text: string;
   } | null>(null);
-  const [lightbox, setLightbox] = useState<ImageModalSource | null>(null);
 
   const pageHref = canonicalNoteUrl(note.id);
   const topic = useMemo(
@@ -404,7 +383,6 @@ const NoteContentModal = ({
   const copyright = detail?.copyright ?? "";
   const loadedNoteId = detail?.id ?? null;
   const tags = detail?.tags ?? EMPTY_TAGS;
-  const articleTitle = detail?.title ?? note.title;
   const articleBody = useMemo(
     () => (
       <NoteArticleBody
@@ -412,74 +390,63 @@ const NoteContentModal = ({
         copyright={copyright}
         error={error}
         noteId={loadedNoteId}
-        onOpenImage={setLightbox}
         onRetry={handleRetry}
         tags={tags}
-        title={articleTitle}
       />
     ),
-    [articleTitle, bodyHtml, copyright, error, handleRetry, loadedNoteId, tags]
+    [bodyHtml, copyright, error, handleRetry, loadedNoteId, tags]
   );
 
   const commentCount =
     comments.status === "loaded" ? comments.total : (note.replyCount ?? null);
 
   return (
-    <>
-      <ReaderModal
-        articleLabel="日记正文"
-        closeLabel="关闭日记"
-        commentCount={commentCount}
-        commentLabel="回应"
-        header={<NoteModalHeader detail={detail} seed={note} />}
-        id="atv-note-modal"
-        onClose={onClose}
-        renderComments={(open) => (
-          <RexxarComments
-            active={open}
-            comments={comments}
-            currentUserId={detail?.currentUserId ?? null}
-            dockStatus={dockStatus}
-            draftId="atv-note-comment-draft"
-            enableDelete
-            enableLike
-            isAuthenticated={isAuthenticated}
-            listLabel="日记回应列表"
-            noun="回应"
-            {...(onLoginRequired
-              ? { onLoginRequired: (action) => onLoginRequired(action) }
-              : {})}
-            showAuthorBadge
-            showIpLocation
-            subjectNoun="日记"
-            voteControls={
-              open && detail ? (
-                <NoteSocialControls
-                  authRevision={authRevision}
-                  detail={detail}
-                  isAuthenticated={isAuthenticated}
-                  liking={liking}
-                  onCollectedChange={handleCollectedChange}
-                  {...(onLoginRequired ? { onLoginRequired } : {})}
-                  onReshare={handleReshare}
-                  onToggleLike={handleToggleLike}
-                />
-              ) : null
-            }
-          />
-        )}
-        titleId="atv-note-modal-title"
-      >
-        {articleBody}
-      </ReaderModal>
-      {lightbox ? (
-        <PosterModal
-          alt={lightbox.alt}
-          onClose={() => setLightbox(null)}
-          src={lightbox.src}
+    <ReaderModal
+      articleLabel="日记正文"
+      closeLabel="关闭日记"
+      commentCount={commentCount}
+      commentLabel="回应"
+      header={<NoteModalHeader detail={detail} seed={note} />}
+      id="atv-note-modal"
+      onClose={onClose}
+      renderComments={(open) => (
+        <RexxarComments
+          active={open}
+          comments={comments}
+          currentUserId={detail?.currentUserId ?? null}
+          dockStatus={dockStatus}
+          draftId="atv-note-comment-draft"
+          enableDelete
+          enableLike
+          isAuthenticated={isAuthenticated}
+          listLabel="日记回应列表"
+          noun="回应"
+          {...(onLoginRequired
+            ? { onLoginRequired: (action) => onLoginRequired(action) }
+            : {})}
+          showAuthorBadge
+          showIpLocation
+          subjectNoun="日记"
+          voteControls={
+            open && detail ? (
+              <NoteSocialControls
+                authRevision={authRevision}
+                detail={detail}
+                isAuthenticated={isAuthenticated}
+                liking={liking}
+                onCollectedChange={handleCollectedChange}
+                {...(onLoginRequired ? { onLoginRequired } : {})}
+                onReshare={handleReshare}
+                onToggleLike={handleToggleLike}
+              />
+            ) : null
+          }
         />
-      ) : null}
-    </>
+      )}
+      titleId="atv-note-modal-title"
+    >
+      {articleBody}
+    </ReaderModal>
   );
 };
 

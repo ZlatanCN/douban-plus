@@ -11,10 +11,6 @@
   line-height: 1.5;
 }
 
-.atv-note-modal-body img {
-  cursor: zoom-in;
-}
-
 .atv-note-footer-meta {
   display: grid;
   padding-top: 20px;
