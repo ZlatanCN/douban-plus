@@ -229,18 +229,6 @@
   width: 37%;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .atv-global-search-skeleton-block {
-    animation: atv-global-search-skeleton-pulse 1.5s var(--atv-ease-in-out) 3;
-  }
-}
-
-@keyframes atv-global-search-skeleton-pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
 .atv-global-search-status {
   display: block;
   padding: 12px;

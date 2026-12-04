@@ -72,7 +72,7 @@ const MovieHomeReviewCard = ({
             </span>
             {review.stars > 0 ? (
               <span>
-                <span class="atv-screen-reader-only">
+                <span class="atv-sr-only">
                   {`作者评分 ${review.stars} 星，满分 5 星`}
                 </span>
                 <Stars

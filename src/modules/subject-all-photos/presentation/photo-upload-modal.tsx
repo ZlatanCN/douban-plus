@@ -1049,7 +1049,7 @@ const PhotoUploadModal = ({
           class={`atv-photo-upload-initial-loading${frameReady ? " is-dismissed" : ""}`}
         >
           <LoadingSpinner />
-          <span class="atv-screen-reader-only">正在载入上传表单…</span>
+          <span class="atv-sr-only">正在载入上传表单…</span>
         </output>
       </section>
     </ModalShell>

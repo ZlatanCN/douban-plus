@@ -42,7 +42,7 @@ const VideoPlaybackStatus = ({
   return waiting ? (
     <output class="atv-video-player-buffering">
       <LoadingSpinner size="media" />
-      <span class="atv-screen-reader-only">正在缓冲视频</span>
+      <span class="atv-sr-only">正在缓冲视频</span>
     </output>
   ) : null;
 };

@@ -63,7 +63,7 @@ describe(LoginModal, () => {
     );
   });
 
-  it("shows loading status until the lifecycle reports progress", async () => {
+  it("shows visual spinner and SR-only status until the lifecycle reports progress", async () => {
     mockMountNativeLoginFrame.mockImplementation(
       (_host: HTMLElement, _onStateChange) => () => {}
     );
@@ -71,10 +71,16 @@ describe(LoginModal, () => {
     const root = renderIntoRoot(<LoginModal action="测试" onClose={onClose} />);
     await flushEffects();
 
-    const status = root.querySelector<HTMLElement>(".atv-login-modal-status");
-    expect(status).not.toBeNull();
-    expect(status?.hidden).toBeFalsy();
-    expect(status?.textContent).toBe("正在载入豆瓣登录组件…");
+    const errorStatus = root.querySelector<HTMLElement>(
+      ".atv-login-modal-status"
+    );
+    expect(errorStatus?.hidden).toBeTruthy();
+    expect(
+      root.querySelector(".atv-login-modal-loading .atv-loading-spinner")
+    ).not.toBeNull();
+    expect(root.querySelector("output.atv-sr-only")?.textContent).toBe(
+      "正在载入豆瓣登录组件"
+    );
   });
 
   it("renders a lifecycle failure without knowing its host implementation", async () => {
@@ -120,9 +126,15 @@ describe(LoginModal, () => {
     await flushEffects();
 
     expect(onAuthenticated).toHaveBeenCalledOnce();
-    expect(root.querySelector(".atv-login-modal-status")?.textContent).toBe(
-      "正在同步你的作品标记…"
+    expect(
+      root.querySelector<HTMLElement>(".atv-login-modal-status")?.hidden
+    ).toBeTruthy();
+    expect(root.querySelector("output.atv-sr-only")?.textContent).toBe(
+      "正在同步登录状态"
     );
+    expect(
+      root.querySelector(".atv-login-modal-loading .atv-loading-spinner")
+    ).not.toBeNull();
     expect(
       root.querySelector(".atv-login-modal-native")?.getAttribute("aria-busy")
     ).toBe("true");

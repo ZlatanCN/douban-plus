@@ -97,7 +97,7 @@ const MediaCommentsLoadMore = ({
     return (
       <output aria-live="polite" class="atv-photo-comments-loading-row">
         <LoadingSpinner size="inline" />
-        <span class="atv-screen-reader-only">正在载入更多回应…</span>
+        <span class="atv-sr-only">正在载入更多回应…</span>
       </output>
     );
   }
@@ -204,7 +204,7 @@ const MediaResponsesList = ({
       >
         <output aria-live="polite" class="atv-photo-comments-state">
           <LoadingSpinner />
-          <span class="atv-screen-reader-only">正在载入回应…</span>
+          <span class="atv-sr-only">正在载入回应…</span>
         </output>
       </section>
     );

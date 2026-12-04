@@ -44,7 +44,7 @@ const FirstBroadcastPlatform = ({
       >
         <Icon />
       </span>
-      <span class="atv-screen-reader-only">首播平台：{platform}</span>
+      <span class="atv-sr-only">首播平台：{platform}</span>
     </span>
   );
 };

@@ -57,19 +57,19 @@ const SearchSuggestions = ({
     >
       {status === "loading" ? (
         <>
-          <output class="atv-screen-reader-only">正在查找影视条目</output>
+          <output class="atv-sr-only">正在查找影视条目</output>
           <div aria-hidden="true" class="atv-global-search-list-skeleton">
             {["active", "next", "last"].map((row) => (
               <div
                 class={`atv-global-search-option${row === "active" ? " is-active" : ""}`}
                 key={row}
               >
-                <span class="atv-global-search-thumbnail atv-global-search-skeleton-block" />
+                <span class="atv-global-search-thumbnail atv-skeleton-block atv-global-search-skeleton-block" />
                 <span class="atv-global-search-copy atv-global-search-skeleton-lines">
-                  <span class="atv-global-search-skeleton-block" />
-                  <span class="atv-global-search-skeleton-block" />
+                  <span class="atv-skeleton-block atv-global-search-skeleton-block" />
+                  <span class="atv-skeleton-block atv-global-search-skeleton-block" />
                   {row === "active" ? (
-                    <span class="atv-global-search-skeleton-block" />
+                    <span class="atv-skeleton-block atv-global-search-skeleton-block" />
                   ) : null}
                 </span>
               </div>

@@ -38,7 +38,7 @@ const ReviewCommentRepliesPagination = ({
       <div class="atv-photo-comment-replies-more">
         <output aria-live="polite" class="atv-photo-comments-loading-row">
           <LoadingSpinner size="inline" />
-          <span class="atv-screen-reader-only">正在载入更多回复…</span>
+          <span class="atv-sr-only">正在载入更多回复…</span>
         </output>
       </div>
     );
@@ -304,7 +304,7 @@ const ReviewComments = ({
       return (
         <output aria-live="polite" class="atv-photo-comments-loading-row">
           <LoadingSpinner size="inline" />
-          <span class="atv-screen-reader-only">正在载入更多评论…</span>
+          <span class="atv-sr-only">正在载入更多评论…</span>
         </output>
       );
     }
@@ -395,7 +395,7 @@ const ReviewComments = ({
       return (
         <output aria-live="polite" class="atv-photo-comments-state">
           <LoadingSpinner />
-          <span class="atv-screen-reader-only">正在加载评论…</span>
+          <span class="atv-sr-only">正在加载评论…</span>
         </output>
       );
     }

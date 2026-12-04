@@ -130,18 +130,6 @@
   width: 46%;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .atv-reader-article-skeleton {
-    animation: atv-reader-skeleton-pulse 1.6s ease-in-out 3;
-  }
-}
-
-@keyframes atv-reader-skeleton-pulse {
-  50% {
-    opacity: 0.7;
-  }
-}
-
 .atv-reader-comments {
   position: absolute;
   overflow: clip;

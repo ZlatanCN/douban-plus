@@ -139,7 +139,7 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
         class={`atv-movie-home-recent-hot-panel${loading ? " is-loading" : ""}`}
       >
         {loading ? (
-          <span aria-live="polite" class="atv-screen-reader-only">
+          <span aria-live="polite" class="atv-sr-only">
             正在更新分类
           </span>
         ) : null}

@@ -6,6 +6,7 @@ import {
   IconClose,
   IconImage,
 } from "@/shared/components/common/icons";
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 
 type CommentAttachment = {
   accept: string;
@@ -71,7 +72,7 @@ const AttachmentPicker = ({
       <input
         accept={attachment.accept}
         aria-hidden="true"
-        class="atv-screen-reader-only"
+        class="atv-sr-only"
         disabled={unavailable}
         onChange={(event) => {
           attachment.onChange(event.currentTarget.files?.[0] ?? null);
@@ -157,7 +158,7 @@ const CommentComposer = ({
             </button>
           </div>
         ) : null}
-        <label class="atv-screen-reader-only" htmlFor={textareaId}>
+        <label class="atv-sr-only" htmlFor={textareaId}>
           {inputLabel}
         </label>
         <textarea
@@ -186,7 +187,7 @@ const CommentComposer = ({
             <label class="atv-comment-composer-broadcast">
               <input
                 checked={broadcast.checked}
-                class="atv-screen-reader-only"
+                class="atv-sr-only"
                 disabled={isSubmitting}
                 onChange={(event) =>
                   broadcast.onChange(event.currentTarget.checked)
@@ -210,10 +211,17 @@ const CommentComposer = ({
             取消
           </button>
           <button
+            aria-busy={isSubmitting}
+            class="atv-busy-btn"
             disabled={isSubmitting || (!draft.trim() && !attachment?.file)}
             type="submit"
           >
-            {isSubmitting ? "发送中…" : `发送${label}`}
+            <BusyButtonContent
+              busy={isSubmitting}
+              busyLabel={`正在发送${label}`}
+            >
+              {`发送${label}`}
+            </BusyButtonContent>
           </button>
         </div>
       </div>

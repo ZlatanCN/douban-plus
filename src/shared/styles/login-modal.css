@@ -84,6 +84,11 @@ dialog::backdrop {
   display: none;
 }
 
+.atv-login-modal-stage {
+  position: relative;
+  margin-top: 10px;
+}
+
 .atv-login-modal-native {
   position: relative;
   overflow: hidden;
@@ -91,7 +96,15 @@ dialog::backdrop {
   box-sizing: border-box;
   padding: 10px;
   border-radius: var(--atv-radius-lg);
-  margin-top: 10px;
+}
+
+.atv-login-modal-loading {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  inset: 10px;
+  place-items: center;
+  pointer-events: none;
 }
 
 .atv-login-modal-native::before {

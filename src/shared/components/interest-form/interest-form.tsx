@@ -1,6 +1,7 @@
 import { Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 import { useModalSession } from "@/shared/components/modal/modal-session";
@@ -163,27 +164,34 @@ const InterestFormContent = ({
                   保留标记
                 </button>
                 <button
+                  aria-busy={loading}
+                  class="atv-busy-btn"
                   disabled={disabled}
                   onClick={() => {
                     void remove();
                   }}
                   type="button"
                 >
-                  确认取消
+                  <BusyButtonContent busy={loading} busyLabel="正在取消标记">
+                    确认取消
+                  </BusyButtonContent>
                 </button>
               </div>
             </div>
           ) : (
             <div class="atv-interest-modal-actions">
               <button
-                class="atv-interest-modal-submit"
+                aria-busy={loading}
+                class="atv-interest-modal-submit atv-busy-btn"
                 disabled={disabled}
                 onClick={() => {
                   void save();
                 }}
                 type="button"
               >
-                {loading ? "保存中..." : "保存标记"}
+                <BusyButtonContent busy={loading} busyLabel="正在保存标记">
+                  保存标记
+                </BusyButtonContent>
               </button>
               {isExistingMark ? (
                 <button

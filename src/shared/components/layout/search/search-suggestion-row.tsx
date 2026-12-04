@@ -115,14 +115,14 @@ const SearchSuggestionRow = ({
           >
             {previewLoading ? (
               <>
-                <span class="atv-screen-reader-only">正在加载条目详情</span>
+                <span class="atv-sr-only">正在加载条目详情</span>
                 <span
                   aria-hidden="true"
                   class="atv-global-search-skeleton-lines"
                 >
-                  <span class="atv-global-search-skeleton-block" />
-                  <span class="atv-global-search-skeleton-block" />
-                  <span class="atv-global-search-skeleton-block" />
+                  <span class="atv-skeleton-block atv-global-search-skeleton-block" />
+                  <span class="atv-skeleton-block atv-global-search-skeleton-block" />
+                  <span class="atv-skeleton-block atv-global-search-skeleton-block" />
                 </span>
               </>
             ) : null}

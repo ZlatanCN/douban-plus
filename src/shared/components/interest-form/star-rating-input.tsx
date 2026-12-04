@@ -12,7 +12,7 @@ const StarRatingInput = ({
   rating,
 }: StarRatingInputProps) => (
   <fieldset class="atv-interest-modal-rating">
-    <legend class="atv-screen-reader-only">我的评分（可选）</legend>
+    <legend class="atv-sr-only">我的评分（可选）</legend>
     <div class="atv-interest-modal-rating-header">
       <span>我的评分</span>
       <span>可选</span>

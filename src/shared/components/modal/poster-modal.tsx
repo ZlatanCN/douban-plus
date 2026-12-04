@@ -54,7 +54,7 @@ const PosterModalContent = ({ alt, previewSrc, src }: ImageModalSource) => {
       {imageState === "loading" ? (
         <output aria-live="polite" class="atv-image-modal-loading">
           <LoadingSpinner size="media" />
-          <span class="atv-screen-reader-only">加载图片中…</span>
+          <span class="atv-sr-only">加载图片中…</span>
         </output>
       ) : null}
     </div>

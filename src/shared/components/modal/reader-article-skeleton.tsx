@@ -1,15 +1,15 @@
 const ReaderArticleSkeleton = ({ label }: { label: string }) => (
   <>
-    <output class="atv-screen-reader-only">{label}</output>
+    <output class="atv-sr-only">{label}</output>
     <div aria-hidden="true" class="atv-reader-article-skeleton">
       <div>
-        <span />
-        <span />
-        <span />
+        <span class="atv-skeleton-block" />
+        <span class="atv-skeleton-block" />
+        <span class="atv-skeleton-block" />
       </div>
       <div>
-        <span />
-        <span />
+        <span class="atv-skeleton-block" />
+        <span class="atv-skeleton-block" />
       </div>
     </div>
   </>

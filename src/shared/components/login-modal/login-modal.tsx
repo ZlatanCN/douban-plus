@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
@@ -13,14 +14,11 @@ type LoginModalProps = {
 };
 
 const statusForLoginState = (state: NativeLoginAdoptionState): string => {
-  if (state.kind === "error") {
-    return state.message;
-  }
   if (state.kind === "loading" || state.kind === "mounted") {
-    return "正在载入豆瓣登录组件…";
+    return "正在载入豆瓣登录组件";
   }
   if (state.kind === "authenticated") {
-    return "正在同步你的作品标记…";
+    return "正在同步登录状态";
   }
   return "";
 };
@@ -28,12 +26,14 @@ const statusForLoginState = (state: NativeLoginAdoptionState): string => {
 const LoginModalContent = ({
   action,
   busy,
+  error,
   hostRef,
   iframeReady,
   status,
 }: {
   action: string;
   busy: boolean;
+  error: string;
   hostRef: { current: HTMLDivElement | null };
   iframeReady: boolean;
   status: string;
@@ -53,14 +53,22 @@ const LoginModalContent = ({
       <p class="atv-login-modal-desc" id="atv-login-modal-desc">
         {`登录后才能${action}。`}
       </p>
-      <p aria-live="polite" class="atv-login-modal-status" hidden={!status}>
-        {status}
+      <output class="atv-sr-only">{status}</output>
+      <p class="atv-login-modal-status" hidden={!error} role="alert">
+        {error}
       </p>
-      <div
-        aria-busy={busy ? "true" : "false"}
-        class={`atv-login-modal-native${iframeReady ? " is-ready" : ""}`}
-        ref={hostRef}
-      />
+      <div class="atv-login-modal-stage">
+        <div
+          aria-busy={busy ? "true" : "false"}
+          class={`atv-login-modal-native${iframeReady ? " is-ready" : ""}`}
+          ref={hostRef}
+        />
+        {busy ? (
+          <div aria-hidden="true" class="atv-login-modal-loading">
+            <LoadingSpinner />
+          </div>
+        ) : null}
+      </div>
     </>
   );
 };
@@ -75,6 +83,7 @@ const LoginModal = ({ action, onAuthenticated, onClose }: LoginModalProps) => {
     state.kind === "loading" ||
     state.kind === "mounted";
   const iframeReady = state.kind === "ready";
+  const error = state.kind === "error" ? state.message : "";
   const status = statusForLoginState(state);
   const handleStateChange = useCallback(
     (nextState: NativeLoginAdoptionState): void => {
@@ -107,6 +116,7 @@ const LoginModal = ({ action, onAuthenticated, onClose }: LoginModalProps) => {
       <LoginModalContent
         action={action}
         busy={busy}
+        error={error}
         hostRef={hostRef}
         iframeReady={iframeReady}
         status={status}

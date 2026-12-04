@@ -1,3 +1,5 @@
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
+
 import type {
   PhotoFavoriteAction,
   PhotoRecommendationForm as PhotoRecommendationFormData,
@@ -140,10 +142,7 @@ const PhotoRecommendationComposer = ({
         void onSubmit(draft, syncToBroadcast);
       }}
     >
-      <label
-        class="atv-screen-reader-only"
-        htmlFor="atv-photo-recommendation-draft"
-      >
+      <label class="atv-sr-only" htmlFor="atv-photo-recommendation-draft">
         写下推荐语
       </label>
       <textarea
@@ -174,8 +173,15 @@ const PhotoRecommendationComposer = ({
           <button disabled={isSubmitting} onClick={onCancel} type="button">
             取消
           </button>
-          <button disabled={isSubmitting} type="submit">
-            {isSubmitting ? "推荐中…" : "推荐"}
+          <button
+            aria-busy={isSubmitting}
+            class="atv-busy-btn"
+            disabled={isSubmitting}
+            type="submit"
+          >
+            <BusyButtonContent busy={isSubmitting} busyLabel="正在推荐图片">
+              推荐
+            </BusyButtonContent>
           </button>
         </div>
       </div>
