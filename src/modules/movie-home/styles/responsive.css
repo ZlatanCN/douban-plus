@@ -25,7 +25,7 @@
     padding: 36px var(--atv-page-frame-gutter);
   }
 
-  .atv-movie-home .atv-section + .atv-section {
+  .atv-movie-home .atv-section ~ .atv-section {
     padding-top: 0;
   }
 

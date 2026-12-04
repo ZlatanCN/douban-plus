@@ -4,7 +4,7 @@
   padding: 36px var(--atv-page-frame-gutter) 56px;
 }
 
-.atv-personage .atv-section + .atv-section {
+.atv-personage .atv-section ~ .atv-section {
   padding-top: 0;
 }
 
