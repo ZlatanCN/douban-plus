@@ -135,7 +135,25 @@ const BlacklistSettingsPanel = ({
           class="atv-settings-card atv-blacklist-card"
         >
           {state.kind === "loading" ? (
-            <output class="atv-blacklist-empty">正在读取黑名单…</output>
+            <>
+              <output class="atv-sr-only">正在读取黑名单</output>
+              {[0, 1, 2].map((row) => (
+                <div
+                  aria-hidden="true"
+                  class="atv-settings-skeleton-row"
+                  key={row}
+                >
+                  <div class="atv-settings-skeleton-media">
+                    <span class="atv-skeleton-block atv-settings-skeleton-avatar" />
+                    <div class="atv-settings-skeleton-lines">
+                      <span class="atv-skeleton-block atv-settings-skeleton-line" />
+                      <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
+                    </div>
+                  </div>
+                  <span class="atv-skeleton-block atv-settings-skeleton-pill" />
+                </div>
+              ))}
+            </>
           ) : null}
           {state.kind === "error" ? (
             <div class="atv-blacklist-empty">

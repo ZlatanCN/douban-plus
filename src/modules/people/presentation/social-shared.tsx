@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 
 import { IconClose, IconSend } from "@/shared/components/common/icons";
+import {
+  BusyButtonContent,
+  LoadingSpinner,
+} from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 
 import { PeopleAuthRequiredError } from "../api/hero-actions";
@@ -192,12 +196,13 @@ const InlineComposerForm = ({
       value={draft}
     />
     <button
-      aria-label={submitLabel}
+      aria-busy={busy}
+      aria-label={busy ? `正在${submitLabel}` : submitLabel}
       class="atv-people-composer-submit"
       disabled={busy || !draft.trim()}
       type="submit"
     >
-      <IconSend />
+      {busy ? <LoadingSpinner size="inline" tone="current" /> : <IconSend />}
     </button>
   </form>
 );
@@ -258,12 +263,15 @@ const InlineDeleteConfirm = ({
     return (
       <span class="atv-people-inline-confirm">
         <button
-          class="atv-people-pill-btn is-danger-solid is-compact"
+          aria-busy={busy}
+          class="atv-people-pill-btn is-danger-solid is-compact atv-busy-btn"
           disabled={busy}
           onClick={onConfirm}
           type="button"
         >
-          确认删除
+          <BusyButtonContent busy={busy} busyLabel="正在删除">
+            确认删除
+          </BusyButtonContent>
         </button>
         <button
           class="atv-people-pill-btn is-ghost is-compact"

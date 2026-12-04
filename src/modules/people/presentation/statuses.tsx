@@ -1,5 +1,8 @@
 import { IconCommentBubble, IconThumb } from "@/shared/components/common/icons";
-import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import {
+  BusyButtonContent,
+  LoadingSpinner,
+} from "@/shared/components/common/loading-spinner";
 import { Stars } from "@/shared/components/common/stars";
 import { Section } from "@/shared/components/layout/section";
 
@@ -196,13 +199,16 @@ const ResharePopover = ({
         取消
       </button>
       <button
+        aria-busy={busy}
         aria-label="确认转发"
-        class="atv-people-pill-btn is-primary is-compact"
+        class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
         disabled={busy}
         onClick={onSubmit}
         type="button"
       >
-        {busy ? "转发中..." : "转发"}
+        <BusyButtonContent busy={busy} busyLabel="正在转发广播">
+          转发
+        </BusyButtonContent>
       </button>
     </div>
   </div>

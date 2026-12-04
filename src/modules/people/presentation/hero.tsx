@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
 
 import { IconClose } from "@/shared/components/common/icons";
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { scrollToSection } from "@/shared/components/layout";
 import { ModalSession } from "@/shared/components/modal";
@@ -143,12 +144,15 @@ const HeroSignatureSection = ({
         />
         <div class="atv-people-inline-editor-actions">
           <button
-            class="atv-people-pill-btn is-primary is-compact"
+            aria-busy={saving}
+            class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
             disabled={saving}
             onClick={onSave}
             type="button"
           >
-            保存
+            <BusyButtonContent busy={saving} busyLabel="正在保存">
+              保存
+            </BusyButtonContent>
           </button>
           <button
             class="atv-people-pill-btn is-ghost"
@@ -259,12 +263,15 @@ const HeroBioSection = ({
         />
         <div class="atv-people-inline-editor-actions">
           <button
-            class="atv-people-pill-btn is-primary is-compact"
+            aria-busy={saving}
+            class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
             disabled={saving}
             onClick={onSave}
             type="button"
           >
-            保存
+            <BusyButtonContent busy={saving} busyLabel="正在保存">
+              保存
+            </BusyButtonContent>
           </button>
           <button
             class="atv-people-pill-btn is-ghost"

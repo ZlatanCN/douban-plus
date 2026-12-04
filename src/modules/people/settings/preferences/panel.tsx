@@ -1,6 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
+
 import { SettingsChoices as Choices } from "../choices";
 import {
   DURATIONS,
@@ -426,7 +428,28 @@ const PreferenceEditor = ({
         </div>
       );
     }
-    return <output class="atv-preferences-message">正在读取豆瓣设置…</output>;
+    return (
+      <div aria-busy="true" class="atv-settings-skeleton">
+        <output class="atv-sr-only">正在读取豆瓣设置</output>
+        <div class="atv-preferences-group">
+          <span
+            aria-hidden="true"
+            class="atv-skeleton-block atv-settings-skeleton-title"
+          />
+          <div aria-hidden="true" class="atv-preferences-card">
+            {[0, 1, 2, 3].map((row) => (
+              <div class="atv-settings-skeleton-row" key={row}>
+                <div class="atv-settings-skeleton-lines">
+                  <span class="atv-skeleton-block atv-settings-skeleton-line" />
+                  <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
+                </div>
+                <span class="atv-skeleton-block atv-settings-skeleton-pill" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const { native, signal } = saved;
@@ -491,9 +514,12 @@ const PreferenceEditor = ({
           />
         </fieldset>
       </div>
-      <footer class="atv-account-settings-dock">
+      <footer
+        class={`atv-account-settings-dock atv-progress-rail${saving ? " is-loading" : ""}`}
+      >
+        <output class="atv-sr-only">{saving ? "正在保存豆瓣设置" : ""}</output>
         <output class="atv-settings-status" data-dirty={dirty > 0}>
-          {saving ? "正在保存…" : idleStatus}
+          {idleStatus}
         </output>
         <div class="atv-preferences-actions">
           {dirty > 0 ? (
@@ -507,14 +533,17 @@ const PreferenceEditor = ({
             </button>
           ) : null}
           <button
-            class="atv-people-pill-btn is-primary is-compact"
+            aria-busy={saving}
+            class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
             disabled={!dirty || saving}
             onClick={() => {
               void save();
             }}
             type="button"
           >
-            {saving ? "保存中…" : "保存更改"}
+            <BusyButtonContent busy={saving} busyLabel="正在保存豆瓣设置">
+              保存更改
+            </BusyButtonContent>
           </button>
         </div>
       </footer>

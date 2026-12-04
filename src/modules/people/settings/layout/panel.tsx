@@ -1,6 +1,8 @@
 import type { TargetedDragEvent } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
+
 import {
   loadLayout,
   moveLayoutModule,
@@ -206,7 +208,34 @@ const LayoutSettingsPanel = ({
         </button>
       </div>
     ) : (
-      <output class="atv-layout-load">正在读取页面布局…</output>
+      <div aria-busy="true" class="atv-layout-panel">
+        <output class="atv-sr-only">正在读取页面布局</output>
+        <div aria-hidden="true" class="atv-layout-group">
+          <span class="atv-skeleton-block atv-settings-skeleton-title" />
+          <div class="atv-layout-board">
+            <div class="atv-layout-column">
+              <div class="atv-layout-list">
+                {[0, 1, 2, 3].map((tile) => (
+                  <span
+                    class="atv-skeleton-block atv-settings-skeleton-tile"
+                    key={tile}
+                  />
+                ))}
+              </div>
+            </div>
+            <div class="atv-layout-column">
+              <div class="atv-layout-list">
+                {[0, 1].map((tile) => (
+                  <span
+                    class="atv-skeleton-block atv-settings-skeleton-tile"
+                    key={tile}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -471,7 +500,8 @@ const LayoutSettingsPanel = ({
           {confirmRestore ? (
             <div class="atv-layout-actions">
               <button
-                class="atv-people-pill-btn is-compact atv-layout-confirm"
+                aria-busy={pending === "restore"}
+                class="atv-people-pill-btn is-compact atv-layout-confirm atv-busy-btn"
                 disabled={busy}
                 onClick={() => {
                   // eslint-disable-next-line react/immutability -- Return focus when the restore button remounts.
@@ -481,7 +511,12 @@ const LayoutSettingsPanel = ({
                 ref={confirmButton}
                 type="button"
               >
-                {pending === "restore" ? "恢复中…" : "确认恢复"}
+                <BusyButtonContent
+                  busy={pending === "restore"}
+                  busyLabel="正在恢复初始布局"
+                >
+                  确认恢复
+                </BusyButtonContent>
               </button>
               <button
                 class="atv-people-pill-btn is-ghost is-compact"
@@ -509,7 +544,9 @@ const LayoutSettingsPanel = ({
           )}
         </section>
       </div>
-      <footer class="atv-account-settings-dock">
+      <footer
+        class={`atv-account-settings-dock atv-progress-rail${busy ? " is-loading" : ""}`}
+      >
         <output class="atv-settings-status" data-dirty={dirty}>
           {dirty ? "布局顺序已调整，尚未保存" : "已与豆瓣同步"}
         </output>
@@ -528,14 +565,20 @@ const LayoutSettingsPanel = ({
             </button>
           )}
           <button
-            class="atv-people-pill-btn is-primary is-compact"
+            aria-busy={pending === "save"}
+            class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
             disabled={!dirty || busy || confirmRestore}
             onClick={() => {
               persist("save");
             }}
             type="button"
           >
-            {pending === "save" ? "保存中…" : "保存更改"}
+            <BusyButtonContent
+              busy={pending === "save"}
+              busyLabel="正在保存页面布局"
+            >
+              保存更改
+            </BusyButtonContent>
           </button>
         </div>
       </footer>

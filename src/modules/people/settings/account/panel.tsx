@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
+
 import { AppGrants, Danger } from "./actions";
 import { Captcha } from "./captcha";
 import type { ChallengeProof, PendingChallenge } from "./captcha";
@@ -22,6 +24,8 @@ type AccountSettingsPanelProps = {
   report: Report;
 };
 
+type AccountActionScope = "danger" | "profile" | "security";
+
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "豆瓣暂时无法完成操作，请稍后重试。";
 
@@ -36,10 +40,13 @@ const AccountSettingsPanel = ({
   const [preview, setPreview] = useState("");
   const [loadError, setLoadError] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [activeAction, setActiveAction] = useState<AccountActionScope | null>(
+    null
+  );
   const [pending, setPending] = useState<PendingChallenge | null>(null);
   const mounted = useRef(true);
   const locked = useRef(false);
+  const busy = activeAction !== null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,40 +87,45 @@ const AccountSettingsPanel = ({
     // eslint-disable-next-line react/immutability -- Release the write guard after the request settles.
     locked.current = false;
     if (mounted.current) {
-      setBusy(false);
+      setActiveAction(null);
     }
   };
 
-  const run: Run = (task) => {
-    if (locked.current) {
-      return;
-    }
-    // eslint-disable-next-line react/immutability -- Prevent duplicate submissions before the next render.
-    locked.current = true;
-    setBusy(true);
-    const execute = async (proof?: ChallengeProof) => {
-      try {
-        await task(proof);
-      } catch (error) {
-        if (!mounted.current) {
-          return;
-        }
-        if (error instanceof AccountChallengeError) {
-          setPending({
-            challenge: error,
-            resume: (result) => {
-              setPending(null);
-              void execute(result);
-            },
-          });
-          return;
-        }
-        report(errorMessage(error), true);
+  const runScoped =
+    (scope: AccountActionScope): Run =>
+    (task) => {
+      if (locked.current) {
+        return;
       }
-      release();
+      // eslint-disable-next-line react/immutability -- Prevent duplicate submissions before the next render.
+      locked.current = true;
+      setActiveAction(scope);
+      const execute = async (proof?: ChallengeProof) => {
+        try {
+          await task(proof);
+        } catch (error) {
+          if (!mounted.current) {
+            return;
+          }
+          if (error instanceof AccountChallengeError) {
+            setPending({
+              challenge: error,
+              resume: (result) => {
+                setPending(null);
+                void execute(result);
+              },
+            });
+            return;
+          }
+          report(errorMessage(error), true);
+        }
+        release();
+      };
+      void execute();
     };
-    void execute();
-  };
+  const runProfile = runScoped("profile");
+  const runSecurity = runScoped("security");
+  const runDanger = runScoped("danger");
 
   const refresh = async () => {
     const next = await loadAccount();
@@ -142,8 +154,37 @@ const AccountSettingsPanel = ({
               </button>
             </div>
           ) : (
-            <div class="atv-account-row">
-              <output>正在加载账号资料…</output>
+            <div aria-busy="true" class="atv-settings-skeleton">
+              <output class="atv-sr-only">正在加载账号资料</output>
+              <div aria-hidden="true" class="atv-settings-skeleton-row">
+                <div class="atv-settings-skeleton-media">
+                  <span class="atv-skeleton-block atv-settings-skeleton-avatar" />
+                  <div class="atv-settings-skeleton-lines">
+                    <span class="atv-skeleton-block atv-settings-skeleton-line" />
+                    <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
+                  </div>
+                </div>
+                <span class="atv-skeleton-block atv-settings-skeleton-pill" />
+              </div>
+              <div aria-hidden="true" class="atv-settings-skeleton-grid">
+                <span class="atv-skeleton-block atv-settings-skeleton-input" />
+                <span class="atv-skeleton-block atv-settings-skeleton-input" />
+                <span class="atv-skeleton-block atv-settings-skeleton-input" />
+                <span class="atv-skeleton-block atv-settings-skeleton-input" />
+              </div>
+              {[0, 1, 2].map((row) => (
+                <div
+                  aria-hidden="true"
+                  class="atv-settings-skeleton-row"
+                  key={row}
+                >
+                  <div class="atv-settings-skeleton-lines">
+                    <span class="atv-skeleton-block atv-settings-skeleton-line" />
+                    <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
+                  </div>
+                  <span class="atv-skeleton-block atv-settings-skeleton-pill" />
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -156,10 +197,8 @@ const AccountSettingsPanel = ({
   const profileChanged =
     JSON.stringify(savedFields) !== JSON.stringify(draftFields);
   const changed = profileChanged || Boolean(avatar);
-  let status = changed ? "有未保存的资料更改" : "资料已同步";
-  if (busy) {
-    status = pending ? "等待安全验证" : "正在处理账号设置…";
-  }
+  const idleStatus = changed ? "有未保存的资料更改" : "资料已同步";
+  const busyStatus = pending ? "请完成豆瓣安全验证" : "正在保存账号设置";
   const valid =
     Boolean(draft.nickname.trim()) &&
     (Boolean(account.profile.domain) ||
@@ -180,7 +219,7 @@ const AccountSettingsPanel = ({
         onProfileChanged();
       }
     };
-    run(async (proof) => {
+    runProfile(async (proof) => {
       try {
         if (profileChanged && !profileSaved) {
           await accountPost("user/update_profile", account.ck, {
@@ -268,7 +307,8 @@ const AccountSettingsPanel = ({
           busy={busy}
           refresh={refresh}
           report={report}
-          run={run}
+          run={runSecurity}
+          submitting={activeAction === "security" && !pending}
         />
         {pending ? (
           <Captcha
@@ -281,11 +321,18 @@ const AccountSettingsPanel = ({
           />
         ) : null}
         <AppGrants report={report} />
-        <Danger busy={busy} nickname={account.profile.nickname} run={run} />
+        <Danger
+          busy={busy}
+          nickname={account.profile.nickname}
+          run={runDanger}
+        />
       </div>
-      <footer class="atv-account-settings-dock">
+      <footer
+        class={`atv-account-settings-dock atv-progress-rail${busy ? " is-loading" : ""}`}
+      >
+        <output class="atv-sr-only">{busy ? busyStatus : ""}</output>
         <output class="atv-settings-status" data-dirty={changed}>
-          {status}
+          {idleStatus}
         </output>
         <div class="atv-account-controls">
           {changed ? (
@@ -302,12 +349,18 @@ const AccountSettingsPanel = ({
             </button>
           ) : null}
           <button
-            class="atv-people-pill-btn is-primary is-compact"
+            aria-busy={activeAction === "profile" && !pending}
+            class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
             disabled={busy || !changed || !valid}
             onClick={save}
             type="button"
           >
-            保存更改
+            <BusyButtonContent
+              busy={activeAction === "profile" && !pending}
+              busyLabel="正在保存资料更改"
+            >
+              保存更改
+            </BusyButtonContent>
           </button>
         </div>
       </footer>

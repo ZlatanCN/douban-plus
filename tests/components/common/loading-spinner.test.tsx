@@ -84,11 +84,23 @@ describe("loading primitives", () => {
     });
   });
 
-  it("defines currentColor spinner, busy-button, and reduced-motion-safe skeleton tokens in loading.css", () => {
-    expect(loadingCss).toContain('.atv-loading-spinner[data-tone="current"]');
-    expect(loadingCss).toContain("currentcolor");
-    expect(loadingCss).toContain('.atv-busy-btn[aria-busy="true"]');
-    expect(loadingCss).toContain(".atv-skeleton-block");
-    expect(loadingCss).toContain("@keyframes atv-skeleton-breath");
+  it("defines currentColor spinner, busy-button, progress-rail, and skeleton tokens in loading.css", () => {
+    expect({
+      busyBtn: loadingCss.includes('.atv-busy-btn[aria-busy="true"]'),
+      currentTone:
+        loadingCss.includes('.atv-loading-spinner[data-tone="current"]') &&
+        loadingCss.includes("currentcolor"),
+      progressRail: loadingCss.includes(
+        ".atv-progress-rail.is-loading::before"
+      ),
+      skeleton:
+        loadingCss.includes(".atv-skeleton-block") &&
+        loadingCss.includes("@keyframes atv-skeleton-breath"),
+    }).toStrictEqual({
+      busyBtn: true,
+      currentTone: true,
+      progressRail: true,
+      skeleton: true,
+    });
   });
 });

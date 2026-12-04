@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "preact/hooks";
 
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { gmGetResponse } from "@/shared/utils/request";
 
 import type { ChallengeProof } from "./captcha";
@@ -29,12 +30,14 @@ const Security = ({
   run,
   report,
   refresh,
+  submitting,
 }: {
   account: Account;
   busy: boolean;
   run: Run;
   report: Report;
   refresh: () => Promise<Account>;
+  submitting: boolean;
 }) => {
   const [drawer, setDrawer] = useState<Drawer | null>(null);
   const finish = async (message: string) => {
@@ -120,11 +123,17 @@ const Security = ({
             {drawer === id ? (
               <fieldset class="atv-account-drawer" disabled={busy}>
                 {id === "password" ? (
-                  <PasswordForm account={account} finish={finish} run={run} />
+                  <PasswordForm
+                    account={account}
+                    busy={submitting}
+                    finish={finish}
+                    run={run}
+                  />
                 ) : null}
                 {id === "email" || id === "phone" ? (
                   <VerificationForm
                     account={account}
+                    busy={submitting}
                     channel={id}
                     finish={finish}
                     run={run}
@@ -134,6 +143,7 @@ const Security = ({
                 {id === "wechat" || id === "weibo" ? (
                   <ProviderForm
                     account={account}
+                    busy={submitting}
                     finish={finish}
                     provider={id}
                     run={run}
@@ -150,10 +160,12 @@ const Security = ({
 
 const PasswordForm = ({
   account,
+  busy,
   run,
   finish,
 }: {
   account: Account;
+  busy: boolean;
   run: Run;
   finish: (message: string) => Promise<void>;
 }) => {
@@ -245,11 +257,17 @@ const PasswordForm = ({
         </output>
       </div>
       <button
-        class="atv-account-button is-primary"
+        aria-busy={busy}
+        class="atv-account-button is-primary atv-busy-btn"
         disabled={!valid || repeat !== next || (account.hasPassword && !old)}
         type="submit"
       >
-        {account.hasPassword ? "确认修改" : "设置密码"}
+        <BusyButtonContent
+          busy={busy}
+          busyLabel={account.hasPassword ? "正在修改密码" : "正在设置密码"}
+        >
+          {account.hasPassword ? "确认修改" : "设置密码"}
+        </BusyButtonContent>
       </button>
     </form>
   );
@@ -354,12 +372,14 @@ const VerificationFields = ({
 
 const VerificationForm = ({
   account,
+  busy,
   channel,
   finish,
   run,
   report,
 }: {
   account: Account;
+  busy: boolean;
   channel: "email" | "phone";
   finish: (message: string) => Promise<void>;
   run: Run;
@@ -476,11 +496,14 @@ const VerificationForm = ({
       />
       <div class="atv-account-controls">
         <button
-          class="atv-account-button is-primary"
+          aria-busy={busy}
+          class="atv-account-button is-primary atv-busy-btn"
           disabled={codeStage ? !codeValid : !targetValid}
           type="submit"
         >
-          {submitLabel}
+          <BusyButtonContent busy={busy} busyLabel={`正在${submitLabel}`}>
+            {submitLabel}
+          </BusyButtonContent>
         </button>
         {codeStage ? (
           <>
@@ -511,11 +534,13 @@ const VerificationForm = ({
 
 const ProviderForm = ({
   account,
+  busy,
   finish,
   provider,
   run,
 }: {
   account: Account;
+  busy: boolean;
   finish: (message: string) => Promise<void>;
   provider: keyof typeof providers;
   run: Run;
@@ -538,7 +563,8 @@ const ProviderForm = ({
             打开{name}授权
           </a>
           <button
-            class="atv-account-button is-primary"
+            aria-busy={busy}
+            class="atv-account-button is-primary atv-busy-btn"
             onClick={() =>
               run(async () => {
                 const current = await loadAccount();
@@ -550,7 +576,12 @@ const ProviderForm = ({
             }
             type="button"
           >
-            检查绑定状态
+            <BusyButtonContent
+              busy={busy}
+              busyLabel={`正在检查${name}绑定状态`}
+            >
+              检查绑定状态
+            </BusyButtonContent>
           </button>
         </div>
       </>
@@ -565,7 +596,8 @@ const ProviderForm = ({
           : `解绑后将无法使用${name}快捷登录。`}
       </p>
       <button
-        class="atv-account-button is-danger"
+        aria-busy={busy}
+        class="atv-account-button is-danger atv-busy-btn"
         onClick={() => {
           if (!confirm) {
             setConfirm(true);
@@ -591,7 +623,9 @@ const ProviderForm = ({
         }}
         type="button"
       >
-        {confirm ? "确认解绑" : "继续解绑"}
+        <BusyButtonContent busy={busy} busyLabel={`正在解绑${name}`}>
+          {confirm ? "确认解绑" : "继续解绑"}
+        </BusyButtonContent>
       </button>
     </>
   );

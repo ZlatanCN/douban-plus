@@ -75,13 +75,37 @@ const AppGrants = ({ report }: { report: Report }) => {
           </div>
         ) : null}
         {!error && !items ? (
-          <div class="atv-account-row">
-            <output>正在加载应用授权…</output>
-          </div>
+          <>
+            <output class="atv-sr-only">正在加载应用授权</output>
+            {[0, 1].map((row) => (
+              <div
+                aria-hidden="true"
+                class="atv-settings-skeleton-row"
+                key={row}
+              >
+                <div class="atv-settings-skeleton-lines">
+                  <span class="atv-skeleton-block atv-settings-skeleton-line" />
+                  <span class="atv-skeleton-block atv-settings-skeleton-line is-short" />
+                </div>
+                <span class="atv-skeleton-block atv-settings-skeleton-pill" />
+              </div>
+            ))}
+          </>
         ) : null}
-        {items?.length === 0 ? (
+        {items?.length === 0 && pending ? (
+          <>
+            <output class="atv-sr-only">正在取消应用授权</output>
+            <div aria-hidden="true" class="atv-settings-skeleton-row">
+              <div class="atv-settings-skeleton-lines">
+                <span class="atv-skeleton-block atv-settings-skeleton-line" />
+              </div>
+              <span class="atv-skeleton-block atv-settings-skeleton-pill" />
+            </div>
+          </>
+        ) : null}
+        {items?.length === 0 && !pending ? (
           <div class="atv-account-row">
-            <p>{pending ? "正在取消授权…" : "你还没有授权任何第三方应用。"}</p>
+            <p>你还没有授权任何第三方应用。</p>
           </div>
         ) : null}
         {items?.map((item) => (

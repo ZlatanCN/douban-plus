@@ -81,6 +81,36 @@
   background: var(--atv-bg-elevated);
 }
 
+.atv-progress-rail {
+  position: relative;
+  overflow-x: clip;
+}
+
+.atv-progress-rail::before {
+  position: absolute;
+  z-index: 3;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--atv-accent) 25%,
+    var(--atv-accent-bright) 50%,
+    var(--atv-accent) 75%,
+    transparent 100%
+  );
+  content: "";
+  inset: 0 0 auto;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);
+}
+
+.atv-progress-rail.is-loading::before {
+  animation: atv-progress-glide 1.35s var(--atv-ease-in-out) 120ms infinite;
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .atv-skeleton-block {
     animation:
@@ -101,6 +131,16 @@
   }
 }
 
+@keyframes atv-progress-glide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .atv-loading-spinner {
     border: var(--atv-loading-stroke) solid
@@ -117,6 +157,12 @@
 
   .atv-busy-btn-label {
     transition: none;
+  }
+
+  .atv-progress-rail.is-loading::before {
+    animation: none;
+    background: var(--atv-accent-bright);
+    transform: none;
   }
 }
 

@@ -319,4 +319,78 @@ describe(PreferencesPanel, () => {
     expect(root.querySelector('[role="alert"]')).toBeNull();
     expect(button("保存更改").disabled).toBeTruthy();
   });
+
+  it("renders a silent skeleton while loading and progress rail with in-button spinner while saving", async () => {
+    const initialLoad = Promise.withResolvers<Response>();
+    const saveRequest = Promise.withResolvers<Response>();
+    vi.spyOn(globalThis, "fetch")
+      .mockReturnValueOnce(initialLoad.promise)
+      .mockReturnValueOnce(saveRequest.promise);
+    document.body.append(root);
+    await act(() => {
+      render(
+        <PreferencesPanel
+          doc={document}
+          onProfileChanged={vi.fn<() => void>()}
+          profileHref="https://www.douban.com/people/owner/"
+          report={vi.fn<(message: string, error?: boolean) => void>()}
+          tab="notifications"
+        />,
+        root
+      );
+    });
+    expect({
+      hasSkeleton: root.querySelector(".atv-settings-skeleton") !== null,
+      sr: root.querySelector(".atv-settings-skeleton .atv-sr-only")
+        ?.textContent,
+      visibleText:
+        root.querySelector(".atv-settings-skeleton")?.cloneNode(true) instanceof
+        HTMLElement
+          ? (() => {
+              const clone = root
+                .querySelector(".atv-settings-skeleton")
+                ?.cloneNode(true) as HTMLElement;
+              for (const el of clone.querySelectorAll(".atv-sr-only")) {
+                el.remove();
+              }
+              return clone.textContent?.trim() ?? "";
+            })()
+          : "",
+    }).toStrictEqual({
+      hasSkeleton: true,
+      sr: "正在读取豆瓣设置",
+      visibleText: "",
+    });
+
+    initialLoad.resolve(new Response(notifications(1)));
+    await waitForLoad();
+    click(button("全部开启"));
+    click(button("保存更改"));
+
+    const saveButton = root.querySelector<HTMLButtonElement>(
+      'button.atv-busy-btn[aria-busy="true"]'
+    );
+    expect({
+      dockLoading: root
+        .querySelector(".atv-account-settings-dock")
+        ?.classList.contains("is-loading"),
+      hasProgressRail: root
+        .querySelector(".atv-account-settings-dock")
+        ?.classList.contains("atv-progress-rail"),
+      hasSpinner:
+        saveButton?.querySelector(
+          '.atv-loading-spinner[data-tone="current"]'
+        ) !== null,
+      visibleDockStatus: root.querySelector(".atv-settings-status")
+        ?.textContent,
+    }).toStrictEqual({
+      dockLoading: true,
+      hasProgressRail: true,
+      hasSpinner: true,
+      visibleDockStatus: "已修改 4 项，尚未保存",
+    });
+
+    saveRequest.resolve(new Response(notifications(5)));
+    await vi.waitUntil(() => !root.querySelector("fieldset")?.disabled);
+  });
 });

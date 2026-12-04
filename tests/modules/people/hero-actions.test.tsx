@@ -1152,7 +1152,7 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
         count: tabs?.length,
         initial: tabs?.[0]?.getAttribute("aria-selected"),
         liveRegions: dialog?.querySelectorAll(
-          '.atv-sr-only:is(output, [role="alert"])'
+          ':scope > .atv-sr-only:is(output, [role="alert"])'
         ).length,
       }).toStrictEqual({ count: 7, initial: "true", liveRegions: 2 });
       act(() => {
