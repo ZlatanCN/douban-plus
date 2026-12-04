@@ -276,6 +276,18 @@ const normalizeBodyUrls = (body: Element, url: URL): void => {
   }
 };
 
+const readNoteBody = (page: Document): Element | null => {
+  const candidates = [
+    ...page.querySelectorAll("#link-report > .note, #link-report .note"),
+    ...page.querySelectorAll('.note-container .note:not([id$="_short"])'),
+  ];
+  return (
+    candidates.find((node) => node.innerHTML.trim().length > 0) ??
+    candidates[0] ??
+    null
+  );
+};
+
 const readNotePage = async (
   href: string,
   signal?: AbortSignal
@@ -298,7 +310,7 @@ const readNotePage = async (
     response.responseText,
     "text/html"
   );
-  const body = page.querySelector("#link-report .note, .note-container .note");
+  const body = readNoteBody(page);
   const header = readHeader(page, url);
   if (!body || !header.title) {
     throw new Error("无法读取这篇日记");

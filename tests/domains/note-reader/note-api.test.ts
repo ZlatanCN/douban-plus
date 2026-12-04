@@ -22,12 +22,15 @@ const SAMPLE_NOTE_HTML = `<!DOCTYPE html>
           已编辑 北京
         </div>
       </div>
-      <div id="link-report">
-        <div class="note">
-          <p>今年第一次去<a href="/location/busan/">釜山</a>。</p>
-          <div class="image-container image-float-center">
-            <div class="image-wrapper">
-              <img src="https://img1.doubanio.com/view/note/l/public/p123.webp" alt="海云台" />
+      <div class="note-container">
+        <div class="note" id="note_876325659_short"></div>
+        <div id="link-report">
+          <div class="note">
+            <p>今年第一次去<a href="/location/busan/">釜山</a>。</p>
+            <div class="image-container image-float-center">
+              <div class="image-wrapper">
+                <img src="https://img1.doubanio.com/view/note/l/public/p123.webp" alt="海云台" />
+              </div>
             </div>
           </div>
         </div>
