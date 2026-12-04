@@ -54,8 +54,11 @@ const AppGrants = ({ report }: { report: Report }) => {
 
   return (
     <section class="atv-account-group">
-      <h3>第三方应用授权</h3>
-      <div class="atv-account-card" aria-busy={pending || (!items && !error)}>
+      <h3 class="atv-settings-group-title">第三方应用授权</h3>
+      <div
+        class="atv-account-card atv-settings-card"
+        aria-busy={pending || (!items && !error)}
+      >
         {error ? (
           <div class="atv-account-row">
             <p role="alert">{error}</p>
@@ -121,14 +124,17 @@ const Danger = ({
   );
   const toggle = () => {
     setOpen(!open);
+    if (open && result === "unconfirmed") {
+      setResult(null);
+    }
     setConfirmation("");
     setStep(null);
   };
 
   return (
     <section class="atv-account-group">
-      <h3>危险操作</h3>
-      <div class="atv-account-card is-danger">
+      <h3 class="atv-settings-group-title">危险操作</h3>
+      <div class="atv-account-card atv-settings-card is-danger">
         <div class="atv-account-row">
           <div class="atv-account-copy">
             <strong>注销豆瓣账号</strong>

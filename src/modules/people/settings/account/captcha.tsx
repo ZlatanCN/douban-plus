@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import type { AccountChallengeError } from "./native";
 
@@ -35,42 +35,56 @@ const Captcha = ({
   cancel: () => void;
 }) => {
   const frame = useRef<HTMLIFrameElement>(null);
+  const title = useRef<HTMLElement>(null);
+  const [failed, setFailed] = useState(false);
   const { challenge, resume } = pending;
+  const origin = doc.location?.origin;
   const script = captchaUrl(challenge.script);
   const appId = /^\d+$/u.test(challenge.appId) ? challenge.appId : "";
   const markup = useMemo(() => {
-    if (!script || !appId) {
+    if (!script || !appId || !origin || origin === "null") {
       return "";
     }
     // The sandbox keeps the vendor script away from the host document and account form fields.
     const src = JSON.stringify(script).replaceAll("<", "\\u003c");
+    const target = JSON.stringify(origin).replaceAll("<", "\\u003c");
     return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;background:#fff;color:#222;font:16px system-ui}p{margin:12px}</style><p id="status">正在加载安全验证…</p><script>
       const vendor = document.createElement('script');
       const status = document.getElementById('status');
+      const fail = () => parent.postMessage({ accountCaptcha: true, ret: -1 }, ${target});
       vendor.src = ${src};
       vendor.onload = () => {
         try {
           new window.TencentCaptcha(${JSON.stringify(appId)}, (result) => {
-            parent.postMessage({ accountCaptcha: true, ret: result.ret, ticket: result.ticket, randstr: result.randstr }, '*');
+            parent.postMessage({ accountCaptcha: true, ret: result.ret, ticket: result.ticket, randstr: result.randstr }, ${target});
           }).show();
           status.textContent = '';
-        } catch { status.textContent = '无法打开安全验证'; }
+        } catch { fail(); }
       };
-      vendor.onerror = () => { status.textContent = '无法加载安全验证'; };
+      vendor.onerror = fail;
       document.head.append(vendor);
     </script>`;
-  }, [appId, script]);
+  }, [appId, origin, script]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    title.current?.scrollIntoView?.({ block: "start", inline: "nearest" });
+    title.current?.focus({ preventScroll: true });
+  }, []);
+
+  useLayoutEffect(() => {
     const view = doc.defaultView;
+    let settled = false;
     const receive = (event: MessageEvent) => {
       if (
-        event.source !== frame.current?.contentWindow ||
+        settled ||
+        !frame.current?.contentWindow ||
+        event.source !== frame.current.contentWindow ||
         event.origin !== "null" ||
         event.data?.accountCaptcha !== true
       ) {
         return;
       }
+      settled = true;
       const { ret, ticket, randstr } = event.data;
       if (
         ret === 0 &&
@@ -81,17 +95,37 @@ const Captcha = ({
       ) {
         resume({ randstr, tc_app_id: appId, ticket });
       } else {
-        cancel();
+        setFailed(true);
+        title.current?.focus();
       }
     };
     view?.addEventListener("message", receive);
     return () => view?.removeEventListener("message", receive);
-  }, [appId, cancel, doc, resume]);
+  }, [appId, doc, resume]);
 
   return (
-    <div class="atv-account-drawer">
-      <strong>豆瓣安全验证</strong>
-      {markup ? (
+    <div class="atv-account-drawer atv-account-challenge">
+      <strong ref={title} tabIndex={-1}>
+        豆瓣安全验证
+      </strong>
+      <output>
+        {failed || !markup ? "安全验证无法完成。" : ""}
+        验证无法继续时，可前往豆瓣完成本次操作。
+      </output>
+      <div class="atv-account-controls">
+        <a
+          class="atv-account-button"
+          href={challenge.nativeUrl}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          前往豆瓣验证
+        </a>
+        <button class="atv-account-button" onClick={cancel} type="button">
+          取消验证
+        </button>
+      </div>
+      {markup && !failed ? (
         <iframe
           class="atv-account-challenge-frame"
           ref={frame}
@@ -99,12 +133,7 @@ const Captcha = ({
           srcDoc={markup}
           title="豆瓣安全验证"
         />
-      ) : (
-        <p role="alert">豆瓣返回的验证地址无法使用。</p>
-      )}
-      <button class="atv-account-button" onClick={cancel} type="button">
-        取消验证
-      </button>
+      ) : null}
     </div>
   );
 };

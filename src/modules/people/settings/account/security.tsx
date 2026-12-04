@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useId, useState } from "preact/hooks";
 
 import { gmGetResponse } from "@/shared/utils/request";
 
@@ -80,8 +80,8 @@ const Security = ({
 
   return (
     <section class="atv-account-group">
-      <h3>安全凭据与第三方绑定</h3>
-      <div class="atv-account-card">
+      <h3 class="atv-settings-group-title">安全凭据与第三方绑定</h3>
+      <div class="atv-account-card atv-settings-card">
         {(
           Object.entries(rows) as [Drawer, ReturnType<typeof credentialRow>][]
         ).map(([id, row]) => (
@@ -147,11 +147,14 @@ const PasswordForm = ({
   const [old, setOld] = useState("");
   const [next, setNext] = useState("");
   const [repeat, setRepeat] = useState("");
+  const id = useId();
   const valid =
     next.length >= 8 &&
     [/[A-Z]/u, /[a-z]/u, /\d/u, /[^\da-z\s]/iu].filter((rule) =>
       rule.test(next)
     ).length >= 3;
+  const weak = Boolean(next) && !valid;
+  const mismatch = Boolean(repeat) && repeat !== next;
   return (
     <form
       onSubmit={(event) => {
@@ -177,41 +180,57 @@ const PasswordForm = ({
         });
       }}
     >
-      <p>新密码不少于 8 位，至少包含大写字母、小写字母、数字、符号中的三种。</p>
       <div class="atv-account-fields">
         {account.hasPassword ? (
+          <label class="atv-account-field">
+            当前密码
+            <input
+              autoComplete="current-password"
+              name="current-password"
+              onInput={(event) => setOld(event.currentTarget.value)}
+              required
+              type="password"
+              value={old}
+            />
+          </label>
+        ) : null}
+        <label class="atv-account-field">
+          新密码
           <input
-            aria-label="当前密码"
-            autoComplete="current-password"
-            onInput={(e) => setOld(e.currentTarget.value)}
-            placeholder="当前密码"
+            aria-describedby={`${id}-requirements`}
+            aria-invalid={weak}
+            autoComplete="new-password"
+            name="new-password"
+            onInput={(event) => setNext(event.currentTarget.value)}
             required
             type="password"
-            value={old}
+            value={next}
           />
-        ) : null}
-        <input
-          aria-label="新密码"
-          autoComplete="new-password"
-          onInput={(e) => setNext(e.currentTarget.value)}
-          placeholder="新密码"
-          required
-          type="password"
-          value={next}
-        />
-        <input
-          aria-label="确认新密码"
-          autoComplete="new-password"
-          onInput={(e) => setRepeat(e.currentTarget.value)}
-          placeholder="确认新密码"
-          required
-          type="password"
-          value={repeat}
-        />
+        </label>
+        <p
+          class={weak ? "atv-account-error" : undefined}
+          id={`${id}-requirements`}
+        >
+          {weak ? "密码复杂度不足。" : ""}至少 8
+          位，包含大写字母、小写字母、数字、符号中的至少三种。
+        </p>
+        <label class="atv-account-field">
+          确认新密码
+          <input
+            aria-describedby={mismatch ? `${id}-mismatch` : undefined}
+            aria-invalid={mismatch}
+            autoComplete="new-password"
+            name="confirm-password"
+            onInput={(event) => setRepeat(event.currentTarget.value)}
+            required
+            type="password"
+            value={repeat}
+          />
+        </label>
+        <output class="atv-account-error" id={`${id}-mismatch`}>
+          {mismatch ? "两次输入的密码不一致。" : ""}
+        </output>
       </div>
-      {repeat && repeat !== next ? (
-        <p class="atv-account-error">两次输入的密码不一致。</p>
-      ) : null}
       <button
         class="atv-account-button is-primary"
         disabled={!valid || repeat !== next || (account.hasPassword && !old)}
@@ -222,6 +241,103 @@ const PasswordForm = ({
     </form>
   );
 };
+
+const VerificationFields = ({
+  area,
+  areaError,
+  code,
+  codeError,
+  codeStage,
+  destinationError,
+  destinationLabel,
+  id,
+  isPhone,
+  setArea,
+  setCode,
+  setTarget,
+  target,
+  destination,
+}: {
+  area: string;
+  areaError: boolean;
+  code: string;
+  codeError: boolean;
+  codeStage: boolean;
+  destinationError: boolean;
+  destinationLabel: string;
+  id: string;
+  isPhone: boolean;
+  setArea: (value: string) => void;
+  setCode: (value: string) => void;
+  setTarget: (value: string) => void;
+  target: string;
+  destination: string;
+}) => (
+  <div class="atv-account-fields">
+    {codeStage ? (
+      <>
+        <p id={`${id}-sent`}>验证码已发送至 {destination}。</p>
+        <label class="atv-account-field">
+          验证码
+          <input
+            aria-describedby={`${id}-sent${codeError ? ` ${id}-code-error` : ""}`}
+            aria-invalid={codeError}
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            name="code"
+            onInput={(event) => setCode(event.currentTarget.value)}
+            required
+            value={code}
+          />
+        </label>
+        <output class="atv-account-error" id={`${id}-code-error`}>
+          {codeError ? "验证码只能包含数字。" : ""}
+        </output>
+      </>
+    ) : (
+      <>
+        {isPhone ? (
+          <>
+            <label class="atv-account-field">
+              国家或地区区号
+              <input
+                aria-describedby={areaError ? `${id}-area-error` : undefined}
+                aria-invalid={areaError}
+                autoComplete="tel-country-code"
+                inputMode="tel"
+                name="area_code"
+                onInput={(event) => setArea(event.currentTarget.value)}
+                required
+                value={area}
+              />
+            </label>
+            <output class="atv-account-error" id={`${id}-area-error`}>
+              {areaError ? "请输入以 + 开头的区号，例如 +86。" : ""}
+            </output>
+          </>
+        ) : null}
+        <label class="atv-account-field">
+          {destinationLabel}
+          <input
+            aria-describedby={
+              destinationError ? `${id}-destination-error` : undefined
+            }
+            aria-invalid={destinationError}
+            {...(isPhone
+              ? { autoComplete: "tel-national", name: "number", type: "tel" }
+              : { autoComplete: "email", name: "email", type: "email" })}
+            onInput={(event) => setTarget(event.currentTarget.value)}
+            required
+            value={target}
+          />
+        </label>
+        <output class="atv-account-error" id={`${id}-destination-error`}>
+          {destinationError ? `请输入有效的${destinationLabel}。` : ""}
+        </output>
+      </>
+    )}
+  </div>
+);
 
 const VerificationForm = ({
   account,
@@ -236,6 +352,7 @@ const VerificationForm = ({
   run: Run;
   report: Report;
 }) => {
+  const id = useId();
   const isPhone = channel === "phone";
   const rebind = isPhone && Boolean(account.phone);
   const [oldPhone, setOldPhone] = useState("");
@@ -245,7 +362,7 @@ const VerificationForm = ({
   const [code, setCode] = useState("");
   const [deadline, setDeadline] = useState(0);
   const [remaining, setRemaining] = useState(0);
-  const referer = `${accountOrigin}/passport/${rebind ? "rebind_phone" : `bind_${channel}`}`;
+  const referer = `${accountOrigin}/passport/${rebind ? "unbind_phone" : `bind_${channel}`}`;
   const prefix = rebind ? "rebind" : "bind";
   const codeStage = stage === "code";
   const targetLabel = isPhone ? "新手机号" : "邮箱地址";
@@ -254,9 +371,15 @@ const VerificationForm = ({
   const submitLabel = stage === "old" ? "下一步" : codeAction;
   const value = target.trim();
   const areaCode = area.trim();
-  const targetValid = isPhone
-    ? /^\+\d{1,4}$/u.test(areaCode) && /^\d{4,15}$/u.test(value)
+  const areaValid = /^\+\d{1,4}$/u.test(areaCode);
+  const destinationValid = isPhone
+    ? /^\d{4,15}$/u.test(value)
     : /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
+  const targetValid = destinationValid && (!isPhone || areaValid);
+  const codeValid = /^\d+$/u.test(code.trim());
+  const areaError = isPhone && !areaValid;
+  const destinationError = Boolean(value) && !destinationValid;
+  const codeError = Boolean(code.trim()) && !codeValid;
   const targetFields = (): Record<string, string> =>
     isPhone ? { area_code: areaCode, number: value } : { email: value };
 
@@ -304,7 +427,7 @@ const VerificationForm = ({
           });
         } else if (stage === "destination" && targetValid) {
           send();
-        } else if (stage === "code" && /^\d+$/u.test(code.trim())) {
+        } else if (codeStage && codeValid) {
           run(async (proof) => {
             await accountPost(
               `${prefix}/complete`,
@@ -322,67 +445,51 @@ const VerificationForm = ({
         }
       }}
     >
-      <div class="atv-account-fields">
-        {stage === "code" ? (
-          <>
-            <p>
-              验证码已发送至 {isPhone ? `${areaCode} ` : ""}
-              {value}。
-            </p>
-            <input
-              aria-label="验证码"
-              autoComplete="one-time-code"
-              inputMode="numeric"
-              onInput={(event) => setCode(event.currentTarget.value)}
-              placeholder="验证码"
-              required
-              value={code}
-            />
-          </>
-        ) : (
-          <>
-            {isPhone ? (
-              <input
-                aria-label="国家或地区区号"
-                autoComplete="tel-country-code"
-                inputMode="tel"
-                onInput={(event) => setArea(event.currentTarget.value)}
-                required
-                value={area}
-              />
-            ) : null}
-            <input
-              aria-label={destinationLabel}
-              autoComplete={isPhone ? "tel-national" : "email"}
-              onInput={(event) => setTarget(event.currentTarget.value)}
-              placeholder={`输入${destinationLabel}`}
-              required
-              list={undefined}
-              type={isPhone ? "tel" : "email"}
-              value={target}
-            />
-          </>
-        )}
-      </div>
+      <VerificationFields
+        area={area}
+        areaError={areaError}
+        code={code}
+        codeError={codeError}
+        codeStage={codeStage}
+        destinationError={destinationError}
+        destinationLabel={destinationLabel}
+        id={id}
+        isPhone={isPhone}
+        setArea={setArea}
+        setCode={setCode}
+        setTarget={setTarget}
+        target={target}
+        destination={isPhone ? `${areaCode} ${value}` : value}
+      />
       <div class="atv-account-controls">
         <button
           class="atv-account-button is-primary"
-          disabled={
-            stage === "code" ? !/^\d+$/u.test(code.trim()) : !targetValid
-          }
+          disabled={codeStage ? !codeValid : !targetValid}
           type="submit"
         >
           {submitLabel}
         </button>
-        {stage === "code" ? (
-          <button
-            class="atv-account-button"
-            disabled={remaining > 0}
-            onClick={send}
-            type="button"
-          >
-            {remaining ? `${remaining} 秒后重新发送` : "重新发送"}
-          </button>
+        {codeStage ? (
+          <>
+            <button
+              class="atv-account-button"
+              disabled={remaining > 0}
+              onClick={send}
+              type="button"
+            >
+              {remaining ? `${remaining} 秒后重新发送` : "重新发送"}
+            </button>
+            <button
+              class="atv-account-button"
+              onClick={() => {
+                setCode("");
+                setStage("destination");
+              }}
+              type="button"
+            >
+              {isPhone ? "修改手机号" : "修改邮箱"}
+            </button>
+          </>
         ) : null}
       </div>
     </form>

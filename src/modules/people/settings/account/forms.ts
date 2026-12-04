@@ -274,7 +274,12 @@ const startDeletion = async () => {
 };
 
 const advanceDeletion = async (step: DeletionStep, fields: URLSearchParams) => {
-  const response = await postForm(step.action, fields, step.referer);
+  const response = await postForm(step.action, fields, step.referer).catch(
+    () => null
+  );
+  if (!response) {
+    return "unconfirmed";
+  }
   try {
     return parseDeletionStep(response.responseText, response.finalUrl);
   } catch {

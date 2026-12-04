@@ -3,19 +3,12 @@
 }
 
 .atv-account-group h3 {
-  margin: 0 0 10px;
-  color: var(--atv-text-emphasis);
-  font-size: 13px;
-  font-weight: 650;
+  margin-block-end: 10px;
 }
 
 .atv-account-card {
-  min-width: 0;
   padding: 0;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: var(--atv-radius-lg);
   margin: 0;
-  background: var(--atv-bg-elevated);
 }
 
 .atv-account-card.is-danger {
@@ -68,8 +61,7 @@
 }
 
 .atv-account-controls,
-.atv-account-avatar,
-.atv-account-domain {
+.atv-account-avatar {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -94,8 +86,22 @@
 }
 
 .atv-account-domain {
-  color: var(--atv-text-secondary);
-  font-size: 12px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-card);
+}
+
+.atv-account-domain > span {
+  flex: none;
+  border-inline-end: 1px solid var(--atv-border-subtle);
+  color: var(--atv-text-tertiary);
+  font-family: var(--atv-font-mono);
+  font-size: var(--atv-type-caption);
+  padding-inline: 10px;
+  white-space: nowrap;
 }
 
 .atv-account-panel
@@ -112,8 +118,7 @@
   font-size: 16px;
 }
 
-.atv-account-row > input,
-.atv-account-domain input {
+.atv-account-row > input {
   width: 180px;
 }
 
@@ -129,6 +134,18 @@
   min-width: 0;
   align-content: start;
   gap: 6px;
+}
+
+.atv-account-profile-field > label {
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-account-profile-birthday {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.atv-account-birthday-controls {
+  justify-content: space-between;
 }
 
 .atv-account-profile-visibility {
@@ -155,15 +172,25 @@
   text-align: start;
 }
 
-.atv-account-profile-field .atv-account-domain input {
+.atv-account-panel .atv-account-domain input {
   width: 100%;
+  min-height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.atv-account-domain input::placeholder {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-body-sm);
 }
 
 .atv-account-profile-field .atv-account-drawer {
   margin: 0;
 }
 
-.atv-account-panel [aria-invalid="true"] {
+.atv-account-panel [aria-invalid="true"],
+.atv-account-domain:has(input[aria-invalid="true"]) {
   border-color: var(--atv-danger);
 }
 
@@ -202,12 +229,24 @@
   color: var(--atv-danger);
 }
 
-.atv-account-button:not(.is-primary, :disabled):hover {
-  background: var(--atv-bg-hover-strong);
+@media (hover: hover) and (pointer: fine) {
+  .atv-account-button:not(.is-primary, :disabled):hover {
+    background: var(--atv-bg-hover-strong);
+  }
+
+  .atv-account-button.is-primary:not(:disabled):hover {
+    background: var(--atv-accent-bright);
+  }
 }
 
-.atv-account-button.is-primary:not(:disabled):hover {
-  background: var(--atv-accent-bright);
+@media (prefers-reduced-motion: no-preference) {
+  .atv-account-button {
+    transition: transform var(--atv-duration-press) var(--atv-ease-out);
+  }
+
+  .atv-account-button:not(:disabled, :has(input:disabled)):active {
+    transform: scale(0.97);
+  }
 }
 
 .atv-account-button:disabled,
@@ -220,6 +259,15 @@
 .atv-account-upload:focus-within {
   outline: 2px solid var(--atv-accent-outline);
   outline-offset: 2px;
+}
+
+.atv-account-domain:has(input:focus-visible) {
+  outline: 2px solid var(--atv-accent-outline);
+  outline-offset: 2px;
+}
+
+.atv-account-panel .atv-account-domain input:focus-visible {
+  outline: none;
 }
 
 .atv-account-upload input {
@@ -243,6 +291,42 @@
   justify-items: start;
 }
 
+.atv-account-region-category {
+  position: relative;
+  max-width: 100%;
+}
+
+.atv-account-panel .atv-account-region-category select {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 32px;
+}
+
+.atv-account-region-category > svg {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  color: var(--atv-text-secondary);
+  inset-block: 0;
+  inset-inline-end: 10px;
+  margin-block: auto;
+  pointer-events: none;
+}
+
+.atv-account-region-options {
+  overflow: auto;
+  max-width: 100%;
+  max-height: min(220px, 35dvh);
+  padding: 4px;
+  margin: -4px;
+}
+
+.atv-account-region-options > button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .atv-account-drawer form {
   display: grid;
   width: 100%;
@@ -261,6 +345,14 @@
   gap: 8px;
 }
 
+.atv-account-fields {
+  width: min(100%, 360px);
+}
+
+.atv-account-fields .atv-account-button {
+  justify-self: start;
+}
+
 .atv-account-field.is-checkbox {
   display: flex;
   align-items: center;
@@ -271,16 +363,15 @@
   font-size: 13px;
 }
 
-.atv-account-challenge-frame {
-  width: 100%;
-  height: 320px;
-  border: 0;
-  border-radius: var(--atv-radius-sm);
+.atv-account-challenge {
+  margin: 16px 0;
 }
 
-.atv-account-panel .atv-account-settings-dock {
-  color: var(--atv-text-secondary);
-  font-size: 12px;
+.atv-account-challenge-frame {
+  width: 100%;
+  min-height: 380px;
+  border: 0;
+  border-radius: var(--atv-radius-sm);
 }
 
 @media (width <= 560px) {

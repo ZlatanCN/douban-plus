@@ -9,6 +9,24 @@ const record = (value: unknown): Record<string, unknown> =>
     ? Object.fromEntries(Object.entries(value))
     : {};
 
+const readJson = (body: string) => {
+  try {
+    return record(JSON.parse(body));
+  } catch {
+    throw new Error("豆瓣返回了无法识别的响应，请确认已登录后重试。");
+  }
+};
+
+const checkAccountResponse = (finalUrl: string) => {
+  const url = URL.parse(finalUrl);
+  if (
+    url?.origin !== accountOrigin ||
+    url.pathname.startsWith("/passport/login")
+  ) {
+    throw new Error("登录状态已失效，请重新登录后重试。");
+  }
+};
+
 const str = (value: unknown): string =>
   typeof value === "string" ? value : "";
 
@@ -33,7 +51,7 @@ const parseAccount = (html: string) => {
   const json = [...doc.scripts]
     .map((script) => configPattern.exec(script.textContent ?? "")?.[1])
     .find(Boolean);
-  const config = json ? record(JSON.parse(json)) : {};
+  const config = json ? readJson(json) : {};
   const ck = str(config.ck);
   const nickname = str(config.nick);
   if (!(ck && nickname && typeof config.uid_is_numeric === "boolean")) {
@@ -74,28 +92,28 @@ const loadAccount = async (signal?: AbortSignal) => {
     settingsUrl,
     signal ? { signal } : undefined
   );
-  if (new URL(response.finalUrl).origin !== accountOrigin) {
-    throw new Error("豆瓣账号页面已跳转，请重新登录。");
-  }
+  checkAccountResponse(response.finalUrl);
   return parseAccount(response.responseText);
 };
 
 class AccountChallengeError extends Error {
   readonly appId: string;
+  readonly nativeUrl: string;
   readonly script: string;
 
-  constructor(payload: Record<string, unknown>) {
+  constructor(payload: Record<string, unknown>, nativeUrl: string) {
     super("请完成豆瓣安全验证后继续。");
     this.name = "AccountChallengeError";
     this.appId = str(payload.tc_app_id) || String(payload.tc_app_id ?? "");
+    this.nativeUrl = nativeUrl;
     this.script = str(payload.touch_cap_url);
   }
 }
 
-const parseAccountResult = (body: string) => {
-  const data = record(JSON.parse(body));
+const parseAccountResult = (body: string, referer: string) => {
+  const data = readJson(body);
   if (data.message === "captcha_required" || data.msg === "captcha_required") {
-    throw new AccountChallengeError(record(data.payload));
+    throw new AccountChallengeError(record(data.payload), referer);
   }
   if (data.status !== "success") {
     throw new Error(
@@ -123,10 +141,8 @@ const accountPost = async (
     undefined,
     { acceptErrorStatus: true }
   );
-  if (new URL(response.finalUrl).origin !== accountOrigin) {
-    throw new Error("豆瓣未确认操作成功，请重新登录后核对账号状态。");
-  }
-  return parseAccountResult(response.responseText);
+  checkAccountResponse(response.finalUrl);
+  return parseAccountResult(response.responseText, referer);
 };
 
 const profileFields = (saved: Profile, draft: Profile) => ({
@@ -213,13 +229,20 @@ const loadRegions = async (id: string, signal: AbortSignal) => {
   const response = await gmGetResponse(
     `${accountOrigin}/j/location/${encodeURIComponent(id)}/`,
     settingsUrl,
-    { signal }
+    { signal, timeoutMs: 8000 }
   );
-  const data = record(JSON.parse(response.responseText));
+  checkAccountResponse(response.finalUrl);
+  const data = readJson(response.responseText);
   if (!Array.isArray(data.locations)) {
-    throw new TypeError("无法加载地区。");
+    throw new TypeError("无法加载地区，请重试。");
   }
-  return parseRegions(data.locations);
+  const locations = parseRegions(data.locations);
+  const [first] = locations;
+  // World and country lookups can wrap their options in the requested node.
+  return locations.length === 1 &&
+    first?.id === (id === "world" ? "100000" : id)
+    ? first.children
+    : locations;
 };
 
 export {
@@ -229,7 +252,6 @@ export {
   loadAccount,
   loadRegions,
   parseAccount,
-  parseAccountResult,
   profileFields,
   saveAvatar,
   settingsUrl,

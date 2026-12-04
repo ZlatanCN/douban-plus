@@ -125,26 +125,28 @@ const AccountSettingsPanel = ({
 
   if (!(account && draft)) {
     return (
-      <div class="atv-account-card">
-        {loadError ? (
-          <div class="atv-account-row">
-            <p role="alert">{loadError}</p>
-            <button
-              class="atv-account-button"
-              onClick={() => {
-                setLoadError("");
-                setLoadAttempt(loadAttempt + 1);
-              }}
-              type="button"
-            >
-              重试
-            </button>
-          </div>
-        ) : (
-          <div class="atv-account-row">
-            <output>正在加载账号资料…</output>
-          </div>
-        )}
+      <div class="atv-account-panel">
+        <div class="atv-account-card atv-settings-card">
+          {loadError ? (
+            <div class="atv-account-row">
+              <p role="alert">{loadError}</p>
+              <button
+                class="atv-account-button"
+                onClick={() => {
+                  setLoadError("");
+                  setLoadAttempt(loadAttempt + 1);
+                }}
+                type="button"
+              >
+                重试
+              </button>
+            </div>
+          ) : (
+            <div class="atv-account-row">
+              <output>正在加载账号资料…</output>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -213,10 +215,6 @@ const AccountSettingsPanel = ({
           }
           throw error;
         }
-        if (mounted.current) {
-          setDraft(confirmed.profile);
-          setAvatar(null);
-        }
         if (profileSaved) {
           throw new Error(
             `基本资料已保存，头像更新失败。${errorMessage(error)}`,
@@ -246,56 +244,65 @@ const AccountSettingsPanel = ({
   };
 
   return (
-    <div class="atv-account-panel">
-      <ProfileEditor
-        busy={busy}
-        change={(next) => setDraft({ ...draft, ...next })}
-        draft={draft}
-        pickAvatar={(file) => {
-          if (!file.type.startsWith("image/") || file.size > 12 * 1024 * 1024) {
-            report("请选择不超过 12 MB 的图片。", true);
-            return;
-          }
-          setAvatar(file);
-        }}
-        preview={preview}
-        saved={account.profile}
-      />
-      <Security
-        account={account}
-        busy={busy}
-        refresh={refresh}
-        report={report}
-        run={run}
-      />
-      {pending ? (
-        <Captcha
-          cancel={() => {
-            setPending(null);
-            release();
+    <>
+      <div class="atv-account-panel">
+        <ProfileEditor
+          busy={busy}
+          change={(next) => setDraft({ ...draft, ...next })}
+          draft={draft}
+          pickAvatar={(file) => {
+            if (
+              !file.type.startsWith("image/") ||
+              file.size > 12 * 1024 * 1024
+            ) {
+              report("请选择不超过 12 MB 的图片。", true);
+              return;
+            }
+            setAvatar(file);
           }}
-          doc={doc}
-          pending={pending}
+          preview={preview}
+          saved={account.profile}
         />
-      ) : null}
-      <AppGrants report={report} />
-      <Danger busy={busy} nickname={account.profile.nickname} run={run} />
-      <footer class="atv-account-settings-dock">
-        <output>{status}</output>
-        <div class="atv-account-controls">
-          <button
-            class="atv-account-button"
-            disabled={busy || !changed}
-            onClick={() => {
-              setDraft(account.profile);
-              setAvatar(null);
+        <Security
+          account={account}
+          busy={busy}
+          refresh={refresh}
+          report={report}
+          run={run}
+        />
+        {pending ? (
+          <Captcha
+            cancel={() => {
+              setPending(null);
+              release();
             }}
-            type="button"
-          >
-            撤销
-          </button>
+            doc={doc}
+            pending={pending}
+          />
+        ) : null}
+        <AppGrants report={report} />
+        <Danger busy={busy} nickname={account.profile.nickname} run={run} />
+      </div>
+      <footer class="atv-account-settings-dock">
+        <output class="atv-settings-status" data-dirty={changed}>
+          {status}
+        </output>
+        <div class="atv-account-controls">
+          {changed ? (
+            <button
+              class="atv-people-pill-btn is-ghost is-compact"
+              disabled={busy}
+              onClick={() => {
+                setDraft(account.profile);
+                setAvatar(null);
+              }}
+              type="button"
+            >
+              撤销
+            </button>
+          ) : null}
           <button
-            class="atv-account-button is-primary"
+            class="atv-people-pill-btn is-primary is-compact"
             disabled={busy || !changed || !valid}
             onClick={save}
             type="button"
@@ -304,7 +311,7 @@ const AccountSettingsPanel = ({
           </button>
         </div>
       </footer>
-    </div>
+    </>
   );
 };
 
