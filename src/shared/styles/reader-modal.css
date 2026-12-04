@@ -96,6 +96,39 @@
   grid-row: 1 / -1;
 }
 
+.atv-reader-article .video-wrapper {
+  margin-block: 16px;
+}
+
+.atv-reader-article .video-player-iframe {
+  overflow: hidden;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-card);
+}
+
+.atv-reader-article iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: var(--atv-radius-md);
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.atv-reader-article .video-player-iframe iframe {
+  border-radius: 0;
+}
+
+.atv-reader-article .video-title {
+  padding: 10px 14px;
+  border-top: 1px solid var(--atv-border-subtle);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  line-height: 1.5;
+}
+
 .atv-reader-article-skeleton {
   display: grid;
   gap: clamp(20px, 3vw, 30px);

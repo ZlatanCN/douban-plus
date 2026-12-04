@@ -29,6 +29,7 @@ const allowedTags = [
   "h5",
   "h6",
   "hr",
+  "iframe",
   "img",
   "li",
   "ol",
@@ -74,12 +75,79 @@ const reviewClasses = new Set([
   "subject-title",
   "subject-wrapper",
   "title-tail",
+  "video-player-iframe",
+  "video-title",
+  "video-wrapper",
 ]);
 
 const allowedImgAttrs = new Set(["src", "alt", "width", "height"]);
 const allowedTableCellAttrs = new Set(["colspan", "rowspan", "scope"]);
 const doubanMovieOrigin = "https://movie.douban.com";
 const webUrlPrefix = /^(?:https?:\/\/|\/)/iu;
+const bilibiliEmbedPaths = new Map<string, string>([
+  ["www.bilibili.com", "/blackboard/html5mobileplayer.html"],
+  ["player.bilibili.com", "/player.html"],
+]);
+const bilibiliBvid = /^BV[0-9A-Za-z]+$/u;
+const bilibiliDigits = /^\d+$/u;
+const bilibiliEmbedParams = [
+  "bvid",
+  "aid",
+  "cid",
+  "p",
+  "page",
+  "t",
+  "danmaku",
+  "high_quality",
+  "as_wide",
+] as const;
+const videoIframeSandbox =
+  "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation";
+
+const normalizeVideoEmbedUrl = (value: string): string | null => {
+  const trimmed = value.trim();
+  if (!webUrlPrefix.test(trimmed)) {
+    return null;
+  }
+  try {
+    const url = new URL(trimmed, doubanMovieOrigin);
+    if (
+      (url.protocol !== "https:" && url.protocol !== "http:") ||
+      url.port ||
+      url.username ||
+      url.password
+    ) {
+      return null;
+    }
+    const embedPath = bilibiliEmbedPaths.get(url.hostname);
+    if (!embedPath || url.pathname !== embedPath) {
+      return null;
+    }
+    const bvid = url.searchParams.get("bvid");
+    const aid = url.searchParams.get("aid");
+    const hasVideoId =
+      (bvid !== null && bilibiliBvid.test(bvid)) ||
+      (aid !== null && bilibiliDigits.test(aid));
+    if (!hasVideoId) {
+      return null;
+    }
+    const normalized = new URL(`https://${url.hostname}${embedPath}`);
+    for (const key of bilibiliEmbedParams) {
+      const param = url.searchParams.get(key);
+      if (param !== null && param !== "") {
+        normalized.searchParams.set(key, param);
+      }
+    }
+    // player.bilibili.com autoplays unless autoplay=0 is set, whereas
+    // html5mobileplayer.html treats any autoplay query param (even "0") as truthy.
+    if (url.hostname === "player.bilibili.com") {
+      normalized.searchParams.set("autoplay", "0");
+    }
+    return normalized.href;
+  } catch {
+    return null;
+  }
+};
 
 const isReviewImageUrl = (value: string): boolean => {
   if (!webUrlPrefix.test(value)) {
@@ -99,6 +167,17 @@ const isReviewImageUrl = (value: string): boolean => {
 };
 
 const purifier = createDOMPurify(window);
+purifier.addHook("uponSanitizeElement", (node, data) => {
+  if (data.tagName !== "iframe" || !("getAttribute" in node)) {
+    return;
+  }
+  const frame = node as Element;
+  if (!normalizeVideoEmbedUrl(frame.getAttribute("src") ?? "")) {
+    frame.remove();
+    return;
+  }
+  frame.textContent = "";
+});
 purifier.addHook("uponSanitizeAttribute", (node, attribute) => {
   const { attrName, attrValue } = attribute;
   const tag = node.localName;
@@ -113,10 +192,35 @@ purifier.addHook("uponSanitizeAttribute", (node, attribute) => {
       webUrlPrefix.test(attrValue) || attrValue.startsWith("#");
   } else if (tag === "img" && allowedImgAttrs.has(attrName)) {
     attribute.keepAttr = attrName !== "src" || isReviewImageUrl(attrValue);
+  } else if (tag === "iframe" && attrName === "src") {
+    const embedUrl = normalizeVideoEmbedUrl(attrValue);
+    if (embedUrl) {
+      attribute.attrValue = embedUrl;
+      attribute.keepAttr = true;
+    } else {
+      attribute.keepAttr = false;
+    }
   } else {
     attribute.keepAttr =
       (tag === "td" || tag === "th") && allowedTableCellAttrs.has(attrName);
   }
+});
+purifier.addHook("afterSanitizeAttributes", (node) => {
+  if (node.localName !== "iframe") {
+    return;
+  }
+  const embedUrl = normalizeVideoEmbedUrl(node.getAttribute("src") ?? "");
+  if (!embedUrl) {
+    node.remove();
+    return;
+  }
+  node.setAttribute("src", embedUrl);
+  node.setAttribute("sandbox", videoIframeSandbox);
+  node.setAttribute("allow", "fullscreen");
+  node.setAttribute("allowfullscreen", "");
+  node.setAttribute("loading", "lazy");
+  node.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  node.setAttribute("title", "哔哩哔哩视频播放器");
 });
 
 const sanitizeHtml = (html: string) =>
@@ -124,7 +228,6 @@ const sanitizeHtml = (html: string) =>
     ? purifier.sanitize(html, {
         ADD_FORBID_CONTENTS: [
           "embed",
-          "iframe",
           "link",
           "meta",
           "object",
@@ -181,4 +284,4 @@ const HtmlContent = ({
   </div>
 );
 
-export { HtmlContent };
+export { HtmlContent, normalizeVideoEmbedUrl };

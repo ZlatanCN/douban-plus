@@ -62,6 +62,17 @@ const checkFixture = async (trustedTypes: boolean): Promise<void> => {
   const actual = await page.evaluate(() => ({
     cell: document.querySelector("td")?.getAttributeNames(),
     classes: document.querySelector("p")?.className,
+    iframes: [...document.querySelectorAll("main iframe")].map((frame) => ({
+      allow: frame.getAttribute("allow"),
+      allowfullscreen: frame.hasAttribute("allowfullscreen"),
+      loading: frame.getAttribute("loading"),
+      onload: frame.hasAttribute("onload"),
+      referrerpolicy: frame.getAttribute("referrerpolicy"),
+      sandbox: frame.getAttribute("sandbox"),
+      src: frame.getAttribute("src"),
+      text: frame.textContent,
+      title: frame.getAttribute("title"),
+    })),
     images: [...document.images].map((image) => image.getAttribute("src")),
     links: [...document.querySelectorAll("main a")].map((link) =>
       link.getAttributeNames()
@@ -69,18 +80,58 @@ const checkFixture = async (trustedTypes: boolean): Promise<void> => {
     markup: document.querySelectorAll("svg, blink, style").length,
     paragraph: document.querySelector("p")?.getAttributeNames(),
     text: document.querySelector("p")?.textContent,
+    videoClasses: [
+      document.querySelector(".video-wrapper") !== null,
+      document.querySelector(".video-player-iframe") !== null,
+      document.querySelector(".video-title")?.textContent ?? null,
+    ],
+    wholeText: document.querySelector("main")?.textContent,
   }));
   assert.deepEqual(errors, []);
   assert.deepEqual(actual, {
     cell: ["colspan"],
     classes: "image-caption",
+    iframes: [
+      {
+        allow: "fullscreen",
+        allowfullscreen: true,
+        loading: "lazy",
+        onload: false,
+        referrerpolicy: "strict-origin-when-cross-origin",
+        sandbox:
+          "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation",
+        src: "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8",
+        text: "",
+        title: "哔哩哔哩视频播放器",
+      },
+      {
+        allow: "fullscreen",
+        allowfullscreen: true,
+        loading: "lazy",
+        onload: false,
+        referrerpolicy: "strict-origin-when-cross-origin",
+        sandbox:
+          "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation",
+        src: "https://player.bilibili.com/player.html?aid=123456&p=2&autoplay=0",
+        text: "",
+        title: "哔哩哔哩视频播放器",
+      },
+    ],
     images: ["//img1.doubanio.com/fixture.jpg", null],
     links: [["href"], ["href"], ["href"], []],
     markup: 0,
     paragraph: ["class"],
     text: "正文 保留文字",
+    videoClasses: [true, true, "测试视频"],
+    wholeText: actual.wholeText,
   });
-  assert.deepEqual(blocked, ["https://img1.doubanio.com/fixture.jpg"]);
+  assert.ok(!actual.wholeText?.includes("blocked"));
+  assert.ok(!actual.wholeText?.includes("fallback"));
+  assert.deepEqual(blocked, [
+    "https://img1.doubanio.com/fixture.jpg",
+    "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8",
+    "https://player.bilibili.com/player.html?aid=123456&p=2&autoplay=0",
+  ]);
   await page.close();
   console.log(
     `${browserName} rich HTML fixture passed (Trusted Types CSP: ${trustedTypes})`
