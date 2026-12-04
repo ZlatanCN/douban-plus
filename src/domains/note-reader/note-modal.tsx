@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
 
 import {
   DoulistBookmark,
@@ -16,9 +22,11 @@ import { ReaderModal } from "@/shared/components/modal/reader-modal";
 import { playEntrance, springConfigs } from "@/shared/utils/springs";
 
 import { readNotePage, reshareNote } from "./note-api";
-import type { NoteDetail, NoteSeed } from "./note-api";
+import type { NoteDetail, NoteSeed, NoteTag } from "./note-api";
 import { canonicalNoteUrl } from "./note-identity";
 import { NoteReshare } from "./note-reshare";
+
+const EMPTY_TAGS: NoteTag[] = [];
 
 type NoteContentModalProps = {
   authRevision?: number;
@@ -90,15 +98,21 @@ const NoteModalHeader = ({
   );
 };
 
-const NoteFooterMeta = ({ detail }: { detail: NoteDetail }) => {
-  if (detail.tags.length === 0 && !detail.copyright) {
+const NoteFooterMeta = ({
+  copyright,
+  tags,
+}: {
+  copyright: string;
+  tags: NoteTag[];
+}) => {
+  if (tags.length === 0 && !copyright) {
     return null;
   }
   return (
     <footer class="atv-note-footer-meta">
-      {detail.tags.length > 0 ? (
+      {tags.length > 0 ? (
         <ul aria-label="日记标签" class="atv-note-tags">
-          {detail.tags.map((tag) => (
+          {tags.map((tag) => (
             <li key={tag.href}>
               <a
                 class="atv-note-tag"
@@ -112,9 +126,7 @@ const NoteFooterMeta = ({ detail }: { detail: NoteDetail }) => {
           ))}
         </ul>
       ) : null}
-      {detail.copyright ? (
-        <p class="atv-note-copyright">{detail.copyright}</p>
-      ) : null}
+      {copyright ? <p class="atv-note-copyright">{copyright}</p> : null}
     </footer>
   );
 };
@@ -205,23 +217,31 @@ const NoteSocialControls = ({
 };
 
 const NoteArticleBody = ({
-  detail,
+  bodyHtml,
+  copyright,
   error,
+  noteId,
   onOpenImage,
   onRetry,
+  tags,
+  title,
 }: {
-  detail: NoteDetail | null;
+  bodyHtml: string | null;
+  copyright: string;
   error: boolean;
+  noteId: string | null;
   onOpenImage: (image: ImageModalSource) => void;
   onRetry: () => void;
+  tags: NoteTag[];
+  title: string;
 }) => {
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (detail && bodyRef.current) {
+    if (noteId && bodyRef.current) {
       playEntrance(bodyRef.current, springConfigs.reviewBodyEntrance);
     }
-  }, [detail]);
+  }, [noteId]);
 
   const handleBodyClick = (event: MouseEvent): void => {
     const { target } = event;
@@ -233,10 +253,10 @@ const NoteArticleBody = ({
       return;
     }
     event.preventDefault();
-    onOpenImage({ alt: target.alt || detail?.title || "日记配图", src });
+    onOpenImage({ alt: target.alt || title || "日记配图", src });
   };
 
-  if (error && !detail) {
+  if (error && !noteId) {
     return (
       <div class="atv-discussion-status" role="alert">
         日记加载失败{" "}
@@ -247,7 +267,7 @@ const NoteArticleBody = ({
     );
   }
 
-  if (!detail) {
+  if (!noteId || bodyHtml === null) {
     return <ReaderArticleSkeleton label="正在加载日记" />;
   }
 
@@ -257,9 +277,9 @@ const NoteArticleBody = ({
       <HtmlContent
         aria-live="polite"
         class="atv-review-modal-body atv-note-modal-body is-loaded"
-        html={detail.bodyHtml}
+        html={bodyHtml}
       />
-      <NoteFooterMeta detail={detail} />
+      <NoteFooterMeta copyright={copyright} tags={tags} />
     </div>
   );
 };
@@ -376,6 +396,31 @@ const NoteContentModal = ({
     setDockStatus({ text: "已转发到广播" });
   };
 
+  const handleRetry = useCallback(() => {
+    setRetryCount((count) => count + 1);
+  }, []);
+
+  const bodyHtml = detail?.bodyHtml ?? null;
+  const copyright = detail?.copyright ?? "";
+  const loadedNoteId = detail?.id ?? null;
+  const tags = detail?.tags ?? EMPTY_TAGS;
+  const articleTitle = detail?.title ?? note.title;
+  const articleBody = useMemo(
+    () => (
+      <NoteArticleBody
+        bodyHtml={bodyHtml}
+        copyright={copyright}
+        error={error}
+        noteId={loadedNoteId}
+        onOpenImage={setLightbox}
+        onRetry={handleRetry}
+        tags={tags}
+        title={articleTitle}
+      />
+    ),
+    [articleTitle, bodyHtml, copyright, error, handleRetry, loadedNoteId, tags]
+  );
+
   const commentCount =
     comments.status === "loaded" ? comments.total : (note.replyCount ?? null);
 
@@ -425,12 +470,7 @@ const NoteContentModal = ({
         )}
         titleId="atv-note-modal-title"
       >
-        <NoteArticleBody
-          detail={detail}
-          error={error}
-          onOpenImage={setLightbox}
-          onRetry={() => setRetryCount((count) => count + 1)}
-        />
+        {articleBody}
       </ReaderModal>
       {lightbox ? (
         <PosterModal

@@ -6,6 +6,7 @@ import { NoteContentModal } from "@/domains/note-reader";
 import * as noteApiModule from "@/domains/note-reader/note-api";
 import type { NoteDetail } from "@/domains/note-reader/note-api";
 import * as rexxarModule from "@/shared/utils/rexxar-comments";
+import * as springsModule from "@/shared/utils/springs";
 
 import { renderIntoRoot } from "../../helpers/render";
 
@@ -300,5 +301,65 @@ describe(NoteContentModal, () => {
       confirmDelete?.click();
     });
     await vi.waitFor(() => expect(deleteCommentSpy).toHaveBeenCalledOnce());
+  });
+
+  it("does not replay article entrance animation when liking or unliking the note", async () => {
+    stubRexxar();
+    vi.spyOn(noteApiModule, "readNotePage").mockResolvedValue(makeDetail());
+    const entranceSpy = vi.spyOn(springsModule, "playEntrance");
+    vi.spyOn(doulistModule, "setRexxarReaction")
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+
+    const root = renderIntoRoot(
+      <NoteContentModal
+        isAuthenticated
+        note={{
+          href: "https://www.douban.com/note/876325659/",
+          id: "876325659",
+          title: "前几天去了釜山电影节",
+        }}
+        onClose={() => {}}
+      />
+    );
+
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain("釜山电影节日记正文")
+    );
+    const bodyCallsAfterLoad = entranceSpy.mock.calls.filter(
+      ([, config]) => config === springsModule.springConfigs.reviewBodyEntrance
+    ).length;
+    expect(bodyCallsAfterLoad).toBe(1);
+
+    await act(() => {
+      root.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
+    });
+    await act(() => {
+      root
+        .querySelector<HTMLButtonElement>('button[aria-label^="点赞（18）"]')
+        ?.click();
+    });
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector('button[aria-label^="取消点赞（19）"]')
+      ).not.toBeNull()
+    );
+    await act(() => {
+      root
+        .querySelector<HTMLButtonElement>(
+          'button[aria-label^="取消点赞（19）"]'
+        )
+        ?.click();
+    });
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector('button[aria-label^="点赞（18）"]')
+      ).not.toBeNull()
+    );
+
+    const bodyCallsAfterToggle = entranceSpy.mock.calls.filter(
+      ([, config]) => config === springsModule.springConfigs.reviewBodyEntrance
+    ).length;
+    expect(bodyCallsAfterToggle).toBe(1);
   });
 });
