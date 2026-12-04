@@ -139,6 +139,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           if (section.kind === "writing") {
             return (
               <WritingSection
+                authRevision={authRevision}
                 canVote={canVoteReview}
                 isAuthenticated={isAuthenticated}
                 key={section.id}
@@ -154,6 +155,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           if (section.kind === "statuses") {
             return (
               <StatusesSection
+                authRevision={authRevision}
                 id={section.id}
                 isAuthenticated={isAuthenticated}
                 key={section.id}

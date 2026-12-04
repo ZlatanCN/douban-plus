@@ -9,6 +9,7 @@ import type {
 } from "@/modules/people/domain";
 import { DoulistsSection } from "@/modules/people/presentation/doulists";
 import { PeoplePage } from "@/modules/people/presentation/page";
+import { StatusesSection } from "@/modules/people/presentation/statuses";
 import { WritingSection } from "@/modules/people/presentation/writing";
 import * as nativeLoginModule from "@/shared/components/login-modal/native-login-frame";
 import * as requestModule from "@/shared/utils/request";
@@ -559,5 +560,119 @@ describe("WritingSection & cross-subdomain ReviewContentModal", () => {
     });
     expect(pageRoot.querySelector("#atv-review-modal")).not.toBeNull();
     cleanup();
+  });
+
+  it("opens NoteContentModal when clicking a manuscript note card without navigating", async () => {
+    vi.spyOn(requestModule, "gmGetResponse").mockResolvedValue({
+      finalUrl: "https://www.douban.com/note/876325659/",
+      responseText:
+        '<div class="note-header"><h1>前几天去了釜山电影节</h1><a class="note-author" href="/people/BloodzBoi/">血男孩</a><span class="pub-date">2025-10-02</span></div><div id="link-report"><div class="note"><p>釜山日记完整正文</p></div></div>',
+      status: 200,
+    });
+    vi.spyOn(requestModule, "gmGet").mockResolvedValue(
+      JSON.stringify({ comments: [], count: 20, start: 0, total: 0 })
+    );
+
+    const profile = makeMinimalProfile();
+    const root = renderIntoRoot(
+      <WritingSection
+        canVote={() => true}
+        isAuthenticated
+        notes={makeNotes()}
+        onRequireLogin={vi.fn<() => void>()}
+        profileIdentity={profile.identity}
+        reviews={null}
+      />
+    );
+
+    const card = root.querySelector<HTMLAnchorElement>(
+      ".atv-people-manuscript-sheet"
+    );
+    const metaEvent = new MouseEvent("click", {
+      bubbles: true,
+      button: 0,
+      cancelable: true,
+      metaKey: true,
+    });
+    act(() => {
+      card?.dispatchEvent(metaEvent);
+    });
+    expect(metaEvent.defaultPrevented).toBeFalsy();
+    expect(root.querySelector("#atv-note-modal")).toBeNull();
+
+    const plainEvent = new MouseEvent("click", {
+      bubbles: true,
+      button: 0,
+      cancelable: true,
+    });
+    act(() => {
+      card?.dispatchEvent(plainEvent);
+    });
+    expect(plainEvent.defaultPrevented).toBeTruthy();
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector("#atv-note-modal .atv-note-modal-body")?.textContent
+      ).toContain("釜山日记完整正文")
+    );
+  });
+
+  it("opens NoteContentModal when clicking a note link inside StatusesSection", async () => {
+    vi.spyOn(requestModule, "gmGetResponse").mockResolvedValue({
+      finalUrl: "https://www.douban.com/note/876325659/",
+      responseText:
+        '<div class="note-header"><h1>前几天去了釜山电影节</h1><a class="note-author" href="/people/BloodzBoi/">血男孩</a><span class="pub-date">2025-10-02</span></div><div id="link-report"><div class="note"><p>来自广播跳转的日记正文</p></div></div>',
+      status: 200,
+    });
+    vi.spyOn(requestModule, "gmGet").mockResolvedValue(
+      JSON.stringify({ comments: [], count: 20, start: 0, total: 0 })
+    );
+
+    const root = renderIntoRoot(
+      <StatusesSection
+        isAuthenticated
+        onRequireLogin={vi.fn<() => void>()}
+        perspective="stranger"
+        statuses={{
+          allHref: null,
+          items: [
+            {
+              actionPrefix: "写了日记",
+              canDelete: false,
+              canLike: false,
+              canReshare: false,
+              headline: "写了日记 前几天去了釜山电影节",
+              href: "https://www.douban.com/people/BloodzBoi/status/1/",
+              liked: false,
+              likes: 0,
+              quote: "",
+              replyCount: 0,
+              sid: "1",
+              stars: null,
+              targetHref: "https://www.douban.com/note/876325659/",
+              targetTitle: "前几天去了釜山电影节",
+              time: "2025-10-02",
+            },
+          ],
+        }}
+      />
+    );
+
+    const target = root.querySelector<HTMLAnchorElement>(
+      ".atv-people-status-target"
+    );
+    const clickEvent = new MouseEvent("click", {
+      bubbles: true,
+      button: 0,
+      cancelable: true,
+    });
+    act(() => {
+      target?.dispatchEvent(clickEvent);
+    });
+    expect(clickEvent.defaultPrevented).toBeTruthy();
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector("#atv-note-modal .atv-note-modal-body")?.textContent
+      ).toContain("来自广播跳转的日记正文")
+    );
   });
 });

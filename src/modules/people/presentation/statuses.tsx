@@ -1,3 +1,9 @@
+import {
+  extractNoteId,
+  isPlainPrimaryClick,
+  NoteContentModal,
+} from "@/domains/note-reader";
+import type { NoteSeed } from "@/domains/note-reader";
 import { IconCommentBubble, IconThumb } from "@/shared/components/common/icons";
 import {
   BusyButtonContent,
@@ -5,6 +11,8 @@ import {
 } from "@/shared/components/common/loading-spinner";
 import { Stars } from "@/shared/components/common/stars";
 import { Section } from "@/shared/components/layout/section";
+import { ModalSession } from "@/shared/components/modal";
+import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import type {
   PeoplePerspective,
@@ -26,10 +34,11 @@ import {
 import type { ReplyThreadState } from "./use-people-statuses-state";
 
 type StatusesSectionProps = {
+  authRevision?: number;
   id?: string;
   isAuthenticated: boolean;
   onNotify?: (message: string, isError?: boolean) => void;
-  onRequireLogin: (action: string, onAuthenticated: () => void) => void;
+  onRequireLogin: (action: string, onAuthenticated?: () => void) => void;
   perspective: PeoplePerspective;
   statuses: PeopleStatusesSection;
 };
@@ -37,11 +46,14 @@ type StatusesSectionProps = {
 const StatusHeadline = ({
   isLatest,
   item,
+  onOpenNote,
 }: {
   isLatest: boolean;
   item: PeopleStatusItem;
+  onOpenNote: (note: NoteSeed) => void;
 }) => {
   const hasActionParts = Boolean(item.actionPrefix || item.targetTitle);
+  const noteId = item.targetHref ? extractNoteId(item.targetHref) : null;
   return (
     <div class="atv-people-status-head">
       <div
@@ -54,6 +66,20 @@ const StatusHeadline = ({
           <a
             class="atv-people-status-target"
             href={item.targetHref}
+            onClick={
+              noteId
+                ? (event) => {
+                    if (isPlainPrimaryClick(event)) {
+                      event.preventDefault();
+                      onOpenNote({
+                        href: item.targetHref ?? "",
+                        id: noteId,
+                        title: item.targetTitle ?? "",
+                      });
+                    }
+                  }
+                : undefined
+            }
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -325,6 +351,7 @@ const StatusActionsBar = ({
 };
 
 const StatusesSection = ({
+  authRevision = 0,
   id = "atv-people-statuses",
   isAuthenticated,
   onNotify,
@@ -332,6 +359,7 @@ const StatusesSection = ({
   perspective,
   statuses,
 }: StatusesSectionProps) => {
+  const activeNote = useModalRequest<NoteSeed>();
   const { dismiss, notice, notify } = usePeopleNotice(onNotify);
   const state = usePeopleStatusesState({
     isAuthenticated,
@@ -344,112 +372,131 @@ const StatusesSection = ({
   const moreLink = statuses.allHref
     ? { href: statuses.allHref, text: "全部" }
     : undefined;
+  const selectedNote = activeNote.active;
 
   return (
-    <Section id={id} {...(moreLink ? { moreLink } : {})} title="广播">
-      {onNotify ? null : (
-        <PeopleNoticeToast notice={notice} onDismiss={dismiss} />
-      )}
-      {state.items.length === 0 ? (
-        <p class="atv-people-social-muted">暂无近期广播</p>
-      ) : (
-        <ol class="atv-people-log-timeline atv-timeline-rail atv-timeline-gradient">
-          {state.items.map((item, idx) => {
-            const expanded = state.expandedSids.has(item.sid);
-            return (
-              <li class="atv-people-status-card" key={item.sid}>
-                <StatusHeadline isLatest={idx === 0} item={item} />
-                {item.quote ? (
-                  <blockquote class="atv-people-status-quote">
-                    {item.quote}
-                  </blockquote>
-                ) : null}
-                <div class="atv-people-status-foot">
-                  <div class="atv-people-status-time-wrap">
-                    {item.href ? (
-                      <a
-                        class="atv-people-social-time-link"
-                        href={item.href}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        {item.time || "查看原文"}
-                      </a>
-                    ) : (
-                      <span class="atv-people-social-time">{item.time}</span>
-                    )}
-                  </div>
-                  <StatusActionsBar
-                    actions={{
-                      confirmDelete: state.confirmDeleteSid === item.sid,
-                      deleting: state.deletingSid === item.sid,
-                      expanded,
-                      isResharing: state.reshareSid === item.sid,
-                      isVisitor,
-                      likePending: state.likePendingSids.has(item.sid),
-                      perspective,
-                      reshareBusy: state.reshareBusy,
-                      reshareDraft: state.reshareDraft,
-                    }}
-                    handlers={{
-                      handleCancelDelete: () => {
-                        state.setConfirmDeleteSid(null);
-                      },
-                      handleCancelReshare: () => {
-                        state.setReshareSid(null);
-                      },
-                      handleChangeReshareDraft: state.setReshareDraft,
-                      handleConfirmDelete: () => {
-                        state.confirmDelete(item, idx);
-                      },
-                      handleConfirmReshare: () => {
-                        state.confirmReshare(item.sid);
-                      },
-                      handleStartDelete: () => {
-                        state.setConfirmDeleteSid(item.sid);
-                      },
-                      handleToggleLike: () => {
-                        state.toggleLike(item);
-                      },
-                      handleToggleReplies: () => {
-                        state.toggleReplies(item.sid);
-                      },
-                      handleToggleReshare: () => {
-                        state.setReshareDraft("");
-                        state.setReshareSid((current) =>
-                          current === item.sid ? null : item.sid
-                        );
-                      },
-                    }}
+    <>
+      <Section id={id} {...(moreLink ? { moreLink } : {})} title="广播">
+        {onNotify ? null : (
+          <PeopleNoticeToast notice={notice} onDismiss={dismiss} />
+        )}
+        {state.items.length === 0 ? (
+          <p class="atv-people-social-muted">暂无近期广播</p>
+        ) : (
+          <ol class="atv-people-log-timeline atv-timeline-rail atv-timeline-gradient">
+            {state.items.map((item, idx) => {
+              const expanded = state.expandedSids.has(item.sid);
+              return (
+                <li class="atv-people-status-card" key={item.sid}>
+                  <StatusHeadline
+                    isLatest={idx === 0}
                     item={item}
-                    reshareAnchorRef={state.reshareAnchorRef}
+                    onOpenNote={activeNote.handleOpen}
                   />
-                </div>
-                {expanded ? (
-                  <StatusReplyDrawer
-                    draft={state.replyDrafts[item.sid] ?? ""}
-                    onChangeDraft={(next) => {
-                      state.setReplyDrafts((prev) => ({
-                        ...prev,
-                        [item.sid]: next,
-                      }));
-                    }}
-                    onRetry={() => {
-                      state.loadComments(item.sid);
-                    }}
-                    onSubmit={() => {
-                      state.submitReply(item.sid);
-                    }}
-                    submitting={state.submittingReplySid === item.sid}
-                    thread={state.threads[item.sid] ?? INITIAL_THREAD}
-                  />
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </Section>
+                  {item.quote ? (
+                    <blockquote class="atv-people-status-quote">
+                      {item.quote}
+                    </blockquote>
+                  ) : null}
+                  <div class="atv-people-status-foot">
+                    <div class="atv-people-status-time-wrap">
+                      {item.href ? (
+                        <a
+                          class="atv-people-social-time-link"
+                          href={item.href}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          {item.time || "查看原文"}
+                        </a>
+                      ) : (
+                        <span class="atv-people-social-time">{item.time}</span>
+                      )}
+                    </div>
+                    <StatusActionsBar
+                      actions={{
+                        confirmDelete: state.confirmDeleteSid === item.sid,
+                        deleting: state.deletingSid === item.sid,
+                        expanded,
+                        isResharing: state.reshareSid === item.sid,
+                        isVisitor,
+                        likePending: state.likePendingSids.has(item.sid),
+                        perspective,
+                        reshareBusy: state.reshareBusy,
+                        reshareDraft: state.reshareDraft,
+                      }}
+                      handlers={{
+                        handleCancelDelete: () => {
+                          state.setConfirmDeleteSid(null);
+                        },
+                        handleCancelReshare: () => {
+                          state.setReshareSid(null);
+                        },
+                        handleChangeReshareDraft: state.setReshareDraft,
+                        handleConfirmDelete: () => {
+                          state.confirmDelete(item, idx);
+                        },
+                        handleConfirmReshare: () => {
+                          state.confirmReshare(item.sid);
+                        },
+                        handleStartDelete: () => {
+                          state.setConfirmDeleteSid(item.sid);
+                        },
+                        handleToggleLike: () => {
+                          state.toggleLike(item);
+                        },
+                        handleToggleReplies: () => {
+                          state.toggleReplies(item.sid);
+                        },
+                        handleToggleReshare: () => {
+                          state.setReshareDraft("");
+                          state.setReshareSid((current) =>
+                            current === item.sid ? null : item.sid
+                          );
+                        },
+                      }}
+                      item={item}
+                      reshareAnchorRef={state.reshareAnchorRef}
+                    />
+                  </div>
+                  {expanded ? (
+                    <StatusReplyDrawer
+                      draft={state.replyDrafts[item.sid] ?? ""}
+                      onChangeDraft={(next) => {
+                        state.setReplyDrafts((prev) => ({
+                          ...prev,
+                          [item.sid]: next,
+                        }));
+                      }}
+                      onRetry={() => {
+                        state.loadComments(item.sid);
+                      }}
+                      onSubmit={() => {
+                        state.submitReply(item.sid);
+                      }}
+                      submitting={state.submittingReplySid === item.sid}
+                      thread={state.threads[item.sid] ?? INITIAL_THREAD}
+                    />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </Section>
+      {selectedNote ? (
+        <ModalSession request={selectedNote}>
+          <NoteContentModal
+            authRevision={authRevision}
+            isAuthenticated={isAuthenticated}
+            key={selectedNote.value.id}
+            note={selectedNote.value}
+            onClose={activeNote.handleClose}
+            onLoginRequired={onRequireLogin}
+          />
+        </ModalSession>
+      ) : null}
+    </>
   );
 };
 

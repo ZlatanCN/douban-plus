@@ -1,3 +1,9 @@
+import {
+  extractNoteId,
+  isPlainPrimaryClick,
+  NoteContentModal,
+} from "@/domains/note-reader";
+import type { NoteSeed } from "@/domains/note-reader";
 import { postReviewVote, ReviewContentModal } from "@/domains/review-reader";
 import type { Review } from "@/domains/review-reader";
 import { Stars } from "@/shared/components/common/stars";
@@ -191,29 +197,72 @@ const ReviewsColumn = ({
   </div>
 );
 
-const ManuscriptNoteCard = ({ note }: { note: PeopleNoteItem }) => (
-  <a
-    class="atv-people-manuscript-sheet"
-    href={note.href}
-    rel="noopener noreferrer"
-    target="_blank"
-  >
-    <div class="atv-people-manuscript-top">
-      <h4 class="atv-people-note-title">{note.title}</h4>
-      {note.date ? <span class="atv-people-note-date">{note.date}</span> : null}
-    </div>
-    {note.excerpt ? (
-      <p class="atv-people-writing-excerpt">{note.excerpt}</p>
-    ) : null}
-    <ReplyCountChip count={note.replyCount} />
-  </a>
-);
+const toNoteSeed = (
+  item: PeopleNoteItem,
+  identity: PeopleIdentity
+): NoteSeed | null => {
+  const id = extractNoteId(item.href);
+  if (!id) {
+    return null;
+  }
+  return {
+    author: identity.name,
+    authorHref: buildPeopleProfileUrl(identity),
+    avatar: identity.avatar ?? "",
+    date: item.date ?? "",
+    href: item.href,
+    id,
+    replyCount: item.replyCount,
+    title: item.title,
+  };
+};
+
+const ManuscriptNoteCard = ({
+  note,
+  onOpenNote,
+}: {
+  note: PeopleNoteItem;
+  onOpenNote: (note: PeopleNoteItem) => void;
+}) => {
+  const canOpenInModal = Boolean(extractNoteId(note.href));
+  return (
+    <a
+      class="atv-people-manuscript-sheet"
+      href={note.href}
+      onClick={
+        canOpenInModal
+          ? (event) => {
+              if (isPlainPrimaryClick(event)) {
+                event.preventDefault();
+                onOpenNote(note);
+              }
+            }
+          : undefined
+      }
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      <div class="atv-people-manuscript-top">
+        <h4 class="atv-people-note-title">{note.title}</h4>
+        {note.date ? (
+          <span class="atv-people-note-date">{note.date}</span>
+        ) : null}
+      </div>
+      {note.excerpt ? (
+        <p class="atv-people-writing-excerpt">{note.excerpt}</p>
+      ) : null}
+      <ReplyCountChip count={note.replyCount} />
+    </a>
+  );
+};
 
 const NotesColumn = ({
   notes,
+  onOpenNote,
   showColumnAll,
 }: {
   notes: PeopleNotesSection;
+  onOpenNote: (note: PeopleNoteItem) => void;
   showColumnAll: boolean;
 }) => (
   <div>
@@ -234,13 +283,18 @@ const NotesColumn = ({
     </h3>
     <div class="atv-people-manuscript-stack">
       {notes.items.map((note) => (
-        <ManuscriptNoteCard key={note.href} note={note} />
+        <ManuscriptNoteCard
+          key={note.href}
+          note={note}
+          onOpenNote={onOpenNote}
+        />
       ))}
     </div>
   </div>
 );
 
 type WritingSectionProps = {
+  authRevision?: number;
   canVote: () => boolean;
   isAuthenticated: boolean;
   notes: PeopleNotesSection | null;
@@ -250,6 +304,7 @@ type WritingSectionProps = {
 };
 
 const WritingSection = ({
+  authRevision = 0,
   canVote,
   isAuthenticated,
   notes,
@@ -258,6 +313,7 @@ const WritingSection = ({
   reviews,
 }: WritingSectionProps) => {
   const activeReview = useModalRequest<PeopleReviewItem>();
+  const activeNote = useModalRequest<NoteSeed>();
   const hasReviews = Boolean(reviews?.items.length);
   const hasNotes = Boolean(notes?.items.length);
   const hasBothColumns = hasReviews && hasNotes;
@@ -265,6 +321,14 @@ const WritingSection = ({
     ? null
     : (reviews?.allHref ?? notes?.allHref ?? null);
   const selected = activeReview.active;
+  const selectedNote = activeNote.active;
+
+  const handleOpenNote = (item: PeopleNoteItem): void => {
+    const seed = toNoteSeed(item, profileIdentity);
+    if (seed) {
+      activeNote.handleOpen(seed);
+    }
+  };
 
   return (
     <>
@@ -290,7 +354,11 @@ const WritingSection = ({
             />
           ) : null}
           {hasNotes && notes ? (
-            <NotesColumn notes={notes} showColumnAll={hasBothColumns} />
+            <NotesColumn
+              notes={notes}
+              onOpenNote={handleOpenNote}
+              showColumnAll={hasBothColumns}
+            />
           ) : null}
         </div>
       </Section>
@@ -315,6 +383,19 @@ const WritingSection = ({
               )
             }
             review={toReaderReview(selected.value, profileIdentity)}
+          />
+        </ModalSession>
+      ) : null}
+
+      {selectedNote ? (
+        <ModalSession request={selectedNote}>
+          <NoteContentModal
+            authRevision={authRevision}
+            isAuthenticated={isAuthenticated}
+            key={selectedNote.value.id}
+            note={selectedNote.value}
+            onClose={activeNote.handleClose}
+            onLoginRequired={onRequireLogin}
           />
         </ModalSession>
       ) : null}

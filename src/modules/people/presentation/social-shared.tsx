@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 
-import { IconClose, IconSend } from "@/shared/components/common/icons";
+import {
+  IconClose,
+  IconReshareArrows,
+  IconSend,
+} from "@/shared/components/common/icons";
 import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 
@@ -204,25 +208,6 @@ const InlineComposerForm = ({
       </BusyButtonContent>
     </button>
   </form>
-);
-
-const IconReshareArrows = () => (
-  <svg
-    aria-hidden="true"
-    fill="none"
-    height="13"
-    stroke="currentColor"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="1.75"
-    viewBox="0 0 24 24"
-    width="13"
-  >
-    <path d="M17 1l4 4-4 4" />
-    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-    <path d="M7 23l-4-4 4-4" />
-    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-  </svg>
 );
 
 const IconTrash = () => (
