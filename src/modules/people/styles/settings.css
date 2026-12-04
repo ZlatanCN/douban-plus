@@ -34,7 +34,7 @@
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  padding: 18px 12px 14px;
+  padding: 0 12px 14px;
   background: linear-gradient(var(--atv-bg-secondary), var(--atv-bg-card));
   border-inline-end: 1px solid var(--atv-border-subtle);
 }
@@ -42,10 +42,9 @@
 .atv-settings-user {
   display: flex;
   align-items: center;
-  padding: 6px 8px 16px;
+  padding: 24px 8px 16px;
   border-block-end: 1px solid var(--atv-border-subtle);
   gap: 10px;
-  margin-block-end: 10px;
 }
 
 .atv-settings-user-avatar {
@@ -221,73 +220,107 @@
   --atv-settings-padding: 26px;
 
   display: flex;
+  overflow: hidden;
   min-height: 0;
   flex-direction: column;
-  padding: 20px var(--atv-settings-padding) 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: var(--atv-border-medium) transparent;
-  scrollbar-width: thin;
 }
 
 .atv-settings-panel > :first-child {
-  flex: 1 0 auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 20px var(--atv-settings-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+  scrollbar-color: var(--atv-border-medium) transparent;
+  scrollbar-width: thin;
 }
 
 .atv-settings-panel[hidden] {
   display: none;
 }
 
+.atv-settings-group-title {
+  margin: 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-settings-card,
+.atv-account-card,
+.atv-preferences-card,
+.atv-layout-column,
+.atv-layout-restore {
+  min-width: 0;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-elevated);
+}
+
+.atv-settings-status {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  gap: 8px;
+}
+
+.atv-settings-status::before {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--atv-text-tertiary);
+  content: "";
+}
+
+.atv-settings-status[data-dirty="true"]::before {
+  background: var(--atv-accent);
+}
+
 .atv-account-settings-dock {
-  position: sticky;
-  z-index: 2;
   display: flex;
   min-height: 58px;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   padding: 10px var(--atv-settings-padding);
   background: var(--atv-bg-card);
   border-block-start: 1px solid var(--atv-border-subtle);
-  gap: 12px;
-  inset-block-end: 0;
-  margin-block-start: 20px;
-  margin-inline: calc(-1 * var(--atv-settings-padding));
+  gap: 8px 12px;
 }
 
-.atv-settings-notice {
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  max-width: calc(100% - 32px);
-  align-items: center;
-  padding: 8px 10px 8px 14px;
-  border: 1px solid var(--atv-border-medium);
-  border-radius: var(--atv-radius-md);
-  background: var(--atv-bg-secondary);
-  box-shadow: var(--atv-shadow-popover);
-  color: var(--atv-text-primary);
-  font-size: 13px;
-  gap: 10px;
-  inset-block-start: 68px;
-  inset-inline-end: 16px;
-}
-
-.atv-settings-notice.is-error {
-  border-color: color-mix(in srgb, var(--atv-danger) 40%, transparent);
-}
-
-.atv-settings-notice .atv-modal-close {
-  position: static;
-  width: 26px;
-  height: 26px;
-  flex: 0 0 auto;
+.atv-account-settings-dock .atv-people-pill-btn.is-primary:disabled {
+  border-color: var(--atv-border-subtle);
+  background: var(--atv-bg-elevated);
+  color: var(--atv-text-secondary);
+  opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .atv-settings-tab[aria-selected="false"]:hover {
     background: var(--atv-bg-hover);
     color: var(--atv-text-primary);
+  }
+}
+
+@media (width > 720px) {
+  .atv-account-settings {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .atv-settings-rail,
+  .atv-settings-main {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  .atv-settings-nav {
+    margin-block-start: 10px;
   }
 }
 
@@ -329,7 +362,9 @@
 
   .atv-settings-panel {
     --atv-settings-padding: 16px;
+  }
 
+  .atv-settings-panel > :first-child {
     padding-block-start: 14px;
   }
 }

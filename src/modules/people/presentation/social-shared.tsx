@@ -97,24 +97,31 @@ const PeopleNoticeToast = ({
 }: {
   notice: NoticeState;
   onDismiss: () => void;
-}) => {
-  if (!notice) {
-    return null;
-  }
-  return (
-    <output class={`atv-people-toast${notice.isError ? " is-error" : ""}`}>
-      <span class="atv-people-toast-msg">{notice.message}</span>
-      <button
-        aria-label="关闭提示"
-        class="atv-people-toast-close"
-        onClick={onDismiss}
-        type="button"
-      >
-        <IconClose size={14} />
-      </button>
+}) => (
+  <>
+    <output aria-atomic="true" class="atv-sr-only">
+      {notice && !notice.isError ? notice.message : ""}
     </output>
-  );
-};
+    <div aria-atomic="true" class="atv-sr-only" role="alert">
+      {notice?.isError ? notice.message : ""}
+    </div>
+    {notice ? (
+      <div class={`atv-people-toast${notice.isError ? " is-error" : ""}`}>
+        <span aria-hidden="true" class="atv-people-toast-msg">
+          {notice.message}
+        </span>
+        <button
+          aria-label="关闭提示"
+          class="atv-people-toast-close"
+          onClick={onDismiss}
+          type="button"
+        >
+          <IconClose size={14} />
+        </button>
+      </div>
+    ) : null}
+  </>
+);
 
 const PeopleAvatar = ({
   alt,

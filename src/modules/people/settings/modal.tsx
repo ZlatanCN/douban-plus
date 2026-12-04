@@ -5,6 +5,10 @@ import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
 import type { PeopleIdentity } from "../domain";
+import {
+  PeopleNoticeToast,
+  usePeopleNotice,
+} from "../presentation/social-shared";
 import { AccountSettingsPanel } from "./account/panel";
 import { BlacklistSettingsPanel } from "./blacklist/panel";
 import { LayoutSettingsPanel } from "./layout/panel";
@@ -71,7 +75,10 @@ const SettingsContent = ({
   doc,
   identity,
   onProfileChanged,
-}: Omit<SettingsProps, "onClose">) => {
+  dismiss,
+  notify,
+}: Omit<SettingsProps, "onClose"> &
+  Pick<ReturnType<typeof usePeopleNotice>, "dismiss" | "notify">) => {
   const uid = useId();
   const close = useModalClose();
   const [active, setActive] = useState<TabId>("account");
@@ -79,10 +86,6 @@ const SettingsContent = ({
     () => new Set(["account", "blacklist"])
   );
   const [count, setCount] = useState<number | null>(null);
-  const [notice, setNotice] = useState<{
-    message: string;
-    error: boolean;
-  } | null>(null);
   const [horizontal, setHorizontal] = useState(false);
   useEffect(() => {
     const media = doc.defaultView?.matchMedia?.("(width <= 720px)");
@@ -99,14 +102,14 @@ const SettingsContent = ({
   const panelId = (id: TabId) => `${uid}-${id}-panel`;
   const activate = (id: TabId): void => {
     setActive(id);
-    setNotice(null);
+    dismiss();
     setVisited((seen) => (seen.has(id) ? seen : new Set([...seen, id])));
   };
   const panelProps = {
     doc,
     onProfileChanged,
     profileHref: `https://www.douban.com/people/${encodeURIComponent(identity.id)}/`,
-    report: (message: string, error = false) => setNotice({ error, message }),
+    report: notify,
   };
 
   const renderPanel = (id: TabId) => {
@@ -250,33 +253,25 @@ const SettingsContent = ({
             {renderPanel(id)}
           </div>
         ))}
-        {notice ? (
-          <div
-            class={`atv-settings-notice${notice.error ? " is-error" : ""}`}
-            role={notice.error ? "alert" : "status"}
-          >
-            {notice.message}
-            <ModalCloseButton
-              ariaLabel="关闭提示"
-              onClick={() => setNotice(null)}
-            />
-          </div>
-        ) : null}
       </div>
     </>
   );
 };
 
-const AccountSettingsModal = ({ onClose, ...props }: SettingsProps) => (
-  <ModalShell
-    ariaLabelledBy="atv-account-settings-title"
-    className="atv-modal-overlay atv-account-settings-overlay"
-    id="atv-account-settings"
-    onClose={onClose}
-    surfaceClassName="atv-account-settings"
-  >
-    <SettingsContent {...props} />
-  </ModalShell>
-);
+const AccountSettingsModal = ({ onClose, ...props }: SettingsProps) => {
+  const { dismiss, notice, notify } = usePeopleNotice();
+  return (
+    <ModalShell
+      ariaLabelledBy="atv-account-settings-title"
+      className="atv-modal-overlay atv-account-settings-overlay"
+      id="atv-account-settings"
+      onClose={onClose}
+      overlayContent={<PeopleNoticeToast notice={notice} onDismiss={dismiss} />}
+      surfaceClassName="atv-account-settings"
+    >
+      <SettingsContent {...props} dismiss={dismiss} notify={notify} />
+    </ModalShell>
+  );
+};
 
 export { AccountSettingsModal };
