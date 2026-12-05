@@ -90,8 +90,8 @@ type GroupedHotMovie = {
 };
 
 const groupNumberOf = (item: HTMLElement): number | null => {
-  const groupId =
-    item.dataset.dstatAreaid?.match(/_(?<group>\d+)$/u)?.groups?.group;
+  const groupId = item.dataset.dstatAreaid?.match(/_(?<group>\d+)(?:\.0)?$/u)
+    ?.groups?.group;
   const group = Number(groupId);
   return Number.isInteger(group) && group > 0 ? group : null;
 };

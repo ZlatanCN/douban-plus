@@ -299,6 +299,40 @@ describe("movie homepage interactions", () => {
     cleanup();
   });
 
+  it("starts at native group one when the carousel has loop copies", async () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    try {
+      const list = doc.querySelector("#screening .ui-slide-content");
+      const first = list?.querySelector<HTMLElement>(":scope > li:first-child");
+      const last = list?.querySelector<HTMLElement>(":scope > li:last-child");
+      if (!list || !first || !last) {
+        throw new Error("Expected hot movies in the homepage fixture");
+      }
+      first.dataset.dstatAreaid = "70_1.0";
+      last.dataset.dstatAreaid = "70_2.0";
+      const placeholder = doc.createElement("li");
+      placeholder.className = "ui-slide-item";
+      list.prepend(last.cloneNode(true), placeholder);
+      list.append(first.cloneNode(true));
+
+      movieHomePage.mount(doc);
+      expect(movieTitles(doc).slice(0, 2)).toStrictEqual([
+        "饥饿游戏：收获日出 The Hunger Games: Sunrise on the Reaping",
+        "珠穆朗玛：云中彼岸 Everest: The Other Side",
+      ]);
+      doc
+        .querySelector<HTMLButtonElement>(
+          ".atv-movie-home-hot-pagination .atv-movie-home-next"
+        )
+        ?.click();
+      await vi.waitFor(() =>
+        expect(movieTitles(doc)).toStrictEqual(["末组作品"])
+      );
+    } finally {
+      cleanup();
+    }
+  });
+
   it("clamps a restored page to the last page when the hot-movie list shrinks", () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     window.history.replaceState(
