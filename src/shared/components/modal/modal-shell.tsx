@@ -42,6 +42,7 @@ type ModalShellProps = {
   className: string;
   id: string;
   onClose: () => void;
+  preventClose?: boolean;
   onEscape?: () => boolean;
   overlayContent?: ComponentChildren;
   surfaceMotion?: SurfaceMotion;
@@ -57,6 +58,7 @@ const ModalShell = ({
   className,
   id,
   onClose,
+  preventClose,
   onEscape,
   overlayContent,
   surfaceMotion = "scale",
@@ -66,6 +68,7 @@ const ModalShell = ({
   const overlayRef = useRef<HTMLDialogElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const realOnCloseRef = useRef(onClose);
+  const preventCloseRef = useRef(preventClose);
   const [phase, setPhase] = useState<ModalPhase>("open");
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
   const didFinishCloseRef = useRef(false);
@@ -75,9 +78,10 @@ const ModalShell = ({
   const cssDrawer = surfaceMotion === "drawer";
   const previousSessionRef = useRef(session);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     realOnCloseRef.current = onClose;
-  }, [onClose]);
+    preventCloseRef.current = preventClose;
+  }, [onClose, preventClose]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia?.(reducedMotionQuery);
@@ -176,7 +180,7 @@ const ModalShell = ({
   }, [cssDrawer, finishClose, phase]);
 
   const handleClose = useCallback((): void => {
-    if (didFinishCloseRef.current) {
+    if (preventCloseRef.current || didFinishCloseRef.current) {
       return;
     }
     didFinishCloseRef.current = false;

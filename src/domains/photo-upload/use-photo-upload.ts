@@ -34,6 +34,7 @@ type LocalFile = UploadFile & { file: File; id?: string };
 
 type PhotoUploadModel = {
   phase: UploadPhase;
+  focusInvalid: number;
   files: UploadFile[];
   entries: UploadEntry[];
   busy: boolean;
@@ -56,6 +57,8 @@ const maxFiles = 10;
 const maxFileSize = 15_000_000;
 const imageExtension = /\.(?:jpe?g|png|webp|gif|bmp)$/iu;
 const imageMime = /^image\/(?:jpeg|png|webp|gif|bmp|x-ms-bmp)$/iu;
+const uploadImageAccept =
+  "image/jpeg,image/png,image/webp,image/gif,image/bmp,image/x-ms-bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp";
 const supportedFile = (file: File): boolean =>
   file.size > 0 &&
   (file.type ? imageMime.test(file.type) : imageExtension.test(file.name));
@@ -92,6 +95,7 @@ const usePhotoUpload = (
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [validation, setValidation] = useState(false);
+  const [focusInvalid, setFocusInvalid] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const filesRef = useRef<LocalFile[]>([]);
   const sessionRef = useRef<UploadSession | null>(null);
@@ -146,6 +150,38 @@ const usePhotoUpload = (
     );
   };
 
+  const discardFile = (item: LocalFile) => {
+    replaceFiles(filesRef.current.filter(({ key }) => key !== item.key));
+    URL.revokeObjectURL(item.src);
+  };
+
+  const deleteDraft = async (
+    session: UploadSession,
+    item: LocalFile,
+    id: string,
+    signal: AbortSignal
+  ) => {
+    try {
+      await deletePhoto(session, id, signal);
+      if (!signal.aborted) {
+        discardFile(item);
+      }
+    } catch {
+      if (!signal.aborted) {
+        updateFile(item.key, {
+          id,
+          error: "移除失败，请重试",
+          status: "ready",
+        });
+      }
+    }
+  };
+
+  const isRemoving = (key: string) =>
+    filesRef.current.some(
+      (file) => file.key === key && file.status === "removing"
+    );
+
   const startUpload = async (item: LocalFile) => {
     const session = sessionRef.current;
     if (!session || fileOperations.current.has(item.key)) {
@@ -172,11 +208,20 @@ const usePhotoUpload = (
         }
       );
       if (!request.signal.aborted) {
-        updateFile(item.key, { id, progress: 100, status: "ready" });
+        if (isRemoving(item.key)) {
+          await deleteDraft(session, item, id, request.signal);
+        } else {
+          updateFile(item.key, { id, progress: 100, status: "ready" });
+        }
       }
     } catch {
       if (!request.signal.aborted) {
-        updateFile(item.key, { error: failure, status: "failed" });
+        if (isRemoving(item.key)) {
+          discardFile(item);
+          setError("移除期间未收到上传结果，请核对豆瓣上传页");
+        } else {
+          updateFile(item.key, { error: failure, status: "failed" });
+        }
       }
     }
     if (fileOperations.current.get(item.key) === request) {
@@ -221,11 +266,6 @@ const usePhotoUpload = (
     }
   };
 
-  const discardFile = (item: LocalFile) => {
-    replaceFiles(filesRef.current.filter(({ key }) => key !== item.key));
-    URL.revokeObjectURL(item.src);
-  };
-
   const remove = async (key: string) => {
     const session = sessionRef.current;
     const item = filesRef.current.find((file) => file.key === key);
@@ -233,7 +273,12 @@ const usePhotoUpload = (
       return;
     }
     setError("");
-    fileOperations.current.get(key)?.abort();
+    const upload = fileOperations.current.get(key);
+    if (item.status === "uploading" && upload) {
+      updateFile(key, { status: "removing" });
+      return;
+    }
+    upload?.abort();
     if (!item.id) {
       discardFile(item);
       return;
@@ -241,16 +286,7 @@ const usePhotoUpload = (
     const request = new AbortController();
     fileOperations.current.set(key, request);
     updateFile(key, { error: "", status: "removing" });
-    try {
-      await deletePhoto(session, item.id, request.signal);
-      if (!request.signal.aborted) {
-        discardFile(item);
-      }
-    } catch {
-      if (!request.signal.aborted) {
-        updateFile(key, { error: "移除失败，请重试", status: "ready" });
-      }
-    }
+    await deleteDraft(session, item, item.id, request.signal);
     fileOperations.current.delete(key);
   };
 
@@ -326,7 +362,8 @@ const usePhotoUpload = (
     }
     setValidation(true);
     if (!entries.every(isValidUploadEntry)) {
-      setError("请检查标出的图片信息");
+      setFocusInvalid((current) => current + 1);
+      setError("");
       return;
     }
     void runOperation(
@@ -359,6 +396,7 @@ const usePhotoUpload = (
     entries,
     error,
     files,
+    focusInvalid,
     next,
     phase,
     remove: (key) => {
@@ -404,5 +442,5 @@ const usePhotoUpload = (
   };
 };
 
-export { isValidUploadEntry, usePhotoUpload };
+export { isValidUploadEntry, uploadImageAccept, usePhotoUpload };
 export type { PhotoUploadModel };

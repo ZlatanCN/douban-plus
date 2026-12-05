@@ -1,4 +1,5 @@
-import { useRef, useState } from "preact/hooks";
+import type { RefObject } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 import {
   IconCheck,
@@ -13,6 +14,7 @@ import {
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalCloseButton } from "@/shared/components/modal/modal-close-button";
 
+import { uploadImageAccept } from "./use-photo-upload";
 import type { PhotoUploadModel } from "./use-photo-upload";
 
 const FILE_LIMIT = 10;
@@ -194,7 +196,7 @@ const UploadRail = ({
         <ul aria-label="图片规格要求" class="atv-upload-spec-list">
           <li class="atv-upload-spec-item">
             <span>支持格式</span>
-            <strong>JPG / PNG / WebP</strong>
+            <strong>JPG / PNG / WebP / GIF / BMP</strong>
           </li>
           <li class="atv-upload-spec-item">
             <span>单张上限</span>
@@ -239,7 +241,7 @@ const Dropzone = ({
   return (
     <>
       <input
-        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        accept={uploadImageAccept}
         disabled={disabled}
         hidden
         multiple
@@ -510,6 +512,42 @@ const Selection = ({
   </div>
 );
 
+const EntryCountrySelect = ({
+  entry,
+  model,
+}: {
+  entry: Entry;
+  model: PhotoUploadModel;
+}) => {
+  const { id, country, countries } = entry;
+  const { busy, updateEntry } = model;
+  if (!countries.length) {
+    return null;
+  }
+  return (
+    <label class="atv-upload-field">
+      <span class="atv-upload-field-label">国家 / 地区</span>
+      <select
+        class="atv-upload-select"
+        disabled={busy}
+        onChange={(event) =>
+          updateEntry(id, { country: event.currentTarget.value })
+        }
+        value={country}
+      >
+        {countries.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+};
+
+const fieldErrorId = (invalid: boolean, field: string, id: string) =>
+  invalid ? `atv-upload-${field}-error-${id}` : undefined;
+
 const EntryFields = ({
   entry,
   model,
@@ -529,7 +567,9 @@ const EntryFields = ({
   const invalidType = validation && errors.type;
   const invalidCountry = validation && errors.country;
   const invalidDescription = validation && errors.description;
-  const hasError = invalidType || invalidCountry || invalidDescription;
+  const hasError = [invalidType, invalidCountry, invalidDescription].some(
+    Boolean
+  );
   const label = entry.name || `第 ${index + 1} 张图片`;
   const wide = file && file.width >= file.height;
 
@@ -542,7 +582,7 @@ const EntryFields = ({
         className={`atv-upload-meta-thumb${wide ? " is-wide" : ""}`}
         label={label}
         onPreview={onPreview}
-        src={entry.src}
+        src={file?.src || entry.src}
       />
       <div class="atv-upload-meta-fields">
         <div class="atv-upload-meta-card-head">
@@ -559,6 +599,7 @@ const EntryFields = ({
           <label class="atv-upload-field">
             <span class="atv-upload-field-label">图片类型</span>
             <select
+              aria-describedby={fieldErrorId(invalidType, "type", id)}
               aria-invalid={invalidType || undefined}
               aria-required="true"
               class="atv-upload-select"
@@ -592,31 +633,21 @@ const EntryFields = ({
               )}
             </select>
             {invalidType ? (
-              <span class="atv-upload-inline-error">请选择这张图片的分类</span>
+              <span
+                class="atv-upload-inline-error"
+                id={`atv-upload-type-error-${id}`}
+              >
+                请选择这张图片的分类
+              </span>
             ) : null}
           </label>
-          <label class="atv-upload-field">
-            <span class="atv-upload-field-label">国家 / 地区</span>
-            <select
-              class="atv-upload-select"
-              disabled={busy}
-              onChange={(event) =>
-                updateEntry(id, { country: event.currentTarget.value })
-              }
-              value={country}
-            >
-              {entry.countries.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <EntryCountrySelect entry={entry} model={model} />
         </div>
         {country === "add" ? (
           <label class="atv-upload-field">
             <span class="atv-upload-field-label">添加国家 / 地区</span>
             <input
+              aria-describedby={fieldErrorId(invalidCountry, "country", id)}
               aria-invalid={invalidCountry || undefined}
               aria-required="true"
               class="atv-upload-text-input"
@@ -628,7 +659,12 @@ const EntryFields = ({
               value={customCountry}
             />
             {invalidCountry ? (
-              <span class="atv-upload-inline-error">请输入国家或地区</span>
+              <span
+                class="atv-upload-inline-error"
+                id={`atv-upload-country-error-${id}`}
+              >
+                请输入国家或地区
+              </span>
             ) : null}
           </label>
         ) : null}
@@ -640,17 +676,26 @@ const EntryFields = ({
             </span>
           </span>
           <textarea
+            aria-describedby={fieldErrorId(
+              invalidDescription,
+              "description",
+              id
+            )}
             aria-invalid={invalidDescription || undefined}
             class="atv-upload-textarea"
             disabled={busy}
             onInput={(event) =>
               updateEntry(id, { description: event.currentTarget.value })
             }
+            maxLength={DESCRIPTION_LIMIT}
             placeholder="补充版本、出处或场景说明…"
             value={description}
           />
           {invalidDescription ? (
-            <span class="atv-upload-inline-error">
+            <span
+              class="atv-upload-inline-error"
+              id={`atv-upload-description-error-${id}`}
+            >
               图片说明不得超过 {DESCRIPTION_LIMIT} 字
             </span>
           ) : null}
@@ -664,22 +709,26 @@ const Annotation = ({
   model,
   filled,
   onPreview,
+  galleryHref,
 }: {
   model: PhotoUploadModel;
+  galleryHref: string;
   filled: number;
   onPreview: Preview;
 }) => {
   const { entries, files, busy, validation } = model;
-  const options = new Map<string, string>();
-  for (const entry of entries) {
-    for (const group of entry.typeGroups) {
-      for (const option of group.options) {
-        if (option.value) {
-          options.set(option.value, option.label);
-        }
-      }
-    }
-  }
+  const options =
+    entries[0]?.typeGroups
+      .flatMap(({ options: group }) => group)
+      .filter(
+        ({ value }) =>
+          value &&
+          entries.every((entry) =>
+            entry.typeGroups.some(({ options: group }) =>
+              group.some((option) => option.value === value)
+            )
+          )
+      ) ?? [];
   const readyFiles = files.filter(({ status }) => status === "ready");
   const error =
     model.error ||
@@ -690,7 +739,17 @@ const Annotation = ({
   return (
     <div class="atv-upload-step-view">
       {error ? <ErrorBanner>{error}</ErrorBanner> : null}
-      {options.size ? (
+      {model.error && galleryHref ? (
+        <a
+          class="atv-upload-native-link"
+          href={galleryHref}
+          target="_blank"
+          rel="noreferrer"
+        >
+          核对豆瓣图集
+        </a>
+      ) : null}
+      {options.length ? (
         <fieldset aria-label="批量设置图片类型" class="atv-upload-batch-bar">
           <div class="atv-upload-batch-head">
             <span class="atv-upload-batch-title">批量设为类型</span>
@@ -699,7 +758,7 @@ const Annotation = ({
             </span>
           </div>
           <div class="atv-upload-pill-group">
-            {Array.from(options, ([value, label]) => (
+            {options.map(({ value, label }) => (
               <button
                 aria-pressed={entries.every((entry) => entry.type === value)}
                 class="atv-upload-type-pill"
@@ -870,11 +929,14 @@ const BoundaryState = ({
     return (
       <div class="atv-upload-skeleton">
         <output class="atv-sr-only">正在载入上传表单</output>
-        <div aria-hidden="true" class="atv-upload-skeleton-block" />
+        <div
+          aria-hidden="true"
+          class="atv-skeleton-block atv-upload-skeleton-block"
+        />
         <div aria-hidden="true" class="atv-upload-skeleton-sheet">
-          <div class="atv-upload-skeleton-block" />
-          <div class="atv-upload-skeleton-block" />
-          <div class="atv-upload-skeleton-block" />
+          <div class="atv-skeleton-block atv-upload-skeleton-block" />
+          <div class="atv-skeleton-block atv-upload-skeleton-block" />
+          <div class="atv-skeleton-block atv-upload-skeleton-block" />
         </div>
       </div>
     );
@@ -954,6 +1016,50 @@ const BoundaryState = ({
   );
 };
 
+const useUploadWorkbenchFocus = (
+  layout: RefObject<HTMLElement | null>,
+  heading: RefObject<HTMLHeadingElement | null>,
+  { phase, busy, addFiles, focusInvalid }: PhotoUploadModel
+) => {
+  useEffect(() => {
+    if (phase !== "loading") {
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [heading, phase]);
+
+  useEffect(() => {
+    if (focusInvalid) {
+      layout.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus();
+    }
+  }, [focusInvalid, layout]);
+
+  useEffect(() => {
+    const dialog = layout.current?.closest("dialog");
+    if (!dialog || phase !== "select" || busy) {
+      return;
+    }
+    const paste = (event: ClipboardEvent) => {
+      if (
+        !(event.target instanceof Element) ||
+        event.target.closest("dialog") !== dialog
+      ) {
+        return;
+      }
+      const images = [...(event.clipboardData?.files ?? [])].filter((file) =>
+        file.type.startsWith("image/")
+      );
+      if (images.length) {
+        event.preventDefault();
+        addFiles(images);
+      }
+    };
+    dialog.addEventListener("paste", paste);
+    return () => dialog.removeEventListener("paste", paste);
+  }, [addFiles, busy, layout, phase]);
+};
+
 const UploadWorkbench = ({
   model,
   title,
@@ -971,6 +1077,9 @@ const UploadWorkbench = ({
   const canAdvance =
     phase === "select" && !busy && ready > 0 && ready === files.length;
   const [heading, subtitle] = phaseHeadings[phase];
+  const layout = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useUploadWorkbenchFocus(layout, headingRef, model);
   let content = (
     <BoundaryState
       fallbackHref={fallbackHref}
@@ -983,12 +1092,17 @@ const UploadWorkbench = ({
     content = <Selection model={model} onPreview={onPreview} />;
   } else if (phase === "annotate") {
     content = (
-      <Annotation filled={filled} model={model} onPreview={onPreview} />
+      <Annotation
+        filled={filled}
+        galleryHref={fallbackHref.replace(/mupload$/u, "all_photos")}
+        model={model}
+        onPreview={onPreview}
+      />
     );
   }
 
   return (
-    <section class="atv-photo-upload-layout">
+    <section class="atv-photo-upload-layout" ref={layout}>
       <span aria-hidden="true" class="atv-upload-top-accent" />
       <UploadRail
         canAdvance={canAdvance}
@@ -1002,18 +1116,6 @@ const UploadWorkbench = ({
       <form
         class="atv-upload-main"
         noValidate
-        onPaste={(event) => {
-          if (phase !== "select" || busy || files.length >= FILE_LIMIT) {
-            return;
-          }
-          const images = [...(event.clipboardData?.files ?? [])].filter(
-            (file) => file.type.startsWith("image/")
-          );
-          if (images.length) {
-            event.preventDefault();
-            model.addFiles(images);
-          }
-        }}
         onSubmit={(event) => {
           event.preventDefault();
           if (phase === "annotate" && !busy) {
@@ -1023,7 +1125,12 @@ const UploadWorkbench = ({
       >
         <header class="atv-upload-header">
           <div>
-            <h2 class="atv-upload-title" id={titleId}>
+            <h2
+              class="atv-upload-title"
+              id={titleId}
+              ref={headingRef}
+              tabIndex={-1}
+            >
               {heading}
             </h2>
             <p class="atv-upload-subtitle">{subtitle}</p>
@@ -1031,6 +1138,7 @@ const UploadWorkbench = ({
           <ModalCloseButton
             ariaLabel="关闭图片上传"
             className="atv-photo-upload-close"
+            disabled={phase === "annotate" && busy}
             onClick={onClose}
           />
         </header>

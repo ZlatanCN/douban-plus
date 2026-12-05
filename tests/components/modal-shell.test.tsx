@@ -153,6 +153,26 @@ describe(ModalShell, () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("ignores backdrop and Escape while dismissal is blocked", async () => {
+    const onClose = vi.fn<() => void>();
+    const root = trackedRenderIntoRoot(
+      <ModalShell
+        className="atv-test-modal"
+        id="atv-test-modal"
+        onClose={onClose}
+        preventClose
+        surfaceClassName="atv-test-modal-surface"
+      >
+        内容
+      </ModalShell>
+    );
+    await flushEffects();
+    root.querySelector("dialog")?.click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(motion.animations).toHaveLength(2);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("honors Escape before the first animation frame", async () => {
     const frames: FrameRequestCallback[] = [];
     /* eslint-disable promise/prefer-await-to-callbacks -- requestAnimationFrame is callback-based. */

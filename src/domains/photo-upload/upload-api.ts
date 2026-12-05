@@ -185,7 +185,7 @@ const readUploadSession = async (
   const response = await fetch(url, {
     credentials: "same-origin",
     referrerPolicy: "same-origin",
-    signal,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
   });
   if (response.status === 401 || isLoginUrl(response.url)) {
     return null;
@@ -264,6 +264,7 @@ const uploadPhoto = (
     };
 
     xhr.open("POST", uploadEndpoint);
+    xhr.timeout = 90_000;
     xhr.upload.addEventListener("progress", (event) => {
       if (!settled && event.lengthComputable && event.total > 0) {
         const percentage = (event.loaded / event.total) * 100;
@@ -312,7 +313,7 @@ const deletePhoto = async (
   const response = await fetch(deleteEndpoint, {
     method: "POST",
     body,
-    signal,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
     credentials: "same-origin",
     mode: "same-origin",
     redirect: "error",
@@ -436,7 +437,7 @@ const readUploadMetadata = async (
   const response = await fetch(editEndpoint, {
     method: "POST",
     body,
-    signal,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
     credentials: "same-origin",
     mode: "same-origin",
     redirect: "error",
@@ -545,14 +546,19 @@ const submitUploadMetadata = async (
   const response = await fetch(finishEndpoint, {
     method: "POST",
     body,
-    signal,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
     credentials: "same-origin",
     mode: "same-origin",
   });
   // Require the subject's gallery, which can be checked read-only. The POST
   // redirect itself cannot be observed without submitting real photos.
   const gallery = `${movieOrigin}/subject/${metadata.subjectId}/all_photos`;
-  if (!response.ok || response.url !== gallery) {
+  const resultUrl = new URL(response.url || finishEndpoint);
+  if (
+    !response.ok ||
+    resultUrl.origin !== movieOrigin ||
+    resultUrl.pathname.replace(/\/$/u, "") !== new URL(gallery).pathname
+  ) {
     throw new Error("豆瓣未确认图片信息提交成功");
   }
   const doc = parseHtml(await response.text());

@@ -70,6 +70,7 @@ const PhotoUploadModal = ({
           />
         ) : null
       }
+      preventClose={model.phase === "annotate" && model.busy}
       surfaceClassName="atv-photo-upload-surface"
       surfaceInert={Boolean(preview)}
     >

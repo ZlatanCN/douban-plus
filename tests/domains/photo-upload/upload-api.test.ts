@@ -127,7 +127,7 @@ describe("native photo upload API", () => {
       uploadHref,
       expect.objectContaining({
         credentials: "same-origin",
-        signal: abortSignal,
+        signal: expect.any(AbortSignal),
       })
     );
   });
@@ -262,7 +262,7 @@ describe("native photo upload API", () => {
       credentials: "same-origin",
       mode: "same-origin",
       redirect: "error",
-      signal: abortSignal,
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -398,7 +398,7 @@ describe("native photo upload API", () => {
       credentials: "same-origin",
       method: "POST",
       mode: "same-origin",
-      signal: abortSignal,
+      signal: expect.any(AbortSignal),
     });
   });
 
