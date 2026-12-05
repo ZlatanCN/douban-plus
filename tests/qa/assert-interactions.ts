@@ -267,11 +267,11 @@ const assertInterestModal = async (ctx: AssertCtx): Promise<void> => {
     closeStructure.headerClose && closeStructure.totalCloseButtons === 1
   );
 
-  const statusBtns = await modal.$$(".atv-interest-modal-status");
+  const statusBtns = await modal.$$(".atv-interest-modal-status-btn");
   if (statusBtns.length > 1) {
     await statusBtns[1].click();
     await page.waitForTimeout(200);
-    const active = await modal.$(".atv-interest-modal-status.is-active");
+    const active = await modal.$(".atv-interest-modal-status-btn.is-active");
     const activeRaw = active
       ? await active.evaluate((el) => el.textContent)
       : "";

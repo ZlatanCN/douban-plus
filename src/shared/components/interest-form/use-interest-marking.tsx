@@ -25,6 +25,8 @@ type UseInterestMarkingOptions = {
   onInterestChange: (interest: InterestState) => void;
   onInterestWritten?: () => void;
   subjectId: string;
+  subjectMeta?: string;
+  subjectPoster?: string | null;
   subjectTitle: string;
 };
 
@@ -93,6 +95,8 @@ const useInterestMarking = ({
   onInterestChange,
   onInterestWritten,
   subjectId,
+  subjectMeta,
+  subjectPoster,
   subjectTitle,
 }: UseInterestMarkingOptions): InterestMarking => {
   const activeInterest = useModalRequest<{
@@ -268,6 +272,8 @@ const useInterestMarking = ({
               ? { ...request.value.state, status: request.value.initialStatus }
               : request.value.state
           }
+          {...(subjectMeta ? { subjectMeta } : {})}
+          {...(subjectPoster ? { subjectPoster } : {})}
           subjectTitle={subjectTitle}
         />
       </ModalSession>

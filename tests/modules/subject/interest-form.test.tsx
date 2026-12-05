@@ -131,7 +131,7 @@ describe(InterestForm, () => {
     );
 
     expect(root.querySelector(".atv-interest-modal-eyebrow")?.textContent).toBe(
-      "编辑作品标记"
+      "编辑标记"
     );
     expect(root.querySelector("#atv-interest-modal-title")?.textContent).toBe(
       "测试作品"
@@ -139,7 +139,7 @@ describe(InterestForm, () => {
     expect(root.querySelector(".atv-interest-modal-remove")).not.toBeNull();
     expect(
       root
-        .querySelector<HTMLButtonElement>('[data-value="do"]')
+        .querySelector<HTMLButtonElement>('[data-status="do"]')
         ?.getAttribute("aria-pressed")
     ).toBe("true");
   });
@@ -179,7 +179,7 @@ describe(InterestForm, () => {
     );
     expect(root.querySelector(".atv-interest-modal-stars")).toBeNull();
 
-    root.querySelector<HTMLButtonElement>('[data-value="collect"]')?.click();
+    root.querySelector<HTMLButtonElement>('[data-status="collect"]')?.click();
     await Promise.resolve();
 
     const rating = root.querySelector(".atv-interest-modal-stars");
@@ -206,26 +206,16 @@ describe(InterestForm, () => {
     );
 
     expect(
-      root.querySelector<HTMLInputElement>(
-        'input[name="interest-visibility"][value="public"]'
-      )?.checked
-    ).toBeTruthy();
+      root.querySelector('[data-vis="public"]')?.getAttribute("aria-pressed")
+    ).toBe("true");
     expect(
-      root.querySelector("#atv-interest-modal-share-broadcast")
-    ).not.toBeNull();
+      root.querySelector<HTMLInputElement>('[role="switch"]')?.checked
+    ).toBeTruthy();
 
-    const privateVisibility = root.querySelector<HTMLInputElement>(
-      'input[name="interest-visibility"][value="private"]'
-    );
-    if (privateVisibility) {
-      privateVisibility.checked = true;
-      privateVisibility.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    root.querySelector<HTMLButtonElement>('[data-vis="private"]')?.click();
     await Promise.resolve();
 
-    expect(
-      root.querySelector("#atv-interest-modal-share-broadcast")
-    ).toBeNull();
+    expect(root.querySelector('[role="switch"]')).toBeNull();
     root
       .querySelector<HTMLButtonElement>(".atv-interest-modal-submit")
       ?.click();
@@ -253,7 +243,9 @@ describe(InterestForm, () => {
     );
 
     expect(root.querySelector("#atv-interest-modal")).not.toBeNull();
-    expect(root.querySelectorAll(".atv-interest-modal-status")).toHaveLength(3);
+    expect(
+      root.querySelectorAll(".atv-interest-modal-status-btn")
+    ).toHaveLength(3);
     expect(
       root.querySelectorAll(".atv-interest-modal-star.is-full")
     ).toHaveLength(3);
@@ -266,38 +258,113 @@ describe(InterestForm, () => {
     );
   });
 
-  it("keeps an existing rating when its selected star is pressed again", async () => {
+  it("clears a rating from its selected star or the clear action", async () => {
+    const onSave = vi.fn<ModalCallbacks["onSave"]>(() =>
+      Promise.resolve({ ok: true })
+    );
     const root = renderIntoRoot(
       <InterestForm
-        callbacks={makeCallbacks()}
+        callbacks={makeCallbacks({ onSave })}
         onClose={vi.fn<() => void>()}
-        source={readySource({ status: "collect" })}
-        state={makeState({ marked: true, rating: 3, status: "collect" })}
+        source={readySource({ rating: 3, status: "collect" })}
+        state={makeState()}
         subjectTitle="测试作品"
       />
     );
-
-    root
-      .querySelectorAll<HTMLButtonElement>(".atv-interest-modal-star")[2]
-      ?.click();
-    await Promise.resolve();
-    expect(
-      root.querySelectorAll(".atv-interest-modal-star.is-full")
-    ).toHaveLength(3);
-    expect(
+    const firstStar = root.querySelector<HTMLButtonElement>(
+      '[aria-label="设为 1 星评分"]'
+    );
+    document.body.append(root);
+    try {
       root
-        .querySelectorAll<HTMLButtonElement>(".atv-interest-modal-star")[2]
-        ?.getAttribute("aria-label")
-    ).toBe("设为 3 星评分");
+        .querySelector<HTMLButtonElement>('[aria-label="设为 3 星评分"]')
+        ?.click();
+      await Promise.resolve();
+      expect(
+        root.querySelectorAll(".atv-interest-modal-star.is-full")
+      ).toHaveLength(0);
 
-    root
-      .querySelectorAll<HTMLButtonElement>(".atv-interest-modal-star")[3]
-      ?.click();
+      firstStar?.click();
+      await Promise.resolve();
+      const clear = root.querySelector<HTMLButtonElement>(
+        ".atv-interest-modal-rating-clear"
+      );
+      clear?.focus();
+      clear?.click();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(firstStar);
+      expect(root.textContent).toContain("可选");
+
+      root
+        .querySelector<HTMLButtonElement>(".atv-interest-modal-submit")
+        ?.click();
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({ rating: 0 })
+      );
+    } finally {
+      root.remove();
+    }
+  });
+
+  it("shows the busy save indicator and locks both footer actions until the write settles", async () => {
+    const write = Promise.withResolvers<{ error: string; ok: false }>();
+    const onSave = vi.fn<ModalCallbacks["onSave"]>(() => write.promise);
+    const onRemove = vi.fn<ModalCallbacks["onRemove"]>();
+    const root = renderIntoRoot(
+      <InterestForm
+        callbacks={makeCallbacks({ onRemove, onSave })}
+        onClose={vi.fn<() => void>()}
+        source={readySource()}
+        state={makeState({ marked: true })}
+        subjectTitle="测试作品"
+      />
+    );
+    const footer = root.querySelector(".atv-interest-modal-footer");
+    const submit = footer?.querySelector<HTMLButtonElement>(
+      ".atv-interest-modal-submit"
+    );
+    const remove = footer?.querySelector<HTMLButtonElement>(
+      ".atv-interest-modal-remove"
+    );
+    submit?.click();
     await Promise.resolve();
-    expect(
-      root.querySelectorAll(".atv-interest-modal-star.is-full")
-    ).toHaveLength(4);
-    expect(root.querySelector(".atv-interest-modal-rating-clear")).toBeNull();
+
+    expect({
+      busy: submit?.getAttribute("aria-busy"),
+      footerInsideBody: footer?.closest(".atv-interest-modal-body"),
+      hiddenLabel: submit?.querySelector('[aria-hidden="true"]')?.textContent,
+      removeDisabled: remove?.disabled,
+      spinnerVisible: Boolean(submit?.querySelector(".atv-loading-spinner")),
+      submitDisabled: submit?.disabled,
+    }).toStrictEqual({
+      busy: "true",
+      footerInsideBody: null,
+      hiddenLabel: "保存标记",
+      removeDisabled: true,
+      spinnerVisible: true,
+      submitDisabled: true,
+    });
+    submit?.click();
+    remove?.click();
+    expect(onSave).toHaveBeenCalledOnce();
+    expect(onRemove).not.toHaveBeenCalled();
+
+    write.resolve({ error: "保存失败", ok: false });
+    await vi.waitFor(() =>
+      expect({
+        busy: submit?.getAttribute("aria-busy"),
+        error: footer?.querySelector(".atv-interest-modal-error")?.textContent,
+        removeDisabled: remove?.disabled,
+        spinner: submit?.querySelector(".atv-loading-spinner"),
+        submitDisabled: submit?.disabled,
+      }).toStrictEqual({
+        busy: "false",
+        error: "保存失败",
+        removeDisabled: false,
+        spinner: null,
+        submitDisabled: false,
+      })
+    );
   });
 
   it("resets form state for a reopened modal session", async () => {
@@ -364,7 +431,7 @@ describe(InterestForm, () => {
       />
     );
 
-    root.querySelector<HTMLButtonElement>('[data-value="collect"]')?.click();
+    root.querySelector<HTMLButtonElement>('[data-status="collect"]')?.click();
     await Promise.resolve();
     root.querySelectorAll<HTMLElement>(".atv-interest-modal-star")[3]?.click();
     const textarea = root.querySelector<HTMLTextAreaElement>(
@@ -426,7 +493,7 @@ describe(InterestForm, () => {
       .querySelector<HTMLButtonElement>(".atv-interest-modal-remove")
       ?.click();
     await Promise.resolve();
-    expect(root.textContent).toContain("取消这条作品标记？");
+    expect(root.textContent).toContain("取消这条标记？");
     root
       .querySelector<HTMLButtonElement>(
         ".atv-interest-modal-removal-confirmation button:last-child"
@@ -536,13 +603,7 @@ describe(InterestForm, () => {
       input.dispatchEvent(new InputEvent("input", { bubbles: true }));
     }
     root.querySelector<HTMLButtonElement>('[data-tag="温情"]')?.click();
-    const privateVisibility = root.querySelector<HTMLInputElement>(
-      'input[name="interest-visibility"][value="private"]'
-    );
-    if (privateVisibility) {
-      privateVisibility.checked = true;
-      privateVisibility.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    root.querySelector<HTMLButtonElement>('[data-vis="private"]')?.click();
     const textarea = root.querySelector<HTMLTextAreaElement>(
       ".atv-interest-modal-comment"
     );
@@ -569,6 +630,43 @@ describe(InterestForm, () => {
       status: "collect",
       tags: ["人生", "成长", "科幻", "温情"],
     });
+  });
+
+  it("returns focus to the tag input after selecting a suggestion and keeps suggestions open", async () => {
+    const root = renderIntoRoot(
+      <InterestForm
+        callbacks={makeCallbacks()}
+        onClose={vi.fn<() => void>()}
+        source={readySource({ myTags: ["成长"], popularTags: ["温情"] })}
+        state={makeState()}
+        subjectTitle="测试作品"
+      />
+    );
+    const input = root.querySelector<HTMLInputElement>(
+      '[aria-label="输入标签"]'
+    );
+    document.body.append(root);
+    try {
+      input?.focus();
+      await Promise.resolve();
+      const suggestion =
+        root.querySelector<HTMLButtonElement>('[data-tag="成长"]');
+      suggestion?.focus();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(suggestion);
+
+      suggestion?.click();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(input);
+      expect(suggestion?.getAttribute("aria-pressed")).toBe("true");
+      expect(root.querySelector('[data-tag="温情"]')).not.toBeNull();
+
+      root.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+      await Promise.resolve();
+      expect(root.querySelector('[data-tag="成长"]')).toBeNull();
+    } finally {
+      root.remove();
+    }
   });
 
   it("removes the last tag when Backspace is pressed in an empty tag input", async () => {

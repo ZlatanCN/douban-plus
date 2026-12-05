@@ -258,6 +258,10 @@ const SubjectPage = ({
       setCommentsWriteRevision((revision) => revision + 1),
     onLoginRequired: requestLogin,
     subjectId: data.subjectId,
+    subjectMeta: [data.year, data.info.country, data.info.genres.join(" / ")]
+      .filter(Boolean)
+      .join(" · "),
+    subjectPoster: data.poster,
     subjectTitle: data.title.primary,
   });
   const canVote = (): boolean => {

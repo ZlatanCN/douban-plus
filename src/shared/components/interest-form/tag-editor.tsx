@@ -28,13 +28,13 @@ const TagSuggestionGroup = ({
   tags: string[];
   value: string[];
 }) => (
-  <div class="atv-interest-modal-tag-suggestions">
+  <div class="atv-interest-modal-suggest-row">
     <span>{label}</span>
     <div>
       {tags.map((tag) => (
         <button
           aria-pressed={value.includes(tag)}
-          class={`atv-interest-modal-tag${value.includes(tag) ? " is-selected" : ""}`}
+          class={`atv-interest-modal-tag-suggestion${value.includes(tag) ? " is-selected" : ""}`}
           data-tag={tag}
           disabled={disabled}
           key={tag}
@@ -81,6 +81,17 @@ const InterestTagEditor = ({
     });
     onDraftChange("");
   };
+  const focusInput = (): void => {
+    const input = inputRef.current;
+    if (input) {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  };
+  const toggleSuggestion = (tag: string): void => {
+    toggleTag(tag);
+    focusInput();
+  };
   const onKeyDown = (event: TargetedKeyboardEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     if (
@@ -118,27 +129,31 @@ const InterestTagEditor = ({
   };
 
   return (
-    <section
-      aria-labelledby="atv-interest-modal-tags-label"
-      class="atv-interest-modal-tags"
-    >
-      <div class="atv-interest-modal-field-header">
-        <span id="atv-interest-modal-tags-label">标签</span>
-        <span>用空格分隔</span>
-      </div>
-      <div class="atv-interest-modal-tag-input-wrap">
+    <>
+      <div class="atv-interest-modal-tag-field">
         {tags.map((tag) => (
           <button
             aria-label={`移除标签：${tag}`}
             class="atv-interest-modal-tag is-current"
-            data-current-tag={tag}
             disabled={disabled}
             key={tag}
             onBlur={onTagBlur}
-            onClick={() => toggleTag(tag)}
+            onClick={(event) => {
+              const button = event.currentTarget;
+              const { activeElement } = button.ownerDocument;
+              toggleTag(tag);
+              if (
+                activeElement === inputRef.current ||
+                activeElement === button
+              ) {
+                focusInput();
+              }
+            }}
+            onMouseDown={(event) => event.preventDefault()}
             type="button"
           >
             {tag}
+            <i aria-hidden="true">×</i>
           </button>
         ))}
         <input
@@ -154,27 +169,31 @@ const InterestTagEditor = ({
           value={draft}
         />
       </div>
-      {isSuggestionTrayOpen && myTags.length ? (
-        <TagSuggestionGroup
-          disabled={disabled}
-          label="我的标签"
-          onBlur={onTagBlur}
-          onToggle={toggleTag}
-          tags={myTags}
-          value={tags}
-        />
+      {isSuggestionTrayOpen && (myTags.length > 0 || popularTags.length > 0) ? (
+        <div class="atv-interest-modal-suggest">
+          {myTags.length > 0 ? (
+            <TagSuggestionGroup
+              disabled={disabled}
+              label="我的"
+              onBlur={onTagBlur}
+              onToggle={toggleSuggestion}
+              tags={myTags}
+              value={tags}
+            />
+          ) : null}
+          {popularTags.length > 0 ? (
+            <TagSuggestionGroup
+              disabled={disabled}
+              label="热门"
+              onBlur={onTagBlur}
+              onToggle={toggleSuggestion}
+              tags={popularTags}
+              value={tags}
+            />
+          ) : null}
+        </div>
       ) : null}
-      {isSuggestionTrayOpen && popularTags.length ? (
-        <TagSuggestionGroup
-          disabled={disabled}
-          label="热门标签"
-          onBlur={onTagBlur}
-          onToggle={toggleTag}
-          tags={popularTags}
-          value={tags}
-        />
-      ) : null}
-    </section>
+    </>
   );
 };
 

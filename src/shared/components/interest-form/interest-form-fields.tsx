@@ -32,15 +32,21 @@ const statusEntries = (
   { label: "看过", value: "collect" },
 ];
 
+const STATUS_ICON_PATHS = {
+  collect: "M5 12.6l4.6 4.6L19 7.2",
+  do: "M8.4 5.6 18 12l-9.6 6.4z",
+  wish: "M6.5 3.6h11a1 1 0 0 1 1 1v15.6l-6.5-3.9-6.5 3.9V4.6a1 1 0 0 1 1-1z",
+};
+
 const InterestFormSkeleton = () => (
   <output
     aria-label="正在读取完整标记"
     aria-live="polite"
     class="atv-interest-modal-tag-skeleton"
   >
-    <span aria-hidden="true" class="atv-skeleton-block" />
-    <span aria-hidden="true" class="atv-skeleton-block" />
-    <span aria-hidden="true" class="atv-skeleton-block" />
+    <span aria-hidden="true" />
+    <span aria-hidden="true" />
+    <span aria-hidden="true" />
   </output>
 );
 
@@ -60,6 +66,12 @@ const InterestFormFields = ({
     (entry) => entry.value === form.status
   );
   const remainingCommentLength = 350 - form.comment.length;
+  let commentCountClass = "atv-interest-modal-comment-count";
+  if (remainingCommentLength <= 0) {
+    commentCountClass += " is-limit";
+  } else if (remainingCommentLength <= 50) {
+    commentCountClass += " is-warning";
+  }
 
   let tagField: JSX.Element;
   if (source.kind === "loading") {
@@ -93,7 +105,7 @@ const InterestFormFields = ({
     <>
       <fieldset
         aria-label="标记状态"
-        class="atv-interest-modal-statuses"
+        class="atv-interest-modal-status"
         style={
           {
             "--atv-interest-status-count": statuses.length,
@@ -101,17 +113,30 @@ const InterestFormFields = ({
           } as CSSProperties
         }
       >
-        <div aria-hidden="true" class="atv-interest-modal-status-indicator" />
+        <div aria-hidden="true" class="atv-interest-modal-status-thumb" />
         {statuses.map((entry) => (
           <button
             aria-pressed={entry.value === form.status}
-            class={`atv-interest-modal-status${entry.value === form.status ? " is-active" : ""}`}
-            data-value={entry.value}
+            class={`atv-interest-modal-status-btn${entry.value === form.status ? " is-active" : ""}`}
+            data-status={entry.value}
             disabled={disabled}
             key={entry.value}
             onClick={() => onFormChange({ status: entry.value })}
             type="button"
           >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d={STATUS_ICON_PATHS[entry.value]}
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
             {entry.label}
           </button>
         ))}
@@ -123,26 +148,36 @@ const InterestFormFields = ({
           rating={form.rating}
         />
       ) : null}
-      {tagField}
-      <label
-        class="atv-interest-modal-field-header"
-        for="atv-interest-modal-comment"
+      <section
+        aria-labelledby="atv-interest-modal-tags-label"
+        class="atv-interest-modal-tags"
       >
-        <span>简短评论</span>
-        <span class="atv-interest-modal-comment-count">{`还可输入 ${remainingCommentLength} 字`}</span>
-      </label>
-      <textarea
-        class="atv-interest-modal-comment"
-        disabled={disabled}
-        id="atv-interest-modal-comment"
-        maxLength={350}
-        onInput={(event) =>
-          onFormChange({ comment: event.currentTarget.value })
-        }
-        placeholder="写一段短评…"
-        rows={3}
-        value={form.comment}
-      />
+        <div class="atv-interest-modal-field-header">
+          <span id="atv-interest-modal-tags-label">标签</span>
+          <span>空格分隔</span>
+        </div>
+        {tagField}
+      </section>
+      <section class="atv-interest-modal-comment-block">
+        <div class="atv-interest-modal-field-header">
+          <label htmlFor="atv-interest-modal-comment">短评</label>
+          <span
+            class={commentCountClass}
+          >{`还可输入 ${remainingCommentLength} 字`}</span>
+        </div>
+        <textarea
+          class="atv-interest-modal-comment"
+          disabled={disabled}
+          id="atv-interest-modal-comment"
+          maxLength={350}
+          onInput={(event) =>
+            onFormChange({ comment: event.currentTarget.value })
+          }
+          placeholder="写一句此刻的想法…"
+          rows={3}
+          value={form.comment}
+        />
+      </section>
       <VisibilityAndPublishing
         disabled={disabled}
         isPrivate={form.isPrivate}
