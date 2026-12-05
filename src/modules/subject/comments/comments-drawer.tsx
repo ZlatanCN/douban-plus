@@ -258,7 +258,11 @@ const DrawerDistribution = ({
           />
         ))}
     </div>
-    <fieldset aria-label="评价分布" class="atv-comments-drawer-dist-legend">
+    <fieldset
+      aria-label="已加载短评的评分分布"
+      class="atv-comments-drawer-dist-legend"
+    >
+      <span aria-hidden="true">已加载短评</span>
       {segments.map(({ color, label, percent }) => (
         <span key={label}>
           <i aria-hidden="true" style={{ background: color }} />
@@ -305,6 +309,7 @@ const announcement = ({
 type DrawerHeaderProps = Pick<
   CommentsDrawerProps,
   | "counts"
+  | "distribution"
   | "total"
   | "query"
   | "score"
@@ -316,6 +321,7 @@ type DrawerHeaderProps = Pick<
 
 const DrawerHeader = ({
   counts,
+  distribution,
   query,
   score,
   sort,
@@ -405,15 +411,19 @@ const DrawerHeader = ({
           ))}
         </fieldset>
       </div>
+      {distribution.length > 0 ? (
+        <DrawerDistribution segments={distribution} />
+      ) : null}
     </header>
   );
 };
 
 const DrawerRows = ({
+  canAutoLoad,
   comments,
-  distribution,
   isEmpty,
   noFriends,
+  onManualPage,
   onReset,
   onRetry,
   renderVote,
@@ -424,13 +434,12 @@ const DrawerRows = ({
   tail,
   totalShown,
 }: CommentsDrawerProps & {
+  canAutoLoad: boolean;
   isEmpty: boolean;
+  onManualPage: () => void;
   sentinelRef: RefObject<HTMLSpanElement | null>;
 }) => (
   <>
-    {status === "ready" && distribution.length > 0 ? (
-      <DrawerDistribution segments={distribution} />
-    ) : null}
     {status === "loading" && showSkeleton ? <DrawerSkeleton /> : null}
     {status === "loading" && !showSkeleton ? (
       <div class="atv-comments-drawer-tail">
@@ -461,12 +470,21 @@ const DrawerRows = ({
     {status === "ready" && !isEmpty ? (
       <div class="atv-comments-drawer-tail">
         {tail === "loading" ? <LoadingSpinner size="inline" /> : null}
-        {tail === "more" ? (
+        {tail === "more" && canAutoLoad ? (
           <span
             aria-hidden="true"
             class="atv-comments-drawer-sentinel"
             ref={sentinelRef}
           />
+        ) : null}
+        {tail === "more" && !canAutoLoad ? (
+          <button
+            class="atv-comments-drawer-retry"
+            onClick={onManualPage}
+            type="button"
+          >
+            继续查看短评
+          </button>
         ) : null}
         {tail === "error" ? (
           <button
@@ -513,11 +531,11 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLSpanElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
-  const nextButtonRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef(onMore);
-  const canLoadMore = status === "ready" && tail === "more";
   const canAutoLoad =
-    canLoadMore && (comments.length > 0 || (!query.trim() && score === "all"));
+    Boolean(doc.defaultView?.IntersectionObserver) &&
+    (comments.length > 0 || (!query.trim() && score === "all"));
+  const watchNextPage = status === "ready" && tail === "more" && canAutoLoad;
   const isEmpty = status === "ready" && tail === "done" && !comments.length;
 
   useLayoutEffect(() => {
@@ -558,13 +576,13 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
     if (scroller && fade) {
       syncFade(scroller, fade);
     }
-  }, [comments, distribution, query, score, sort, status, tail]);
+  }, [comments, query, score, sort, status, tail]);
 
   useEffect(() => {
     const scroller = scrollRef.current;
     const sentinel = sentinelRef.current;
     const Observer = doc.defaultView?.IntersectionObserver;
-    if (!canAutoLoad || surfaceInert || !(scroller && sentinel && Observer)) {
+    if (!watchNextPage || surfaceInert || !(scroller && sentinel && Observer)) {
       return;
     }
     const observer = new Observer(
@@ -576,9 +594,6 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
           return;
         }
         observer.disconnect();
-        if (doc.activeElement === nextButtonRef.current) {
-          scroller.focus({ preventScroll: true });
-        }
         moreRef.current();
       },
       { root: scroller, rootMargin: "0px 0px 280px 0px" }
@@ -586,7 +601,6 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [
-    canAutoLoad,
     comments.length,
     doc,
     query,
@@ -594,6 +608,7 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
     sort,
     surfaceInert,
     totalShown,
+    watchNextPage,
   ]);
 
   useLayoutEffect(() => {
@@ -630,6 +645,7 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
     >
       <DrawerHeader
         counts={counts}
+        distribution={status === "ready" ? distribution : []}
         onQueryChange={onQueryChange}
         onScoreChange={onScoreChange}
         onSortChange={onSortChange}
@@ -651,7 +667,12 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
           <div ref={listRef}>
             <DrawerRows
               {...props}
+              canAutoLoad={canAutoLoad}
               isEmpty={isEmpty}
+              onManualPage={() => {
+                scrollRef.current?.focus({ preventScroll: true });
+                onMore();
+              }}
               sentinelRef={sentinelRef}
             />
           </div>
@@ -663,20 +684,6 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
           ref={fadeRef}
         />
       </div>
-      {canLoadMore ? (
-        <div class="atv-comments-drawer-dock">
-          <button
-            onClick={() => {
-              scrollRef.current?.focus({ preventScroll: true });
-              onMore();
-            }}
-            ref={nextButtonRef}
-            type="button"
-          >
-            加载更多
-          </button>
-        </div>
-      ) : null}
     </ModalShell>
   );
 };

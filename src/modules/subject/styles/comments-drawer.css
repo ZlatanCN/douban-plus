@@ -1,38 +1,3 @@
-.atv-comments-drawer-dock {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 8px 24px 9px;
-  border-top: 1px solid var(--atv-border-subtle);
-  background: var(--atv-bg-elevated);
-}
-
-.atv-comments-drawer-dock button {
-  height: 24px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: var(--atv-radius-pill);
-  background: transparent;
-  color: var(--atv-text-secondary);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--atv-type-caption-sm);
-  font-weight: 500;
-  transition:
-    background-color var(--atv-duration-hover) var(--atv-ease-out),
-    color var(--atv-duration-hover) var(--atv-ease-out);
-}
-
-.atv-comments-drawer-dock button:hover {
-  background: var(--atv-bg-hover);
-  color: var(--atv-text-primary);
-}
-
-.atv-comments-drawer-dock button:focus-visible {
-  outline: 2px solid var(--atv-accent-outline);
-  outline-offset: 1px;
-}
-
 /* ---------- Drawer overlay ---------- */
 dialog.atv-comments-drawer-overlay:not([open]) {
   display: none;
@@ -99,7 +64,7 @@ dialog.atv-comments-drawer-overlay:not([open]) {
   box-shadow: var(--atv-shadow-modal);
   color: var(--atv-text-primary);
   color-scheme: dark;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   transform: translateX(0);
   transition:
     opacity var(--atv-duration-reveal) var(--atv-ease-out),
@@ -394,9 +359,8 @@ dialog.atv-comments-drawer-overlay:not([open]) {
 
 .atv-comments-drawer-dist {
   display: grid;
-  padding: 2px 0 18px;
-  border-block-end: 1px solid var(--atv-border-subtle);
-  gap: 10px;
+  gap: 8px;
+  padding-block-start: 2px;
 }
 
 .atv-comments-drawer-dist-bar {
@@ -772,18 +736,12 @@ dialog.atv-comments-drawer-overlay:not([open]) {
   opacity: 0;
 }
 
-.atv-comments-drawer
-  :is(button, a, input, .atv-comments-drawer-scroll):focus-visible {
+.atv-comments-drawer :is(button, a, .atv-comments-drawer-scroll):focus-visible {
   outline: 2px solid var(--atv-accent-bright);
   outline-offset: 2px;
 }
 
 @media (width <= 620px) {
-  .atv-comments-drawer-dock {
-    padding: 7px 16px 8px;
-    gap: 8px;
-  }
-
   .atv-modal-overlay.atv-comments-drawer-overlay {
     padding: 0;
   }
@@ -834,6 +792,18 @@ dialog.atv-comments-drawer-overlay:not([open]) {
 
   .atv-comments-drawer-sort button {
     padding-inline: 10px;
+  }
+
+  .atv-comments-drawer-dist {
+    gap: 6px;
+  }
+
+  .atv-comments-drawer-dist-legend {
+    column-gap: 8px;
+  }
+
+  .atv-comments-drawer-dist-legend span {
+    gap: 4px;
   }
 
   .atv-comments-drawer-scroll {

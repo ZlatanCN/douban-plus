@@ -53,7 +53,9 @@ const bands = {
   ],
 };
 
-const commentScoreCounts = (comments: readonly SubjectComment[]) => {
+const commentScoreCounts = (
+  comments: readonly Pick<SubjectComment, "rating">[]
+) => {
   const counts = { all: comments.length, h: 0, l: 0, m: 0 };
   for (const { rating } of comments) {
     const score = scoreOf(rating);

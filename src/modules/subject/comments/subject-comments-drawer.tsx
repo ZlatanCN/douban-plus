@@ -96,14 +96,32 @@ const SubjectCommentsDrawer = ({
     feedHref(href, sort, score),
     authRevision
   );
-  const [knownHotCounts, setKnownHotCounts] =
-    useState<ReturnType<typeof commentScoreCounts>>();
-  const isNativeScore = sort === "hot" && score !== "all";
+  const [header, setHeader] = useState<{
+    counts: ReturnType<typeof commentScoreCounts> | undefined;
+    hotRatings: ReadonlyMap<string, Pick<SubjectComment, "rating">>;
+    total: number | undefined;
+  }>({ counts: undefined, hotRatings: new Map(), total: undefined });
   useEffect(() => {
-    if (feed && sort === "hot" && score === "all") {
-      setKnownHotCounts(commentScoreCounts(feed.comments));
+    if (!feed) {
+      return;
     }
-  }, [feed, score, sort]);
+    setHeader((previous) => {
+      const hotRatings = new Map(previous.hotRatings);
+      if (sort === "hot") {
+        for (const { id, rating } of feed.comments) {
+          hotRatings.set(id, { rating });
+        }
+      }
+      return {
+        counts: commentScoreCounts(
+          sort === "hot" ? [...hotRatings.values()] : feed.comments
+        ),
+        hotRatings,
+        total:
+          sort === "follows" ? previous.total : (feed.total ?? previous.total),
+      };
+    });
+  }, [feed, sort]);
 
   const comments = searchComments(feed?.comments ?? [], query, score).toSorted(
     (a, b) =>
@@ -111,14 +129,11 @@ const SubjectCommentsDrawer = ({
         ? b.votes.count - a.votes.count
         : (b.time?.label ?? "").localeCompare(a.time?.label ?? "")
   );
-  const counts = isNativeScore
-    ? knownHotCounts
-    : commentScoreCounts(feed?.comments ?? []);
   const { status, tail } = drawerLoadState(feed, phase, introPending);
   return (
     <CommentsDrawer
       comments={comments}
-      counts={feed ? (counts ?? {}) : {}}
+      counts={header.counts ?? {}}
       distribution={commentDistribution(comments, score)}
       doc={doc}
       noFriends={sort === "follows" && feed?.comments.length === 0}
@@ -150,12 +165,12 @@ const SubjectCommentsDrawer = ({
         )
       }
       score={score}
-      showSkeleton={intro && (introPending || (!feed && !knownHotCounts))}
+      showSkeleton={intro && (introPending || (!feed && !header.counts))}
       sort={sort}
       status={status}
       surfaceInert={suspended}
       tail={tail}
-      total={sort === "follows" ? undefined : feed?.total}
+      total={header.total}
       totalShown={comments.length}
     />
   );

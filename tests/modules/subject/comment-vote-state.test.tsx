@@ -213,6 +213,69 @@ describe("short-comment drawer on the subject page", () => {
     }
   });
 
+  it("keeps header counts visible and includes distinct comments loaded by rating filters", async () => {
+    const next =
+      '<a data-page="next" href="?start=20&amp;status=P&amp;sort=new_score&amp;percent_type=h">后页</a>';
+    const filtered = Promise.withResolvers<Response>();
+    const highRating = nativeCommentRow("second", 4, "好评正文");
+    const fetchComments = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(nativeComments(nativeCommentRow("first", 5, "全部短评")))
+      )
+      .mockReturnValueOnce(filtered.promise)
+      .mockResolvedValueOnce(
+        new Response(
+          nativeComments(
+            highRating + nativeCommentRow("third", 5, "好评第二页")
+          )
+        )
+      );
+    vi.stubGlobal("fetch", fetchComments);
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const root = renderPage();
+    try {
+      root
+        .querySelector<HTMLAnchorElement>(
+          "#atv-comments a[aria-haspopup=dialog]"
+        )
+        ?.click();
+      const counts = () =>
+        [
+          ...root.querySelectorAll(
+            ".atv-comments-drawer-total, .atv-comments-drawer-chip-count"
+          ),
+        ].map((item) => item.textContent);
+      const expected = ["23", "1", "1", "0", "0"];
+      await vi.waitFor(() => expect(counts()).toStrictEqual(expected));
+      root
+        .querySelectorAll<HTMLButtonElement>(".atv-comments-drawer-chip")[1]
+        ?.click();
+      await vi.waitFor(() => expect(fetchComments).toHaveBeenCalledTimes(2));
+      expect(counts()).toStrictEqual(expected);
+      filtered.resolve(new Response(nativeComments(highRating, next)));
+      await vi.waitFor(() =>
+        expect(counts()).toStrictEqual(["23", "2", "2", "0", "0"])
+      );
+      const more = await vi.waitFor(() => {
+        const button = root.querySelector<HTMLButtonElement>(
+          "#atv-comments-drawer .atv-comments-drawer-retry"
+        );
+        if (!button) {
+          throw new Error("The next-page control is not ready");
+        }
+        return button;
+      });
+      more.click();
+      await vi.waitFor(() =>
+        expect(counts()).toStrictEqual(["23", "3", "3", "0", "0"])
+      );
+    } finally {
+      render(null, root);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("retries a failed first page and follows the native next URL", async () => {
     const next =
       '<a data-page="next" href="?start=20&amp;status=P&amp;sort=new_score">后页</a>';
@@ -228,6 +291,7 @@ describe("short-comment drawer on the subject page", () => {
         new Response(nativeComments(nativeCommentRow("second", 3, "第二页")))
       );
     vi.stubGlobal("fetch", fetchComments);
+    vi.stubGlobal("IntersectionObserver", undefined);
     const root = renderPage();
     try {
       root
@@ -254,7 +318,7 @@ describe("short-comment drawer on the subject page", () => {
         button?.click();
       };
       await clickButton("重新加载");
-      await clickButton("加载更多");
+      await clickButton("继续查看短评");
       await vi.waitFor(() =>
         expect(
           drawer?.querySelectorAll(".atv-comments-drawer-row")
