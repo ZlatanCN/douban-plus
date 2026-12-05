@@ -14,7 +14,22 @@ const restrictImports = (
 export default defineConfig({
   extends: [core, react, vitest],
   ignorePatterns: [...(core.ignorePatterns ?? []), ".agents", ".claude"],
+  jsPlugins: ["./scripts/oxlint-plugin.mjs"],
   overrides: [
+    {
+      excludeFiles: [
+        // SafeImage renders the shared image element.
+        "src/shared/components/common/safe-image.tsx",
+        // Layered previews own independent image lifecycles.
+        "src/domains/photo-reader/photo-viewer.tsx",
+        "src/shared/components/modal/poster-modal.tsx",
+        // These previews use object URLs for user-selected files.
+        "src/domains/doulist/doulist-list-creator.tsx",
+        "src/shared/components/media-responses/comment-composer.tsx",
+      ],
+      files: ["src/**/*.{jsx,tsx}"],
+      rules: { "douban-plus/prefer-safe-image": "error" },
+    },
     {
       files: ["src/main.ts"],
       rules: {
