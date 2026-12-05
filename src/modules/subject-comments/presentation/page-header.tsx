@@ -1,7 +1,7 @@
 import type {
   SubjectCommentsBrowseOption,
   SubjectCommentStatus,
-} from "../domain";
+} from "@/domains/subject-comments";
 
 const numberFormatter = new Intl.NumberFormat("zh-CN");
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchSubjectCommentsPage } from "@/modules/subject-comments/runtime/navigation";
+import { fetchSubjectCommentsPage } from "@/domains/subject-comments";
 
 const remotePage = `
   <main id="content"><h1>远方作品的短评</h1>
@@ -41,6 +41,29 @@ describe(fetchSubjectCommentsPage, () => {
       "https://movie.douban.com/people/a/"
     );
     expect(result.nativeContent.id).toBe("content");
+  });
+
+  it("accepts the explicit native empty marker for friend comments", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(
+            remotePage.replace(
+              /<div class="comment-item" data-cid="1">.*<\/div><\/div>/u,
+              '<div class="comment-item">还没有人写过短评</div></div>'
+            )
+          )
+        )
+    );
+
+    const result = await fetchSubjectCommentsPage(
+      "https://movie.douban.com/subject/3016187/comments?sort=follows&status=N",
+      new AbortController().signal
+    );
+    expect(result.data.comments).toStrictEqual([]);
+    expect(result.data.pagination).toStrictEqual([]);
   });
 
   it("rejects a redirect to another work on the same host", async () => {

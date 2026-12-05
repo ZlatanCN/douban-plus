@@ -1,5 +1,9 @@
 import { useCallback, useLayoutEffect, useState } from "preact/hooks";
 
+import type {
+  SubjectCommentsBrowseOption,
+  SubjectCommentsPageData,
+} from "@/domains/subject-comments";
 import { useInterestMarking } from "@/shared/components/interest-form";
 import type { InterestState } from "@/shared/components/interest-form";
 import { doubanInterestActions } from "@/shared/components/interest-form/douban-interest";
@@ -11,10 +15,6 @@ import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 
-import type {
-  SubjectCommentsBrowseOption,
-  SubjectCommentsPageData,
-} from "../domain";
 import type { SubjectCommentsNavigationState } from "../runtime/navigation";
 import { Comment } from "./comment-card";
 import { CommentsFilters } from "./filters";

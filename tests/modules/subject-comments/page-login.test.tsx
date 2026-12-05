@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { extractSubjectCommentsPage } from "@/modules/subject-comments/extract/page";
+import { extractSubjectCommentsPage } from "@/domains/subject-comments";
 import { SubjectCommentsPage } from "@/modules/subject-comments/presentation/page";
 
 import { createTestDoc, mockCookie } from "../../helpers/doc";

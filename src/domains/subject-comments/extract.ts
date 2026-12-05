@@ -9,7 +9,7 @@ import type {
   SubjectCommentsPageData,
   SubjectCommentsPaginationLink,
   SubjectCommentsScoreFilter,
-} from "../domain";
+} from "./domain";
 
 const MOVIE_ORIGIN = "https://movie.douban.com";
 
@@ -291,14 +291,22 @@ const extractSubjectCommentsPage = (
   }
 
   const comments: SubjectComment[] = [];
+  let confirmedEmpty = false;
   for (const item of $$<HTMLElement>("#comments > .comment-item", doc)) {
+    if (
+      !Object.hasOwn(item.dataset, "cid") &&
+      /^还没有人写过短评[。！]?$/u.test(safeText(item))
+    ) {
+      confirmedEmpty = true;
+      continue;
+    }
     const comment = extractComment(item, pageUrl.href);
     if (!comment) {
       return null;
     }
     comments.push(comment);
   }
-  if (comments.length === 0) {
+  if (comments.length === 0 && !confirmedEmpty) {
     return null;
   }
 
@@ -309,7 +317,7 @@ const extractSubjectCommentsPage = (
   }
   return {
     comments,
-    pagination: extractPagination(doc, pageUrl.href),
+    pagination: comments.length ? extractPagination(doc, pageUrl.href) : [],
     scoreFilters: extractScoreFilters(doc, subjectId, status, pageUrl.href),
     sorts,
     statuses,

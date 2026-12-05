@@ -1,6 +1,6 @@
 import { render } from "preact";
 
-import { extractSubjectCommentsPage } from "@/modules/subject-comments/extract/page";
+import { extractSubjectCommentsPage } from "@/domains/subject-comments";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
 import {

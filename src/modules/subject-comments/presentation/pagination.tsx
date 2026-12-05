@@ -1,9 +1,8 @@
-import { IconArrow } from "@/shared/components/common/icons";
-
 import type {
   SubjectCommentsBrowseOption,
   SubjectCommentsPaginationLink,
-} from "../domain";
+} from "@/domains/subject-comments";
+import { IconArrow } from "@/shared/components/common/icons";
 
 type CommentsPaginationProps = {
   isBrowsingLocked: boolean;

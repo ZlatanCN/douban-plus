@@ -1,3 +1,7 @@
+type ScoreFilterKey = "all" | "h" | "m" | "l";
+
+type CommentSortKey = "hot" | "new" | "follows";
+
 type SubjectCommentStatus = {
   active: boolean;
   count: number;
@@ -66,6 +70,8 @@ type SubjectCommentsPageData = {
 };
 
 export type {
+  CommentSortKey,
+  ScoreFilterKey,
   SubjectComment,
   SubjectCommentAuthor,
   SubjectCommentStatus,

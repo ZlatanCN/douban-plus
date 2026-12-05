@@ -1,7 +1,7 @@
 import type {
   SubjectCommentsBrowseOption,
   SubjectCommentsScoreFilter,
-} from "../domain";
+} from "@/domains/subject-comments";
 
 const BrowseOption = ({
   className,

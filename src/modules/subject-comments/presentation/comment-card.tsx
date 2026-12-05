@@ -1,12 +1,11 @@
 import { useRef, useState } from "preact/hooks";
 
+import type { SubjectComment } from "@/domains/subject-comments";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { Stars } from "@/shared/components/common/stars";
 import { VoteButton } from "@/shared/components/common/vote-button";
 import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
 import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
-
-import type { SubjectComment } from "../domain";
 
 const numberFormatter = new Intl.NumberFormat("zh-CN");
 

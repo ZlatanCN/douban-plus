@@ -1,8 +1,8 @@
 import { useCallback } from "preact/hooks";
 
+import type { SubjectCommentsPageData } from "@/domains/subject-comments";
 import { postCommentVote } from "@/shared/voting/post-comment-vote";
 
-import type { SubjectCommentsPageData } from "../domain";
 import { SubjectCommentsPage } from "../presentation/page";
 import { useSubjectCommentsNavigation } from "./navigation";
 

@@ -1,4 +1,4 @@
-import type { SubjectCommentsPageData } from "@/modules/subject-comments/domain";
+import type { SubjectCommentsPageData } from "@/domains/subject-comments";
 
 const pageData: SubjectCommentsPageData = {
   comments: [
