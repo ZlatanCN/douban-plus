@@ -28,11 +28,17 @@ type UseInterestMarkingOptions = {
   subjectTitle: string;
 };
 
+type OpenInterestOptions = {
+  action?: string;
+  status?: InterestFormState["status"];
+  trigger?: HTMLElement;
+};
+
 type InterestMarking = {
   callbacks: {
     handleOpenInterest: (
       state: InterestState,
-      options?: { action?: string; status?: InterestFormState["status"] }
+      options?: OpenInterestOptions
     ) => void;
   };
   form: JSX.Element | null;
@@ -92,6 +98,7 @@ const useInterestMarking = ({
   const activeInterest = useModalRequest<{
     initialStatus?: InterestFormState["status"];
     state: InterestState;
+    trigger?: HTMLElement;
   }>();
   const { fetch, post, read, remove } = adapters;
   const writingRef = useRef(false);
@@ -129,10 +136,7 @@ const useInterestMarking = ({
   }, [activeInterest.active, fetch, retrySequence, subjectId]);
 
   const openInterest = useCallback(
-    (
-      state: InterestState,
-      options: { action?: string; status?: InterestFormState["status"] }
-    ): void => {
+    (state: InterestState, options: OpenInterestOptions): void => {
       if (writingRef.current) {
         return;
       }
@@ -142,6 +146,7 @@ const useInterestMarking = ({
           ? { initialStatus: options.status }
           : {}),
         state,
+        ...(options.trigger ? { trigger: options.trigger } : {}),
       });
     },
     [activeInterest]
@@ -247,7 +252,15 @@ const useInterestMarking = ({
       <ModalSession request={request}>
         <InterestForm
           callbacks={formCallbacks}
-          onClose={activeInterest.handleClose}
+          onClose={() => {
+            activeInterest.handleClose();
+            const { trigger } = request.value;
+            if (trigger) {
+              requestAnimationFrame(() =>
+                trigger.focus({ preventScroll: true })
+              );
+            }
+          }}
           onRetry={retry}
           source={source}
           state={
