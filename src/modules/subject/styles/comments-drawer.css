@@ -132,6 +132,13 @@ dialog.atv-comments-drawer-overlay:not([open]) {
   letter-spacing: normal;
 }
 
+.atv-comments-drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.atv-modal-icon-button.atv-comments-drawer-write,
 .atv-modal-close.atv-comments-drawer-close {
   position: static;
   display: grid;
@@ -150,14 +157,18 @@ dialog.atv-comments-drawer-overlay:not([open]) {
     color var(--atv-duration-hover) var(--atv-ease-out);
 }
 
+.atv-comments-drawer-write svg,
 .atv-modal-close.atv-comments-drawer-close svg {
   width: 18px;
   height: 18px;
 }
 
-.atv-modal-close.atv-comments-drawer-close:hover {
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
+@media (hover: hover) {
+  .atv-comments-drawer-write:hover,
+  .atv-modal-close.atv-comments-drawer-close:hover {
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
+  }
 }
 
 .atv-comments-drawer-search {
@@ -782,6 +793,7 @@ dialog.atv-comments-drawer-overlay:not([open]) {
     font-size: var(--atv-type-title-lg);
   }
 
+  .atv-modal-icon-button.atv-comments-drawer-write,
   .atv-modal-close.atv-comments-drawer-close {
     width: 36px;
     height: 36px;

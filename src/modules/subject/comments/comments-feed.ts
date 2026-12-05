@@ -11,6 +11,7 @@ type CommentsFeed = {
   next: string | null;
   total: number | undefined;
   visited: string[];
+  writeActionAvailable: boolean;
 };
 
 const feedHref = (
@@ -54,6 +55,8 @@ const readFeed = async (
     total:
       data.statuses.find((status) => status.active)?.count ?? previous?.total,
     visited,
+    writeActionAvailable:
+      previous?.writeActionAvailable ?? data.writeActionAvailable,
   };
 };
 

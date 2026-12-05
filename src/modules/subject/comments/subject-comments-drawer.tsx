@@ -37,6 +37,7 @@ type SubjectCommentsDrawerProps = {
   intro: boolean;
   loggedIn: boolean;
   onClose: () => void;
+  onWrite: (trigger: HTMLButtonElement) => void;
   onLoginRequired: (action: string, resume: () => void) => void;
   overlayContent: ComponentChildren;
   renderVote: (comment: Comment, disabled: boolean) => ComponentChildren;
@@ -67,6 +68,7 @@ const SubjectCommentsDrawer = ({
   loggedIn,
   onClose,
   onLoginRequired,
+  onWrite,
   overlayContent,
   renderVote,
   suspended,
@@ -83,7 +85,13 @@ const SubjectCommentsDrawer = ({
     counts: ReturnType<typeof ratingScoreCounts> | undefined;
     hotRatings: ReadonlyMap<string, Pick<SubjectComment, "rating">>;
     total: number | undefined;
-  }>({ counts: undefined, hotRatings: new Map(), total: undefined });
+    writeActionAvailable: boolean;
+  }>({
+    counts: undefined,
+    hotRatings: new Map(),
+    total: undefined,
+    writeActionAvailable: false,
+  });
   useEffect(() => {
     if (!feed) {
       return;
@@ -102,6 +110,7 @@ const SubjectCommentsDrawer = ({
         hotRatings,
         total:
           sort === "follows" ? previous.total : (feed.total ?? previous.total),
+        writeActionAvailable: feed.writeActionAvailable,
       };
     });
   }, [feed, sort]);
@@ -152,6 +161,9 @@ const SubjectCommentsDrawer = ({
         }
         setSort(next);
       }}
+      {...((feed?.writeActionAvailable ?? header.writeActionAvailable)
+        ? { onWrite }
+        : {})}
       overlayContent={overlayContent}
       query={query}
       renderVote={(comment) =>

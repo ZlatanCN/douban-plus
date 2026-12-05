@@ -160,6 +160,78 @@ const nativeCommentRow = (
   </div>`;
 
 describe("short-comment drawer on the subject page", () => {
+  it("uses the marking form to write a short comment and refreshes the open drawer on save", async () => {
+    const writeButton = '<a class="comment_btn j a_collect_btn">我要写短评</a>';
+    const fetchComments = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(
+          nativeComments(
+            writeButton + nativeCommentRow("c1", 5, "原生短评正文")
+          )
+        )
+      );
+    vi.stubGlobal("fetch", fetchComments);
+    const runtime = makeRuntime();
+    vi.spyOn(runtime.actions.interestMarking, "fetch").mockResolvedValue({
+      isPrivate: false,
+      myTags: [],
+      popularTags: [],
+      shareToBroadcast: false,
+      status: "none",
+      tags: [],
+    });
+    const post = vi
+      .fn<SubjectPageRuntime["actions"]["interestMarking"]["post"]>()
+      .mockResolvedValue({ ok: true });
+    runtime.actions.interestMarking.post = post;
+    const root = renderPage(makeData(), runtime);
+    try {
+      root
+        .querySelector<HTMLAnchorElement>(
+          "#atv-comments a[aria-haspopup=dialog]"
+        )
+        ?.click();
+      const drawer = await vi.waitFor(() => {
+        const element = root.querySelector("#atv-comments-drawer");
+        expect(
+          element?.querySelector('button[aria-label="我要写短评"] > svg')
+        ).toBeTruthy();
+        return element;
+      });
+      drawer
+        ?.querySelector<HTMLButtonElement>('button[aria-label="我要写短评"]')
+        ?.click();
+      const textarea = await vi.waitFor(() => {
+        const field = drawer?.querySelector<HTMLTextAreaElement>(
+          "#atv-interest-modal-comment"
+        );
+        expect(field).toHaveProperty("disabled", false);
+        return field;
+      });
+      if (textarea) {
+        textarea.value = "这是一条新短评";
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      await Promise.resolve();
+      drawer
+        ?.querySelector<HTMLButtonElement>(".atv-interest-modal-submit")
+        ?.click();
+      await vi.waitFor(() =>
+        expect(post).toHaveBeenCalledWith(
+          "1292052",
+          "collect",
+          expect.objectContaining({ comment: "这是一条新短评" })
+        )
+      );
+      await vi.waitFor(() => expect(fetchComments).toHaveBeenCalledTimes(2));
+      expect(root.contains(drawer)).toBeTruthy();
+    } finally {
+      render(null, root);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("opens the drawer, retains the URL and shares optimistic votes with the short-comment section", async () => {
     const fetchComments = vi
       .fn<typeof fetch>()

@@ -7,7 +7,7 @@ import type {
   ScoreFilterKey,
   SubjectComment,
 } from "@/domains/subject-comments/domain";
-import { IconSearch } from "@/shared/components/common/icons";
+import { IconPencil, IconSearch } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { Stars } from "@/shared/components/common/stars";
@@ -22,6 +22,7 @@ import type { DistributionSegment } from "../navigation/feedback-drawer-header";
 type CommentsDrawerProps = {
   doc: Document;
   onClose: () => void;
+  onWrite?: (trigger: HTMLButtonElement) => void;
   overlayContent?: ComponentChildren;
   surfaceInert?: boolean;
   query: string;
@@ -350,6 +351,7 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
     onQueryChange,
     onScoreChange,
     onSortChange,
+    onWrite,
     overlayContent,
     query,
     score,
@@ -478,6 +480,20 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
       {...(typeof surfaceInert === "boolean" ? { surfaceInert } : {})}
     >
       <FeedbackDrawerHeader
+        action={
+          onWrite ? (
+            <button
+              aria-haspopup="dialog"
+              aria-label="我要写短评"
+              class="atv-modal-icon-button atv-comments-drawer-write"
+              onClick={(event) => onWrite(event.currentTarget)}
+              title="我要写短评"
+              type="button"
+            >
+              <IconPencil />
+            </button>
+          ) : null
+        }
         kind="comment"
         counts={counts}
         distribution={status === "ready" ? distribution : []}

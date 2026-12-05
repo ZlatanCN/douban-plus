@@ -170,6 +170,7 @@ const SubjectPage = ({
 }: SubjectPageProps) => {
   const [interest, setInterest] = useState(data.interest);
   const [photoAuthRevision, setPhotoAuthRevision] = useState(0);
+  const [commentsWriteRevision, setCommentsWriteRevision] = useState(0);
   useEffect(() => {
     setInterest(data.interest);
   }, [data.interest]);
@@ -253,6 +254,8 @@ const SubjectPage = ({
     adapters: runtime.actions.interestMarking,
     loggedIn: interest.loggedIn,
     onInterestChange: setInterest,
+    onInterestWritten: () =>
+      setCommentsWriteRevision((revision) => revision + 1),
     onLoginRequired: requestLogin,
     subjectId: data.subjectId,
     subjectTitle: data.title.primary,
@@ -506,7 +509,7 @@ const SubjectPage = ({
       )}
       {commentsDrawerRequest ? (
         <SubjectCommentsDrawer
-          authRevision={photoAuthRevision}
+          authRevision={photoAuthRevision + commentsWriteRevision}
           doc={doc}
           href={commentsDrawerRequest.href}
           intro={!hasOpenedComments}
@@ -519,7 +522,19 @@ const SubjectPage = ({
             );
           }}
           onLoginRequired={requestLogin}
-          overlayContent={loginModal}
+          onWrite={(trigger) =>
+            interestMarking.callbacks.handleOpenInterest(interest, {
+              action: "写短评",
+              status: "collect",
+              trigger,
+            })
+          }
+          overlayContent={
+            <>
+              {interestMarking.form}
+              {loginModal}
+            </>
+          }
           renderVote={(comment, disabled) => (
             <CommentVoteButton
               canVote={canVote}
@@ -533,7 +548,7 @@ const SubjectPage = ({
               state={commentVotes.getVoteState(comment)}
             />
           )}
-          suspended={Boolean(activeLogin)}
+          suspended={Boolean(activeLogin || interestMarking.form)}
         />
       ) : null}
       {mediaDrawerTrigger ? (
@@ -581,7 +596,7 @@ const SubjectPage = ({
             : loginModal}
         </>
       )}
-      {interestMarking.form}
+      {commentsDrawerRequest ? null : interestMarking.form}
     </>
   );
 };

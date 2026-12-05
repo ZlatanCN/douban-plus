@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useId, useRef } from "preact/hooks";
 
 import type {
@@ -17,6 +18,7 @@ type DistributionSegment = {
 
 type DrawerHeaderProps = {
   kind: "comment" | "review";
+  action?: ComponentChildren;
   counts: Readonly<Partial<Record<ScoreFilterKey, number>>>;
   distribution: readonly DistributionSegment[];
   loaded?: number | undefined;
@@ -90,6 +92,7 @@ const DrawerDistribution = ({
 );
 
 const FeedbackDrawerHeader = ({
+  action,
   kind,
   counts,
   distribution,
@@ -119,7 +122,10 @@ const FeedbackDrawerHeader = ({
             </span>
           ) : null}
         </h2>
-        <DrawerCloseButton label={`关闭${copy.name}抽屉`} />
+        <div class="atv-comments-drawer-actions">
+          {action}
+          <DrawerCloseButton label={`关闭${copy.name}抽屉`} />
+        </div>
       </div>
       <div class="atv-comments-drawer-search">
         <IconSearch />
