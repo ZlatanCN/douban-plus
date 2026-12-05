@@ -145,6 +145,40 @@ const resolvePhotoRatios = async (
   return resolved;
 };
 
+const readVideoPage = (
+  doc: Document,
+  responseHref: string
+): MediaPage | null => {
+  const article = doc.querySelector("#content .article");
+  if (!(article && doc.querySelector("#content h1"))) {
+    return null;
+  }
+  let trailers = trailerChoices(article, responseHref);
+  if (
+    !trailers &&
+    article.matches(".grid-16-8 > .article") &&
+    !article.childElementCount &&
+    !article.textContent.trim()
+  ) {
+    // Douban leaves the video article blank when this subject has no videos.
+    const subjectHref = new URL("./", responseHref.replace(/\/$/u, "")).href;
+    const hasSubjectLink = [
+      ...(article.parentElement?.querySelectorAll(":scope > .aside a[href]") ??
+        []),
+    ].some(
+      (link) =>
+        URL.parse(link.getAttribute("href") ?? "", responseHref)?.href ===
+        subjectHref
+    );
+    if (hasSubjectLink) {
+      trailers = [];
+    }
+  }
+  return trailers
+    ? { count: trailers.length, kind: "video", next: null, trailers }
+    : null;
+};
+
 const fetchMediaPage = async (
   href: string,
   signal: AbortSignal
@@ -163,11 +197,7 @@ const fetchMediaPage = async (
           ? readPhotoPage(doc, responseHref, kind)
           : null;
       }
-      const article = doc.querySelector("#content .article");
-      const trailers = article && trailerChoices(article, responseHref);
-      return trailers && doc.querySelector("#content h1")
-        ? { count: trailers.length, kind, next: null, trailers }
-        : null;
+      return readVideoPage(doc, responseHref);
     },
     href,
     incompleteMessage: "影像页面内容不完整",

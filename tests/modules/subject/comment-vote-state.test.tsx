@@ -340,6 +340,57 @@ const nativePhoto = (id: string) => `<li data-id="${id}"><div class="cover">
   </div></li>`;
 
 describe("media drawer on the subject page", () => {
+  it("shows zero trailers for Douban's empty video overview", async () => {
+    const emptyVideoPage = `<div id="content"><h1>肖申克的救赎 视频</h1>
+      <div class="grid-16-8"><div class="article">\n </div>
+      <div class="aside"><a href="/subject/1292052/">去作品页</a></div></div>
+    </div>`;
+    const fetchMedia = vi
+      .fn<typeof fetch>()
+      .mockImplementation((input) =>
+        Promise.resolve(
+          new URL(String(input)).pathname === "/subject/1292052/trailer"
+            ? new Response(emptyVideoPage)
+            : new Response("", { status: 404 })
+        )
+      );
+    vi.stubGlobal("fetch", fetchMedia);
+    const root = renderPage(makeData({ trailers: [] }), {
+      ...makeRuntime(),
+      photoResolution: {
+        photos: [
+          { aspectRatio: 1, hdUrl: "", link: "/photos/photo/1/", thumbUrl: "" },
+        ],
+        status: "ready",
+      },
+    });
+    try {
+      root
+        .querySelector<HTMLButtonElement>(
+          "#atv-photos button[aria-haspopup=dialog]"
+        )
+        ?.click();
+      const videoTab = await vi.waitFor(() => {
+        const tab = root.querySelector<HTMLButtonElement>(
+          '#atv-media-drawer [role="tab"]:last-child'
+        );
+        expect(tab).not.toBeNull();
+        return tab;
+      });
+      videoTab?.click();
+      await vi.waitFor(() => {
+        expect(videoTab?.textContent).toMatch(/预告片\s*0/u);
+        expect(
+          root.querySelector('#atv-media-drawer [role="tabpanel"] strong')
+            ?.textContent
+        ).toBe("暂无预告片");
+      });
+    } finally {
+      render(null, root);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("opens official videos from Douban's grouped video overview", async () => {
     const page = `<main id="content"><h1>爱尔兰人 视频</h1><div class="article">
       <div class="mod"><div class="hd"><h2 id="trailer">预告片</h2></div>
