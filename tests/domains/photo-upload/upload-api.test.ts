@@ -290,12 +290,12 @@ describe("native photo upload API", () => {
     <div class="upload-info">
       <div class="item">
         <div class="info-pic"><img src="//img1.doubanio.com/sample.webp" alt="海报"></div>
-        <select name="type-42"><option value="">请选择</option><optgroup label="官方图片"><option value="100" selected>海报</option><option value="101">剧照</option></optgroup></select>
+        <select name="type-42"><option value="">请选择</option><optgroup label="海报"><option value="R-o" selected>海报</option></optgroup><optgroup label="剧照"><option value="S-o">剧照</option></optgroup></select>
         <select name="country-42"><option value="">请选择</option><option value="CN" selected>中国大陆</option><option value="add">我来补充</option></select>
         <textarea name="desc-42">海报 &amp; 说明</textarea>
       </div>
       <div class="item">
-        <select name="type-43"><optgroup label="官方图片"><option value="101" selected>剧照</option></optgroup></select>
+        <select name="type-43"><optgroup label="剧照"><option value="S-o" selected>剧照</option></optgroup></select>
         <textarea name="desc-43"></textarea>
       </div>
     </div>
@@ -332,18 +332,19 @@ describe("native photo upload API", () => {
         id: "42",
         src: "https://img1.doubanio.com/sample.webp",
         name: "海报",
-        type: "100",
+        type: "R-o",
         country: "CN",
         customCountry: "",
         description: "海报 & 说明",
         typeGroups: [
           { label: "", options: [{ value: "", label: "请选择" }] },
           {
-            label: "官方图片",
-            options: [
-              { value: "100", label: "海报" },
-              { value: "101", label: "剧照" },
-            ],
+            label: "海报",
+            options: [{ value: "R-o", label: "海报" }],
+          },
+          {
+            label: "剧照",
+            options: [{ value: "S-o", label: "剧照" }],
           },
         ],
         countries: [
@@ -352,7 +353,7 @@ describe("native photo upload API", () => {
           { value: "add", label: "我来补充" },
         ],
       },
-      { id: "43", type: "101", country: "", countries: [], description: "" },
+      { id: "43", type: "S-o", country: "", countries: [], description: "" },
     ]);
   });
 
@@ -377,7 +378,7 @@ describe("native photo upload API", () => {
     );
     const entries = metadata.entries.map((entry) =>
       entry.id === "42"
-        ? { ...entry, type: "101", description: "最终 & 说明" }
+        ? { ...entry, type: "S-o", country: "add", description: "最终 & 说明" }
         : entry
     );
     const abortSignal = signal();
@@ -389,10 +390,10 @@ describe("native photo upload API", () => {
         photo_ids: "42|43",
         subject_id: "1292052",
         personage_id: "",
-        "type-42": "101",
-        "country-42": "CN",
+        "type-42": "S-o",
+        "country-42": "",
         "desc-42": "最终 & 说明",
-        "type-43": "101",
+        "type-43": "S-o",
         "desc-43": "",
       }),
       credentials: "same-origin",

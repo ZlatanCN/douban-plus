@@ -486,12 +486,16 @@ const readUploadMetadata = async (
   };
 };
 
+const showsUploadCountry = (type: string): boolean =>
+  Boolean(type) && !type.startsWith("S-");
+
 const setEntryFields = (
   body: URLSearchParams,
   entry: UploadEntry,
   original: UploadEntry
 ): void => {
-  const { id, type, country, customCountry, description } = entry;
+  const { id, type, customCountry, description } = entry;
+  const country = showsUploadCountry(type) ? entry.country : "";
   if (
     !type ||
     !original.typeGroups.some((group) =>
@@ -575,6 +579,7 @@ export {
   readUploadMetadata,
   readUploadSession,
   safePhotoUploadHref,
+  showsUploadCountry,
   submitUploadMetadata,
   uploadPhoto,
 };

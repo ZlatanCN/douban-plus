@@ -14,17 +14,22 @@ import {
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalCloseButton } from "@/shared/components/modal/modal-close-button";
 
-import { uploadImageAccept } from "./use-photo-upload";
+import { showsUploadCountry } from "./upload-api";
+import {
+  DESCRIPTION_LIMIT,
+  getEntryErrors,
+  isValidUploadEntry,
+  uploadImageAccept,
+} from "./use-photo-upload";
 import type { PhotoUploadModel } from "./use-photo-upload";
 
 const FILE_LIMIT = 10;
-const DESCRIPTION_LIMIT = 140;
 const MIN_SHORT_EDGE = 400;
 
 const phaseHeadings = {
-  annotate: ["填写图片信息", "选择分类与国家/地区，便于豆瓣相册归档检索"],
+  annotate: ["填写图片信息", "选择图片分类，并按需填写国家／地区和说明"],
   complete: ["上传完成", "图片已提交至豆瓣审核队列"],
-  error: ["上传图片", "电影相册"],
+  error: ["上传图片", "作品相册"],
   loading: ["上传图片", "海报 / 剧照 / 壁纸"],
   select: ["选择要上传的图片", "支持拖拽或本地选取，单次最多上传 10 张"],
   unauthenticated: ["上传图片", "需要豆瓣账号权限"],
@@ -99,19 +104,6 @@ const formatSize = (bytes: number) => {
     ? `${(bytes / megabyte).toFixed(1)} MB`
     : `${Math.ceil(bytes / 1024)} KB`;
 };
-
-const getEntryErrors = (entry: Entry) => ({
-  country: entry.country === "add" && !entry.customCountry.trim(),
-  description: entry.description.length > DESCRIPTION_LIMIT,
-  type:
-    !entry.type ||
-    !entry.typeGroups.some(({ options }) =>
-      options.some(({ value }) => value === entry.type)
-    ),
-});
-
-const isEntryComplete = (entry: Entry) =>
-  !Object.values(getEntryErrors(entry)).some(Boolean);
 
 const UploadRail = ({
   model,
@@ -525,7 +517,7 @@ const EntryCountrySelect = ({
 }) => {
   const { id, country, countries } = entry;
   const { busy, updateEntry } = model;
-  if (!countries.length) {
+  if (!showsUploadCountry(entry.type) || !countries.length) {
     return null;
   }
   return (
@@ -647,7 +639,7 @@ const EntryFields = ({
           </label>
           <EntryCountrySelect entry={entry} model={model} />
         </div>
-        {country === "add" ? (
+        {showsUploadCountry(type) && country === "add" ? (
           <label class="atv-upload-field">
             <span class="atv-upload-field-label">添加国家 / 地区</span>
             <input
@@ -1087,7 +1079,7 @@ const UploadWorkbench = ({
 }: UploadWorkbenchProps) => {
   const { files, phase, busy, entries } = model;
   const ready = files.filter(({ status }) => status === "ready").length;
-  const filled = entries.filter(isEntryComplete).length;
+  const filled = entries.filter(isValidUploadEntry).length;
   const pending = files.some(isPending);
   const canAdvance =
     phase === "select" && !busy && ready > 0 && ready === files.length;

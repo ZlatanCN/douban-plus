@@ -4,6 +4,7 @@ import {
   deletePhoto,
   readUploadMetadata,
   readUploadSession,
+  showsUploadCountry,
   submitUploadMetadata,
   uploadPhoto,
 } from "./upload-api";
@@ -63,13 +64,23 @@ const supportedFile = (file: File): boolean =>
   file.size > 0 &&
   (file.type ? imageMime.test(file.type) : imageExtension.test(file.name));
 
-const isValidUploadEntry = (entry: UploadEntry): boolean =>
-  Boolean(entry.type) &&
-  entry.typeGroups.some(({ options }) =>
-    options.some(({ value }) => value === entry.type)
-  ) &&
-  (entry.country !== "add" || Boolean(entry.customCountry.trim())) &&
-  entry.description.length <= 140;
+const DESCRIPTION_LIMIT = 140;
+
+const getEntryErrors = (entry: UploadEntry) => ({
+  country:
+    showsUploadCountry(entry.type) &&
+    entry.country === "add" &&
+    !entry.customCountry.trim(),
+  description: entry.description.length > DESCRIPTION_LIMIT,
+  type:
+    !entry.type ||
+    !entry.typeGroups.some(({ options }) =>
+      options.some(({ value }) => value === entry.type)
+    ),
+});
+
+const isValidUploadEntry = (entry: UploadEntry) =>
+  !Object.values(getEntryErrors(entry)).some(Boolean);
 
 const readSize = async (
   src: string,
@@ -442,5 +453,11 @@ const usePhotoUpload = (
   };
 };
 
-export { isValidUploadEntry, uploadImageAccept, usePhotoUpload };
+export {
+  DESCRIPTION_LIMIT,
+  getEntryErrors,
+  isValidUploadEntry,
+  uploadImageAccept,
+  usePhotoUpload,
+};
 export type { PhotoUploadModel };
