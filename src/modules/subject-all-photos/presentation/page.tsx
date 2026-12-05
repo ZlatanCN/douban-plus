@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "preact/hooks";
 
 import { PhotoCommentsModal } from "@/domains/photo-reader";
 import type { PhotoViewerSource } from "@/domains/photo-reader";
+import { PhotoUploadModal } from "@/domains/photo-upload/photo-upload-modal";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
 import {
@@ -17,7 +18,6 @@ import type {
   ResolvedSubjectPhotoGroup,
 } from "../domain";
 import { archivePhotoSource } from "../domain/photo-source";
-import { PhotoUploadModal } from "./photo-upload-modal";
 
 type SubjectAllPhotosPageProps = {
   data: ResolvedSubjectAllPhotosPageData;

@@ -43,7 +43,7 @@
 @import "./shared/styles/reader-modal.css";
 @import "./domains/review-reader/reader.css";
 @import "./domains/note-reader/note-reader.css";
-@import "./modules/subject-all-photos/styles/upload-modal.css";
+@import "./domains/photo-upload/styles.css";
 @import "./modules/subject-comments/styles/page.css";
 @import "./modules/subject-reviews/styles/page.css";
 @import "./shared/styles/safe-image.css";

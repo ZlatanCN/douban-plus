@@ -1,6 +1,6 @@
 # 原生图片上传在同源 iframe 弹窗内完成
 
-2026-11-30 确认。图集总览页的「上传图片」不再把用户带回豆瓣原生页面，而是在根级 modal 内挂载豆瓣原生上传页的同源 iframe（`src/modules/subject-all-photos/presentation/photo-upload-modal.tsx`、`photo-upload-frame.ts`）。
+2026-11-30 确认。图集总览和作品页「全部影像」抽屉共用一个上传弹窗，在其中挂载豆瓣原生上传页的同源 iframe（`src/domains/photo-upload/photo-upload-modal.tsx`、`photo-upload-frame.ts`）。
 
 ## 决策
 
@@ -14,4 +14,4 @@ URL 不属于允许的 `mupload` 路径、iframe 报错或原生页缺少必需 
 
 - ADR-0002 的「只读宿主 DOM」在此处不适用于某个独立同源 iframe 文档；父页对该文档的写入仅限主题、标注和观察，且不改变提交语义。
 - 该弹窗依赖一份显式的主机 DOM 证据列表（`PHOTO_UPLOAD_FRAME_DOM_EVIDENCE`）和一份内联样式表；豆瓣改版会让弹窗进入错误状态而不是静默损坏，但需要人工维护。
-- 上传成功只刷新当前图集，不把上传结果并入本地缓存结构；后续读取仍走正常页面请求。
+- 提交图片信息后，图集总览刷新数据，作品页抽屉在再次打开时重读列表。后续读取仍走正常页面请求。

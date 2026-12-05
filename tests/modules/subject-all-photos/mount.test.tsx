@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import * as uploadFrame from "@/modules/subject-all-photos/presentation/photo-upload-frame";
+import * as uploadFrame from "@/domains/photo-upload/photo-upload-frame";
 import {
   isSubjectAllPhotosPage,
   mountSubjectAllPhotos,
