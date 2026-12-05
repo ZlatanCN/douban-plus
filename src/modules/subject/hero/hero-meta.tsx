@@ -6,7 +6,7 @@ import type { InfoBlock } from "@/modules/subject/domain";
 type HeroMetaProps = {
   info: Pick<
     InfoBlock,
-    "country" | "episodeRuntime" | "episodes" | "genres" | "runtime" | "seasons"
+    "country" | "episodeRuntime" | "episodes" | "genres" | "runtime"
   >;
   isTV: boolean;
   leading?: ComponentChildren;
@@ -20,19 +20,12 @@ const HeroMeta = ({ info, isTV, leading, year }: HeroMetaProps) => {
     metaParts.push(year);
   }
   if (isTV) {
-    const episodeParts: string[] = [];
-    if (info.seasons) {
-      episodeParts.push(
-        info.seasons + (RE_SEASON_SUFFIX.test(info.seasons) ? "季" : "")
-      );
-    }
+    // The season is part of the title, so the meta only carries the episode
+    // count (or the per-episode runtime when Douban omits it).
     if (info.episodes) {
-      episodeParts.push(
+      metaParts.push(
         info.episodes + (RE_SEASON_SUFFIX.test(info.episodes) ? "集" : "")
       );
-    }
-    if (episodeParts.length) {
-      metaParts.push(episodeParts.join(" · "));
     } else if (info.episodeRuntime) {
       metaParts.push(info.episodeRuntime);
     }

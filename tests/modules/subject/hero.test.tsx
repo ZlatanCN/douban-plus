@@ -160,6 +160,39 @@ describe(Hero, () => {
     );
   });
 
+  it("puts the season in the title instead of a separate meta part", () => {
+    const el = renderSingle(
+      <Hero
+        callbacks={makeCallbacks()}
+        data={makeHeroData({
+          info: {
+            country: "美国",
+            episodeRuntime: "",
+            episodes: "10",
+            genres: ["剧情", "犯罪"],
+            runtime: "",
+            seasons: "3",
+          },
+          isTV: true,
+          title: {
+            full: "风骚律师 第三季 Better Call Saul Season 3",
+            original: "Better Call Saul Season 3",
+            primary: "风骚律师",
+            seasonLabel: "第三季",
+          },
+          year: "2017",
+        })}
+      />
+    );
+
+    expect(el.querySelector(".atv-hero-title")?.textContent).toBe(
+      "风骚律师 第三季"
+    );
+    const meta = el.querySelector(".atv-hero-meta")?.textContent ?? "";
+    expect(meta).toContain("10集");
+    expect(meta).not.toContain("季");
+  });
+
   it("renders actions and summary", () => {
     const el = renderSingle(
       <Hero callbacks={makeCallbacks()} data={makeHeroData()} />
