@@ -273,9 +273,11 @@ const SubjectPage = ({
     useSubjectPhotoUpload({
       doc,
       loggedIn: interest.loggedIn,
+      poster: data.poster ?? "",
       requestLogin,
       subjectId: data.subjectId,
       title: data.title.primary,
+      year: data.year,
     });
   const mediaModal = activeMediaModal.active ? (
     <ModalSession request={activeMediaModal.active}>

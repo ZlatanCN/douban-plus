@@ -1,7 +1,6 @@
 import { render } from "preact";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as uploadFrame from "@/domains/photo-upload/photo-upload-frame";
 import type { Comment, DoubanData, InfoBlock } from "@/modules/subject/domain";
 import { SubjectPage } from "@/modules/subject/runtime/subject-page";
 import type { SubjectPageRuntime } from "@/modules/subject/runtime/types";
@@ -392,14 +391,6 @@ const nativePhoto = (id: string) => `<li data-id="${id}"><div class="cover">
 
 describe("media drawer on the subject page", () => {
   it("opens the native upload modal only from the drawer, even without preview images", async () => {
-    const createFrame = uploadFrame.createPhotoUploadFrame;
-    const frameFactory = vi
-      .spyOn(uploadFrame, "createPhotoUploadFrame")
-      .mockImplementation((doc, title) => {
-        const frame = createFrame(doc, title);
-        frame.setAttribute("srcdoc", "<html></html>");
-        return frame;
-      });
     vi.stubGlobal(
       "fetch",
       vi.fn<typeof fetch>().mockResolvedValue(new Response("", { status: 404 }))
@@ -420,15 +411,10 @@ describe("media drawer on the subject page", () => {
         ?.querySelector<HTMLButtonElement>('[aria-label="上传图片"]')
         ?.click();
       await vi.waitFor(() =>
-        expect(
-          drawer
-            ?.querySelector("#atv-photo-upload-modal iframe")
-            ?.getAttribute("src")
-        ).toBe("https://movie.douban.com/subject/1292052/mupload")
+        expect(drawer?.querySelector("#atv-photo-upload-modal")).toBeTruthy()
       );
     } finally {
       render(null, root);
-      frameFactory.mockRestore();
       vi.unstubAllGlobals();
     }
   });

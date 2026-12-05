@@ -162,7 +162,7 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **照片回应**: 照片阅读器与预告片弹窗共用的回应列表与发布入口；`shared/components/media-responses` 解析豆瓣原生回应页并提供发布原语，登录缺失时交给登录弹窗续接，提交成功后就地更新列表。 _Avoid_: 影评回应、另建评论后端
 
-**原生上传弹窗**: 作品图集总览页和作品详情页「全部影像」抽屉中由「上传图片」动作打开的 ATV 弹窗；弹窗内以 iframe 装载豆瓣原生 `mupload` 页面并保留其提交行为，脚本只负责校验同源地址、注入主题与表单进度反馈，不复制上传表单、权限判断或提交请求。加载失败时提示并提供在豆瓣打开上传页的出口。 _Avoid_: 增强上传器、脚本上传流程、在 iframe 内改写提交
+**图片上传弹窗**: 作品图集总览页和作品详情页「全部影像」抽屉中由「上传图片」打开的两步工作台。用户选择图片、查看上传进度并标注信息。客户端读取豆瓣的会话和原生表单，沿用豆瓣提交协议。加载失败时提供原生上传页入口。
 
 **图集预览集**: 作品图集总览页已经渲染的剧照、海报和壁纸预览项；增强页只消费这一集合，不后台枚举分类页或加载完整图片库。为在替换原生页前稳定瀑布流卡片几何，运行时可以读取这批已提取预览项对应的比例保留图片尺寸；它不访问分类页、不扩充预览集，也不预取完整图集。 _Avoid_: 完整图集抓取、分类页枚举、完整图片库预加载、分类页镜像
 
@@ -274,7 +274,7 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **宿主选择器**: 项目样式用于匹配豆瓣原生文档节点的 selector；它的使用证据来自 `tests/fixtures/` 中注明来源与状态的宿主 DOM 夹具，而不要求在项目 TSX 中再次出现同名 class。登录主题目前覆盖短信、密码与二维码三个状态。 _Avoid_: 第三方样式、外部 CSS
 
-**Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban's existing document and browser platform APIs. The owned-host-markup exceptions are deliberate and few: the verified `accounts.douban.com` login iframe, and the same-origin `mupload` iframe behind the photo upload modal ([ADR-0014](./docs/adr/0014-native-photo-upload-in-same-origin-frame.md)). _Avoid_: imperative UI, DOM-builder
+**Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban’s existing document and browser platform APIs. The verified login frame and sandboxed account challenge are explicit iframe integrations. The photo upload modal reads the native form and submits to verified same-origin endpoints ([ADR-0014](./docs/adr/0014-native-photo-upload-in-same-origin-frame.md)). _Avoid_: imperative UI, DOM-builder
 
 **页面模块所有权**: `movie-home`、`subject`、`subject-all-photos`、`subject-celebrities`、`subject-comments`、`subject-reviews`、`personage` 与 `people` 各自拥有页面组件、领域数据类型、DOM 提取、页面语义的外部数据读写适配、运行时补全和页面专属样式。跨 subject 路由的作品标记与登录分别由 `shared/components/interest-form/` 和 `shared/components/login-modal/` 拥有；跨路由的影评阅读与照片阅读分别由独立 `domains/review-reader` 和 `domains/photo-reader` 深模块拥有；照片与预告片共用的回应面板由 `shared/components/media-responses/` 拥有。它们都经公开入口服务多个页面，且不得反向导入任何页面模块。其余共享层只承载不含页面语义的设计 token、基础布局、通用导航、模态、小型交互原语及通用 HTTP、缓存、DOM 工具和样式。顶层入口只根据 URL 选择并挂载页面运行时；它只能使用模块公开入口，并通过唯一的样式清单加载模块与共享样式。页面模块彼此不依赖，模块内部实现不得被模块外部生产代码深层导入，共享层也不得反向依赖页面模块；白盒单元测试可作为模块实现的一部分直接测试内部 seam。跨越模块边界的领域类型只能经公开契约传递；为迁移创建的兼容转发必须随所属模块迁移完成而删除。 _Avoid_: 让人物页复用 subject 的数据契约、把非复用的页面语义请求适配留在共享层、让共享组件导入页面分区文案、在入口层堆积页面数据判断、跨模块或跨层深层导入、永久共享页面领域模型、把页面样式伪装成共享样式
 

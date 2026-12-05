@@ -1,12 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
 
-import * as uploadFrame from "@/domains/photo-upload/photo-upload-frame";
+import type { PhotoUploadModal } from "@/domains/photo-upload/photo-upload-modal";
 import {
   isSubjectAllPhotosPage,
   mountSubjectAllPhotos,
 } from "@/modules/subject-all-photos/runtime/mount";
 
-import { buildDoc, createTestDoc, mockCookie } from "../../helpers/doc";
+import { createTestDoc, mockCookie } from "../../helpers/doc";
+
+vi.mock(import("@/domains/photo-upload/photo-upload-modal"), () => ({
+  PhotoUploadModal: ({ onClose }: Parameters<typeof PhotoUploadModal>[0]) => (
+    <button
+      class="test-upload-complete"
+      onClick={() => onClose(true)}
+      type="button"
+    >
+      完成
+    </button>
+  ),
+}));
 
 const archiveHtml = (count: number, photoId: number) => `
   <div id="wrapper"><main id="content">
@@ -91,20 +103,6 @@ describe(mountSubjectAllPhotos, () => {
     const reload = vi
       .spyOn(view, "fetch")
       .mockResolvedValue(new Response(archiveHtml(2, 2)));
-    const nativeForm = buildDoc(
-      '<div id="content"><form id="info-setting"></form></div>'
-    );
-    const frame = uploadFrame.createPhotoUploadFrame(doc, "测试上传");
-    frame.setAttribute("srcdoc", "<html></html>");
-    Object.defineProperties(frame, {
-      contentDocument: { value: nativeForm },
-      contentWindow: {
-        value: {
-          location: { href: "https://movie.douban.com/subject/123/mupload" },
-        },
-      },
-    });
-    vi.spyOn(uploadFrame, "createPhotoUploadFrame").mockReturnValue(frame);
 
     try {
       mountSubjectAllPhotos(doc, (data) =>
@@ -124,13 +122,11 @@ describe(mountSubjectAllPhotos, () => {
       doc
         .querySelector<HTMLButtonElement>(".atv-photo-archive-upload")
         ?.click();
-      await vi.waitFor(() => expect(doc.querySelector("iframe")).toBe(frame));
-      frame.dispatchEvent(new Event("load"));
-      nativeForm
-        .querySelector("#info-setting")
-        ?.dispatchEvent(new Event("submit"));
       expect(reload).not.toHaveBeenCalled();
-      doc.querySelector<HTMLButtonElement>(".atv-photo-upload-close")?.click();
+      await vi.waitFor(() =>
+        expect(doc.querySelector(".test-upload-complete")).toBeTruthy()
+      );
+      doc.querySelector<HTMLButtonElement>(".test-upload-complete")?.click();
       await vi.waitFor(() => {
         expect(reload).toHaveBeenCalledExactlyOnceWith(
           pageHref,

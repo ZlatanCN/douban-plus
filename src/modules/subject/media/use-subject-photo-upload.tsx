@@ -9,15 +9,19 @@ import { createMediaDrawerSession } from "./media-drawer";
 const useSubjectPhotoUpload = ({
   doc,
   loggedIn,
+  poster,
   requestLogin,
   subjectId,
   title,
+  year,
 }: {
   doc: Document;
   loggedIn: boolean;
+  poster: string;
   requestLogin: (action: string, resume: () => void) => void;
   subjectId: string;
   title: string;
+  year: string;
 }) => {
   const upload = useModalRequest<HTMLButtonElement>();
   const [refreshPending, setRefreshPending] = useState(false);
@@ -54,7 +58,9 @@ const useSubjectPhotoUpload = ({
             active.value.focus({ preventScroll: true })
           );
         }}
+        poster={poster}
         title={title}
+        year={year}
       />
     </ModalSession>
   ) : null;
