@@ -192,19 +192,19 @@ describe("Subject page runtime value", () => {
     expect(
       root
         .querySelector<HTMLElement>(
-          "[data-cid='page-avatar'] .atv-comment-avatar"
+          "[data-cid='page-avatar'] .atv-comment-avatar img"
         )
-        ?.getAttribute("style")
-    ).toContain(avatarUrl);
+        ?.getAttribute("src")
+    ).toBe(avatarUrl);
 
     root.querySelector<HTMLButtonElement>(".atv-comment-expand")?.click();
     await Promise.resolve();
 
     expect(
       root
-        .querySelector<HTMLElement>(".atv-comment-overlay-avatar")
-        ?.getAttribute("style")
-    ).toContain(avatarUrl);
+        .querySelector<HTMLElement>(".atv-comment-overlay-avatar img")
+        ?.getAttribute("src")
+    ).toBe(avatarUrl);
   });
 });
 

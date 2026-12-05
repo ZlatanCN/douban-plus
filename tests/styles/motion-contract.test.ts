@@ -111,7 +111,7 @@ describe("motion style contract", () => {
 
   it("limits translational hover feedback to fine-pointer devices", () => {
     expect(layoutCss).toContain(
-      "@media (hover: hover) and (pointer: fine) {\n  .atv-section-more:hover"
+      "@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-section-more:hover"
     );
 
     expect(discussionsCss).toContain(

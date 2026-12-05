@@ -1,4 +1,5 @@
 import type { Comment } from "@/modules/subject/domain";
+import { SafeImage } from "@/shared/components/common/safe-image";
 
 type CommentAvatarProps = {
   className: string;
@@ -6,16 +7,12 @@ type CommentAvatarProps = {
 };
 
 const CommentAvatar = ({ className, comment }: CommentAvatarProps) => (
-  <div
-    class={className}
-    data-cid={comment.cid || undefined}
-    style={
-      comment.avatar
-        ? { backgroundImage: `url("${comment.avatar}")` }
-        : undefined
-    }
-  >
-    {comment.avatar ? null : (comment.name || "?").slice(0, 1).toUpperCase()}
+  <div class={className} data-cid={comment.cid || undefined}>
+    <SafeImage
+      alt=""
+      fallback={(comment.name || "?").slice(0, 1).toUpperCase()}
+      src={comment.avatar}
+    />
   </div>
 );
 

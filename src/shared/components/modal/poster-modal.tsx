@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
+import { retryDoubanImage } from "@/shared/utils/douban-image-url";
 
 import { ModalCloseButton } from "./modal-close-button";
 import { ModalShell } from "./modal-shell";
@@ -38,14 +39,15 @@ const PosterModalContent = ({ alt, previewSrc, src }: ImageModalSource) => {
           alt=""
           aria-hidden="true"
           class="atv-modal-preview"
+          onError={(event) => retryDoubanImage(event.currentTarget)}
           src={previewSrc}
         />
       ) : null}
       <img
         alt={alt || ""}
         class="atv-modal-img"
-        onError={() => {
-          if (hasPreview) {
+        onError={(event) => {
+          if (!retryDoubanImage(event.currentTarget) && hasPreview) {
             setImageState("preview");
           }
         }}

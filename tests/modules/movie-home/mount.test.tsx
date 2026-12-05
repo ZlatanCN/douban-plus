@@ -387,6 +387,7 @@ describe(movieHomePage.mount, () => {
       ".atv-movie-home-poster > img"
     );
     posterImage?.dispatchEvent(new Event("error"));
+    posterImage?.dispatchEvent(new Event("error"));
     await vi.waitFor(() =>
       expect(
         firstMovie?.querySelector(".atv-poster-placeholder")

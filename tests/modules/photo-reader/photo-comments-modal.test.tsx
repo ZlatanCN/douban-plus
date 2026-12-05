@@ -15,6 +15,63 @@ vi.mock(import("@/shared/utils/request"), async (importOriginal) => ({
 }));
 
 describe(PhotoCommentsModal, () => {
+  it("upgrades the drawer thumbnail to the native large image when the original fails", async () => {
+    const photo = {
+      href: "https://movie.douban.com/photos/photo/2566085820/",
+      src: "https://img3.doubanio.com/view/photo/m/public/p2566085820.jpg",
+    };
+    const large = photo.src.replace("/m/", "/l/");
+    const original =
+      "https://nenya.doubanio.com/view/photo/xl/public/p2566085820.jpg?sa_cv=signed";
+    const root = document.createElement("div");
+    vi.spyOn(window, "fetch").mockResolvedValue(
+      new Response(`
+      <a class="mainphoto"><img src="${large}"></a>
+      <a class="photo-zoom" href="${original}"></a>
+      <div id="comments"><div class="comment-item" data-cid="1">
+      <div class="pic"><img src="https://img9.doubanio.com/icon/u1.jpg"></div>
+      <div class="content"><p>一条回应</p></div></div></div>`)
+    );
+    const full = () =>
+      root.querySelector<HTMLImageElement>(".atv-photo-viewer-image.is-full");
+    try {
+      render(
+        <PhotoCommentsModal
+          authRevision={0}
+          category="剧照"
+          doc={document}
+          onClose={() => {}}
+          onLoginRequired={() => {}}
+          photo={photo}
+          title="爱尔兰人"
+        />,
+        root
+      );
+      await vi.waitFor(() => expect(full()?.src).toBe(original));
+      full()?.dispatchEvent(new Event("error"));
+      await vi.waitFor(() => expect(full()?.src).toBe(large));
+      full()?.dispatchEvent(new Event("error"));
+      await vi.waitFor(() =>
+        expect(full()?.src).toBe(large.replace("img3.", "img1."))
+      );
+      root
+        .querySelector<HTMLButtonElement>(".atv-photo-viewer-toggle")
+        ?.click();
+      const avatar = () =>
+        root.querySelector<HTMLImageElement>("img.atv-photo-comment-avatar");
+      await vi.waitFor(() =>
+        expect(avatar()?.src).toBe("https://img9.doubanio.com/icon/u1.jpg")
+      );
+      avatar()?.dispatchEvent(new Event("error"));
+      await vi.waitFor(() =>
+        expect(avatar()?.src).toBe("https://img1.doubanio.com/icon/u1.jpg")
+      );
+    } finally {
+      render(null, root);
+      vi.restoreAllMocks();
+    }
+  });
+
   it("confirms a native photo response with a follow-up read and retains loaded responses", async () => {
     const photo = {
       href: "https://movie.douban.com/photos/photo/792876892/",

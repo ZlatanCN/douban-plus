@@ -72,9 +72,9 @@ describe("subject runtime basics", () => {
 
     expect(
       root
-        .querySelector<HTMLElement>(".atv-comment-overlay-avatar")
-        ?.getAttribute("style")
-    ).toBe(`background-image: url("${rawAvatarUrl}");`);
+        .querySelector<HTMLElement>(".atv-comment-overlay-avatar img")
+        ?.getAttribute("src")
+    ).toBe(rawAvatarUrl);
 
     response.resolve(
       `<div id="profile"><div class="pic"><img src="${avatarUrl}" /></div></div>`
@@ -84,16 +84,13 @@ describe("subject runtime basics", () => {
       expect([
         root
           .querySelector<HTMLElement>(
-            "[data-cid='runtime-modal'] .atv-comment-avatar"
+            "[data-cid='runtime-modal'] .atv-comment-avatar img"
           )
-          ?.getAttribute("style"),
+          ?.getAttribute("src"),
         root
-          .querySelector<HTMLElement>(".atv-comment-overlay-avatar")
-          ?.getAttribute("style"),
-      ]).toStrictEqual([
-        `background-image: url("${avatarUrl}");`,
-        `background-image: url("${avatarUrl}");`,
-      ])
+          .querySelector<HTMLElement>(".atv-comment-overlay-avatar img")
+          ?.getAttribute("src"),
+      ]).toStrictEqual([avatarUrl, avatarUrl])
     );
   });
 

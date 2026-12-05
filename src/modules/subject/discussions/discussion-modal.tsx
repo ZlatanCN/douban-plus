@@ -8,6 +8,7 @@ import {
 import type { DiscussionTopic } from "@/modules/subject/domain";
 import { HtmlContent } from "@/shared/components/common/html-content";
 import { IconThumb } from "@/shared/components/common/icons";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { CommentComposer } from "@/shared/components/media-responses/comment-composer";
 import { CommentEntry } from "@/shared/components/media-responses/comment-panel-controls";
 import {
@@ -34,7 +35,7 @@ import type { DiscussionDetail } from "./discussion-detail";
 
 const DiscussionByline = ({ detail }: { detail: DiscussionDetail }) => (
   <div class="atv-discussion-byline">
-    {detail.avatar ? <img alt="" src={detail.avatar} /> : null}
+    <SafeImage alt="" fallback={null} src={detail.avatar} />
     {detail.authorHref ? (
       <a href={detail.authorHref} rel="noopener noreferrer" target="_blank">
         {detail.author}

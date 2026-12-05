@@ -80,13 +80,19 @@
 }
 
 .atv-cast-avatar {
+  overflow: hidden;
   width: 160px;
   height: 160px;
   border: 2px solid transparent;
   border-radius: 50%;
   background-color: var(--atv-bg-tertiary);
-  background-position: center top;
-  background-size: cover;
+}
+
+.atv-cast-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
 .atv-cast-name {

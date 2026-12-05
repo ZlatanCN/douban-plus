@@ -303,7 +303,10 @@ describe("movie homepage search", () => {
     const firstOption = doc.querySelector<HTMLElement>(
       ".atv-global-search-option"
     );
-    firstOption?.querySelector("img")?.dispatchEvent(new Event("error"));
+    const thumbnail = firstOption?.querySelector("img");
+    thumbnail?.dispatchEvent(new Event("error"));
+    expect(thumbnail?.src).toContain("https://img1.doubanio.com/");
+    thumbnail?.dispatchEvent(new Event("error"));
     await vi.waitFor(
       () => expect(firstOption?.querySelector("img")).toBeNull(),
       { timeout: 3000 }

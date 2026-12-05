@@ -71,7 +71,7 @@ const PhotosSection = ({
         data.subjectId ? (
           <button
             aria-haspopup="dialog"
-            class="atv-section-more atv-media-drawer-trigger"
+            class="atv-section-more"
             onClick={(event) => onOpenAll(event.currentTarget)}
             type="button"
           >
@@ -88,13 +88,9 @@ const PhotosSection = ({
             class="atv-photo-tile atv-trailer-tile"
             key={trailer.trailerPageUrl}
             onClick={() => onOpenVideo(trailer)}
-            style={{
-              backgroundImage: `url("${trailer.thumbUrl}")`,
-              backgroundPosition: "center",
-              backgroundSize: "cover",
-            }}
             type="button"
           >
+            <SafeImage alt="" src={trailer.thumbUrl} />
             <div class="atv-trailer-play-overlay">
               <div class="atv-trailer-play-btn">
                 <IconPlay height={24} style={{ color: "white" }} width={24} />

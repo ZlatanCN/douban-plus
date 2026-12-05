@@ -13,7 +13,7 @@ const populatedGallery: PersonageGallery = {
       alt: "郭涛活动照",
       href: null,
       largeSrc: "https://img.example.com/view/photo/l/public/guo-1.webp",
-      src: "https://img.example.com/view/photo/photo/public/guo-1.webp",
+      src: "https://img3.doubanio.com/view/photo/photo/public/guo-1.webp",
     },
     {
       alt: "",
@@ -68,6 +68,11 @@ describe(PersonageGallerySection, () => {
     );
     const image = root.querySelector<HTMLImageElement>(
       ".atv-personage-gallery-rail img"
+    );
+
+    image?.dispatchEvent(new Event("error"));
+    expect(image?.src).toBe(
+      "https://img1.doubanio.com/view/photo/photo/public/guo-1.webp"
     );
 
     Object.defineProperties(image ?? {}, {

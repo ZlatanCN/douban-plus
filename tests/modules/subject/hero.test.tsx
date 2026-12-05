@@ -1,7 +1,6 @@
-import { setTimeout as delay } from "node:timers/promises";
-
 import { render } from "preact";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act } from "preact/test-utils";
+import { assert, describe, expect, it, vi } from "vitest";
 
 import type {
   HeroCallbacks,
@@ -71,44 +70,7 @@ const makeCallbacks = (): HeroCallbacks => ({
   handleOpenInterest: vi.fn<(interest: InterestState) => void>(),
 });
 
-const imageInstances: HTMLImageElement[] = [];
-
-const waitUntil = async (assertion: () => void): Promise<void> => {
-  // oxlint-disable-next-line no-unreachable-loop -- assertion throws on failure, caught below, loop continues
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    try {
-      assertion();
-      return;
-    } catch (error) {
-      if (attempt === 19) {
-        throw error;
-      }
-      // eslint-disable-next-line no-await-in-loop -- this helper intentionally polls sequentially.
-      await delay(5);
-    }
-  }
-};
-
-const stubImage = (): void => {
-  const OriginalImage = window.Image;
-  imageInstances.length = 0;
-  vi.stubGlobal(
-    "Image",
-    class MockImage extends OriginalImage {
-      constructor(width?: number, height?: number) {
-        super(width, height);
-        imageInstances.push(this);
-      }
-    }
-  );
-};
-
 describe(HeroBackground, () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    imageInstances.length = 0;
-  });
-
   it("picks a deterministic still from the provided photos", () => {
     const photos = [
       makePhoto({ thumbUrl: "a.jpg" }),
@@ -131,47 +93,41 @@ describe(HeroBackground, () => {
     );
 
     expect(el.className).toBe("atv-hero-bg");
-    expect(
-      (el.querySelector(".is-thumb") as HTMLElement).style.backgroundImage
-    ).toContain("example.com/thumb.jpg");
-    expect(el.querySelector(".is-hd")?.getAttribute("aria-hidden")).toBe(
-      "true"
+    expect(el.querySelector("img.is-thumb")?.getAttribute("src")).toBe(
+      "https://example.com/thumb.jpg"
     );
+    expect(el.querySelector("img.is-hd")?.classList).not.toContain("is-loaded");
   });
 
-  it("marks the HD layer loaded after image load", async () => {
-    stubImage();
-    /* eslint-disable promise/prefer-await-to-callbacks -- requestAnimationFrame is callback-based. */
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
-      (callback: FrameRequestCallback): number => {
-        callback(0);
-        return 0;
-      }
-    );
-    /* eslint-enable promise/prefer-await-to-callbacks */
+  it("retries the HD still before fading it in", () => {
     const el = renderSingle(
       <HeroBackground
-        photos={[makePhoto({ hdUrl: "https://example.com/hd-bg.jpg" })]}
+        photos={[
+          makePhoto({
+            hdUrl: "https://img3.doubanio.com/view/photo/l/public/p1.webp",
+          }),
+        ]}
         poster={null}
         subjectId="1292052"
       />
     );
-    await waitUntil(() => expect(imageInstances.length).toBeGreaterThan(0));
-
-    for (const image of imageInstances) {
-      image.dispatchEvent(new Event("load"));
-    }
-    await waitUntil(() =>
-      expect(el.querySelector(".is-hd")?.classList).toContain("is-loaded")
+    const hd = el.querySelector<HTMLImageElement>("img.is-hd");
+    assert(hd);
+    hd.dispatchEvent(new Event("error"));
+    expect(hd.src).toBe(
+      "https://img1.doubanio.com/view/photo/l/public/p1.webp"
     );
-
-    const hd = el.querySelector(".is-hd") as HTMLElement;
-    expect(hd.style.backgroundImage).toBe(
-      'url("https://example.com/hd-bg.jpg")'
-    );
+    Object.defineProperties(hd, {
+      naturalHeight: { value: 1080 },
+      naturalWidth: { value: 1920 },
+    });
+    act(() => {
+      hd.dispatchEvent(new Event("load"));
+    });
+    expect(hd.classList).toContain("is-loaded");
   });
 
-  it("falls back to poster or gradient when still is missing", () => {
+  it("uses the poster when no still is available", () => {
     const poster = renderSingle(
       <HeroBackground
         photos={[]}
@@ -179,15 +135,8 @@ describe(HeroBackground, () => {
         subjectId="1292052"
       />
     );
-    const gradient = renderSingle(
-      <HeroBackground photos={[]} poster={null} subjectId="1292052" />
-    );
-
-    expect(
-      (poster.querySelector(".is-poster") as HTMLElement).style.backgroundImage
-    ).toContain("example.com/poster.jpg");
-    expect((gradient as HTMLElement).style.background).toContain(
-      "radial-gradient"
+    expect(poster.querySelector("img.is-poster")?.getAttribute("src")).toBe(
+      "https://example.com/poster.jpg"
     );
   });
 });

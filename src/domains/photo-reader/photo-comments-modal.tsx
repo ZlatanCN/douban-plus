@@ -470,6 +470,7 @@ const PhotoCommentsModal = ({
   return (
     <PhotoViewer
       count={detail?.pagination.totalComments ?? null}
+      detailPreviewSrc={detail?.previewSrc ?? ""}
       fullImageSrc={detail?.fullImageSrc ?? ""}
       label={`${title} ${category}`}
       onClose={onClose}

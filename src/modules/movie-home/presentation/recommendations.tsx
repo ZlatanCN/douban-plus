@@ -1,4 +1,5 @@
 import type { MovieHomeData } from "@/modules/movie-home/domain";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { Section } from "@/shared/components/layout/section";
 
 type RecommendationsProps = {
@@ -19,7 +20,7 @@ const Recommendations = ({ recommendations }: RecommendationsProps) => {
             href={item.href}
             key={item.href}
           >
-            <img alt="" loading="lazy" src={item.image} />
+            <SafeImage alt="" src={item.image} />
             <span>
               <strong>{item.title}</strong>
               <span>{item.summary}</span>

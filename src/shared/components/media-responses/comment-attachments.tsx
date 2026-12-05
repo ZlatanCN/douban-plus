@@ -1,5 +1,7 @@
 import { useState } from "preact/hooks";
 
+import { SafeImage } from "@/shared/components/common/safe-image";
+
 const CommentAttachments = ({ images }: { images: string[] }) => {
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
 
@@ -21,7 +23,7 @@ const CommentAttachments = ({ images }: { images: string[] }) => {
               onClick={() => setExpandedImage(expanded ? null : src)}
               type="button"
             >
-              <img alt="" decoding="async" loading="lazy" src={src} />
+              <SafeImage alt="" src={src} />
             </button>
           </div>
         );

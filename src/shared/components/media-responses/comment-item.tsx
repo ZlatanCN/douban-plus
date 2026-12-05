@@ -1,5 +1,7 @@
 import type { ComponentChildren } from "preact";
 
+import { SafeImage } from "@/shared/components/common/safe-image";
+
 const CommentByline = ({
   actions,
   avatar,
@@ -18,18 +20,16 @@ const CommentByline = ({
   nested?: boolean;
 }) => (
   <div class={`atv-photo-comment-author-row${nested ? " is-nested" : ""}`}>
-    {avatar ? (
-      <img
-        alt=""
-        class="atv-photo-comment-avatar"
-        loading="lazy"
-        src={avatar}
-      />
-    ) : (
-      <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
-        {name.slice(0, 1).toUpperCase()}
-      </span>
-    )}
+    <SafeImage
+      alt=""
+      className="atv-photo-comment-avatar"
+      fallback={
+        <span aria-hidden="true" class="atv-photo-comment-avatar is-fallback">
+          {name.slice(0, 1).toUpperCase()}
+        </span>
+      }
+      src={avatar}
+    />
     <div class="atv-photo-comment-author-meta">
       <div class="atv-photo-comment-author-line">
         {href ? (

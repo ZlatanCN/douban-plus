@@ -45,6 +45,29 @@ describe(PersonageWorkRail, () => {
     ]);
   });
 
+  it("retries a failed Douban poster on another image host", () => {
+    const root = renderIntoRoot(
+      <PersonageWorkRail
+        id="atv-personage-recent-works"
+        rail={{
+          ...recentWorks,
+          works: recentWorks.works.map((work) => ({
+            ...work,
+            poster:
+              "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p123.webp",
+          })),
+        }}
+        title="近期作品"
+      />
+    );
+    const image = root.querySelector(".atv-personage-work-poster img");
+    image?.dispatchEvent(new Event("error"));
+
+    expect(image?.getAttribute("src")).toBe(
+      "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p123.webp"
+    );
+  });
+
   it("renders five work cards", () => {
     const root = renderIntoRoot(
       <PersonageWorkRail

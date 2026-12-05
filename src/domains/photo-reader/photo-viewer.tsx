@@ -1,6 +1,7 @@
-import type { ComponentChildren, TargetedEvent } from "preact";
+import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalShell } from "@/shared/components/modal";
 import {
   animateModalPosition,
@@ -9,6 +10,7 @@ import {
 } from "@/shared/components/modal/layout-motion";
 import { ModalCommentPanel } from "@/shared/components/modal/modal-comment-panel";
 import { ModalCommentToolbar } from "@/shared/components/modal/modal-comment-toolbar";
+import { retryDoubanImage } from "@/shared/utils/douban-image-url";
 import { stopMotionAnimation } from "@/shared/utils/springs";
 
 type PhotoViewerSource = {
@@ -20,6 +22,7 @@ type PhotoViewerSource = {
 
 type PhotoViewerProps = {
   count: number | null;
+  detailPreviewSrc: string;
   fullImageSrc: string;
   label: string;
   onClose: () => void;
@@ -30,6 +33,7 @@ type PhotoViewerProps = {
 
 const PhotoViewer = ({
   count,
+  detailPreviewSrc,
   fullImageSrc,
   label,
   onClose,
@@ -49,7 +53,7 @@ const PhotoViewer = ({
   const { aspectRatio, open } = layout;
   const { origin } = photo;
   const [loadedSource, setLoadedSource] = useState("");
-  const [failedSource, setFailedSource] = useState("");
+  const [failedSources, setFailedSources] = useState<string[]>([]);
   const frameRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -97,9 +101,13 @@ const PhotoViewer = ({
   };
 
   const updateNaturalRatio = ({
-    currentTarget: image,
-  }: TargetedEvent<HTMLImageElement>): void => {
-    const ratio = image.naturalWidth / image.naturalHeight;
+    width,
+    height,
+  }: {
+    width: number;
+    height: number;
+  }): void => {
+    const ratio = width / height;
     if (
       Number.isFinite(ratio) &&
       ratio > 0 &&
@@ -110,10 +118,10 @@ const PhotoViewer = ({
     }
   };
 
-  const showFullImage = Boolean(
-    fullImageSrc && fullImageSrc !== previewSrc && fullImageSrc !== failedSource
+  const upgradeSrc = [fullImageSrc, detailPreviewSrc].find(
+    (src) => src && src !== previewSrc && !failedSources.includes(src)
   );
-  const imageReady = showFullImage && fullImageSrc === loadedSource;
+  const imageReady = Boolean(upgradeSrc && upgradeSrc === loadedSource);
 
   return (
     <ModalShell
@@ -159,22 +167,36 @@ const PhotoViewer = ({
             data-image-ready={imageReady}
             ref={frameRef}
           >
-            <img
+            <SafeImage
               alt={imageReady ? "" : label}
-              class="atv-photo-viewer-image is-preview"
-              onLoad={updateNaturalRatio}
+              className="atv-photo-viewer-image is-preview"
+              fallback={null}
+              loading="eager"
+              onLoad={(dimensions) => {
+                if (!imageReady) {
+                  updateNaturalRatio(dimensions);
+                }
+              }}
               src={previewSrc}
             />
-            {showFullImage ? (
+            {upgradeSrc ? (
               <img
                 alt={imageReady ? label : ""}
                 class="atv-photo-viewer-image is-full"
-                onError={() => setFailedSource(fullImageSrc)}
-                onLoad={(event) => {
-                  updateNaturalRatio(event);
-                  setLoadedSource(fullImageSrc);
+                key={upgradeSrc}
+                onError={(event) => {
+                  if (!retryDoubanImage(event.currentTarget)) {
+                    setFailedSources((failed) => [...failed, upgradeSrc]);
+                  }
                 }}
-                src={fullImageSrc}
+                onLoad={({ currentTarget }) => {
+                  updateNaturalRatio({
+                    height: currentTarget.naturalHeight,
+                    width: currentTarget.naturalWidth,
+                  });
+                  setLoadedSource(upgradeSrc);
+                }}
+                src={upgradeSrc}
               />
             ) : null}
           </div>

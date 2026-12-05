@@ -1,3 +1,4 @@
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { Stars } from "@/shared/components/common/stars";
 
 import type { Review } from "./domain";
@@ -17,15 +18,12 @@ const ReviewModalHeader = ({ review }: { review: Review }) => {
         {review.title}
       </div>
       <div class="atv-review-modal-byline">
-        <div
-          class="atv-review-modal-avatar"
-          style={
-            review.avatar
-              ? { backgroundImage: `url("${review.avatar}")` }
-              : undefined
-          }
-        >
-          {review.avatar ? null : name.slice(0, 1).toUpperCase()}
+        <div class="atv-review-modal-avatar">
+          <SafeImage
+            alt=""
+            fallback={name.slice(0, 1).toUpperCase()}
+            src={review.avatar}
+          />
         </div>
         <div class="atv-review-modal-byline-text">
           <div class="atv-review-modal-byline-primary">

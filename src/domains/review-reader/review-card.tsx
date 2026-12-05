@@ -1,3 +1,4 @@
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { Stars } from "@/shared/components/common/stars";
 import type { VotePersistOptions } from "@/shared/voting/vote-state";
 
@@ -31,13 +32,12 @@ type ReviewIdentityProps = Pick<ReviewCardProps, "review"> & {
 };
 
 const ReviewAvatar = ({ name, review }: { name: string; review: Review }) => (
-  <div
-    class="atv-review-avatar"
-    style={
-      review.avatar ? { backgroundImage: `url("${review.avatar}")` } : undefined
-    }
-  >
-    {review.avatar ? null : name.slice(0, 1).toUpperCase()}
+  <div class="atv-review-avatar">
+    <SafeImage
+      alt=""
+      fallback={name.slice(0, 1).toUpperCase()}
+      src={review.avatar}
+    />
   </div>
 );
 

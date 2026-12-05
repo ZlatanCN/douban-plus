@@ -31,7 +31,7 @@ describe(TrailerModal, () => {
         new Response(`
         <script type="application/ld+json">{"embedUrl":"https://video.example.com/first.mp4"}</script>
         <div id="video-list-wp">
-          <a class="pr-video" href="/trailer/123/"><strong>第一支</strong></a>
+          <a class="pr-video" href="/trailer/123/"><img src="https://img3.doubanio.com/img/trailer/medium/2574663143.jpg"><strong>第一支</strong></a>
           <a class="pr-video" href="/trailer/124/"><strong>第二支</strong></a>
           <a class="pr-video" href="/trailer/125/"><strong>第三支</strong></a>
           <a class="pr-video" href="/trailer/126/"><strong>第四支</strong></a>
@@ -96,6 +96,19 @@ describe(TrailerModal, () => {
     attachment?.click();
     await vi.waitFor(() =>
       expect(attachment?.getAttribute("aria-expanded")).toBe("false")
+    );
+    const thumbnail = await vi.waitFor(() => {
+      const image = root.querySelector<HTMLImageElement>(
+        ".atv-trailer-choice img"
+      );
+      expect(image?.src).toBe(
+        "https://img3.doubanio.com/img/trailer/medium/2574663143.jpg"
+      );
+      return image;
+    });
+    thumbnail?.dispatchEvent(new Event("error"));
+    expect(thumbnail?.src).toBe(
+      "https://img1.doubanio.com/img/trailer/medium/2574663143.jpg"
     );
     const initialVideo = root.querySelector("video");
     root.querySelector<HTMLButtonElement>(".atv-trailer-next")?.click();

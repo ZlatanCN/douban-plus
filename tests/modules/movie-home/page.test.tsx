@@ -167,9 +167,8 @@ describe("movie homepage interactions", () => {
           "atv-review-modal-comments"
         );
         expect(
-          doc.querySelector<HTMLElement>(".atv-review-modal-avatar")?.style
-            .backgroundImage
-        ).toContain("https://img2.doubanio.com/icon/u123-1.webp");
+          doc.querySelector(".atv-review-modal-avatar img")?.getAttribute("src")
+        ).toBe("https://img2.doubanio.com/icon/u123-1.webp");
         doc.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
         doc
           .querySelector<HTMLButtonElement>(".atv-photo-comment-login button")

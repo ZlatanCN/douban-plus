@@ -1,6 +1,5 @@
-import { useState } from "preact/hooks";
-
 import { IconFilmPlaceholder } from "@/shared/components/common/icons";
+import { SafeImage } from "@/shared/components/common/safe-image";
 
 import type { SearchPreview } from "./search-preview";
 import type { SearchSuggestion } from "./search-suggestions-api";
@@ -35,7 +34,6 @@ const SearchSuggestionRow = ({
   preview,
   suggestion,
 }: SearchSuggestionRowProps) => {
-  const [failedImage, setFailedImage] = useState<string | null>(null);
   const creditsLabel = suggestion.kind === "celebrity" ? "代表作" : "主创";
   const previewLoading = active && preview === undefined;
 
@@ -67,16 +65,11 @@ const SearchSuggestionRow = ({
       type="button"
     >
       <span aria-hidden="true" class="atv-global-search-thumbnail">
-        {suggestion.imageUrl && failedImage !== suggestion.imageUrl ? (
-          <img
-            alt=""
-            loading="lazy"
-            onError={() => setFailedImage(suggestion.imageUrl)}
-            src={suggestion.imageUrl}
-          />
-        ) : (
-          <IconFilmPlaceholder />
-        )}
+        <SafeImage
+          alt=""
+          fallback={<IconFilmPlaceholder />}
+          src={suggestion.imageUrl}
+        />
       </span>
       <span class="atv-global-search-copy">
         <span class="atv-global-search-headline">

@@ -220,6 +220,7 @@ describe("MediaShelfSection & Physical / Spines Shelves", () => {
     expect(firstImg).not.toBeNull();
     act(() => {
       firstImg?.dispatchEvent(new Event("error"));
+      firstImg?.dispatchEvent(new Event("error"));
     });
     expect(
       [

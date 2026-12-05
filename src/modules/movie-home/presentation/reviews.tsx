@@ -7,6 +7,7 @@ import type {
   MovieHomeReview,
 } from "@/modules/movie-home/domain";
 import { IconArrow } from "@/shared/components/common/icons";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { Stars } from "@/shared/components/common/stars";
 import { Section } from "@/shared/components/layout/section";
 import { LoginModal } from "@/shared/components/login-modal";
@@ -46,10 +47,10 @@ const MovieHomeReviewCard = ({
   return (
     <article class={`atv-movie-home-review${featured ? " is-featured" : ""}`}>
       {review.poster ? (
-        <img
+        <SafeImage
           alt=""
-          class="atv-movie-home-review-poster"
-          loading="lazy"
+          className="atv-movie-home-review-poster"
+          fallback={null}
           src={review.poster}
         />
       ) : null}

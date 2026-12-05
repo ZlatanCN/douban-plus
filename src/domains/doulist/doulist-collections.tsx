@@ -7,6 +7,7 @@ import {
   BusyButtonContent,
   LoadingSpinner,
 } from "@/shared/components/common/loading-spinner";
+import { SafeImage } from "@/shared/components/common/safe-image";
 
 import { DoulistListCreator } from "./doulist-list-creator";
 import { resolveDoulistMembership } from "./membership";
@@ -246,9 +247,10 @@ const DoulistCollections = ({
                         type="button"
                       >
                         {list.cover ? (
-                          <img
+                          <SafeImage
                             alt=""
-                            class="atv-discussion-collection-cover"
+                            className="atv-discussion-collection-cover"
+                            fallback={null}
                             src={list.cover}
                           />
                         ) : null}

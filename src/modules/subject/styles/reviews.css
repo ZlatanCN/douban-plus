@@ -78,6 +78,7 @@
 
 .atv-review-avatar {
   display: flex;
+  overflow: hidden;
   width: 36px;
   height: 36px;
   flex-shrink: 0;
@@ -86,11 +87,16 @@
   border: 1px solid var(--atv-border-subtle);
   border-radius: 50%;
   background: var(--atv-bg-tertiary);
-  background-position: center;
-  background-size: cover;
   color: var(--atv-text-primary);
   font-size: var(--atv-type-body-sm);
   font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-review-avatar > img,
+.atv-review-modal-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .atv-review-meta {
@@ -412,6 +418,7 @@
 
 .atv-review-modal-avatar {
   display: flex;
+  overflow: hidden;
   width: 32px;
   height: 32px;
   flex-shrink: 0;
@@ -420,8 +427,6 @@
   border: 1px solid var(--atv-border-subtle);
   border-radius: 50%;
   background: var(--atv-bg-tertiary);
-  background-position: center;
-  background-size: cover;
   color: var(--atv-text-primary);
   font-size: var(--atv-type-caption-sm);
   font-weight: var(--atv-font-weight-semibold);

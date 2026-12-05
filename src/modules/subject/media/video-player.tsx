@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 import { IconPlay } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalCloseButton } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
@@ -116,6 +117,7 @@ const VideoPlayer = ({
   const [audio, setAudio] = useState({ muted: false, volume: 1 });
   const [fullscreen, setFullscreen] = useState(false);
   const [mediaFailed, setMediaFailed] = useState(false);
+  const [frameReady, setFrameReady] = useState(false);
   const failed = acquisitionFailed || mediaFailed;
 
   const showControls = useCallback((): void => {
@@ -187,6 +189,15 @@ const VideoPlayer = ({
       onPointerMove={showControls}
       ref={frameRef}
     >
+      {!frameReady || failed ? (
+        <SafeImage
+          alt=""
+          className="atv-video-poster"
+          fallback={null}
+          loading="eager"
+          src={poster}
+        />
+      ) : null}
       {/* Douban trailer embeds do not expose caption tracks. */}
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <video
@@ -207,6 +218,7 @@ const VideoPlayer = ({
           setPlaying(false);
           setWaiting(false);
         }}
+        onLoadedData={() => setFrameReady(true)}
         onLoadedMetadata={(event) => readProgress(event.currentTarget)}
         onPause={() => {
           setPlaying(false);
@@ -227,7 +239,6 @@ const VideoPlayer = ({
         }}
         onWaiting={(event) => setWaiting(!event.currentTarget.paused)}
         playsinline
-        poster={poster || undefined}
         ref={videoRef}
         src={src}
       />

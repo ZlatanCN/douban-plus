@@ -13,6 +13,7 @@ import {
 } from "@/domains/doulist";
 import { HtmlContent } from "@/shared/components/common/html-content";
 import { IconReshareArrows, IconThumb } from "@/shared/components/common/icons";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { RexxarComments } from "@/shared/components/media-responses/rexxar-comments";
 import { useRexxarComments } from "@/shared/components/media-responses/use-rexxar-comments";
 import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
@@ -65,11 +66,12 @@ const NoteModalHeader = ({
         {title}
       </div>
       <div class="atv-review-modal-byline">
-        <div
-          class="atv-review-modal-avatar"
-          style={avatar ? { backgroundImage: `url("${avatar}")` } : undefined}
-        >
-          {avatar ? null : name.slice(0, 1).toUpperCase()}
+        <div class="atv-review-modal-avatar">
+          <SafeImage
+            alt=""
+            fallback={name.slice(0, 1).toUpperCase()}
+            src={avatar}
+          />
         </div>
         <div class="atv-review-modal-byline-text">
           <div class="atv-review-modal-byline-primary">

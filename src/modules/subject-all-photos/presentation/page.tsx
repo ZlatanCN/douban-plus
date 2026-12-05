@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "preact/hooks";
 
 import { PhotoCommentsModal } from "@/domains/photo-reader";
 import type { PhotoViewerSource } from "@/domains/photo-reader";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
 import {
   handleLayoutNavigationClick,
@@ -94,7 +95,7 @@ const PhotoGroup = ({
                 );
               }}
             >
-              <img alt="" loading="lazy" {...archivePhotoSource(photo.src)} />
+              <SafeImage alt="" {...archivePhotoSource(photo.src)} />
             </a>
           </li>
         ))}

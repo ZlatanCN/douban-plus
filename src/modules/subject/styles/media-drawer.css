@@ -1,10 +1,3 @@
-.atv-media-drawer-trigger {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
 .atv-modal-overlay.atv-media-drawer-overlay {
   overflow: clip;
   box-sizing: border-box;

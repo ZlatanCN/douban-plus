@@ -9,6 +9,7 @@ import {
 import type { Trailer } from "@/modules/subject/domain";
 import { useTrailerAcquisition } from "@/modules/subject/runtime/use-trailer-acquisition";
 import { IconChevron } from "@/shared/components/common/icons";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { CommentPanelHeading } from "@/shared/components/media-responses/comment-panel-controls";
 import type { MediaResponseData } from "@/shared/components/media-responses/types";
 import {
@@ -269,9 +270,7 @@ const TrailerModal = ({
                     title={entry.title}
                     type="button"
                   >
-                    {entry.thumbUrl ? (
-                      <img alt="" src={entry.thumbUrl} />
-                    ) : null}
+                    <SafeImage alt="" src={entry.thumbUrl} />
                     {entry.duration ? <span>{entry.duration}</span> : null}
                   </button>
                 ))}

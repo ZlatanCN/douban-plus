@@ -436,6 +436,7 @@ describe("PeopleHero & Cultural Dossier Shell", () => {
     expect(firstAmbient).not.toBeNull();
     act(() => {
       firstAmbient?.dispatchEvent(new Event("error"));
+      firstAmbient?.dispatchEvent(new Event("error"));
     });
     const cells = [...root.querySelectorAll(".atv-people-ledger-cell")];
     const lastCell = cells.at(-1);

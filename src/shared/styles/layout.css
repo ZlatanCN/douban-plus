@@ -108,25 +108,34 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  color: var(--atv-text-tertiary);
+  color: inherit;
   font-size: var(--atv-type-body-sm);
   font-weight: var(--atv-font-weight-medium);
   gap: 4px;
   letter-spacing: 0.02em;
+  line-height: inherit;
   transition:
     color var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-hover) var(--atv-ease-out);
   white-space: nowrap;
 }
 
+button.atv-section-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .atv-section-more:hover {
+  #atv-douban-root .atv-section-more:hover {
     color: var(--atv-accent-bright);
     transform: translateX(3px);
   }
 }
 
-.atv-section-more:focus-visible {
+#atv-douban-root .atv-section-more:focus-visible {
   color: var(--atv-accent-bright);
   outline: 2px solid var(--atv-accent-bright);
   outline-offset: 3px;

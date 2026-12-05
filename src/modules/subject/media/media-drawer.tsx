@@ -12,6 +12,7 @@ import {
 import type { Trailer } from "@/modules/subject/domain";
 import { IconPlay } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalCloseButton } from "@/shared/components/modal/modal-close-button";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 import { ModalShell } from "@/shared/components/modal/modal-shell";
@@ -244,8 +245,11 @@ const MediaGrid = ({
     }
   }, [columnLayout]);
 
-  const recordNaturalRatio = (photo: MediaPhoto, image: HTMLImageElement) => {
-    if (photo.aspectRatio || !image.naturalWidth || !image.naturalHeight) {
+  const recordNaturalRatio = (
+    photo: MediaPhoto,
+    { width, height }: { width: number; height: number }
+  ) => {
+    if (photo.aspectRatio) {
       return;
     }
     const grid = gridRef.current;
@@ -260,7 +264,7 @@ const MediaGrid = ({
         anchors.set(anchor, anchor.offsetTop);
       }
     }
-    const ratio = image.naturalWidth / image.naturalHeight;
+    const ratio = width / height;
     setMeasured((current) =>
       current[photo.href] === ratio
         ? current
@@ -325,11 +329,9 @@ const MediaGrid = ({
           style={columnLayout.positions[index]}
           type="button"
         >
-          <img
+          <SafeImage
             alt=""
-            decoding="async"
-            loading="lazy"
-            onLoad={(event) => recordNaturalRatio(photo, event.currentTarget)}
+            onLoad={(dimensions) => recordNaturalRatio(photo, dimensions)}
             src={photo.src}
           />
           <span aria-hidden="true" class="atv-media-drawer-zoom">
@@ -356,14 +358,7 @@ const MediaGrid = ({
             }
             type="button"
           >
-            {trailer.thumbUrl ? (
-              <img
-                alt=""
-                decoding="async"
-                loading="lazy"
-                src={trailer.thumbUrl}
-              />
-            ) : null}
+            <SafeImage alt="" src={trailer.thumbUrl} />
             <span class="atv-media-drawer-play">
               <IconPlay />
             </span>
