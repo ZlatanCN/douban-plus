@@ -50,8 +50,8 @@ const SubjectPageRuntime = ({
     data.interest.loggedIn
   );
   const navigationSections = useMemo(
-    () => computeNavSections({ ...data, series: series.items }),
-    [data, series.items]
+    () => computeNavSections({ ...data, series }),
+    [data, series]
   );
 
   const runtime: SubjectPageRuntimeState = {
@@ -66,8 +66,7 @@ const SubjectPageRuntime = ({
     navigationSections,
     photoResolution,
     resolvedComments,
-    series: series.items,
-    ...(series.moreLink ? { seriesMoreLink: series.moreLink } : {}),
+    series,
     summary,
   };
 

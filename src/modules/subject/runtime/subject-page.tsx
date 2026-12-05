@@ -369,12 +369,7 @@ const SubjectPage = ({
         }
       />
       <StreamingSection streaming={data.streaming} />
-      <SeriesSection
-        items={runtime.series}
-        {...(runtime.seriesMoreLink
-          ? { moreLink: runtime.seriesMoreLink }
-          : {})}
-      />
+      <SeriesSection items={runtime.series} />
       <CastSection
         celebrities={data.celebrities}
         onOpen={(href, trigger) =>

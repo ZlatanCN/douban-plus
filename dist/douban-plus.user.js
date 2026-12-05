@@ -739,7 +739,7 @@
 		});
 	};
 	var groupNumberOf = (item) => {
-		const groupId = item.dataset.dstatAreaid?.match(/_(?<group>\d+)$/u)?.groups?.group;
+		const groupId = item.dataset.dstatAreaid?.match(/_(?<group>\d+)(?:\.0)?$/u)?.groups?.group;
 		const group = Number(groupId);
 		return Number.isInteger(group) && group > 0 ? group : null;
 	};
@@ -26261,34 +26261,6 @@ input::placeholder {
 		}
 		return out;
 	};
-	var CN_DIGIT = {
-		一: 1,
-		七: 7,
-		三: 3,
-		九: 9,
-		二: 2,
-		五: 5,
-		八: 8,
-		六: 6,
-		四: 4
-	};
-	var parseCnNum = (s) => {
-		const arabic = Math.trunc(Number(s));
-		if (!Number.isNaN(arabic)) return arabic;
-		const parts = s.split("十");
-		if (parts.length === 2) {
-			const tens = parts[0] ? CN_DIGIT[parts[0]] ?? 1 : 1;
-			const ones = parts[1] ? CN_DIGIT[parts[1]] ?? 0 : 0;
-			return tens * 10 + ones;
-		}
-		if (s === "十") return 10;
-		return CN_DIGIT[s] ?? 0;
-	};
-	var seasonNum = (title) => {
-		const m = title.match(/第\s*(?<num>[\d一二三四五六七八九十百]+)\s*季/u);
-		if (!m?.groups?.num) return 0;
-		return parseCnNum(m.groups.num);
-	};
 	var extractSeries = (doc) => {
 		const container = $("#series-items .items-swiper", doc);
 		if (!container) return [];
@@ -26296,6 +26268,7 @@ input::placeholder {
 		const items = $$(".items-swiper-item", container);
 		const out = [];
 		for (const el of items) {
+			if (el.closest(".swiper-slide-duplicate")) continue;
 			const linkEl = $(".items-swiper-item-pic a", el);
 			const imgEl = $(".items-swiper-item-pic a img", el);
 			const titleEl = $(".items-swiper-item-title a", el);
@@ -26310,7 +26283,7 @@ input::placeholder {
 				title: safeText(titleEl)
 			});
 		}
-		return [...out].toSorted((a, b) => seasonNum(a.title) - seasonNum(b.title));
+		return out;
 	};
 	var extractRecommendations = (doc) => $$(".recommendations-bd dl", doc).map((dl) => {
 		const linkEl = $("dt a", dl);
@@ -31661,9 +31634,8 @@ input::placeholder {
 			})
 		})
 	}) : null;
-	var SeriesSection = ({ items, moreLink }) => items.length ? a(Section, {
+	var SeriesSection = ({ items }) => items.length ? a(Section, {
 		id: "atv-series",
-		...moreLink ? { moreLink } : {},
 		title: getSubjectSectionCopy("series"),
 		children: a("div", {
 			class: "atv-carousel atv-series-carousel",
@@ -36413,10 +36385,7 @@ input::placeholder {
 				})
 			}),
 			a(StreamingSection, { streaming: data.streaming }),
-			a(SeriesSection, {
-				items: runtime.series,
-				...runtime.seriesMoreLink ? { moreLink: runtime.seriesMoreLink } : {}
-			}),
+			a(SeriesSection, { items: runtime.series }),
 			a(CastSection, {
 				celebrities: data.celebrities,
 				onOpen: (href, trigger) => activeMediaModal.handleOpen({
@@ -41281,19 +41250,8 @@ input::placeholder {
 			isCurrent: Boolean(item.link && subjectPath(item.link) === pathname)
 		}));
 	};
-	var extractSeriesMoreLink = (doc) => {
-		const link = doc.querySelector("#series-items .items-swiper-title .pl a");
-		return link ? {
-			href: link.href,
-			text: "查看全部 →"
-		} : void 0;
-	};
 	var readSeriesRuntime = (initial, doc) => {
-		const moreLink = extractSeriesMoreLink(doc);
-		return {
-			items: resolveCurrentSeries(doc.querySelector("#series-items .items-swiper") ? extractSeries(doc) : initial, doc),
-			...moreLink ? { moreLink } : {}
-		};
+		return resolveCurrentSeries(doc.querySelector("#series-items .items-swiper") ? extractSeries(doc) : initial, doc);
 	};
 	var useSeriesRuntime = (initial, doc) => {
 		const [result, setResult] = d(() => readSeriesRuntime(initial, doc));
@@ -41332,8 +41290,8 @@ input::placeholder {
 		const firstBroadcastPlatform = useFirstBroadcastPlatform(data.subjectId, data.interest.loggedIn);
 		const navigationSections = w(() => computeNavSections({
 			...data,
-			series: series.items
-		}), [data, series.items]);
+			series
+		}), [data, series]);
 		return a(SubjectPage, {
 			data,
 			doc,
@@ -41349,8 +41307,7 @@ input::placeholder {
 				navigationSections,
 				photoResolution,
 				resolvedComments,
-				series: series.items,
-				...series.moreLink ? { seriesMoreLink: series.moreLink } : {},
+				series,
 				summary
 			}
 		});

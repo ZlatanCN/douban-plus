@@ -36,7 +36,6 @@ type SubjectPageRuntime = {
   photoResolution: PhotoResolution;
   resolvedComments: Comment[];
   series: ResolvedSeriesItem[];
-  seriesMoreLink?: { href: string; text: string };
   summary: string | null;
 };
 

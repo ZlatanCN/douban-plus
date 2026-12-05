@@ -7,16 +7,11 @@ import { getSubjectSectionCopy } from "../navigation/section-copy";
 
 type SeriesSectionProps = {
   items: ResolvedSeriesItem[];
-  moreLink?: { href: string; text: string };
 };
 
-const SeriesSection = ({ items, moreLink }: SeriesSectionProps) =>
+const SeriesSection = ({ items }: SeriesSectionProps) =>
   items.length ? (
-    <Section
-      id="atv-series"
-      {...(moreLink ? { moreLink } : {})}
-      title={getSubjectSectionCopy("series")}
-    >
+    <Section id="atv-series" title={getSubjectSectionCopy("series")}>
       <div class="atv-carousel atv-series-carousel">
         {items.map((item) => {
           const rating = formatDoubanRating(item.rating);

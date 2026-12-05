@@ -32,20 +32,15 @@ describe(SeriesSection, () => {
     );
   });
 
-  it("uses the shared section more-link copy", () => {
+  it("renders all series cards without a more link", () => {
     const root = renderIntoRoot(
       <SeriesSection
-        items={[makeItem()]}
-        moreLink={{
-          href: "https://movie.douban.com/subject/series/",
-          text: "查看全部 →",
-        }}
+        items={[makeItem(), makeItem({ link: "/subject/2/", title: "第二季" })]}
       />
     );
 
-    expect(root.querySelector(".atv-section-more")?.textContent).toBe(
-      "查看全部 →"
-    );
+    expect(root.querySelector(".atv-section-more")).toBeNull();
+    expect(root.querySelectorAll(".atv-series-card")).toHaveLength(2);
   });
 
   it("renders card with poster, title and external link attrs", () => {
