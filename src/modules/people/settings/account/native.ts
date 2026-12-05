@@ -1,3 +1,4 @@
+import { retryDoubanImage } from "@/shared/utils/douban-image-url";
 import { gmGetResponse, gmPostResponse } from "@/shared/utils/request";
 
 const accountOrigin = "https://accounts.douban.com";
@@ -187,7 +188,14 @@ const saveAvatar = async (
 ) => {
   const image = doc.createElement("img");
   image.src = imageUrl;
-  await image.decode();
+  try {
+    await image.decode();
+  } catch (error) {
+    if (!retryDoubanImage(image)) {
+      throw error;
+    }
+    await image.decode();
+  }
   const width = image.naturalWidth;
   const height = image.naturalHeight;
   const size = Math.min(width, height);

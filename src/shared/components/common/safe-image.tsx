@@ -1,6 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 
+import { retryDoubanImage } from "@/shared/utils/douban-image-url";
+
 type SafeImageProps = {
   /** Image source URL — null/undefined/empty renders fallback */
   src: string | null | undefined;
@@ -10,6 +12,8 @@ type SafeImageProps = {
   className?: string;
   /** Eager or lazy loading. Defaults to "lazy" */
   loading?: "eager" | "lazy";
+  sizes?: string;
+  srcSet?: string;
   /**
    * Reserve a width/height ratio before the image loads.
    * Set to a number (e.g. 0.667 for 2:3) to prevent layout shift.
@@ -60,6 +64,8 @@ const ImageWithFallback = ({
   staggerIndex,
   onLoad,
   fallback,
+  sizes,
+  srcSet,
 }: SafeImageProps) => {
   const [failed, setFailed] = useState(false);
   const fallbackContent =
@@ -85,14 +91,20 @@ const ImageWithFallback = ({
       alt={alt}
       class={className}
       loading={loading}
-      onError={() => setFailed(true)}
+      onError={(event) => {
+        if (!retryDoubanImage(event.currentTarget)) {
+          setFailed(true);
+        }
+      }}
       onLoad={(event) => {
         const image = event.currentTarget;
         if (image.naturalWidth && image.naturalHeight) {
           onLoad?.({ height: image.naturalHeight, width: image.naturalWidth });
         }
       }}
+      sizes={sizes}
       src={src}
+      srcSet={srcSet}
     />
   );
 
@@ -121,7 +133,11 @@ const ImageWithFallback = ({
 };
 
 const SafeImage = (props: SafeImageProps) => (
-  <ImageWithFallback key={props.src ?? ""} {...props} />
+  <ImageWithFallback
+    key={`${props.src ?? ""}
+${props.srcSet ?? ""}`}
+    {...props}
+  />
 );
 
 export { SafeImage };

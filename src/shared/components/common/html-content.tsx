@@ -11,6 +11,8 @@
 import createDOMPurify from "dompurify";
 import type { ComponentChildren, HTMLAttributes, Ref } from "preact";
 
+import { retryDoubanImage } from "../../utils/douban-image-url";
+
 const allowedTags = [
   "a",
   "b",
@@ -263,6 +265,7 @@ const HtmlContent = ({
   html,
   dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
   contentRef,
+  onErrorCapture,
   ...rest
 }: HTMLAttributes<HTMLDivElement> & {
   contentRef?: Ref<HTMLDivElement>;
@@ -279,6 +282,12 @@ const HtmlContent = ({
       ? { dangerouslySetInnerHTML: { __html: sanitizeHtml(html) as string } }
       : {})}
     {...rest}
+    onErrorCapture={(event) => {
+      if (html && event.target instanceof HTMLImageElement) {
+        retryDoubanImage(event.target);
+      }
+      onErrorCapture?.(event);
+    }}
   >
     {html ? null : children}
   </div>

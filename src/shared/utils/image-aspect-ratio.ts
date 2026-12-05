@@ -1,3 +1,5 @@
+import { retryDoubanImage } from "./douban-image-url";
+
 const readImageAspectRatio = (
   view: Window & typeof globalThis,
   src: string,
@@ -27,11 +29,15 @@ const readImageAspectRatio = (
           ? image.naturalWidth / image.naturalHeight
           : null
       );
-    const onError = (): void => settle(null);
+    const onError = (): void => {
+      if (!retryDoubanImage(image)) {
+        settle(null);
+      }
+    };
     const onAbort = (): void => settle(null, true);
     const timer = view.setTimeout(onAbort, timeoutMs);
     image.addEventListener("load", onLoad, { once: true });
-    image.addEventListener("error", onError, { once: true });
+    image.addEventListener("error", onError);
     signal?.addEventListener("abort", onAbort, { once: true });
     image.src = src;
   });

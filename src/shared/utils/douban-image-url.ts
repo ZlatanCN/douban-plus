@@ -16,4 +16,19 @@ const isDoubanImageUrl = (value: unknown): value is string => {
   }
 };
 
-export { isDoubanImageUrl };
+const retryDoubanImage = (image: HTMLImageElement): boolean => {
+  const failedSrc = image.srcset ? image.currentSrc || image.src : image.src;
+  if (!isDoubanImageUrl(failedSrc)) {
+    return false;
+  }
+  const url = new URL(failedSrc);
+  if (url.hostname === "img1.doubanio.com") {
+    return false;
+  }
+  url.hostname = "img1.doubanio.com";
+  image.removeAttribute("srcset");
+  image.src = url.href;
+  return true;
+};
+
+export { isDoubanImageUrl, retryDoubanImage };
