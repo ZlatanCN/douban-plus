@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { SubjectComment } from "@/domains/subject-comments";
+import { searchComments } from "@/domains/subject-comments/browse";
 import {
-  commentDistribution,
-  commentScoreCounts,
-  searchComments,
-} from "@/domains/subject-comments/browse";
+  ratingDistribution,
+  ratingScoreCounts,
+} from "@/shared/utils/rating-bands";
 
 const comment = (
   rating: SubjectComment["rating"],
@@ -23,15 +23,15 @@ const comment = (
 
 const comments = [null, 1, 2, 3, 4, 5].map((rating) => comment(rating));
 
-const percentages = (score: Parameters<typeof commentDistribution>[1]) =>
-  commentDistribution(comments, score).map(({ label, percent }) => [
+const percentages = (score: Parameters<typeof ratingDistribution>[1]) =>
+  ratingDistribution(comments, score).map(({ label, percent }) => [
     label,
     percent,
   ]);
 
 describe("short-comment browsing", () => {
   it("includes unscored comments only in 全部", () => {
-    expect(commentScoreCounts(comments)).toStrictEqual({
+    expect(ratingScoreCounts(comments)).toStrictEqual({
       all: 6,
       h: 2,
       l: 2,
@@ -65,7 +65,7 @@ describe("short-comment browsing", () => {
       ["1 星", 50],
     ]);
     expect(
-      commentDistribution([comment(5), comment(3), comment(1)], "all").map(
+      ratingDistribution([comment(5), comment(3), comment(1)], "all").map(
         ({ percent }) => percent
       )
     ).toStrictEqual([34, 33, 33]);

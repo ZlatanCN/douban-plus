@@ -1,4 +1,4 @@
-type ScoreFilterKey = "all" | "h" | "m" | "l";
+import type { ScoreFilterKey } from "@/shared/utils/rating-bands";
 
 type CommentSortKey = "hot" | "new" | "follows";
 

@@ -7,19 +7,17 @@ import type {
   ScoreFilterKey,
   SubjectComment,
 } from "@/domains/subject-comments/domain";
-import { IconClose, IconSearch } from "@/shared/components/common/icons";
+import { IconSearch } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { Stars } from "@/shared/components/common/stars";
-import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
-import { useModalClose } from "@/shared/components/modal/modal-close-context";
+import { ModalShell } from "@/shared/components/modal";
 
-type DistributionSegment = {
-  label: string;
-  color: string;
-  fraction: number;
-  percent: number;
-};
+import {
+  FeedbackDrawerHeader,
+  numberFormatter,
+} from "../navigation/feedback-drawer-header";
+import type { DistributionSegment } from "../navigation/feedback-drawer-header";
 
 type CommentsDrawerProps = {
   doc: Document;
@@ -47,31 +45,10 @@ type CommentsDrawerProps = {
   onReset: () => void;
 };
 
-const scores = [
-  ["all", "全部"],
-  ["h", "好评"],
-  ["m", "一般"],
-  ["l", "差评"],
-] as const satisfies readonly (readonly [ScoreFilterKey, string])[];
-const sorts = [
-  ["hot", "热门"],
-  ["new", "最新"],
-  ["follows", "好友"],
-] as const satisfies readonly (readonly [CommentSortKey, string])[];
-const numberFormatter = new Intl.NumberFormat("zh-CN");
 const skeletonRows = [0, 1, 2, 3, 4];
 const commentDatePattern = /^\d{4}-\d{2}-\d{2}/u;
 const commentMonth = (comment: SubjectComment | undefined) =>
   comment?.time?.label.match(commentDatePattern)?.[0].slice(0, 7);
-
-const DrawerCloseButton = () => (
-  <ModalCloseButton
-    ariaLabel="关闭短评抽屉"
-    className="atv-comments-drawer-close"
-    onClick={useModalClose()}
-    size={18}
-  />
-);
 
 const CommentMetadata = ({
   rating,
@@ -242,37 +219,6 @@ const DrawerEmpty = ({
   );
 };
 
-const DrawerDistribution = ({
-  segments,
-}: {
-  segments: readonly DistributionSegment[];
-}) => (
-  <div class="atv-comments-drawer-dist">
-    <div aria-hidden="true" class="atv-comments-drawer-dist-bar">
-      {segments
-        .filter(({ fraction }) => fraction > 0)
-        .map(({ color, fraction, label }) => (
-          <span
-            key={label}
-            style={{ background: color, width: `${fraction * 100}%` }}
-          />
-        ))}
-    </div>
-    <fieldset
-      aria-label="已加载短评的评分分布"
-      class="atv-comments-drawer-dist-legend"
-    >
-      <span aria-hidden="true">已加载短评</span>
-      {segments.map(({ color, label, percent }) => (
-        <span key={label}>
-          <i aria-hidden="true" style={{ background: color }} />
-          {label} <b>{percent}%</b>
-        </span>
-      ))}
-    </fieldset>
-  </div>
-);
-
 const syncFade = (scroller: HTMLElement, fade: HTMLElement) => {
   fade.toggleAttribute(
     "data-hidden",
@@ -304,118 +250,6 @@ const announcement = ({
     return emptyStates[sort === "follows" ? "follows" : "search"].title;
   }
   return `${query.trim() || score !== "all" ? "找到" : "已显示"} ${numberFormatter.format(totalShown)} 条短评`;
-};
-
-type DrawerHeaderProps = Pick<
-  CommentsDrawerProps,
-  | "counts"
-  | "distribution"
-  | "total"
-  | "query"
-  | "score"
-  | "sort"
-  | "onQueryChange"
-  | "onScoreChange"
-  | "onSortChange"
-> & { titleId: string };
-
-const DrawerHeader = ({
-  counts,
-  distribution,
-  query,
-  score,
-  sort,
-  onQueryChange,
-  onScoreChange,
-  onSortChange,
-  titleId,
-  total,
-}: DrawerHeaderProps) => {
-  const searchId = useId();
-  const searchRef = useRef<HTMLInputElement>(null);
-  return (
-    <header class="atv-comments-drawer-header">
-      <div class="atv-comments-drawer-context">
-        <h2 class="atv-comments-drawer-title" id={titleId}>
-          全部短评
-          {typeof total === "number" ? (
-            <span class="atv-comments-drawer-total">
-              {numberFormatter.format(total)}
-            </span>
-          ) : null}
-        </h2>
-        <DrawerCloseButton />
-      </div>
-      <div class="atv-comments-drawer-search">
-        <IconSearch />
-        <label class="atv-sr-only" htmlFor={searchId}>
-          搜索短评内容或作者
-        </label>
-        <input
-          autoComplete="off"
-          id={searchId}
-          name="comment-search"
-          onInput={(event) => onQueryChange(event.currentTarget.value)}
-          placeholder="搜索短评内容或作者"
-          ref={searchRef}
-          spellcheck={false}
-          type="search"
-          value={query}
-        />
-        {query ? (
-          <button
-            aria-label="清空搜索"
-            class="atv-comments-drawer-clear"
-            onClick={() => {
-              onQueryChange("");
-              searchRef.current?.focus({ preventScroll: true });
-            }}
-            type="button"
-          >
-            <IconClose size={17} />
-          </button>
-        ) : null}
-      </div>
-      <div class="atv-comments-drawer-filters">
-        <fieldset aria-label="评价筛选" class="atv-comments-drawer-chips">
-          {scores.map(([key, label]) => (
-            <button
-              aria-pressed={score === key}
-              class="atv-comments-drawer-chip"
-              key={key}
-              onClick={() => onScoreChange(key)}
-              type="button"
-            >
-              {label}
-              {typeof counts[key] === "number" ? (
-                <span
-                  class="atv-comments-drawer-chip-count"
-                  title="已加载短评中的条数"
-                >
-                  {numberFormatter.format(counts[key])}
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset aria-label="排序" class="atv-comments-drawer-sort">
-          {sorts.map(([key, label]) => (
-            <button
-              aria-pressed={sort === key}
-              key={key}
-              onClick={() => onSortChange(key)}
-              type="button"
-            >
-              {label}
-            </button>
-          ))}
-        </fieldset>
-      </div>
-      {distribution.length > 0 ? (
-        <DrawerDistribution segments={distribution} />
-      ) : null}
-    </header>
-  );
 };
 
 const DrawerRows = ({
@@ -643,7 +477,8 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
       surfaceMotion="drawer"
       {...(typeof surfaceInert === "boolean" ? { surfaceInert } : {})}
     >
-      <DrawerHeader
+      <FeedbackDrawerHeader
+        kind="comment"
         counts={counts}
         distribution={status === "ready" ? distribution : []}
         onQueryChange={onQueryChange}

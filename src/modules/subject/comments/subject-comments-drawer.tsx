@@ -6,13 +6,14 @@ import type {
   ScoreFilterKey,
   SubjectComment,
 } from "@/domains/subject-comments";
-import {
-  commentDistribution,
-  commentScoreCounts,
-  searchComments,
-} from "@/domains/subject-comments/browse";
+import { searchComments } from "@/domains/subject-comments/browse";
 import type { Comment } from "@/modules/subject/domain";
+import {
+  ratingDistribution,
+  ratingScoreCounts,
+} from "@/shared/utils/rating-bands";
 
+import { useDrawerIntro } from "../navigation/use-drawer-intro";
 import { CommentsDrawer } from "./comments-drawer";
 import { feedHref, useCommentsFeed } from "./comments-feed";
 
@@ -40,24 +41,6 @@ type SubjectCommentsDrawerProps = {
   overlayContent: ComponentChildren;
   renderVote: (comment: Comment, disabled: boolean) => ComponentChildren;
   suspended: boolean;
-};
-
-const useDrawerIntro = (doc: Document, intro: boolean): boolean => {
-  const [introPending, setIntroPending] = useState(intro);
-  useEffect(() => {
-    if (!introPending) {
-      return;
-    }
-    if (
-      doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setIntroPending(false);
-      return;
-    }
-    const timer = setTimeout(() => setIntroPending(false), 620);
-    return () => clearTimeout(timer);
-  }, [doc, introPending]);
-  return introPending;
 };
 
 const drawerLoadState = (
@@ -97,7 +80,7 @@ const SubjectCommentsDrawer = ({
     authRevision
   );
   const [header, setHeader] = useState<{
-    counts: ReturnType<typeof commentScoreCounts> | undefined;
+    counts: ReturnType<typeof ratingScoreCounts> | undefined;
     hotRatings: ReadonlyMap<string, Pick<SubjectComment, "rating">>;
     total: number | undefined;
   }>({ counts: undefined, hotRatings: new Map(), total: undefined });
@@ -113,7 +96,7 @@ const SubjectCommentsDrawer = ({
         }
       }
       return {
-        counts: commentScoreCounts(
+        counts: ratingScoreCounts(
           sort === "hot" ? [...hotRatings.values()] : feed.comments
         ),
         hotRatings,
@@ -147,7 +130,7 @@ const SubjectCommentsDrawer = ({
     <CommentsDrawer
       comments={comments}
       counts={header.counts ?? {}}
-      distribution={commentDistribution(comments, score)}
+      distribution={ratingDistribution(comments, score)}
       doc={doc}
       noFriends={sort === "follows" && feed?.comments.length === 0}
       onClose={onClose}
