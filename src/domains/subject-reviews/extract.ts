@@ -5,7 +5,7 @@ import type {
   SubjectReviewsBrowseOption,
   SubjectReviewsPageData,
   SubjectReviewsPaginationLink,
-} from "../domain";
+} from "./domain";
 
 type SubjectReviewsExtractionDiagnostics = {
   activeSortCount: number;
@@ -81,6 +81,12 @@ const titleFromHeading = (heading: string, reviewKind: string): string =>
       ""
     )
     .trim();
+
+const trailingCount = (label: string): number | undefined => {
+  const digits = label.match(/\((?:共\s*)?(?<count>[\d,]+)(?:\s*条)?\)\s*$/u)
+    ?.groups?.count;
+  return digits ? Number(digits.replaceAll(",", "")) : undefined;
+};
 
 const optionLabel = (label: string): string =>
   label.replace(/\s*\([\d,]+\)\s*$/u, "").trim();
@@ -167,9 +173,11 @@ const extractRatings = (
         "rating"
       );
       if (rawLabel && value !== null) {
+        const count = trailingCount(rawLabel);
         return [
           {
             active: value === activeRating,
+            ...(count === undefined ? {} : { count }),
             href: reviewsHref(pageHref, subjectId, {
               rating: value,
               ...(sort && sort !== "hotest" ? { sort } : {}),
@@ -213,7 +221,27 @@ const reviewPreview = (item: HTMLElement): string => {
   const previewCopy = preview?.cloneNode(true) as HTMLElement | undefined;
   previewCopy?.querySelector(".spoiler-tip")?.remove();
   previewCopy?.querySelector(".unfold")?.remove();
-  return safeText(previewCopy || item.querySelector(".main-bd"));
+  return safeText(previewCopy || item.querySelector(".main-bd")).replace(
+    /\s*\(\s*\)\s*$/u,
+    ""
+  );
+};
+
+const extractReviewVotes = (
+  item: HTMLElement
+): Pick<SubjectReview, "usefulCount" | "uselessCount" | "votedDirection"> => {
+  const votes = item.querySelector(".action");
+  const up = votes?.querySelector(".up") ?? null;
+  const down = votes?.querySelector(".down") ?? null;
+  const upSelected = up?.classList.contains("disabled") ?? false;
+  const downSelected = down?.classList.contains("disabled") ?? false;
+  return {
+    usefulCount: numberFromText(up),
+    uselessCount: numberFromText(down),
+    ...(upSelected === downSelected
+      ? {}
+      : { votedDirection: upSelected ? "up" : "down" }),
+  };
 };
 
 const extractReview = (
@@ -241,11 +269,14 @@ const extractReview = (
   );
   return {
     author: {
-      avatar: avatar?.currentSrc || avatar?.src || null,
+      avatar: avatar
+        ? new URL(avatar.getAttribute("src") ?? "", pageHref).href
+        : null,
       href: absoluteHref(authorLink, pageHref),
       name,
     },
     content: reviewPreview(item),
+    href: absoluteHref(titleLink, pageHref),
     id,
     ratingWord: rating?.getAttribute("title") || "",
     reply: reply
@@ -255,8 +286,7 @@ const extractReview = (
     stars: starsFromClassName(rating?.className || ""),
     time: safeText(item.querySelector(".main-hd .main-meta")),
     title,
-    usefulCount: numberFromText(item.querySelector(".action .up")),
-    uselessCount: numberFromText(item.querySelector(".action .down")),
+    ...extractReviewVotes(item),
   };
 };
 
@@ -280,6 +310,38 @@ const extractPagination = (
       },
     ];
   });
+
+const findNextReviewPage = (
+  doc: Document,
+  pageUrl: URL,
+  pagination: readonly SubjectReviewsPaginationLink[]
+): string | undefined => {
+  const marked = doc.querySelector<HTMLAnchorElement>(
+    ".paginator .next a[href], .paginator a[rel='next'][href]"
+  );
+  if (marked) {
+    return absoluteHref(marked, pageUrl.href);
+  }
+  const currentOffset = Number(pageUrl.searchParams.get("start") ?? 0);
+  let nextHref: string | undefined;
+  let nextOffset = Infinity;
+  for (const { href } of pagination) {
+    if (!href) {
+      continue;
+    }
+    const url = new URL(href);
+    const offset = Number(url.searchParams.get("start"));
+    if (
+      Number.isSafeInteger(offset) &&
+      offset > currentOffset &&
+      offset < nextOffset
+    ) {
+      nextHref = href;
+      nextOffset = offset;
+    }
+  }
+  return nextHref;
+};
 
 const diagnoseSubjectReviewsPage = (
   doc: Document,
@@ -343,8 +405,16 @@ const extractSubjectReviewsPage = (
     }
     reviews.push(review);
   }
+  const pagination = extractPagination(doc, pageUrl.href);
+  const next = reviews.length
+    ? findNextReviewPage(doc, pageUrl, pagination)
+    : undefined;
+  const total =
+    trailingCount(heading) ??
+    trailingCount(safeText(doc.querySelector(".paginator .count")));
   return {
-    pagination: extractPagination(doc, pageUrl.href),
+    ...(next ? { next } : {}),
+    pagination,
     ratings,
     reviewKind,
     reviews,
@@ -352,6 +422,7 @@ const extractSubjectReviewsPage = (
     subjectHref: `${MOVIE_ORIGIN}/subject/${subjectId}/`,
     subjectId,
     title: titleFromHeading(heading, reviewKind),
+    ...(total === undefined ? {} : { total }),
     writeHref: write
       ? absoluteHref(write, pageUrl.href)
       : `${MOVIE_ORIGIN}/subject/${subjectId}/new_review`,

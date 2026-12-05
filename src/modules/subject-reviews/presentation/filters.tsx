@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 
-import type { SubjectReviewsBrowseOption } from "../domain";
+import type { SubjectReviewsBrowseOption } from "@/domains/subject-reviews";
 
 type ReviewsFiltersProps = {
   sorts: SubjectReviewsBrowseOption[];

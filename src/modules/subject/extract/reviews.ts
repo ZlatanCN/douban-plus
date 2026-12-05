@@ -98,6 +98,7 @@ const extractReviewItem = (item: HTMLElement): Review | null => {
   const time = safeText($(".main-hd .main-meta", item));
   const content = extractReviewContent(item);
   const { usefulCount, uselessCount } = extractReviewVotes(item);
+  const selected = item.querySelector(".action-btn.disabled:is(.up, .down)");
   const reply = extractReviewReply(item);
   const spoiler = !!$(".spoiler-tip", item);
 
@@ -115,6 +116,9 @@ const extractReviewItem = (item: HTMLElement): Review | null => {
     title,
     usefulCount,
     uselessCount,
+    ...(selected
+      ? { voted: selected.classList.contains("up") ? "useful" : "useless" }
+      : {}),
   };
 };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractSubjectReviewsPage } from "@/modules/subject-reviews/extract/page";
+import { extractSubjectReviewsPage } from "@/domains/subject-reviews";
 
 const reviewDocument = (
   body: string,

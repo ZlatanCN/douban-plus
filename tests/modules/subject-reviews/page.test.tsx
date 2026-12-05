@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { SubjectReviewsPageData } from "@/modules/subject-reviews/domain";
+import type { SubjectReviewsPageData } from "@/domains/subject-reviews";
 import { SubjectReviewsPage } from "@/modules/subject-reviews/presentation/page";
 import type { SubjectReviewsNavigationState } from "@/modules/subject-reviews/runtime/navigation";
 
@@ -32,6 +32,7 @@ const data: SubjectReviewsPageData = {
         name: "大头",
       },
       content: "正文摘要",
+      href: "https://movie.douban.com/review/4931491/",
       id: "4931491",
       ratingWord: "推荐",
       reply: null,

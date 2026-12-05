@@ -12,6 +12,7 @@ type SubjectReviewReply = {
 type SubjectReview = {
   author: SubjectReviewAuthor;
   content: string;
+  href: string;
   id: string;
   ratingWord: string;
   reply: SubjectReviewReply | null;
@@ -21,10 +22,12 @@ type SubjectReview = {
   title: string;
   usefulCount: number;
   uselessCount: number;
+  votedDirection?: "up" | "down";
 };
 
 type SubjectReviewsBrowseOption = {
   active: boolean;
+  count?: number;
   href: string;
   label: string;
   value: string;
@@ -37,6 +40,7 @@ type SubjectReviewsPaginationLink = {
 };
 
 type SubjectReviewsPageData = {
+  next?: string;
   pagination: SubjectReviewsPaginationLink[];
   ratings: SubjectReviewsBrowseOption[];
   reviewKind: "影评" | "剧评";
@@ -45,10 +49,14 @@ type SubjectReviewsPageData = {
   subjectHref: string;
   subjectId: string;
   title: string;
+  total?: number;
   writeHref: string;
 };
 
+type ReviewSortKey = "hot" | "new" | "follows";
+
 export type {
+  ReviewSortKey,
   SubjectReview,
   SubjectReviewAuthor,
   SubjectReviewReply,

@@ -7,6 +7,8 @@ import {
   resumeReviewVote,
 } from "@/domains/review-reader";
 import type { Review, ReviewVoteDirection } from "@/domains/review-reader";
+import { reviewFromDirectory } from "@/domains/subject-reviews";
+import type { SubjectReviewsBrowseOption } from "@/domains/subject-reviews";
 import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
 import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
@@ -15,7 +17,6 @@ import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 import { useVoteState } from "@/shared/voting/use-vote-state";
 
-import type { SubjectReviewsBrowseOption } from "../domain";
 import type { SubjectReviewsNavigationState } from "../runtime/navigation";
 import { ReviewsFilters } from "./filters";
 import { ReviewsPageHeader } from "./page-header";
@@ -28,23 +29,6 @@ type LoginRequest = {
     | { direction: ReviewVoteDirection; review: Review }
     | { href: string; kind: "browse" };
 };
-
-const reviewFromDirectory = (
-  review: SubjectReviewsNavigationState["data"]["reviews"][number]
-): Review => ({
-  avatar: review.author.avatar ?? "",
-  content: review.content,
-  id: review.id,
-  link: review.author.href ?? "",
-  name: review.author.name,
-  ratingWord: review.ratingWord,
-  spoiler: review.spoiler,
-  stars: review.stars,
-  time: review.time,
-  title: review.title,
-  usefulCount: review.usefulCount,
-  uselessCount: review.uselessCount,
-});
 
 const SubjectReviewsPage = ({
   doc,

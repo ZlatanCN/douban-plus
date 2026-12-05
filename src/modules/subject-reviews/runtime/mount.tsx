@@ -3,7 +3,7 @@ import { render } from "preact";
 import {
   diagnoseSubjectReviewsPage,
   extractSubjectReviewsPage,
-} from "@/modules/subject-reviews/extract/page";
+} from "@/domains/subject-reviews";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
 import {
