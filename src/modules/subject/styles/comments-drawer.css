@@ -124,6 +124,14 @@ dialog.atv-comments-drawer-overlay:not([open]) {
   line-height: 1.2;
 }
 
+.atv-comments-drawer-total {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-medium);
+  letter-spacing: normal;
+}
+
 .atv-modal-close.atv-comments-drawer-close {
   position: static;
   display: grid;

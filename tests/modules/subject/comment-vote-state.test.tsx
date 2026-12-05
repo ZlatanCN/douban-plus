@@ -244,7 +244,7 @@ describe("short-comment drawer on the subject page", () => {
       const counts = () =>
         [
           ...root.querySelectorAll(
-            ".atv-drawer-total, .atv-comments-drawer-chip-count"
+            ".atv-comments-drawer-total, .atv-comments-drawer-chip-count"
           ),
         ].map((item) => item.textContent);
       const expected = ["23", "1", "1", "0", "0"];
