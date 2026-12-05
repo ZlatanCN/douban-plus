@@ -139,6 +139,138 @@ const openCommentModal = async (root: HTMLElement): Promise<HTMLElement> => {
   return modal as HTMLElement;
 };
 
+const nativeComments = (rows: string, next = ""): string => `<main id="content">
+  <h1>肖申克的救赎的短评</h1>
+  <ul class="CommentTabs"><li class="is-active">看过(23)</li></ul>
+  <div class="Comments-sortby"><span>热门</span><a href="?sort=time&amp;status=P">最新</a></div>
+  <div id="comments">${rows}<div id="paginator">${next}</div></div>
+</main>`;
+
+const nativeCommentRow = (
+  id: string,
+  stars: number,
+  content: string
+): string => `
+  <div class="comment-item" data-cid="${id}">
+    <div class="comment-info"><a href="https://www.douban.com/people/qa/">测试用户</a>
+      <span class="allstar${stars}0 rating"></span><time class="comment-time">2026-12-05</time>
+    </div>
+    <div class="comment-content"><span class="short">${content}</span></div>
+    <span class="vote-count">5</span><a class="vote-comment">有用</a>
+  </div>`;
+
+describe("short-comment drawer on the subject page", () => {
+  it("opens the drawer, retains the URL and shares optimistic votes with the short-comment section", async () => {
+    const fetchComments = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(nativeComments(nativeCommentRow("c1", 5, "原生短评正文")))
+      );
+    vi.stubGlobal("fetch", fetchComments);
+    const finishVote = Promise.withResolvers<{ ok: true; count: number }>();
+    const vote = vi.fn<SubjectPageRuntime["actions"]["handleCommentVote"]>(
+      () => finishVote.promise
+    );
+    const root = renderPage(makeData(), makeRuntime(vote));
+    const initialHref = location.href;
+    try {
+      root
+        .querySelector<HTMLAnchorElement>(
+          "#atv-comments a[aria-haspopup=dialog]"
+        )
+        ?.click();
+      const drawer = await vi.waitFor(() => {
+        const element = root.querySelector("#atv-comments-drawer");
+        expect(element).not.toBeNull();
+        return element;
+      });
+      expect(
+        drawer?.querySelector(".atv-comments-drawer-skeleton-row")
+      ).toBeTruthy();
+      const button = await vi.waitFor(
+        () => {
+          const element = drawer?.querySelector<HTMLButtonElement>(
+            ".atv-comments-drawer-row-vote"
+          );
+          expect(element?.textContent).toBe("5");
+          return element;
+        },
+        { timeout: 2000 }
+      );
+      button?.click();
+      await vi.waitFor(() => expect(button?.textContent).toBe("6"));
+      finishVote.resolve({ count: 9, ok: true });
+      await vi.waitFor(() =>
+        expect(
+          root.querySelector("#atv-comments button[aria-pressed=true]")
+            ?.textContent
+        ).toBe("9")
+      );
+      expect(location.href).toBe(initialHref);
+    } finally {
+      render(null, root);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("retries a failed first page and follows the native next URL", async () => {
+    const next =
+      '<a data-page="next" href="?start=20&amp;status=P&amp;sort=new_score">后页</a>';
+    const fetchComments = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response("", { status: 500 }))
+      .mockResolvedValueOnce(
+        new Response(
+          nativeComments(nativeCommentRow("first", 5, "第一页"), next)
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(nativeComments(nativeCommentRow("second", 3, "第二页")))
+      );
+    vi.stubGlobal("fetch", fetchComments);
+    const root = renderPage();
+    try {
+      root
+        .querySelector<HTMLAnchorElement>(
+          "#atv-comments a[aria-haspopup=dialog]"
+        )
+        ?.click();
+      const drawer = await vi.waitFor(() => {
+        const element = root.querySelector("#atv-comments-drawer");
+        expect(element).not.toBeNull();
+        return element;
+      });
+      const clickButton = async (label: string) => {
+        const button = await vi.waitFor(
+          () => {
+            const element = [
+              ...(drawer?.querySelectorAll("button") ?? []),
+            ].find((item) => item.textContent?.trim() === label);
+            expect(element).toBeTruthy();
+            return element;
+          },
+          { timeout: 2000 }
+        );
+        button?.click();
+      };
+      await clickButton("重新加载");
+      await clickButton("加载更多");
+      await vi.waitFor(() =>
+        expect(
+          drawer?.querySelectorAll(".atv-comments-drawer-row")
+        ).toHaveLength(2)
+      );
+      expect(fetchComments).toHaveBeenLastCalledWith(
+        "https://movie.douban.com/subject/1292052/comments?start=20&status=P&sort=new_score",
+        expect.objectContaining({ credentials: "include" })
+      );
+    } finally {
+      render(null, root);
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 const nativePhoto = (id: string) => `<li data-id="${id}"><div class="cover">
   <a href="/photos/photo/${id}/"><img width="400" height="200" src="https://img2.doubanio.com/view/photo/m/public/p${id}.jpg"></a>
   </div></li>`;

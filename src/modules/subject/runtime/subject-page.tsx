@@ -24,7 +24,9 @@ import { useVoteState } from "@/shared/voting/use-vote-state";
 
 import { CommentsSection } from "../comments";
 import { CommentModal } from "../comments/comment-modal";
+import { CommentVoteButton } from "../comments/comment-vote-button";
 import { commentVoteApi } from "../comments/comment-vote-state";
+import { SubjectCommentsDrawer } from "../comments/subject-comments-drawer";
 import { DetailsSection } from "../details";
 import { DiscussionsSection } from "../discussions";
 import { Hero } from "../hero";
@@ -163,6 +165,11 @@ const SubjectPage = ({
     setInterest(data.interest);
   }, [data.interest]);
   const activeComment = useModalRequest<Comment>();
+  const commentsDrawer = useModalRequest<{
+    href: string;
+    trigger: HTMLAnchorElement;
+  }>();
+  const [hasOpenedComments, setHasOpenedComments] = useState(false);
   const activeReview = useModalRequest<Review>();
   const activeMediaModal = useModalRequest<ActiveMediaModal>();
   const mediaDrawer = useModalRequest<HTMLButtonElement>();
@@ -286,6 +293,7 @@ const SubjectPage = ({
     </ModalSession>
   ) : null;
   const mediaDrawerTrigger = mediaDrawer.active?.value;
+  const commentsDrawerRequest = commentsDrawer.active?.value;
 
   return (
     <>
@@ -373,6 +381,9 @@ const SubjectPage = ({
         comments={commentVotes.mergeVoteStates(runtime.resolvedComments)}
         getVoteState={commentVotes.getVoteState}
         onOpen={activeComment.handleOpen}
+        onOpenAll={(href, trigger) =>
+          commentsDrawer.handleOpen({ href, trigger })
+        }
         onVoteStateChange={handleCommentVoteStateChange}
         onVote={runtime.actions.handleCommentVote}
         subjectId={data.subjectId}
@@ -428,6 +439,38 @@ const SubjectPage = ({
           />
         </ModalSession>
       ) : null}
+      {commentsDrawerRequest ? (
+        <SubjectCommentsDrawer
+          authRevision={photoAuthRevision}
+          doc={doc}
+          href={commentsDrawerRequest.href}
+          intro={!hasOpenedComments}
+          loggedIn={interest.loggedIn}
+          onClose={() => {
+            setHasOpenedComments(true);
+            commentsDrawer.handleClose();
+            requestAnimationFrame(() =>
+              commentsDrawerRequest.trigger.focus({ preventScroll: true })
+            );
+          }}
+          onLoginRequired={requestLogin}
+          overlayContent={loginModal}
+          renderVote={(comment, disabled) => (
+            <CommentVoteButton
+              canVote={canVote}
+              className="atv-comments-drawer-row-vote"
+              comment={comment}
+              disabled={disabled}
+              onStateChange={(state, options) =>
+                handleCommentVoteStateChange(comment, state, options)
+              }
+              onVote={runtime.actions.handleCommentVote}
+              state={commentVotes.getVoteState(comment)}
+            />
+          )}
+          suspended={Boolean(activeLogin)}
+        />
+      ) : null}
       {mediaDrawerTrigger ? (
         <MediaDrawer
           onClose={() => {
@@ -464,7 +507,7 @@ const SubjectPage = ({
       ) : (
         <>
           {mediaModal}
-          {loginModal}
+          {commentsDrawerRequest ? null : loginModal}
         </>
       )}
       {interestMarking.form}

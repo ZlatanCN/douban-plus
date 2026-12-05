@@ -12,6 +12,7 @@ type CommentVoteButtonProps = {
   canVote?: AccountActionGuard;
   className: string;
   comment: Comment;
+  disabled?: boolean;
   onStateChange?: (
     state: CommentVoteState,
     options?: VotePersistOptions
@@ -24,6 +25,7 @@ const CommentVoteButton = ({
   canVote,
   className,
   comment,
+  disabled = false,
   onStateChange,
   onVote,
   state,
@@ -43,7 +45,7 @@ const CommentVoteButton = ({
   });
 
   const handleVote = (): void => {
-    if (!comment.cid) {
+    if (disabled || !comment.cid) {
       return;
     }
     void vote("up");
@@ -56,7 +58,11 @@ const CommentVoteButton = ({
         className={className}
         count={voteState.count}
         disabled={
-          loading || voteState.unconfirmed || voteState.voted || !comment.cid
+          disabled ||
+          loading ||
+          voteState.unconfirmed ||
+          voteState.voted ||
+          !comment.cid
         }
         onVote={handleVote}
         voted={voteState.voted}

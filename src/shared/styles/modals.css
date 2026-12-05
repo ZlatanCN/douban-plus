@@ -1,3 +1,7 @@
+dialog.atv-modal-overlay:not([open]) {
+  display: none;
+}
+
 .atv-modal-overlay {
   position: fixed;
   z-index: 10000;
