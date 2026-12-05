@@ -5,28 +5,43 @@ const trailerId = (href: string): string =>
     /^\/trailer\/(?<id>\d+)\/?$/u
   )?.groups?.id ?? "";
 
-const trailerChoices = (doc: Document, pageHref: string): Trailer[] =>
-  [
-    ...doc.querySelectorAll<HTMLAnchorElement>(
-      "#video-list-wp a.pr-video[href]"
-    ),
-  ].flatMap((link) => {
+const trailerChoices = (
+  root: ParentNode,
+  pageHref: string
+): Trailer[] | null => {
+  const lists = root.querySelectorAll(
+    "#video-list-wp, .mod:has(> .hd > :is(#trailer, #clip, #blooper)) > .video-list"
+  );
+  if (!lists.length) {
+    return null;
+  }
+  const links = [...lists].flatMap((list) => [
+    ...list.querySelectorAll<HTMLAnchorElement>("a.pr-video[href]"),
+  ]);
+  const trailers = links.flatMap((link) => {
     const url = URL.parse(link.getAttribute("href") ?? "", pageHref);
     if (url?.origin !== "https://movie.douban.com" || !trailerId(url.href)) {
       return [];
     }
     url.hash = "";
+    const thumb = link.querySelector("img[src]")?.getAttribute("src");
     return [
       {
         duration: link.querySelector("em")?.textContent.trim() ?? "",
-        thumbUrl: link.querySelector("img")?.getAttribute("src") ?? "",
+        thumbUrl: thumb ? (URL.parse(thumb, pageHref)?.href ?? "") : "",
         title:
-          link.getAttribute("title") ||
+          link.getAttribute("title")?.trim() ||
+          link
+            .closest("li")
+            ?.querySelector("p > a[href]")
+            ?.textContent.trim() ||
           link.querySelector("strong")?.textContent.trim() ||
           "预告片",
         trailerPageUrl: url.href,
       },
     ];
   });
+  return links.length && !trailers.length ? null : trailers;
+};
 
 export { trailerChoices, trailerId };

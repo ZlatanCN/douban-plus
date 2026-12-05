@@ -163,15 +163,11 @@ const fetchMediaPage = async (
           ? readPhotoPage(doc, responseHref, kind)
           : null;
       }
-      const list = doc.querySelector("#content .article #video-list-wp");
-      if (!(doc.querySelector("#content h1") && list)) {
-        return null;
-      }
-      const trailers = trailerChoices(doc, responseHref);
-      if (!trailers.length && list.querySelector("a.pr-video")) {
-        return null;
-      }
-      return { count: trailers.length, kind, next: null, trailers };
+      const article = doc.querySelector("#content .article");
+      const trailers = article && trailerChoices(article, responseHref);
+      return trailers && doc.querySelector("#content h1")
+        ? { count: trailers.length, kind, next: null, trailers }
+        : null;
     },
     href,
     incompleteMessage: "影像页面内容不完整",
@@ -179,12 +175,14 @@ const fetchMediaPage = async (
     invalidTargetMessage: "影像地址无效",
     isValidUrl: (url) =>
       url.origin === origin &&
-      (video ||
-        (/^\/subject\/\d+\/photos\/?$/u.test(url.pathname) &&
+      (video
+        ? url.pathname.replace(/\/$/u, "") ===
+          requested.pathname.replace(/\/$/u, "")
+        : /^\/subject\/\d+\/photos\/?$/u.test(url.pathname) &&
           url.searchParams.get("type") === kind &&
           Number.isSafeInteger(photoCursor(url)) &&
           photoCursor(url) >= 0 &&
-          photoCursor(url) === photoCursor(requested))),
+          photoCursor(url) === photoCursor(requested)),
     origin,
     requestErrorMessage: (status) => `无法获取影像（${status}）`,
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),

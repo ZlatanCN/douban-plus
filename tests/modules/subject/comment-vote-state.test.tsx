@@ -144,6 +144,89 @@ const nativePhoto = (id: string) => `<li data-id="${id}"><div class="cover">
   </div></li>`;
 
 describe("media drawer on the subject page", () => {
+  it("opens official videos from Douban's grouped video overview", async () => {
+    const page = `<main id="content"><h1>爱尔兰人 视频</h1><div class="article">
+      <div class="mod"><div class="hd"><h2 id="trailer">预告片</h2></div>
+        <ul class="video-list"><li><a class="pr-video" href="/trailer/255758/#content">
+          <img src="https://img3.doubanio.com/img/trailer/medium/2574663143.jpg"><strong><em>0:02:32</em></strong>
+        </a><p><a href="/trailer/255758/#content">爱尔兰人 预告片1 (中文字幕)</a></p></li></ul>
+      </div><div class="mod"><div class="hd"><h2 id="clip">片段</h2></div>
+        <ul class="video-list"><li><a class="pr-video" href="/trailer/257427/"><em>0:13:11</em></a>
+          <p><a href="/trailer/257427/">爱尔兰人 片段1</a></p></li></ul>
+      </div><div class="mod"><div class="hd"><h2 id="short_video">视频评论</h2></div>
+        <ul class="video-col3"><li><a class="pr-video" href="/trailer/333/">用户视频</a></li></ul>
+      </div></div></main>`;
+    const fetchMedia = vi.fn<typeof fetch>().mockImplementation((input) => {
+      const path = new URL(String(input)).pathname;
+      if (path === "/subject/1292052/trailer") {
+        return Promise.resolve(new Response(page));
+      }
+      if (path === "/trailer/255758/") {
+        return Promise.resolve(
+          new Response(
+            '<script type="application/ld+json">{"embedUrl":"https://video.example.com/trailer.mp4"}</script>'
+          )
+        );
+      }
+      return Promise.resolve(new Response("", { status: 404 }));
+    });
+    vi.stubGlobal("fetch", fetchMedia);
+    const root = renderPage(
+      makeData({
+        trailers: [
+          {
+            title: "预告片",
+            thumbUrl: "",
+            trailerPageUrl: "https://movie.douban.com/trailer/255758/",
+          },
+        ],
+      })
+    );
+    try {
+      root
+        .querySelector<HTMLButtonElement>(
+          "#atv-photos button[aria-haspopup=dialog]"
+        )
+        ?.click();
+      const videoTab = await vi.waitFor(() => {
+        const tab = root.querySelector<HTMLButtonElement>(
+          '#atv-media-drawer [role="tab"]:last-child'
+        );
+        expect(tab).not.toBeNull();
+        return tab;
+      });
+      videoTab?.click();
+      const tile = await vi.waitFor(() => {
+        const buttons = [
+          ...root.querySelectorAll<HTMLButtonElement>(
+            ".atv-media-drawer-videos button"
+          ),
+        ];
+        expect(
+          buttons.map((button) => button.getAttribute("aria-label"))
+        ).toStrictEqual([
+          "播放爱尔兰人 预告片1 (中文字幕)",
+          "播放爱尔兰人 片段1",
+        ]);
+        return buttons[0];
+      });
+      const thumbnail = tile?.querySelector("img");
+      thumbnail?.dispatchEvent(new Event("error"));
+      expect(thumbnail?.src).toBe(
+        "https://img1.doubanio.com/img/trailer/medium/2574663143.jpg"
+      );
+      tile?.click();
+      await vi.waitFor(() =>
+        expect(root.querySelector("video")?.getAttribute("src")).toBe(
+          "https://video.example.com/trailer.mp4"
+        )
+      );
+    } finally {
+      render(null, root);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("paginates native photos and returns from the photo reader to the same tile", async () => {
     const movie = "https://movie.douban.com/subject/1292052";
     const photo = "https://movie.douban.com/photos/photo/2868715711/";
@@ -201,6 +284,13 @@ describe("media drawer on the subject page", () => {
         expect(button).not.toBeNull();
         return button;
       });
+      const thumbnail = tile?.querySelector("img");
+      thumbnail?.dispatchEvent(new Event("error"));
+      await vi.waitFor(() =>
+        expect(thumbnail?.src).toBe(
+          "https://img1.doubanio.com/view/photo/m/public/p2868715711.jpg"
+        )
+      );
       tile?.focus();
       tile?.click();
       await vi.waitFor(() =>

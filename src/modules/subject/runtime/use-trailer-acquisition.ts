@@ -95,7 +95,7 @@ const loadTrailer = async (
   }
   const url = new URL(trailerPageUrl, window.location.href);
   return {
-    choices: trailerChoices(doc, url.href),
+    choices: trailerChoices(doc, url.href) ?? [],
     embedUrl,
     ...(doc.querySelector("#comments, #add_comment")
       ? { responses: extractLegacyResponses(doc, url) }
