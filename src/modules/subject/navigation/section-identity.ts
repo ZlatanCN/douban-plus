@@ -37,7 +37,8 @@ const SUBJECT_SECTIONS: readonly SubjectSectionEntry[] = [
   {
     id: "atv-photos",
     navLabel: () => getSubjectSectionCopy("media"),
-    visible: (d) => d.photos.length > 0 || d.trailers.length > 0,
+    visible: (d) =>
+      Boolean(d.subjectId) || d.photos.length > 0 || d.trailers.length > 0,
   },
   {
     id: "atv-comments",

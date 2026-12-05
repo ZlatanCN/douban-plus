@@ -264,11 +264,11 @@ describe(computeNavSections, () => {
     expect(result.find((s) => s.id === "atv-cast")).toBeUndefined();
   });
 
-  it("excludes photos section when photos and trailers both empty (t4)", () => {
+  it("includes the media drawer entry when photos and trailers are both empty (t4)", () => {
     const result = computeNavSections(
       makeDoubanData({ photos: [], trailers: [] })
     );
-    expect(result.find((s) => s.id === "atv-photos")).toBeUndefined();
+    expect(result.find((s) => s.id === "atv-photos")).toStrictEqual(S.photos);
   });
 
   it("includes photos section when trailers exist even if photos empty (t5)", () => {
@@ -300,7 +300,7 @@ describe(computeNavSections, () => {
       trailers: [],
     });
     const result = computeNavSections(data);
-    expect(result).toStrictEqual([S.info]);
+    expect(result).toStrictEqual([S.photos, S.info]);
   });
 
   it("returns sections in consistent rendering order (t9)", () => {
@@ -458,11 +458,13 @@ describe(SubjectPage, () => {
     expect(root.querySelector("#atv-cast")).toBeNull();
   });
 
-  it("omits photos section when both photos and trailers are empty (t28)", () => {
+  it("keeps the media drawer reachable when photos and trailers are empty (t28)", () => {
     const root = renderSubjectPage(
       makeDoubanData({ photos: [], trailers: [] })
     );
-    expect(root.querySelector("#atv-photos")).toBeNull();
+    expect(
+      root.querySelector("#atv-photos .atv-photos-open-all")
+    ).not.toBeNull();
   });
 
   it("includes photos section when trailers exist even if photos empty (t29)", () => {

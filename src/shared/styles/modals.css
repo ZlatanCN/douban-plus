@@ -160,6 +160,14 @@ dialog.atv-modal-overlay:not([open]) {
   padding-inline: 9px 10px;
 }
 
+.atv-drawer-total {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-medium);
+  letter-spacing: normal;
+}
+
 .atv-modal-comment-count {
   font-size: var(--atv-type-caption-sm);
   font-variant-numeric: tabular-nums;

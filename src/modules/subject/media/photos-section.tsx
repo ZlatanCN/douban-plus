@@ -61,7 +61,7 @@ const PhotosSection = ({
   const hasMedia =
     resolvingPhotos || data.photos.length > 0 || data.trailers.length > 0;
 
-  if (!hasMedia) {
+  if (!hasMedia && !data.subjectId) {
     return null;
   }
 
@@ -71,7 +71,7 @@ const PhotosSection = ({
         data.subjectId ? (
           <button
             aria-haspopup="dialog"
-            class="atv-section-more"
+            class="atv-section-more atv-photos-open-all"
             onClick={(event) => onOpenAll(event.currentTarget)}
             type="button"
           >
@@ -82,47 +82,49 @@ const PhotosSection = ({
       id="atv-photos"
       title={getSubjectSectionCopy("media")}
     >
-      <div class="atv-carousel atv-photos">
-        {data.trailers.map((trailer) => (
-          <button
-            class="atv-photo-tile atv-trailer-tile"
-            key={trailer.trailerPageUrl}
-            onClick={() => onOpenVideo(trailer)}
-            type="button"
-          >
-            <SafeImage alt="" src={trailer.thumbUrl} />
-            <div class="atv-trailer-play-overlay">
-              <div class="atv-trailer-play-btn">
-                <IconPlay height={24} style={{ color: "white" }} width={24} />
+      {hasMedia ? (
+        <div class="atv-carousel atv-photos">
+          {data.trailers.map((trailer) => (
+            <button
+              class="atv-photo-tile atv-trailer-tile"
+              key={trailer.trailerPageUrl}
+              onClick={() => onOpenVideo(trailer)}
+              type="button"
+            >
+              <SafeImage alt="" src={trailer.thumbUrl} />
+              <div class="atv-trailer-play-overlay">
+                <div class="atv-trailer-play-btn">
+                  <IconPlay height={24} style={{ color: "white" }} width={24} />
+                </div>
               </div>
+              <span class="atv-trailer-label">{trailer.title || "预告片"}</span>
+            </button>
+          ))}
+          {resolvingPhotos && data.trailers.length === 0 ? (
+            <div aria-busy="true" class="atv-photo-rail-reserve">
+              <span class="atv-sr-only">正在加载剧照</span>
+              {[0, 1, 2].map((tile) => (
+                <span
+                  aria-hidden="true"
+                  class="atv-skeleton-block atv-photo-rail-skeleton"
+                  key={tile}
+                />
+              ))}
             </div>
-            <span class="atv-trailer-label">{trailer.title || "预告片"}</span>
-          </button>
-        ))}
-        {resolvingPhotos && data.trailers.length === 0 ? (
-          <div aria-busy="true" class="atv-photo-rail-reserve">
-            <span class="atv-sr-only">正在加载剧照</span>
-            {[0, 1, 2].map((tile) => (
-              <span
-                aria-hidden="true"
-                class="atv-skeleton-block atv-photo-rail-skeleton"
-                key={tile}
-              />
-            ))}
-          </div>
-        ) : null}
-        {resolvingPhotos
-          ? null
-          : data.photos.map((photo, index) => (
-              <PhotoTile
-                index={index}
-                key={photo.link}
-                onOpenImage={onOpenImage}
-                photo={photo}
-                staggerIndex={index}
-              />
-            ))}
-      </div>
+          ) : null}
+          {resolvingPhotos
+            ? null
+            : data.photos.map((photo, index) => (
+                <PhotoTile
+                  index={index}
+                  key={photo.link}
+                  onOpenImage={onOpenImage}
+                  photo={photo}
+                  staggerIndex={index}
+                />
+              ))}
+        </div>
+      ) : null}
     </Section>
   );
 };

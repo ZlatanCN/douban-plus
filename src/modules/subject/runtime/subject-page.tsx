@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 
 import { PhotoCommentsModal, photoPageUrl } from "@/domains/photo-reader";
 import type { PhotoViewerSource } from "@/domains/photo-reader";
@@ -39,7 +39,8 @@ import {
   TrailerModal,
 } from "../media";
 import { CastDrawer } from "../media/cast-drawer";
-import { createMediaDrawerSession, MediaDrawer } from "../media/media-drawer";
+import { MediaDrawer } from "../media/media-drawer";
+import { useSubjectPhotoUpload } from "../media/use-subject-photo-upload";
 import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
 import type { SubjectPageRuntime } from "./types";
@@ -173,9 +174,6 @@ const SubjectPage = ({
   const activeReview = useModalRequest<Review>();
   const activeMediaModal = useModalRequest<ActiveMediaModal>();
   const mediaDrawer = useModalRequest<HTMLButtonElement>();
-  const mediaDrawerSession = useMemo(createMediaDrawerSession, [
-    data.subjectId,
-  ]);
 
   const loginAction = useModalRequest<LoginRequest>();
   const {
@@ -271,6 +269,14 @@ const SubjectPage = ({
     [requestLogin, reviewVotes, runtime.actions]
   );
 
+  const { mediaSession, onUpload, refreshMediaIfNeeded, uploadModal } =
+    useSubjectPhotoUpload({
+      doc,
+      loggedIn: interest.loggedIn,
+      requestLogin,
+      subjectId: data.subjectId,
+      title: data.title.primary,
+    });
   const mediaModal = activeMediaModal.active ? (
     <ModalSession request={activeMediaModal.active}>
       <SubjectMediaModal
@@ -347,7 +353,10 @@ const SubjectPage = ({
           subjectId: data.subjectId,
           trailers: data.trailers,
         }}
-        onOpenAll={mediaDrawer.handleOpen}
+        onOpenAll={(trigger) => {
+          refreshMediaIfNeeded();
+          mediaDrawer.handleOpen(trigger);
+        }}
         onOpenImage={(photo, origin) => {
           const href = photoPageUrl(photo.link)?.href;
           if (href) {
@@ -494,15 +503,19 @@ const SubjectPage = ({
               type: "video",
             })
           }
+          onUpload={onUpload}
           overlayContent={
             <>
               {mediaModal}
+              {uploadModal}
               {loginModal}
             </>
           }
-          session={mediaDrawerSession}
+          session={mediaSession}
           subjectId={data.subjectId}
-          suspended={Boolean(activeMediaModal.active || activeLogin)}
+          suspended={[activeMediaModal.active, uploadModal, activeLogin].some(
+            Boolean
+          )}
         />
       ) : (
         <>

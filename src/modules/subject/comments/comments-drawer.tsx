@@ -339,7 +339,7 @@ const DrawerHeader = ({
         <h2 class="atv-comments-drawer-title" id={titleId}>
           全部短评
           {typeof total === "number" ? (
-            <span class="atv-comments-drawer-total">
+            <span class="atv-drawer-total">
               {numberFormatter.format(total)}
             </span>
           ) : null}

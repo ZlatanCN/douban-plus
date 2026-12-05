@@ -10,7 +10,7 @@ import {
 } from "preact/hooks";
 
 import type { Trailer } from "@/modules/subject/domain";
-import { IconPlay } from "@/shared/components/common/icons";
+import { IconImage, IconPlay } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalCloseButton } from "@/shared/components/modal/modal-close-button";
@@ -51,6 +51,7 @@ type MediaDrawerProps = {
     trailers: Trailer[],
     trigger: HTMLElement
   ) => void;
+  onUpload: (trigger: HTMLButtonElement) => void;
   suspended: boolean;
 };
 
@@ -460,15 +461,60 @@ const mediaStatus = (tab: TabState | undefined) => {
   return count ? `已显示 ${count} 项` : "";
 };
 
+const MediaDrawerHeading = ({
+  onUpload,
+  tabTotals,
+  titleId,
+}: Pick<MediaDrawerProps, "onUpload"> & {
+  tabTotals: readonly (number | null | undefined)[];
+  titleId: string;
+}) => {
+  const close = useModalClose();
+  const knownTotals = tabTotals.filter((total) => typeof total === "number");
+  const total =
+    knownTotals.length === MEDIA_TABS.length
+      ? knownTotals.reduce((sum, count) => sum + count, 0)
+      : null;
+  return (
+    <div class="atv-media-drawer-context">
+      <h2 class="atv-media-drawer-title" id={titleId}>
+        全部影像
+        {total === null ? null : (
+          <span class="atv-drawer-total">{formatter.format(total)}</span>
+        )}
+      </h2>
+      <div class="atv-media-drawer-actions">
+        <button
+          aria-haspopup="dialog"
+          aria-label="上传图片"
+          class="atv-modal-icon-button atv-media-drawer-upload"
+          onClick={(event) => onUpload(event.currentTarget)}
+          title="上传图片"
+          type="button"
+        >
+          <IconImage />
+        </button>
+        <ModalCloseButton
+          ariaLabel="关闭影像抽屉"
+          autoFocus
+          className="atv-media-drawer-close"
+          onClick={close}
+          size={18}
+        />
+      </div>
+    </div>
+  );
+};
+
 const MediaDrawerContent = ({
   onOpenPhoto,
   onOpenTrailer,
+  onUpload,
   session,
   subjectId,
   suspended,
   titleId,
 }: Omit<MediaDrawerProps, "onClose"> & { titleId: string }) => {
-  const close = useModalClose();
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -480,6 +526,9 @@ const MediaDrawerContent = ({
     kind,
     session,
     suspended
+  );
+  const tabTotals = MEDIA_TABS.map(
+    ({ kind: tabKind }) => counts[tabKind] ?? tabs[tabKind]?.page?.count
   );
   const tab = tabs[kind];
   const page = tab?.page;
@@ -550,18 +599,11 @@ const MediaDrawerContent = ({
   return (
     <>
       <header class="atv-media-drawer-header">
-        <div class="atv-media-drawer-context">
-          <h2 class="atv-media-drawer-title" id={titleId}>
-            全部影像
-          </h2>
-          <ModalCloseButton
-            ariaLabel="关闭影像抽屉"
-            autoFocus
-            className="atv-media-drawer-close"
-            onClick={close}
-            size={18}
-          />
-        </div>
+        <MediaDrawerHeading
+          onUpload={onUpload}
+          tabTotals={tabTotals}
+          titleId={titleId}
+        />
         <div
           aria-label="影像分类"
           class="atv-media-drawer-tabs"
@@ -570,8 +612,7 @@ const MediaDrawerContent = ({
         >
           {MEDIA_TABS.map(({ kind: tabKind, label: tabLabel }, index) => {
             const selected = index === activeIndex;
-            const total =
-              counts[tabKind] ?? tabs[tabKind]?.page?.count ?? undefined;
+            const tabTotal = tabTotals[index] ?? undefined;
             return (
               <button
                 aria-controls={panelId}
@@ -599,8 +640,8 @@ const MediaDrawerContent = ({
                 type="button"
               >
                 {tabLabel}
-                {total === undefined ? null : (
-                  <small>{formatter.format(total)}</small>
+                {tabTotal === undefined ? null : (
+                  <small>{formatter.format(tabTotal)}</small>
                 )}
               </button>
             );

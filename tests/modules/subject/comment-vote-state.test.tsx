@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as uploadFrame from "@/domains/photo-upload/photo-upload-frame";
 import type { Comment, DoubanData, InfoBlock } from "@/modules/subject/domain";
 import { SubjectPage } from "@/modules/subject/runtime/subject-page";
 import type { SubjectPageRuntime } from "@/modules/subject/runtime/types";
@@ -243,7 +244,7 @@ describe("short-comment drawer on the subject page", () => {
       const counts = () =>
         [
           ...root.querySelectorAll(
-            ".atv-comments-drawer-total, .atv-comments-drawer-chip-count"
+            ".atv-drawer-total, .atv-comments-drawer-chip-count"
           ),
         ].map((item) => item.textContent);
       const expected = ["23", "1", "1", "0", "0"];
@@ -390,20 +391,68 @@ const nativePhoto = (id: string) => `<li data-id="${id}"><div class="cover">
   </div></li>`;
 
 describe("media drawer on the subject page", () => {
-  it("shows zero trailers for Douban's empty video overview", async () => {
+  it("opens the native upload modal only from the drawer, even without preview images", async () => {
+    const createFrame = uploadFrame.createPhotoUploadFrame;
+    const frameFactory = vi
+      .spyOn(uploadFrame, "createPhotoUploadFrame")
+      .mockImplementation((doc, title) => {
+        const frame = createFrame(doc, title);
+        frame.setAttribute("srcdoc", "<html></html>");
+        return frame;
+      });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(new Response("", { status: 404 }))
+    );
+    const root = renderPage();
+    try {
+      const section = root.querySelector("#atv-photos");
+      expect(section?.querySelector('[aria-label="上传图片"]')).toBeNull();
+      [...(section?.querySelectorAll("button") ?? [])]
+        .find((button) => button.textContent?.includes("查看全部"))
+        ?.click();
+      const drawer = await vi.waitFor(() => {
+        const dialog = root.querySelector(".atv-media-drawer-overlay");
+        expect(dialog).toBeTruthy();
+        return dialog;
+      });
+      drawer
+        ?.querySelector<HTMLButtonElement>('[aria-label="上传图片"]')
+        ?.click();
+      await vi.waitFor(() =>
+        expect(
+          drawer
+            ?.querySelector("#atv-photo-upload-modal iframe")
+            ?.getAttribute("src")
+        ).toBe("https://movie.douban.com/subject/1292052/mupload")
+      );
+    } finally {
+      render(null, root);
+      frameFactory.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("includes native category totals in the title even when there are zero trailers", async () => {
     const emptyVideoPage = `<div id="content"><h1>肖申克的救赎 视频</h1>
       <div class="grid-16-8"><div class="article">\n </div>
       <div class="aside"><a href="/subject/1292052/">去作品页</a></div></div>
     </div>`;
-    const fetchMedia = vi
-      .fn<typeof fetch>()
-      .mockImplementation((input) =>
-        Promise.resolve(
-          new URL(String(input)).pathname === "/subject/1292052/trailer"
-            ? new Response(emptyVideoPage)
-            : new Response("", { status: 404 })
-        )
+    const overview = `<div id="content"><div class="article">
+      <div class="mod"><h2><a href="/subject/1292052/photos?type=S">共1,847张</a></h2></div>
+      <div class="mod"><h2><a href="/subject/1292052/photos?type=R">共194张</a></h2></div>
+      <div class="mod"><h2><a href="/subject/1292052/photos?type=W">共0张</a></h2></div>
+    </div></div>`;
+    const fetchMedia = vi.fn<typeof fetch>().mockImplementation((input) => {
+      const path = new URL(String(input)).pathname;
+      const pages: Record<string, string> = {
+        "/subject/1292052/all_photos": overview,
+        "/subject/1292052/trailer": emptyVideoPage,
+      };
+      return Promise.resolve(
+        new Response(pages[path], { status: path in pages ? 200 : 404 })
       );
+    });
     vi.stubGlobal("fetch", fetchMedia);
     const root = renderPage(makeData({ trailers: [] }), {
       ...makeRuntime(),
@@ -415,11 +464,7 @@ describe("media drawer on the subject page", () => {
       },
     });
     try {
-      root
-        .querySelector<HTMLButtonElement>(
-          "#atv-photos button[aria-haspopup=dialog]"
-        )
-        ?.click();
+      root.querySelector<HTMLButtonElement>(".atv-photos-open-all")?.click();
       const videoTab = await vi.waitFor(() => {
         const tab = root.querySelector<HTMLButtonElement>(
           '#atv-media-drawer [role="tab"]:last-child'
@@ -430,6 +475,10 @@ describe("media drawer on the subject page", () => {
       videoTab?.click();
       await vi.waitFor(() => {
         expect(videoTab?.textContent).toMatch(/预告片\s*0/u);
+        expect(
+          root.querySelector(".atv-media-drawer-title .atv-drawer-total")
+            ?.textContent
+        ).toBe("2,041");
         expect(
           root.querySelector('#atv-media-drawer [role="tabpanel"] strong')
             ?.textContent
@@ -480,11 +529,7 @@ describe("media drawer on the subject page", () => {
       })
     );
     try {
-      root
-        .querySelector<HTMLButtonElement>(
-          "#atv-photos button[aria-haspopup=dialog]"
-        )
-        ?.click();
+      root.querySelector<HTMLButtonElement>(".atv-photos-open-all")?.click();
       const videoTab = await vi.waitFor(() => {
         const tab = root.querySelector<HTMLButtonElement>(
           '#atv-media-drawer [role="tab"]:last-child'
@@ -563,7 +608,7 @@ describe("media drawer on the subject page", () => {
     document.body.append(root);
     try {
       const trigger = root.querySelector<HTMLButtonElement>(
-        "#atv-photos button[aria-haspopup=dialog]"
+        ".atv-photos-open-all"
       );
       expect(fetchMedia).not.toHaveBeenCalled();
       expect(trigger).not.toBeNull();

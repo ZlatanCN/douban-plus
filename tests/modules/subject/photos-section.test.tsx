@@ -38,9 +38,9 @@ const makeData = (
 });
 
 describe(PhotosSection, () => {
-  it("renders nothing when photos and trailers are empty", () => {
+  it("renders nothing when there is no subject or media to browse", () => {
     const root = renderIntoRoot(
-      <PhotosSection data={makeData()} onOpenAll={noop} />
+      <PhotosSection data={makeData({ subjectId: "" })} onOpenAll={noop} />
     );
 
     expect(root.firstElementChild).toBeNull();

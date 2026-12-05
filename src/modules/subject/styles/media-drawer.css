@@ -79,17 +79,30 @@
   gap: 12px;
 }
 
+.atv-media-drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .atv-media-drawer-title {
+  display: flex;
+  align-items: baseline;
   margin: 0;
   color: var(--atv-text-primary);
   font-size: var(--atv-type-title-xl);
   font-weight: var(--atv-font-weight-semibold);
+  gap: 9px;
   letter-spacing: -0.03em;
   line-height: inherit;
 }
 
 .atv-modal-close.atv-media-drawer-close {
   position: static;
+}
+
+.atv-media-drawer-upload,
+.atv-modal-close.atv-media-drawer-close {
   width: 38px;
   height: 38px;
   flex: none;
@@ -98,6 +111,7 @@
   color: var(--atv-text-emphasis);
 }
 
+.atv-media-drawer-upload svg,
 .atv-modal-close.atv-media-drawer-close svg {
   width: 18px;
   height: 18px;
@@ -343,6 +357,7 @@
     opacity: 1;
   }
 
+  .atv-media-drawer-upload:hover,
   .atv-modal-close.atv-media-drawer-close:hover,
   .atv-media-drawer-action:hover:not(
       :disabled,
