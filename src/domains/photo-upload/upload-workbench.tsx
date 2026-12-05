@@ -165,61 +165,65 @@ const UploadRail = ({
             {title}
           </div>
           <div class="atv-upload-subject-sub">
-            {year ? `${year} · ` : ""}电影相册
+            {year ? `${year} · ` : ""}作品相册
           </div>
         </div>
       </div>
-      <div class="atv-upload-rail-label">上传流程</div>
-      <nav aria-label="上传步骤" class="atv-upload-steps">
-        {steps.map(({ count, label, onClick }, index) => (
-          <button
-            aria-current={step === index + 1 ? "step" : undefined}
-            class={`atv-upload-step${step > index + 1 ? " is-done" : ""}`}
-            disabled={!onClick}
-            key={label}
-            onClick={onClick}
-            type="button"
-          >
-            <span aria-hidden="true" class="atv-upload-step-num">
-              {step > index + 1 ? (
-                <IconCheck height={12} width={12} />
-              ) : (
-                index + 1
-              )}
-            </span>
-            <span class="atv-upload-step-label">{label}</span>
-            {count ? <span class="atv-upload-step-count">{count}</span> : null}
-          </button>
-        ))}
-      </nav>
-      <div class="atv-upload-rail-foot">
-        <ul aria-label="图片规格要求" class="atv-upload-spec-list">
-          <li class="atv-upload-spec-item">
-            <span>支持格式</span>
-            <strong>JPG / PNG / WebP / GIF / BMP</strong>
-          </li>
-          <li class="atv-upload-spec-item">
-            <span>单张上限</span>
-            <strong>≤ 15 MB</strong>
-          </li>
-          <li class="atv-upload-spec-item">
-            <span>建议分辨率</span>
-            <strong>短边 ≥ 400 px</strong>
-          </li>
-        </ul>
-        <details class="atv-upload-guide-details">
-          <summary>
-            收录规范 <IconChevron />
-          </summary>
-          <div class="atv-upload-guide-body">
-            {guide.map(([label, description]) => (
-              <p class="atv-upload-guide-row" key={label}>
-                <b>{label}：</b>
-                {description}
-              </p>
-            ))}
-          </div>
-        </details>
+      <div class="atv-upload-rail-body">
+        <div class="atv-upload-rail-label">上传流程</div>
+        <nav aria-label="上传步骤" class="atv-upload-steps">
+          {steps.map(({ count, label, onClick }, index) => (
+            <button
+              aria-current={step === index + 1 ? "step" : undefined}
+              class={`atv-upload-step${step > index + 1 ? " is-done" : ""}`}
+              disabled={!onClick}
+              key={label}
+              onClick={onClick}
+              type="button"
+            >
+              <span aria-hidden="true" class="atv-upload-step-num">
+                {step > index + 1 ? (
+                  <IconCheck height={12} width={12} />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span class="atv-upload-step-label">{label}</span>
+              {count ? (
+                <span class="atv-upload-step-count">{count}</span>
+              ) : null}
+            </button>
+          ))}
+        </nav>
+        <div class="atv-upload-rail-foot">
+          <ul aria-label="图片规格要求" class="atv-upload-spec-list">
+            <li class="atv-upload-spec-item">
+              <span>支持格式</span>
+              <strong>JPG/PNG/WebP/GIF/BMP</strong>
+            </li>
+            <li class="atv-upload-spec-item">
+              <span>单张上限</span>
+              <strong>≤ 15 MB</strong>
+            </li>
+            <li class="atv-upload-spec-item">
+              <span>建议分辨率</span>
+              <strong>短边 ≥ 400 px</strong>
+            </li>
+          </ul>
+          <details class="atv-upload-guide-details">
+            <summary>
+              收录规范 <IconChevron />
+            </summary>
+            <div class="atv-upload-guide-body">
+              {guide.map(([label, description]) => (
+                <p class="atv-upload-guide-row" key={label}>
+                  <b>{label}：</b>
+                  {description}
+                </p>
+              ))}
+            </div>
+          </details>
+        </div>
       </div>
     </aside>
   );
@@ -717,18 +721,20 @@ const Annotation = ({
   onPreview: Preview;
 }) => {
   const { entries, files, busy, validation } = model;
-  const options =
-    entries[0]?.typeGroups
-      .flatMap(({ options: group }) => group)
-      .filter(
+  const groups = (entries[0]?.typeGroups ?? [])
+    .map(({ label, options }) => ({
+      label,
+      options: options.filter(
         ({ value }) =>
           value &&
           entries.every((entry) =>
-            entry.typeGroups.some(({ options: group }) =>
-              group.some((option) => option.value === value)
+            entry.typeGroups.some((group) =>
+              group.options.some((option) => option.value === value)
             )
           )
-      ) ?? [];
+      ),
+    }))
+    .filter(({ options }) => options.length);
   const readyFiles = files.filter(({ status }) => status === "ready");
   const error =
     model.error ||
@@ -749,7 +755,7 @@ const Annotation = ({
           核对豆瓣图集
         </a>
       ) : null}
-      {options.length ? (
+      {groups.length ? (
         <fieldset aria-label="批量设置图片类型" class="atv-upload-batch-bar">
           <div class="atv-upload-batch-head">
             <span class="atv-upload-batch-title">批量设为类型</span>
@@ -757,20 +763,29 @@ const Annotation = ({
               一键同步至全部 {entries.length} 张图片
             </span>
           </div>
-          <div class="atv-upload-pill-group">
-            {options.map(({ value, label }) => (
-              <button
-                aria-pressed={entries.every((entry) => entry.type === value)}
-                class="atv-upload-type-pill"
-                disabled={busy}
-                key={value}
-                onClick={() => model.setBatchType(value)}
-                type="button"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {groups.map(({ label, options }) => (
+            <div class="atv-upload-batch-group" key={label}>
+              {label ? (
+                <span class="atv-upload-batch-hint">{label}</span>
+              ) : null}
+              <div class="atv-upload-pill-group">
+                {options.map(({ value, label: optionLabel }) => (
+                  <button
+                    aria-pressed={entries.every(
+                      (entry) => entry.type === value
+                    )}
+                    class="atv-upload-type-pill"
+                    disabled={busy}
+                    key={value}
+                    onClick={() => model.setBatchType(value)}
+                    type="button"
+                  >
+                    {optionLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </fieldset>
       ) : null}
       <div class="atv-upload-meta-list">
