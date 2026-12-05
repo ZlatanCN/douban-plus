@@ -287,13 +287,11 @@ describe("Interest marking", () => {
       .querySelector<HTMLButtonElement>(".atv-interest-modal-remove")
       ?.click();
     await vi.waitFor(() =>
-      expect(
-        root.querySelector(".atv-interest-modal-removal-confirmation")
-      ).not.toBeNull()
+      expect(root.querySelector("#atv-interest-removal-prompt")).not.toBeNull()
     );
     root
       .querySelector<HTMLButtonElement>(
-        ".atv-interest-modal-removal-confirmation button:last-child"
+        '.atv-interest-modal-footer-primary[aria-describedby="atv-interest-removal-prompt"]'
       )
       ?.click();
     await vi.waitFor(() =>

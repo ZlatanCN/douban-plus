@@ -48,6 +48,27 @@ const formFrom = (
   tags: snapshot?.tags ?? state.tags,
 });
 
+const FooterMessage = ({
+  error,
+  removalPromptId,
+}: {
+  error: string;
+  removalPromptId: string | undefined;
+}) => (
+  <div class="atv-interest-modal-footer-message">
+    {removalPromptId ? (
+      <span id={removalPromptId} class={error ? "atv-sr-only" : undefined}>
+        取消这条标记？
+      </span>
+    ) : null}
+    {error ? (
+      <p class="atv-interest-modal-error" role="alert">
+        {error}
+      </p>
+    ) : null}
+  </div>
+);
+
 const InterestFormContent = ({
   callbacks,
   onRetry,
@@ -91,17 +112,9 @@ const InterestFormContent = ({
   const [tagDraft, setTagDraft] = useState("");
   const [loading, setLoading] = useState(false);
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
-  const removalTriggerRef = useRef<HTMLButtonElement>(null);
-  const keepMarkRef = useRef<HTMLButtonElement>(null);
-  const hadConfirmationRef = useRef(false);
-  useLayoutEffect(() => {
-    if (confirmingRemoval) {
-      keepMarkRef.current?.focus({ preventScroll: true });
-    } else if (hadConfirmationRef.current) {
-      removalTriggerRef.current?.focus({ preventScroll: true });
-    }
-    hadConfirmationRef.current = confirmingRemoval;
-  }, [confirmingRemoval]);
+  const removalPromptId = confirmingRemoval
+    ? "atv-interest-removal-prompt"
+    : undefined;
   const [error, setError] = useState("");
   const [unconfirmed, setUnconfirmed] = useState(false);
   const disabled =
@@ -208,67 +221,38 @@ const InterestFormContent = ({
         </div>
       </div>
       <footer class="atv-interest-modal-footer">
-        {error ? (
-          <p class="atv-interest-modal-error" role="alert">
-            {error}
-          </p>
+        {isExistingMark ? (
+          <button
+            aria-describedby={removalPromptId}
+            class={`atv-interest-modal-footer-text-button${confirmingRemoval ? "" : " atv-interest-modal-remove"}`}
+            disabled={confirmingRemoval ? loading : disabled}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              setConfirmingRemoval(!confirmingRemoval);
+            }}
+            type="button"
+          >
+            {confirmingRemoval ? "保留标记" : "取消标记"}
+          </button>
         ) : null}
-        {confirmingRemoval ? (
-          <div class="atv-interest-modal-removal-confirmation">
-            <output>取消这条标记？</output>
-            <div class="atv-interest-modal-confirm-actions">
-              <button
-                class="atv-interest-modal-footer-text-button"
-                disabled={loading}
-                onClick={() => setConfirmingRemoval(false)}
-                ref={keepMarkRef}
-                type="button"
-              >
-                保留标记
-              </button>
-              <button
-                aria-busy={loading}
-                class="atv-interest-modal-footer-primary is-danger atv-busy-btn"
-                disabled={disabled}
-                onClick={() => {
-                  void remove();
-                }}
-                type="button"
-              >
-                <BusyButtonContent busy={loading} busyLabel="正在取消标记">
-                  确认取消
-                </BusyButtonContent>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            {isExistingMark ? (
-              <button
-                class="atv-interest-modal-footer-text-button atv-interest-modal-remove"
-                disabled={disabled}
-                onClick={() => setConfirmingRemoval(true)}
-                ref={removalTriggerRef}
-                type="button"
-              >
-                取消标记
-              </button>
-            ) : null}
-            <button
-              aria-busy={loading}
-              class="atv-interest-modal-footer-primary atv-interest-modal-submit atv-busy-btn"
-              disabled={disabled}
-              onClick={() => {
-                void save();
-              }}
-              type="button"
-            >
-              <BusyButtonContent busy={loading} busyLabel="正在保存标记">
-                保存标记
-              </BusyButtonContent>
-            </button>
-          </>
-        )}
+        <FooterMessage error={error} removalPromptId={removalPromptId} />
+        <button
+          aria-busy={loading}
+          aria-describedby={removalPromptId}
+          class={`atv-interest-modal-footer-primary atv-busy-btn ${confirmingRemoval ? "is-danger" : "atv-interest-modal-submit"}`}
+          disabled={disabled}
+          onClick={() => {
+            void (confirmingRemoval ? remove() : save());
+          }}
+          type="button"
+        >
+          <BusyButtonContent
+            busy={loading}
+            busyLabel={confirmingRemoval ? "正在取消标记" : "正在保存标记"}
+          >
+            {confirmingRemoval ? "确认取消" : "保存标记"}
+          </BusyButtonContent>
+        </button>
       </footer>
     </>
   );

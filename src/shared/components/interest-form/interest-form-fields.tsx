@@ -44,9 +44,9 @@ const InterestFormSkeleton = () => (
     aria-live="polite"
     class="atv-interest-modal-tag-skeleton"
   >
-    <span aria-hidden="true" />
-    <span aria-hidden="true" />
-    <span aria-hidden="true" />
+    <span aria-hidden="true" class="atv-skeleton-block" />
+    <span aria-hidden="true" class="atv-skeleton-block" />
+    <span aria-hidden="true" class="atv-skeleton-block" />
   </output>
 );
 

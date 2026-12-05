@@ -206,13 +206,15 @@ describe(InterestForm, () => {
     );
 
     expect(
-      root.querySelector('[data-vis="public"]')?.getAttribute("aria-pressed")
-    ).toBe("true");
+      root.querySelector<HTMLInputElement>('[data-vis="public"]')?.checked
+    ).toBeTruthy();
     expect(
       root.querySelector<HTMLInputElement>('[role="switch"]')?.checked
     ).toBeTruthy();
 
-    root.querySelector<HTMLButtonElement>('[data-vis="private"]')?.click();
+    root
+      .querySelector('[data-vis="private"]')
+      ?.dispatchEvent(new Event("change", { bubbles: true }));
     await Promise.resolve();
 
     expect(root.querySelector('[role="switch"]')).toBeNull();
@@ -496,7 +498,7 @@ describe(InterestForm, () => {
     expect(root.textContent).toContain("取消这条标记？");
     root
       .querySelector<HTMLButtonElement>(
-        ".atv-interest-modal-removal-confirmation button:last-child"
+        ".atv-interest-modal-footer-primary.is-danger"
       )
       ?.click();
     await Promise.resolve();
@@ -603,7 +605,9 @@ describe(InterestForm, () => {
       input.dispatchEvent(new InputEvent("input", { bubbles: true }));
     }
     root.querySelector<HTMLButtonElement>('[data-tag="温情"]')?.click();
-    root.querySelector<HTMLButtonElement>('[data-vis="private"]')?.click();
+    root
+      .querySelector('[data-vis="private"]')
+      ?.dispatchEvent(new Event("change", { bubbles: true }));
     const textarea = root.querySelector<HTMLTextAreaElement>(
       ".atv-interest-modal-comment"
     );

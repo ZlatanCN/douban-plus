@@ -178,7 +178,7 @@
   letter-spacing: 0.01em;
 }
 
-.atv-interest-modal-field-header > span:last-child {
+.atv-interest-modal-field-header > :where(span:last-child) {
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-micro);
   font-variant-numeric: tabular-nums;
@@ -429,7 +429,7 @@
 }
 
 .atv-interest-modal-suggest {
-  display: none;
+  display: grid;
   margin-top: 11px;
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-micro);
@@ -499,7 +499,6 @@
   display: block;
   height: 22px;
   border-radius: var(--atv-radius-pill);
-  animation: atv-interest-tag-breathe 1.6s var(--atv-ease-in-out) infinite;
   background: var(--atv-bg-hover-strong);
 }
 
@@ -509,23 +508,10 @@
 
 .atv-interest-modal-tag-skeleton span:nth-child(2) {
   width: 48px;
-  animation-delay: 120ms;
 }
 
 .atv-interest-modal-tag-skeleton span:nth-child(3) {
   width: 76px;
-  animation-delay: 240ms;
-}
-
-@keyframes atv-interest-tag-breathe {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-
-  50% {
-    opacity: 1;
-  }
 }
 
 .atv-interest-modal-source-error {
@@ -556,10 +542,6 @@
 /* comment */
 .atv-interest-modal-comment-block {
   padding-top: 16px;
-}
-
-.atv-interest-modal-tags:focus-within .atv-interest-modal-suggest {
-  display: grid;
 }
 
 .atv-interest-modal-comment {
@@ -644,13 +626,13 @@
   border-color: var(--atv-border-medium);
 }
 
-.atv-interest-modal-visibility-card.is-active {
+.atv-interest-modal-visibility-card:has(:checked) {
   border-color: var(--atv-accent-border);
   background: var(--atv-accent-hover);
   color: var(--atv-text-primary);
 }
 
-.atv-interest-modal-visibility-card.is-active::after {
+.atv-interest-modal-visibility-card:has(:checked)::after {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -740,6 +722,11 @@
   outline-offset: 2px;
 }
 
+.atv-interest-modal-visibility-card:has(:focus-visible) {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
 /* Footer actions share the same grid and button geometry in both states. */
 .atv-interest-modal-footer {
   position: relative;
@@ -750,12 +737,7 @@
   background: var(--atv-bg-secondary);
   border-block-start: 1px solid var(--atv-border-subtle);
   gap: 8px;
-  grid-template-columns: minmax(0, 1fr) auto 128px;
-}
-
-.atv-interest-modal-removal-confirmation,
-.atv-interest-modal-confirm-actions {
-  display: contents;
+  grid-template-columns: auto minmax(0, 1fr) 128px;
 }
 
 .atv-interest-modal-footer-text-button,
@@ -780,16 +762,11 @@
 .atv-interest-modal-footer-text-button {
   background: transparent;
   color: var(--atv-text-secondary);
-  grid-column: 2;
+  grid-column: 1;
 }
 
 .atv-interest-modal-footer-text-button:hover:enabled {
   color: var(--atv-text-primary);
-}
-
-.atv-interest-modal-footer-text-button.atv-interest-modal-remove {
-  grid-column: 1;
-  justify-self: start;
 }
 
 .atv-interest-modal-remove:hover:enabled {
@@ -840,22 +817,19 @@
   --atv-loading-speed: 700ms;
 }
 
-.atv-interest-modal-error {
-  min-width: 0;
-  padding: 8px 12px;
-  border-radius: var(--atv-radius-sm);
-  margin: 0;
-  background: color-mix(in srgb, var(--atv-danger) 8%, transparent);
-  color: var(--atv-danger);
+.atv-interest-modal-footer-message {
+  overflow: auto;
+  max-height: 44px;
+  align-self: center;
+  color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption-sm);
-  grid-column: 1 / -1;
+  grid-column: 2;
   overflow-wrap: anywhere;
 }
 
-.atv-interest-modal-removal-confirmation > output {
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption-sm);
-  grid-column: 1;
+.atv-interest-modal-error {
+  margin: 0;
+  color: var(--atv-danger);
 }
 
 .atv-interest-modal-inner:has(.atv-busy-btn[aria-busy="true"])
@@ -908,6 +882,17 @@
   }
 }
 
+@media (height <= 360px) {
+  .atv-interest-modal-inner {
+    display: block;
+    overflow: auto;
+  }
+
+  .atv-interest-modal-body {
+    overflow: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .atv-interest-modal-star:hover,
   .atv-modal-close.atv-interest-modal-close:active,
@@ -921,10 +906,6 @@
   .atv-interest-modal-status-thumb,
   .atv-interest-modal-switch-track::after {
     transition: none;
-  }
-
-  .atv-interest-modal-tag-skeleton span {
-    animation: none;
   }
 }
 

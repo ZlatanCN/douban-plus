@@ -40,6 +40,7 @@ const TagSuggestionGroup = ({
           key={tag}
           onBlur={onBlur}
           onClick={() => onToggle(tag)}
+          onMouseDown={(event) => event.preventDefault()}
           type="button"
         >
           {tag}
@@ -58,6 +59,7 @@ const InterestTagEditor = ({
   popularTags,
   tags,
 }: InterestTagEditorProps) => {
+  const editorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isSuggestionTrayOpen, setIsSuggestionTrayOpen] = useState(false);
   const currentDraft = (): string => inputRef.current?.value ?? draft;
@@ -113,9 +115,11 @@ const InterestTagEditor = ({
     commitDraft();
   };
   const closeSuggestionTrayOnExit = (relatedTarget: EventTarget | null) => {
+    const NodeConstructor = editorRef.current?.ownerDocument.defaultView?.Node;
     if (
-      !(relatedTarget instanceof Element) ||
-      !relatedTarget.closest(".atv-interest-modal-tags")
+      !NodeConstructor ||
+      !(relatedTarget instanceof NodeConstructor) ||
+      !editorRef.current?.contains(relatedTarget)
     ) {
       setIsSuggestionTrayOpen(false);
     }
@@ -129,7 +133,7 @@ const InterestTagEditor = ({
   };
 
   return (
-    <>
+    <div ref={editorRef}>
       <div class="atv-interest-modal-tag-field">
         {tags.map((tag) => (
           <button
@@ -193,7 +197,7 @@ const InterestTagEditor = ({
           ) : null}
         </div>
       ) : null}
-    </>
+    </div>
   );
 };
 
