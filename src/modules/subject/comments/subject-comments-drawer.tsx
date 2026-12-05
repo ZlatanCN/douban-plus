@@ -130,6 +130,19 @@ const SubjectCommentsDrawer = ({
         : (b.time?.label ?? "").localeCompare(a.time?.label ?? "")
   );
   const { status, tail } = drawerLoadState(feed, phase, introPending);
+  // Native latest and friends pages are filtered by rating locally.
+  const seekingRating =
+    sort !== "hot" &&
+    score !== "all" &&
+    !query.trim() &&
+    comments.length === 0 &&
+    tail === "more";
+  useEffect(() => {
+    if (seekingRating && status === "ready" && !suspended) {
+      more();
+    }
+  }, [more, seekingRating, status, suspended]);
+
   return (
     <CommentsDrawer
       comments={comments}
@@ -169,7 +182,7 @@ const SubjectCommentsDrawer = ({
       sort={sort}
       status={status}
       surfaceInert={suspended}
-      tail={tail}
+      tail={seekingRating ? "loading" : tail}
       total={header.total}
       totalShown={comments.length}
     />

@@ -113,15 +113,16 @@ const useCommentsFeed = (href: string, authRevision: number) => {
 
   const current = state?.href === href ? state : undefined;
   const feed = current?.feed;
+  const more = useCallback(() => {
+    if (!request.current && feed?.next) {
+      void start(feed.next, feed);
+    }
+  }, [feed, start]);
   return {
     feed,
     phase: current?.phase ?? "loading",
     reload: () => setRetry((attempt) => attempt + 1),
-    more: () => {
-      if (!request.current && feed?.next) {
-        void start(feed.next, feed);
-      }
-    },
+    more,
   };
 };
 
