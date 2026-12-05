@@ -1,0 +1,155 @@
+.atv-reviews-drawer .atv-reviews-drawer-row {
+  isolation: isolate;
+  padding-block: 17px 18px;
+}
+
+.atv-reviews-drawer-row + .atv-reviews-drawer-row::before,
+.atv-comments-drawer-month + .atv-reviews-drawer-row::before {
+  position: absolute;
+  height: 1px;
+  background: var(--atv-border-subtle);
+  content: "";
+  inset-block-start: 0;
+  inset-inline: 12px;
+  pointer-events: none;
+}
+
+.atv-reviews-drawer-row:focus-within {
+  background: var(--atv-bg-hover);
+}
+
+.atv-reviews-drawer-row:has(.atv-review-open-button:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--atv-accent-bright);
+}
+
+.atv-reviews-drawer-row .atv-review-open-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.atv-reviews-drawer-row .atv-reviews-drawer-byline {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  pointer-events: none;
+}
+
+.atv-reviews-drawer-row .atv-comments-drawer-avatar,
+.atv-reviews-drawer .atv-comments-drawer-skeleton-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.atv-reviews-drawer-byline a {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.atv-reviews-drawer-row .atv-review-title {
+  margin: 11px 0 7px;
+  font-size: 17px;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.atv-reviews-drawer-spoiler {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--atv-radius-xs);
+  background: rgb(255 69 58 / 12%);
+  color: rgb(255 107 97 / 95%);
+  font-size: 10.5px;
+  font-weight: var(--atv-font-weight-medium);
+  letter-spacing: 0.06em;
+  margin-inline-start: 8px;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+.atv-reviews-drawer-row .atv-review-excerpt {
+  margin: 0;
+  -webkit-line-clamp: 3;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+
+.atv-reviews-drawer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-block-start: 13px;
+  pointer-events: none;
+}
+
+.atv-reviews-drawer-foot .atv-review-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin: 0;
+  margin-inline-start: auto;
+}
+
+.atv-reviews-drawer-foot .atv-vote-btn {
+  min-height: 24px;
+}
+
+.atv-reviews-drawer-row:focus-within .atv-review-readmore {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .atv-reviews-drawer-row:hover .atv-review-readmore {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.atv-reviews-drawer .atv-comments-drawer-skeleton-body {
+  margin-block-start: 0;
+  padding-inline-start: 0;
+}
+
+.atv-reviews-drawer .atv-comments-drawer-skeleton-row > .atv-skeleton-block {
+  display: block;
+  width: 82%;
+  height: 14px;
+  margin-block: 11px 7px;
+}
+
+.atv-reviews-drawer .atv-comments-drawer-empty {
+  min-height: 52vh;
+  box-sizing: border-box;
+  align-content: center;
+  padding: 40px 20px;
+}
+
+.atv-reviews-drawer .atv-comments-drawer-empty p {
+  max-width: 340px;
+  text-wrap: pretty;
+}
+
+.atv-reviews-drawer .atv-comments-drawer-tail > .atv-loading-spinner {
+  --atv-loading-size: 18px;
+}
+
+@media (width <= 620px) {
+  .atv-reviews-drawer .atv-comments-drawer-filters {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .atv-reviews-drawer-row + .atv-reviews-drawer-row::before,
+  .atv-comments-drawer-month + .atv-reviews-drawer-row::before {
+    inset-inline: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-reviews-drawer-row .atv-review-readmore {
+    transform: none;
+    transition: opacity var(--atv-duration-hover) var(--atv-ease-out);
+  }
+}

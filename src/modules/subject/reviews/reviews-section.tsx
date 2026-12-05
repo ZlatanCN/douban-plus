@@ -9,6 +9,7 @@ import type {
   ReviewVoteCallback,
 } from "@/modules/subject/domain";
 import { Section } from "@/shared/components/layout/section";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
 
@@ -21,6 +22,7 @@ type ReviewsSectionProps = {
     direction: ReviewVoteDirection
   ) => void;
   onOpen: (review: Review) => void;
+  onOpenAll?: (href: string, trigger: HTMLAnchorElement) => void;
   onVoteStateChange?: (
     review: Review,
     state: ReviewVoteState,
@@ -37,6 +39,7 @@ const ReviewsSection = ({
   isTV,
   onAuthenticationRequired,
   onOpen,
+  onOpenAll,
   onVoteStateChange,
   onVote,
   reviews,
@@ -46,13 +49,30 @@ const ReviewsSection = ({
     return null;
   }
 
+  const href = `https://movie.douban.com/subject/${subjectId}/reviews`;
   return (
     <Section
+      actions={
+        onOpenAll ? (
+          <a
+            aria-haspopup="dialog"
+            class="atv-section-more"
+            href={href}
+            onClick={(event) => {
+              const trigger = event.currentTarget;
+              handleNativeNavigationLink(event, false, () =>
+                onOpenAll(href, trigger)
+              );
+            }}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            查看全部 →
+          </a>
+        ) : null
+      }
       id="atv-reviews"
-      moreLink={{
-        href: `https://movie.douban.com/subject/${subjectId}/reviews`,
-        text: "查看全部 →",
-      }}
+      {...(onOpenAll ? {} : { moreLink: { href, text: "查看全部 →" } })}
       title={getSubjectSectionCopy(isTV ? "tvReviews" : "movieReviews")}
     >
       <div class="atv-reviews">

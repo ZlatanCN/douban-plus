@@ -4,6 +4,7 @@ import { PhotoCommentsModal, photoPageUrl } from "@/domains/photo-reader";
 import type { PhotoViewerSource } from "@/domains/photo-reader";
 import {
   ReviewContentModal,
+  ReviewVoteButtons,
   reviewVoteApi,
   resumeReviewVote,
 } from "@/domains/review-reader";
@@ -43,6 +44,7 @@ import { MediaDrawer } from "../media/media-drawer";
 import { useSubjectPhotoUpload } from "../media/use-subject-photo-upload";
 import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
+import { SubjectReviewsDrawer } from "../reviews/subject-reviews-drawer";
 import type { SubjectPageRuntime } from "./types";
 
 type SubjectPageProps = {
@@ -154,6 +156,12 @@ const SubjectMediaModal = ({
   }
 };
 
+const restoreTrigger = (trigger?: HTMLElement): void => {
+  if (trigger) {
+    requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+  }
+};
+
 const SubjectPage = ({
   data,
   doc = document,
@@ -171,7 +179,15 @@ const SubjectPage = ({
     trigger: HTMLAnchorElement;
   }>();
   const [hasOpenedComments, setHasOpenedComments] = useState(false);
-  const activeReview = useModalRequest<Review>();
+  const activeReview = useModalRequest<{
+    review: Review;
+    trigger?: HTMLButtonElement;
+  }>();
+  const reviewsDrawer = useModalRequest<{
+    href: string;
+    trigger: HTMLAnchorElement;
+  }>();
+  const [hasOpenedReviews, setHasOpenedReviews] = useState(false);
   const activeMediaModal = useModalRequest<ActiveMediaModal>();
   const mediaDrawer = useModalRequest<HTMLButtonElement>();
 
@@ -231,12 +247,8 @@ const SubjectPage = ({
     : null;
   const reviewVotes = useVoteState(data.reviews, reviewVoteApi);
   const handleCommentVoteStateChange = commentVotes.setVoteState;
+  const handleReviewsLoaded = reviewVotes.reconcileItems;
   const handleReviewVoteStateChange = reviewVotes.setVoteState;
-  const activeResolvedReview = activeReview.active
-    ? (data.reviews.find(
-        (review) => review.id === activeReview.active?.value.id
-      ) ?? activeReview.active.value)
-    : null;
   const interestMarking = useInterestMarking({
     adapters: runtime.actions.interestMarking,
     loggedIn: interest.loggedIn,
@@ -302,6 +314,27 @@ const SubjectPage = ({
   ) : null;
   const mediaDrawerTrigger = mediaDrawer.active?.value;
   const commentsDrawerRequest = commentsDrawer.active?.value;
+
+  const reviewsDrawerRequest = reviewsDrawer.active?.value;
+  const reviewModal = activeReview.active ? (
+    <ModalSession request={activeReview.active}>
+      <ReviewContentModal
+        canVote={canReviewVote}
+        isAuthenticated={interest.loggedIn}
+        onCommentLoginRequired={requestLogin}
+        onClose={() => {
+          const trigger = activeReview.active?.value.trigger;
+          activeReview.handleClose();
+          restoreTrigger(trigger);
+        }}
+        onAuthenticationRequired={requestReviewVoteAuthentication}
+        onVoteStateChange={handleReviewVoteStateChange}
+        onVote={runtime.actions.handleReviewVote}
+        review={reviewVotes.mergeVoteState(activeReview.active.value.review)}
+        voteState={reviewVotes.getVoteState(activeReview.active.value.review)}
+      />
+    </ModalSession>
+  ) : null;
 
   return (
     <>
@@ -404,7 +437,10 @@ const SubjectPage = ({
         getVoteState={reviewVotes.getVoteState}
         isTV={data.isTV}
         onAuthenticationRequired={requestReviewVoteAuthentication}
-        onOpen={activeReview.handleOpen}
+        onOpen={(review) => activeReview.handleOpen({ review })}
+        onOpenAll={(href, trigger) =>
+          reviewsDrawer.handleOpen({ href, trigger })
+        }
         onVote={runtime.actions.handleReviewVote}
         onVoteStateChange={handleReviewVoteStateChange}
         reviews={reviewVotes.mergeVoteStates(data.reviews)}
@@ -435,21 +471,44 @@ const SubjectPage = ({
           />
         </ModalSession>
       ) : null}
-      {activeReview.active && activeResolvedReview ? (
-        <ModalSession request={activeReview.active}>
-          <ReviewContentModal
-            canVote={canReviewVote}
-            isAuthenticated={interest.loggedIn}
-            onCommentLoginRequired={requestLogin}
-            onClose={activeReview.handleClose}
-            onAuthenticationRequired={requestReviewVoteAuthentication}
-            onVoteStateChange={handleReviewVoteStateChange}
-            onVote={runtime.actions.handleReviewVote}
-            review={reviewVotes.mergeVoteState(activeResolvedReview)}
-            voteState={reviewVotes.getVoteState(activeResolvedReview)}
-          />
-        </ModalSession>
-      ) : null}
+      {reviewsDrawerRequest ? (
+        <SubjectReviewsDrawer
+          authRevision={photoAuthRevision}
+          doc={doc}
+          href={reviewsDrawerRequest.href}
+          intro={!hasOpenedReviews}
+          loggedIn={interest.loggedIn}
+          onClose={() => {
+            setHasOpenedReviews(true);
+            reviewsDrawer.handleClose();
+            restoreTrigger(reviewsDrawerRequest.trigger);
+          }}
+          onLoginRequired={requestLogin}
+          onOpenReview={(review, trigger) =>
+            activeReview.handleOpen({ review, trigger })
+          }
+          onReviewsLoaded={handleReviewsLoaded}
+          overlayContent={
+            <>
+              {reviewModal}
+              {loginModal}
+            </>
+          }
+          renderVote={(review) => (
+            <ReviewVoteButtons
+              canVote={canReviewVote}
+              onAuthenticationRequired={requestReviewVoteAuthentication}
+              onStateChange={handleReviewVoteStateChange}
+              onVote={runtime.actions.handleReviewVote}
+              review={review}
+              state={reviewVotes.getVoteState(review)}
+            />
+          )}
+          suspended={[activeReview.active, activeLogin].some(Boolean)}
+        />
+      ) : (
+        reviewModal
+      )}
       {commentsDrawerRequest ? (
         <SubjectCommentsDrawer
           authRevision={photoAuthRevision}
@@ -522,7 +581,9 @@ const SubjectPage = ({
       ) : (
         <>
           {mediaModal}
-          {commentsDrawerRequest ? null : loginModal}
+          {[commentsDrawerRequest, reviewsDrawerRequest].some(Boolean)
+            ? null
+            : loginModal}
         </>
       )}
       {interestMarking.form}

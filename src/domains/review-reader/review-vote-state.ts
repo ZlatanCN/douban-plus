@@ -40,7 +40,7 @@ const voteDirection = (
 const baseInitial = (review: Review): ReviewVoteState => ({
   usefulCount: review.usefulCount ?? 0,
   uselessCount: review.uselessCount ?? 0,
-  voted: null,
+  voted: review.voted ?? null,
 });
 
 const reviewVoteApi = createVoteState<

@@ -20,6 +20,7 @@ type Review = {
   title: string;
   usefulCount: number;
   uselessCount: number;
+  voted?: "useful" | "useless";
 };
 
 type ReviewVoteCallback = (

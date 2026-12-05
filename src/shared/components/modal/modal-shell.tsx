@@ -43,6 +43,7 @@ type ModalShellProps = {
   id: string;
   onClose: () => void;
   preventClose?: boolean;
+  focusSurface?: boolean;
   onEscape?: () => boolean;
   overlayContent?: ComponentChildren;
   surfaceMotion?: SurfaceMotion;
@@ -57,6 +58,7 @@ const ModalShell = ({
   children,
   className,
   id,
+  focusSurface,
   onClose,
   preventClose,
   onEscape,
@@ -214,12 +216,15 @@ const ModalShell = ({
     if (!cssDrawer || !overlay) {
       return;
     }
+    if (focusSurface) {
+      surfaceRef.current?.setAttribute("autofocus", "");
+    }
     if (overlay.isConnected && typeof overlay.showModal === "function") {
       overlay.showModal();
     } else {
       overlay.setAttribute("open", "");
     }
-  }, [cssDrawer]);
+  }, [cssDrawer, focusSurface]);
 
   useModalAccessibility({
     ...(cssDrawer ? { initialFocus: "native" } : {}),
