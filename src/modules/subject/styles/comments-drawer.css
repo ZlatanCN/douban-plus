@@ -343,13 +343,22 @@ dialog.atv-comments-drawer-overlay:not([open]) {
 }
 
 .atv-comments-drawer-scroll {
+  --atv-comments-list-block-start: 16px;
+  --atv-comments-list-inline-start: 24px;
+  --atv-comments-list-inline-end: 19px;
+
   overflow: auto;
   min-height: 0;
-  padding: 16px 19px 0 24px;
   overscroll-behavior: contain;
+  padding-inline: var(--atv-comments-list-inline-start)
+    var(--atv-comments-list-inline-end);
   scrollbar-color: var(--atv-border-strong) transparent;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
+}
+
+.atv-comments-drawer-list {
+  padding-block-start: var(--atv-comments-list-block-start);
 }
 
 .atv-comments-drawer-scroll:focus-visible {
@@ -409,17 +418,21 @@ dialog.atv-comments-drawer-overlay:not([open]) {
 .atv-comments-drawer-month {
   position: sticky;
   z-index: 1;
-  top: -16px;
   display: flex;
   align-items: center;
-  padding: 16px 0 10px;
   margin: 0;
   background: var(--atv-bg-card);
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption-sm);
   font-weight: var(--atv-font-weight-medium);
   gap: 10px;
+  inset-block-start: 0;
   letter-spacing: 0.04em;
+  margin-inline: calc(-1 * var(--atv-comments-list-inline-start))
+    calc(-1 * var(--atv-comments-list-inline-end));
+  padding-block: 16px 10px;
+  padding-inline: var(--atv-comments-list-inline-start)
+    var(--atv-comments-list-inline-end);
 }
 
 .atv-comments-drawer-month::after {
@@ -807,7 +820,9 @@ dialog.atv-comments-drawer-overlay:not([open]) {
   }
 
   .atv-comments-drawer-scroll {
-    padding: 12px 11px 0 15px;
+    --atv-comments-list-block-start: 12px;
+    --atv-comments-list-inline-start: 15px;
+    --atv-comments-list-inline-end: 11px;
   }
 
   .atv-comments-drawer-row {
@@ -837,10 +852,6 @@ dialog.atv-comments-drawer-overlay:not([open]) {
 
   .atv-comments-drawer-skeleton-body {
     padding-inline-start: 48px;
-  }
-
-  .atv-comments-drawer-month {
-    top: -12px;
   }
 }
 

@@ -664,7 +664,7 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
           tabIndex={0}
         >
           <output class="atv-sr-only">{announcement(props)}</output>
-          <div ref={listRef}>
+          <div class="atv-comments-drawer-list" ref={listRef}>
             <DrawerRows
               {...props}
               canAutoLoad={canAutoLoad}
