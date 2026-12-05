@@ -1,5 +1,6 @@
 import { render } from "preact";
 
+import { displayTitle } from "@/modules/subject/display-title";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 
 import { extractDoubanData } from "./extract-data";
@@ -9,10 +10,7 @@ const setSubjectTitle = (
   doc: Document,
   data: ReturnType<typeof extractDoubanData>
 ): void => {
-  const base =
-    data.title.seasonLabel && data.title.primary
-      ? `${data.title.primary} ${data.title.seasonLabel}`
-      : data.title.primary || data.title.full;
+  const base = displayTitle(data.title);
   doc.title = `${base}${data.year ? ` (${data.year})` : ""}`;
 };
 

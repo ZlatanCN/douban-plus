@@ -1,3 +1,4 @@
+import { displayTitle } from "@/modules/subject/display-title";
 import type { HeroCallbacks, HeroData } from "@/modules/subject/domain";
 import type { RatingResultMap } from "@/modules/subject/resolve/types";
 import { IconArrow } from "@/shared/components/common/icons";
@@ -43,9 +44,7 @@ const Hero = ({
           title={data.title}
         />
         <div class="atv-hero-info">
-          <h1 class="atv-hero-title">
-            {data.title.primary || data.title.full}
-          </h1>
+          <h1 class="atv-hero-title">{displayTitle(data.title)}</h1>
           {data.title.original ? (
             <div class="atv-hero-orig">{data.title.original}</div>
           ) : null}
