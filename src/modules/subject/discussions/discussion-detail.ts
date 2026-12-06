@@ -3,10 +3,16 @@ import {
   safePhotoImageUrl,
 } from "@/shared/components/media-responses/legacy-responses";
 import { getCk, gmGetResponse, gmPost } from "@/shared/utils/request";
+import { reactRexxarComment } from "@/shared/utils/rexxar-comments";
+
+import {
+  modernDiscussionTopic,
+  readModernDiscussionResponses,
+} from "./discussion-modern-responses";
 
 const readByline = (page: Document, url: URL) => {
   const author = page.querySelector(
-    ".post-author-name a, #topic-content .from a"
+    ".post-author-name a, #topic-content .from a, #topic-content .author-name"
   );
   const authorUrl = URL.parse(author?.getAttribute("href") || "", url);
   const avatar = page.querySelector(
@@ -71,9 +77,10 @@ const readDiscussionPage = async (href: string, signal?: AbortSignal) => {
     "text/html"
   );
   const body = page.querySelector(
-    ".post-content #link-report > div:not(.post-author), #topic-content #link-report .rich-content"
+    ".post-content #link-report > div:not(.post-author), #topic-content #link-report .rich-content, #topic-content .topic-richtext"
   );
   const title = page.querySelector("#content h1")?.textContent?.trim();
+  const modern = modernDiscussionTopic(url);
   if (!body || !title) {
     throw new Error("无法读取这篇讨论");
   }
@@ -92,7 +99,9 @@ const readDiscussionPage = async (href: string, signal?: AbortSignal) => {
     ...readByline(page, url),
     ...readDiscussionActions(page, url),
     body: body.innerHTML,
-    responses: extractLegacyResponses(page, url),
+    responses: modern
+      ? await readModernDiscussionResponses(modern, signal)
+      : extractLegacyResponses(page, url),
     title,
   };
 };
@@ -105,6 +114,11 @@ const setDiscussionCommentLike = async (
   liked: boolean,
   referer: string
 ): Promise<number | undefined> => {
+  const modern = modernDiscussionTopic(new URL(referer));
+  if (modern) {
+    const result = await reactRexxarComment(modern, commentId, liked);
+    return result.likes;
+  }
   const group = apiPath.startsWith("group/topic/");
   const topicId = apiPath.split("/").at(-1);
   const endpoint = group

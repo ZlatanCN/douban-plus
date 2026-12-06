@@ -65,6 +65,7 @@
 @import "./modules/subject/styles/media-playback.css";
 @import "./modules/subject/styles/reviews.css";
 @import "./modules/subject/styles/reviews-drawer.css";
+@import "./modules/subject/styles/discussions-drawer.css";
 @import "./modules/subject/styles/discussions.css";
 @import "./modules/subject/styles/discussion-modal.css";
 @import "./modules/subject/styles/review-content.css";

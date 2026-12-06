@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useCallback, useEffect, useState } from "preact/hooks";
 
 import { PhotoCommentsModal, photoPageUrl } from "@/domains/photo-reader";
@@ -30,6 +31,7 @@ import { commentVoteApi } from "../comments/comment-vote-state";
 import { SubjectCommentsDrawer } from "../comments/subject-comments-drawer";
 import { DetailsSection } from "../details";
 import { DiscussionsSection } from "../discussions";
+import { useDiscussionDrawerSession } from "../discussions/subject-discussions-drawer";
 import { Hero } from "../hero";
 import {
   CastSection,
@@ -162,6 +164,9 @@ const restoreTrigger = (trigger?: HTMLElement): void => {
   }
 };
 
+const outsideDrawer = (modal: ComponentChildren, ...drawers: unknown[]) =>
+  drawers.some(Boolean) ? null : modal;
+
 const SubjectPage = ({
   data,
   doc = document,
@@ -190,6 +195,7 @@ const SubjectPage = ({
   }>();
   const [hasOpenedReviews, setHasOpenedReviews] = useState(false);
   const activeMediaModal = useModalRequest<ActiveMediaModal>();
+  const discussionsDrawer = useDiscussionDrawerSession();
   const mediaDrawer = useModalRequest<HTMLButtonElement>();
 
   const loginAction = useModalRequest<LoginRequest>();
@@ -323,6 +329,7 @@ const SubjectPage = ({
   const commentsDrawerRequest = commentsDrawer.active?.value;
 
   const reviewsDrawerRequest = reviewsDrawer.active?.value;
+  const discussionsDrawerRequest = discussionsDrawer.active;
   const reviewModal = activeReview.active ? (
     <ModalSession request={activeReview.active}>
       <ReviewContentModal
@@ -453,6 +460,9 @@ const SubjectPage = ({
         discussions={data.discussions}
         loggedIn={interest.loggedIn}
         onLoginRequired={requestLogin}
+        onOpenAll={(source, trigger) =>
+          discussionsDrawer.open({ source, trigger })
+        }
       />
       <RecommendationsSection recommendations={data.recommendations} />
       <DetailsSection
@@ -473,6 +483,15 @@ const SubjectPage = ({
           />
         </ModalSession>
       ) : null}
+      {discussionsDrawer.render({
+        authRevision: photoAuthRevision,
+        doc,
+        loggedIn: interest.loggedIn,
+        loginModal,
+        onLoginRequired: requestLogin,
+        startDiscussionHref: data.discussions.startDiscussionHref,
+        total: data.discussions.allDiscussions?.total,
+      })}
       {reviewsDrawerRequest ? (
         <SubjectReviewsDrawer
           authRevision={photoAuthRevision}
@@ -595,9 +614,12 @@ const SubjectPage = ({
       ) : (
         <>
           {mediaModal}
-          {[commentsDrawerRequest, reviewsDrawerRequest].some(Boolean)
-            ? null
-            : loginModal}
+          {outsideDrawer(
+            loginModal,
+            commentsDrawerRequest,
+            reviewsDrawerRequest,
+            discussionsDrawerRequest
+          )}
         </>
       )}
       {commentsDrawerRequest ? null : interestMarking.form}

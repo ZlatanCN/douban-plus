@@ -13,13 +13,13 @@ const DOUBAN_ORIGIN = "https://www.douban.com/";
 /* ── URL pattern constants ───────────────────────────── */
 
 const TOPIC_PATH =
-  /^\/(?:group\/topic\/\d+|subject\/\d+\/discussion\/\d+)\/?$/u;
+  /^\/(?:group\/topic\/\d+|topic\/\d+|subject\/\d+\/discussion\/\d+)\/?$/u;
 
 const DISCUSSION_COLLECTION_PATH = /^\/subject\/\d+\/discussion\/?$/u;
 const COLLECTION_PATH = /^\/(?:group\/\d+|subject\/\d+\/discussion)\/?$/u;
 
 const START_DISCUSSION_PATH =
-  /^\/(?:group\/\d+|subject\/\d+\/discussion\/create|register)\/?$/u;
+  /^\/(?:group\/\d+|topic\/create|subject\/\d+\/discussion\/create|register)\/?$/u;
 
 const AUTHOR_PROFILE_PATH = /^\/people\/[^/]+\/?$/u;
 

@@ -1,3 +1,5 @@
+import { classifyDiscussions } from "@/domains/subject-discussions";
+import type { DiscussionSource } from "@/domains/subject-discussions";
 import type {
   DiscussionActivity,
   DiscussionAuthor,
@@ -7,6 +9,7 @@ import type {
 import { Section } from "@/shared/components/layout/section";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
 import { DiscussionModal } from "./discussion-modal";
@@ -14,6 +17,7 @@ import { DiscussionModal } from "./discussion-modal";
 type DiscussionBoardProps = {
   discussions: DiscussionData;
   onOpenTopic: (topic: DiscussionTopic, trigger: HTMLAnchorElement) => void;
+  onOpenAll: (source: DiscussionSource, trigger: HTMLAnchorElement) => void;
 };
 
 const DiscussionAuthorLink = ({ author }: { author: DiscussionAuthor }) =>
@@ -73,17 +77,37 @@ const DiscussionMetadata = ({
     </div>
   ) : null;
 
-const DiscussionBoard = ({ discussions, onOpenTopic }: DiscussionBoardProps) =>
-  discussions.topics.length ? (
+const DiscussionBoard = ({
+  discussions,
+  onOpenAll,
+  onOpenTopic,
+}: DiscussionBoardProps) => {
+  const collection = discussions.allDiscussions;
+  const source = collection && classifyDiscussions(collection.href);
+  return discussions.topics.length || source ? (
     <Section
+      actions={
+        source && collection ? (
+          <a
+            aria-haspopup="dialog"
+            class="atv-section-more"
+            href={collection.href}
+            onClick={(event) => {
+              const trigger = event.currentTarget;
+              handleNativeNavigationLink(event, false, () =>
+                onOpenAll(source, trigger)
+              );
+            }}
+            rel="noopener"
+            target="_blank"
+          >
+            查看全部 →
+          </a>
+        ) : null
+      }
       id="atv-discussions"
-      {...(discussions.allDiscussions
-        ? {
-            moreLink: {
-              href: discussions.allDiscussions.href,
-              text: "查看全部 →",
-            },
-          }
+      {...(collection && !source
+        ? { moreLink: { href: collection.href, text: "查看全部 →" } }
         : {})}
       title={getSubjectSectionCopy("discussions")}
     >
@@ -131,17 +155,20 @@ const DiscussionBoard = ({ discussions, onOpenTopic }: DiscussionBoardProps) =>
       </div>
     </Section>
   ) : null;
+};
 
 const DiscussionsSection = ({
   authRevision,
   discussions,
   loggedIn,
   onLoginRequired,
+  onOpenAll,
 }: {
   authRevision: number;
   discussions: DiscussionData;
   loggedIn: boolean;
   onLoginRequired: (action: string) => void;
+  onOpenAll: DiscussionBoardProps["onOpenAll"];
 }) => {
   const { active, handleClose, handleOpen } = useModalRequest<{
     topic: DiscussionTopic;
@@ -151,6 +178,7 @@ const DiscussionsSection = ({
     <>
       <DiscussionBoard
         discussions={discussions}
+        onOpenAll={onOpenAll}
         onOpenTopic={(topic, trigger) => handleOpen({ topic, trigger })}
       />
       {active ? (

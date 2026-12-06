@@ -25,6 +25,7 @@ import type {
 } from "@/shared/components/media-responses/types";
 import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
 import { ReaderModal } from "@/shared/components/modal/reader-modal";
+import { submitRexxarComment } from "@/shared/utils/rexxar-comments";
 
 import { DiscussionCommentVote } from "./discussion-comment-vote";
 import {
@@ -32,6 +33,10 @@ import {
   setDiscussionCommentLike,
 } from "./discussion-detail";
 import type { DiscussionDetail } from "./discussion-detail";
+import {
+  modernDiscussionTopic,
+  toMediaComment,
+} from "./discussion-modern-responses";
 
 const DiscussionByline = ({ detail }: { detail: DiscussionDetail }) => (
   <div class="atv-discussion-byline">
@@ -58,6 +63,34 @@ const mergeDiscussionComments = (
     [...current.comments, ...incoming.comments].map((row) => [row.id, row])
   );
   return [...rows.values()].toSorted(byResponsePosition);
+};
+
+const submitModernDiscussionComment = async (
+  form: NonNullable<MediaResponseData["commentForm"]>,
+  content: string,
+  broadcast: boolean | null,
+  image: File | null,
+  reply: MediaCommentReplyTarget | null
+) => {
+  if (form.kind !== "rexxar") {
+    return null;
+  }
+  const topic = modernDiscussionTopic(new URL(form.pageHref));
+  const posted =
+    topic &&
+    (await submitRexxarComment(
+      topic,
+      content,
+      broadcast ?? false,
+      image,
+      reply
+        ? { author: reply.author, commentId: reply.cid, text: reply.content }
+        : null
+    ));
+  if (!posted) {
+    throw new Error("豆瓣尚未确认这条回应，请先检查回应列表");
+  }
+  return posted;
 };
 
 const DiscussionModal = ({
@@ -276,7 +309,7 @@ const DiscussionModal = ({
     if (
       !detail ||
       (!content && !image) ||
-      form?.kind !== "legacy" ||
+      !form ||
       !signal ||
       responsePending.current
     ) {
@@ -288,34 +321,59 @@ const DiscussionModal = ({
     setCommentMessage("");
     setSubmitFailed(false);
     try {
-      const confirmed = await confirmLegacyResponse(
-        document,
-        detail.responses,
+      const confirmed =
+        form.kind === "legacy"
+          ? await confirmLegacyResponse(
+              document,
+              detail.responses,
+              form,
+              content,
+              form.syncToBroadcast !== undefined &&
+                (broadcast ?? form.syncToBroadcast),
+              reply,
+              async (href) => {
+                const { responses } = await readDiscussionPage(href, signal);
+                return responses;
+              },
+              { image, multipart: true, signal }
+            )
+          : null;
+      const posted = await submitModernDiscussionComment(
         form,
         content,
-        form.syncToBroadcast !== undefined &&
-          (broadcast ?? form.syncToBroadcast),
-        reply,
-        async (href) => {
-          const { responses } = await readDiscussionPage(href, signal);
-          return responses;
-        },
-        { image, multipart: true, signal }
+        broadcast,
+        image,
+        reply
       );
       signal.throwIfAborted();
       setDetail((current) => {
         if (!current) {
           return current;
         }
-        const responses = applyConfirmedLegacyResponse(
-          current.responses,
-          confirmed
-        );
+        const responses = confirmed
+          ? applyConfirmedLegacyResponse(current.responses, confirmed)
+          : current.responses;
+        const comments =
+          posted && !responses.comments.some((row) => row.id === posted.id)
+            ? [
+                ...responses.comments,
+                toMediaComment(posted, Number.MAX_SAFE_INTEGER),
+              ]
+            : responses.comments;
         return {
           ...current,
           responses: {
             ...responses,
-            comments: responses.comments.toSorted(byResponsePosition),
+            comments: comments.toSorted(byResponsePosition),
+            pagination:
+              posted && comments !== responses.comments
+                ? {
+                    ...responses.pagination,
+                    totalComments:
+                      (responses.pagination.totalComments ??
+                        responses.comments.length) + 1,
+                  }
+                : responses.pagination,
           },
         };
       });
@@ -342,19 +400,25 @@ const DiscussionModal = ({
 
   const renderDock = (post: DiscussionDetail) => {
     const form = post.responses.commentForm;
-    if (composerOpen && loggedIn && form?.kind === "legacy") {
+    if (composerOpen && loggedIn && form) {
+      const imageAccept =
+        form.kind === "legacy"
+          ? form.imageAccept
+          : "image/jpeg,image/png,image/gif,image/bmp";
+      const syncToBroadcast =
+        form.kind === "legacy" ? form.syncToBroadcast : false;
       return (
         <CommentComposer
           attachment={
-            form.imageAccept
-              ? { accept: form.imageAccept, file: image, onChange: setImage }
+            imageAccept
+              ? { accept: imageAccept, file: image, onChange: setImage }
               : null
           }
           broadcast={
-            form.syncToBroadcast === undefined
+            syncToBroadcast === undefined
               ? null
               : {
-                  checked: broadcast ?? form.syncToBroadcast,
+                  checked: broadcast ?? syncToBroadcast,
                   onChange: setBroadcast,
                 }
           }

@@ -1,4 +1,9 @@
-import { getCk, gmGet, gmPostResponse } from "@/shared/utils/request";
+import {
+  getCk,
+  gmGet,
+  gmGetResponse,
+  gmPostResponse,
+} from "@/shared/utils/request";
 
 import { isDoubanImageUrl } from "./douban-image-url";
 
@@ -11,6 +16,7 @@ type RexxarComment = {
   };
   createdAt: string;
   id: string;
+  images?: string[];
   ipLocation?: string;
   isAuthor?: boolean;
   liked?: boolean;
@@ -110,6 +116,15 @@ const parseRexxarComment = (value: unknown): RexxarComment | null => {
   const ipLocation =
     typeof value.ip_location === "string" ? value.ip_location.trim() : "";
 
+  const images = (Array.isArray(value.photos) ? value.photos : []).flatMap(
+    (photo: unknown) => {
+      if (!isRecord(photo) || !isRecord(photo.image)) {
+        return [];
+      }
+      const size = photo.image.large ?? photo.image.normal;
+      return isRecord(size) && isDoubanImageUrl(size.url) ? [size.url] : [];
+    }
+  );
   return {
     author: {
       avatar: isDoubanImageUrl(avatar) ? avatar : null,
@@ -119,6 +134,7 @@ const parseRexxarComment = (value: unknown): RexxarComment | null => {
     },
     createdAt: typeof value.create_time === "string" ? value.create_time : "",
     id,
+    ...(images.length ? { images } : {}),
     ...(ipLocation ? { ipLocation } : {}),
     ...(value.is_from_creator === true ? { isAuthor: true } : {}),
     ...(typeof value.reaction_type === "number"
@@ -154,7 +170,7 @@ const parsePayload = (body: string): unknown => {
 
 type RexxarCommentTopic = {
   id: string;
-  kind: "note" | "photo" | "review";
+  kind: "note" | "photo" | "review" | "group/topic";
   pageHref: string;
 };
 
@@ -169,9 +185,22 @@ const topicQuery = (url: URL, id: string): void => {
   url.searchParams.set("topic_id", id);
 };
 
+const readRexxarCommentBody = async (
+  url: URL,
+  pageHref: string,
+  signal?: AbortSignal
+) => {
+  if (!signal) {
+    return gmGet(url.href, pageHref);
+  }
+  const response = await gmGetResponse(url.href, pageHref, { signal });
+  return response.responseText;
+};
+
 const fetchRexxarCommentPage = async (
   topic: RexxarCommentTopic,
-  start: number
+  start: number,
+  signal?: AbortSignal
 ): Promise<RexxarCommentPage> => {
   const url = topicApiUrl(topic, "comments");
   topicQuery(url, topic.id);
@@ -180,7 +209,8 @@ const fetchRexxarCommentPage = async (
   url.searchParams.set("order_by", "time_asc");
   url.searchParams.set("nested", "1");
 
-  const payload: unknown = parsePayload(await gmGet(url.href, topic.pageHref));
+  const body = await readRexxarCommentBody(url, topic.pageHref, signal);
+  const payload: unknown = parsePayload(body);
   if (!isRecord(payload) || !Array.isArray(payload.comments)) {
     throw new Error("豆瓣没有返回评论列表");
   }
@@ -226,11 +256,13 @@ const fetchRexxarCommentReplies = async (
 };
 
 const canAddRexxarComment = async (
-  topic: RexxarCommentTopic
+  topic: RexxarCommentTopic,
+  signal?: AbortSignal
 ): Promise<boolean> => {
   const url = topicApiUrl(topic, "allow_comment");
   topicQuery(url, topic.id);
-  const payload: unknown = parsePayload(await gmGet(url.href, topic.pageHref));
+  const body = await readRexxarCommentBody(url, topic.pageHref, signal);
+  const payload: unknown = parsePayload(body);
   return isRecord(payload) && payload.allow_comment === true;
 };
 
@@ -445,7 +477,11 @@ const reactRexxarComment = async (
   commentId: string,
   liked: boolean
 ): Promise<{ liked: boolean; likes?: number }> => {
-  const endpoint = `https://m.douban.com/rexxar/api/v2/${topic.kind}/comment/${encodeURIComponent(commentId)}/react`;
+  const resource =
+    topic.kind === "group/topic"
+      ? `${encodeURIComponent(topic.id)}/comment/${encodeURIComponent(commentId)}`
+      : `comment/${encodeURIComponent(commentId)}`;
+  const endpoint = `https://m.douban.com/rexxar/api/v2/${topic.kind}/${resource}/react`;
   const params = new URLSearchParams({
     ck: getCk(),
     reaction_type: liked ? "1" : "0",
