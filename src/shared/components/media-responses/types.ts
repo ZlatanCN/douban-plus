@@ -2,6 +2,7 @@ type MediaCommentReply = {
   author: string;
   authorHref: string;
   content: string;
+  images?: string[];
 };
 
 type MediaCommentReplyTarget = {

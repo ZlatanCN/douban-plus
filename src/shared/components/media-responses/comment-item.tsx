@@ -2,6 +2,8 @@ import type { ComponentChildren } from "preact";
 
 import { SafeImage } from "@/shared/components/common/safe-image";
 
+import { CommentAttachments } from "./comment-attachments";
+
 const CommentByline = ({
   actions,
   avatar,
@@ -74,10 +76,12 @@ const CommentReplyButton = ({
 const CommentQuote = ({
   author,
   href,
+  images,
   text,
 }: {
   author: string;
   href?: string;
+  images?: string[] | undefined;
   text: string;
 }) => (
   <blockquote class="atv-comment-quote">
@@ -88,7 +92,8 @@ const CommentQuote = ({
     ) : (
       <strong>{author}：</strong>
     )}
-    <p>{text}</p>
+    {text ? <p>{text}</p> : null}
+    {images?.length ? <CommentAttachments images={images} /> : null}
   </blockquote>
 );
 

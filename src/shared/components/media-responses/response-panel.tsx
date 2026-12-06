@@ -57,6 +57,7 @@ const MediaCommentItem = ({
             <CommentQuote
               author={reply.author}
               href={reply.authorHref}
+              images={reply.images}
               key={`${comment.id}-${index}`}
               text={reply.content}
             />

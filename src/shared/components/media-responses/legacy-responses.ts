@@ -45,6 +45,38 @@ const safeLoginHref = (value: string, baseHref: string): string => {
   }
 };
 
+const commentImages = (scope: Element, baseHref: string) => {
+  const quote = scope.closest(".reply-quote");
+  return [
+    ...new Set(
+      $$<HTMLImageElement>(
+        ".cmt-img img:not(.loading), .reply-content .image-wrapper img:not(.loading)",
+        scope
+      )
+        .filter((image) => image.closest(".reply-quote") === quote)
+        .map((image) =>
+          safePhotoImageUrl(
+            image.dataset.orig || image.getAttribute("src") || "",
+            baseHref
+          )
+        )
+        .filter((src) => src && !/\/loading\.gif(?:[?#]|$)/iu.test(src))
+    ),
+  ];
+};
+
+const quoteText = (reply: Element) => {
+  const full = reply.querySelector(".all")?.cloneNode(true);
+  if (full instanceof Element) {
+    for (const control of full.querySelectorAll(
+      ".cmt-img-wrapper, .cmt-img, .image-wrapper, .view-raw, .expaned"
+    )) {
+      control.remove();
+    }
+  }
+  return safeText(full) || safeText(reply.querySelector(".short"));
+};
+
 const commentRepliesFromElement = (
   item: Element,
   baseHref: string
@@ -52,10 +84,9 @@ const commentRepliesFromElement = (
   $$(".reply-quote", item).flatMap((reply) => {
     const authorAnchor =
       reply.querySelector<HTMLAnchorElement>(".pubdate a[href]");
-    const content =
-      safeText(reply.querySelector(".all")) ||
-      safeText(reply.querySelector(".short"));
-    if (!content) {
+    const content = quoteText(reply);
+    const images = commentImages(reply, baseHref);
+    if (!content && !images.length) {
       return [];
     }
     return [
@@ -65,6 +96,7 @@ const commentRepliesFromElement = (
           ? safePersonHref(authorAnchor.href, baseHref)
           : "",
         content,
+        ...(images.length ? { images } : {}),
       },
     ];
   });
@@ -80,24 +112,11 @@ const commentsFromDocument = (
     );
     const authorName = safeText(author) || "豆瓣用户";
     const paragraphs = $$(".content > p, .reply-content .markdown > p", item)
+      .filter((paragraph) => !paragraph.closest(".reply-quote"))
       .map(safeText)
       .filter(Boolean);
     const content = paragraphs.join("\n");
-    const images = [
-      ...new Set(
-        $$<HTMLImageElement>(
-          ".cmt-img img:not(.loading), .reply-content .image-wrapper img:not(.loading)",
-          item
-        )
-          .map((image) =>
-            safePhotoImageUrl(
-              image.dataset.orig || image.getAttribute("src") || "",
-              baseHref
-            )
-          )
-          .filter((src) => src && !/\/loading\.gif(?:[?#]|$)/iu.test(src))
-      ),
-    ];
+    const images = commentImages(item, baseHref);
     if (!content && !images.length) {
       return [];
     }

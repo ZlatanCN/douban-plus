@@ -567,6 +567,20 @@
   white-space: pre-wrap;
 }
 
+.atv-comment-quote > .atv-comment-attachments {
+  margin: 4px 0 0;
+}
+
+.atv-comment-quote .atv-comment-attachment[data-expanded="false"] {
+  width: 56px;
+}
+
+.atv-comment-quote
+  .atv-comment-attachment[data-expanded="false"]
+  .atv-comment-attachment-toggle {
+  aspect-ratio: 1;
+}
+
 .atv-photo-comment-replies-more {
   display: flex;
   align-items: center;
