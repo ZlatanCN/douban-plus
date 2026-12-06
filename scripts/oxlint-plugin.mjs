@@ -1,3 +1,8 @@
+import htmlRendering from "./oxlint-rules/html-rendering.mjs";
+import nativeDialog from "./oxlint-rules/native-dialog.mjs";
+import pageModuleBoundaries from "./oxlint-rules/page-module-boundaries.mjs";
+import plainPrimaryClick from "./oxlint-rules/plain-primary-click.mjs";
+
 const jsxName = (node) =>
   node.type === "JSXIdentifier" ? node.name : undefined;
 
@@ -71,6 +76,10 @@ const hasLoadingText = (node) =>
 export default {
   meta: { name: "douban-plus" },
   rules: {
+    "no-raw-html": htmlRendering,
+    "page-module-boundaries": pageModuleBoundaries,
+    "prefer-modal-shell": nativeDialog,
+    "prefer-plain-primary-click": plainPrimaryClick,
     "require-busy-button-content": {
       meta: {
         messages: {

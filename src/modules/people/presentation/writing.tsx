@@ -1,8 +1,4 @@
-import {
-  extractNoteId,
-  isPlainPrimaryClick,
-  NoteContentModal,
-} from "@/domains/note-reader";
+import { extractNoteId, NoteContentModal } from "@/domains/note-reader";
 import type { NoteSeed } from "@/domains/note-reader";
 import { postReviewVote, ReviewContentModal } from "@/domains/review-reader";
 import type { Review } from "@/domains/review-reader";
@@ -10,6 +6,7 @@ import { Stars } from "@/shared/components/common/stars";
 import { Section } from "@/shared/components/layout/section";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
+import { isPlainPrimaryClick } from "@/shared/utils/click";
 
 import type {
   PeopleIdentity,

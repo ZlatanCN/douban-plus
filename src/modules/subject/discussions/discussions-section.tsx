@@ -10,6 +10,7 @@ import { Section } from "@/shared/components/layout/section";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
+import { isPlainPrimaryClick } from "@/shared/utils/click";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
 import { DiscussionModal } from "./discussion-modal";
@@ -120,13 +121,7 @@ const DiscussionBoard = ({
               class="atv-discussion-topic-link"
               href={topic.href}
               onClick={(event) => {
-                if (
-                  event.button !== 0 ||
-                  event.metaKey ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.altKey
-                ) {
+                if (!isPlainPrimaryClick(event)) {
                   return;
                 }
                 event.preventDefault();

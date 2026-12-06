@@ -12,11 +12,4 @@ const extractNoteId = (href: string, baseHref?: string): string | null => {
 const canonicalNoteUrl = (id: string): string =>
   `${DOUBAN_MAIN_ORIGIN}/note/${id}/`;
 
-const isPlainPrimaryClick = (event: MouseEvent): boolean =>
-  event.button === 0 &&
-  !event.metaKey &&
-  !event.ctrlKey &&
-  !event.shiftKey &&
-  !event.altKey;
-
-export { canonicalNoteUrl, extractNoteId, isPlainPrimaryClick };
+export { canonicalNoteUrl, extractNoteId };

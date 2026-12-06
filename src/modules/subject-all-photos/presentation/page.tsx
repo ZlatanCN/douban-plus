@@ -12,6 +12,7 @@ import {
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
+import { isPlainPrimaryClick } from "@/shared/utils/click";
 
 import type {
   ResolvedSubjectAllPhotosPageData,
@@ -74,13 +75,7 @@ const PhotoGroup = ({
               class="atv-photo-archive-tile"
               href={photo.href}
               onClick={(event) => {
-                if (
-                  event.button !== 0 ||
-                  event.altKey ||
-                  event.ctrlKey ||
-                  event.metaKey ||
-                  event.shiftKey
-                ) {
+                if (!isPlainPrimaryClick(event)) {
                   return;
                 }
                 event.preventDefault();

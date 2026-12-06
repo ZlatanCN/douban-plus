@@ -3,14 +3,6 @@ import core from "ultracite/oxlint/core";
 import react from "ultracite/oxlint/react";
 import vitest from "ultracite/oxlint/vitest";
 
-const restrictImports = (
-  patterns: string[],
-  message: string
-): ["error", { patterns: { group: string[]; message: string }[] }] => [
-  "error",
-  { patterns: [{ group: patterns, message }] },
-];
-
 export default defineConfig({
   extends: [core, react, vitest],
   ignorePatterns: [...(core.ignorePatterns ?? []), ".agents", ".claude"],
@@ -35,109 +27,47 @@ export default defineConfig({
       rules: { "douban-plus/prefer-safe-image": "error" },
     },
     {
-      files: ["src/main.ts"],
-      rules: {
-        "no-restricted-imports": restrictImports(
-          [
-            "@/modules/movie-home/**",
-            "@/modules/subject/**",
-            "@/modules/personage/**",
-          ],
-          "Import page modules only through their public entry point."
-        ),
-      },
+      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      rules: { "douban-plus/page-module-boundaries": "error" },
     },
     {
-      files: ["src/shared/**"],
-      rules: {
-        "no-restricted-imports": restrictImports(
-          [
-            "@/modules/movie-home",
-            "@/modules/movie-home/**",
-            "@/modules/subject",
-            "@/modules/subject/**",
-            "@/modules/personage",
-            "@/modules/personage/**",
-          ],
-          "Shared code must not depend on page modules."
-        ),
-      },
+      excludeFiles: ["src/shared/utils/click.ts"],
+      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      rules: { "douban-plus/prefer-plain-primary-click": "error" },
     },
     {
-      files: ["src/modules/subject/**"],
-      rules: {
-        "no-restricted-imports": restrictImports(
-          [
-            "@/modules/movie-home",
-            "@/modules/movie-home/**",
-            "@/modules/personage",
-            "@/modules/personage/**",
-          ],
-          "Page modules must not depend on each other."
-        ),
-      },
-    },
-    {
-      files: ["src/modules/personage/**"],
-      rules: {
-        "no-restricted-imports": restrictImports(
-          [
-            "@/modules/movie-home",
-            "@/modules/movie-home/**",
-            "@/modules/subject",
-            "@/modules/subject/**",
-          ],
-          "Page modules must not depend on each other."
-        ),
-      },
-    },
-    {
-      files: ["src/modules/movie-home/**"],
-      rules: {
-        "no-restricted-imports": restrictImports(
-          [
-            "@/modules/personage",
-            "@/modules/personage/**",
-            "@/modules/subject",
-            "@/modules/subject/**",
-          ],
-          "Page modules must not depend on each other."
-        ),
-      },
+      excludeFiles: ["src/shared/components/common/html-content.tsx"],
+      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      rules: { "douban-plus/no-raw-html": "error" },
     },
     {
       excludeFiles: [
-        "src/main.ts",
-        "src/shared/**",
-        "src/modules/movie-home/**",
-        "src/modules/subject/**",
-        "src/modules/personage/**",
+        "src/shared/components/modal/modal-shell.tsx",
+        "src/shared/components/layout/search/global-search.tsx",
       ],
-      files: ["src/**"],
-      rules: {
-        "no-restricted-imports": restrictImports(
-          [
-            "@/modules/movie-home",
-            "@/modules/movie-home/**",
-            "@/modules/subject",
-            "@/modules/subject/**",
-            "@/modules/personage",
-            "@/modules/personage/**",
-          ],
-          "Only src/main.ts may import page modules."
-        ),
-      },
+      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      rules: { "douban-plus/prefer-modal-shell": "error" },
     },
     {
-      // Page-module tests intentionally exercise implementation seams.
-      files: ["tests/**"],
+      excludeFiles: ["src/shared/utils/request.ts"],
+      files: ["src/**/*.{js,jsx,ts,tsx}"],
       rules: {
-        "no-restricted-imports": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                importNames: ["GM_xmlhttpRequest"],
+                message: "Use the shared request adapter for privileged HTTP.",
+                name: "$",
+              },
+            ],
+          },
+        ],
       },
     },
   ],
   rules: {
-    // Module boundaries need importer-aware rules, so they are defined below.
     "no-restricted-imports": "off",
     "typescript/consistent-type-definitions": ["error", "type"],
   },
