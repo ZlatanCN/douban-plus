@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import { IconCheck } from "@/shared/components/common/icons";
-import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
+import {
+  BusyButtonContent,
+  LoadingSpinner,
+} from "@/shared/components/common/loading-spinner";
 
 import type { PeopleFollowGroup, PeopleIdentity } from "../domain";
 
@@ -121,7 +124,7 @@ const FollowGroupsPopoverBody = ({
             aria-busy={isGroupPending}
             aria-checked={group.checked}
             aria-disabled={isGroupPending ? "true" : undefined}
-            class={`atv-people-popover-item${group.checked ? " is-checked" : ""}`}
+            class={`atv-people-popover-item atv-busy-btn${group.checked ? " is-checked" : ""}`}
             key={group.id}
             onClick={() => {
               if (isGroupPending) {
@@ -132,8 +135,13 @@ const FollowGroupsPopoverBody = ({
             role="menuitemcheckbox"
             type="button"
           >
-            <span>{group.name}</span>
-            {group.checked ? <IconCheck /> : null}
+            <BusyButtonContent
+              busy={isGroupPending}
+              busyLabel={`正在更新${group.name}`}
+            >
+              <span>{group.name}</span>
+              {group.checked ? <IconCheck /> : null}
+            </BusyButtonContent>
           </button>
         );
       })}
@@ -376,7 +384,7 @@ const PeopleHeroActions = ({
           <button
             aria-busy={pendingFollow}
             aria-pressed={isFollowing}
-            class={`atv-people-pill-btn ${isFollowing ? "is-following" : "is-primary"}`}
+            class={`atv-people-pill-btn atv-busy-btn ${isFollowing ? "is-following" : "is-primary"}`}
             disabled={pendingFollow}
             onClick={() => {
               setOpenPopover(null);
@@ -384,7 +392,12 @@ const PeopleHeroActions = ({
             }}
             type="button"
           >
-            {isFollowing ? "已关注" : "关注"}
+            <BusyButtonContent
+              busy={pendingFollow}
+              busyLabel="正在更新关注状态"
+            >
+              {isFollowing ? "已关注" : "关注"}
+            </BusyButtonContent>
           </button>
           {isFollowing ? (
             <div class="atv-people-popover-anchor">

@@ -923,9 +923,14 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
       act(() => {
         followBtn?.click();
       });
-      expect(
-        root.querySelector(".atv-people-pill-btn.is-following")?.textContent
-      ).toBe("已关注");
+      const pendingFollow = root.querySelector(
+        ".atv-people-pill-btn.is-following"
+      );
+      expect({
+        busy: pendingFollow?.getAttribute("aria-busy"),
+        label: pendingFollow?.querySelector(".atv-busy-btn-label")?.textContent,
+        spinner: Boolean(pendingFollow?.querySelector(".atv-loading-spinner")),
+      }).toStrictEqual({ busy: "true", label: "已关注", spinner: true });
 
       await vi.waitFor(() =>
         expect({

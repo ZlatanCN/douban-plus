@@ -493,6 +493,11 @@
   text-align: start;
 }
 
+.atv-people-popover-item > .atv-busy-btn-label {
+  width: 100%;
+  justify-content: space-between;
+}
+
 .atv-people-popover-item.is-danger {
   color: var(--atv-danger);
 }

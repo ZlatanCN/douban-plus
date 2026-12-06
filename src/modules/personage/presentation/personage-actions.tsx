@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 
 import { IconCheck } from "@/shared/components/common/icons";
+import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { getCk } from "@/shared/utils/request";
 
 import {
@@ -93,26 +94,33 @@ const PersonageActions = ({
       {canFollow ? (
         <button
           aria-busy={pending}
-          class="atv-personage-action atv-personage-follow"
+          class="atv-personage-action atv-personage-follow atv-busy-btn"
           data-following={followed}
           disabled={pending}
           onClick={toggleFollow}
           type="button"
         >
-          {followed ? (
-            <IconCheck width="16" height="16" />
-          ) : (
-            <svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16">
-              <path
-                d="M3.5 8h9M8 3.5v9"
-                fill="none"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-width="2"
-              />
-            </svg>
-          )}
-          <span>{followed ? "已关注" : "关注"}</span>
+          <BusyButtonContent busy={pending} busyLabel="正在更新关注状态">
+            {followed ? (
+              <IconCheck width="16" height="16" />
+            ) : (
+              <svg
+                aria-hidden="true"
+                height="16"
+                viewBox="0 0 16 16"
+                width="16"
+              >
+                <path
+                  d="M3.5 8h9M8 3.5v9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-width="2"
+                />
+              </svg>
+            )}
+            <span>{followed ? "已关注" : "关注"}</span>
+          </BusyButtonContent>
         </button>
       ) : null}
       {onCollect ? (
