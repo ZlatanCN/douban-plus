@@ -7,6 +7,7 @@ import {
   nameHierarchy,
 } from "@/domains/subject-credits";
 import type { SubjectCelebrityGroup } from "@/domains/subject-credits";
+import { DrawerSelect } from "@/shared/components/common/drawer-select";
 import {
   IconChevron,
   IconClose,
@@ -266,25 +267,20 @@ const CastDrawerContent = ({
               </button>
             ))}
           </div>
-          <div class="atv-cast-drawer-department">
-            <select
-              aria-label="选择其他部门"
-              data-active={
-                moreDepartments.includes(department) ? "" : undefined
-              }
-              disabled={!ready || !moreDepartments.length}
-              onChange={(event) => changeDepartment(event.currentTarget.value)}
-              value={moreDepartments.includes(department) ? department : ""}
-            >
-              <option value="">更多部门</option>
-              {moreDepartments.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <IconChevron />
-          </div>
+          <DrawerSelect
+            active={moreDepartments.includes(department)}
+            disabled={!ready || !moreDepartments.length}
+            label="选择其他部门"
+            onChange={changeDepartment}
+            value={moreDepartments.includes(department) ? department : ""}
+          >
+            <option value="">更多部门</option>
+            {moreDepartments.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </DrawerSelect>
         </fieldset>
       </header>
       <section

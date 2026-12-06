@@ -57,6 +57,7 @@
 @import "./modules/subject/styles/comments.css";
 @import "./modules/subject/styles/comments-drawer.css";
 @import "./shared/styles/modals.css";
+@import "./shared/styles/drawer-select.css";
 @import "./modules/subject/styles/cast-drawer.css";
 @import "./modules/subject/styles/media-drawer.css";
 @import "./modules/subject/styles/modals.css";
