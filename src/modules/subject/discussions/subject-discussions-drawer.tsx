@@ -1,10 +1,11 @@
 import type { ComponentChildren, RefObject } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 import { discussionListHref } from "@/domains/subject-discussions";
 import type {
   DiscussionListTopic,
   DiscussionSource,
+  DiscussionsPage,
 } from "@/domains/subject-discussions";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
@@ -14,8 +15,18 @@ import { DiscussionModal } from "./discussion-modal";
 import { DiscussionsDrawer } from "./discussions-drawer";
 import type { DiscussionsDrawerProps } from "./discussions-drawer";
 import { useDiscussionsFeed } from "./discussions-feed";
+import {
+  GroupActions,
+  GroupMembershipPrompt,
+} from "./group-membership-controls";
+import { GroupRecommendation } from "./group-recommendation";
+import { useGroupMembership } from "./use-group-membership";
 
-type ForumFilter = "all" | "hot" | "unanswered";
+type DiscussionHeader = {
+  [
+    Key in "group" | "groupFilters" | "participantCount" | "total"
+  ]: DiscussionsPage[Key];
+};
 
 type SubjectDiscussionsDrawerProps = {
   authRevision: number;
@@ -34,19 +45,14 @@ const normalize = (value: string) => value.normalize("NFKC").toLowerCase();
 
 const filterTopics = (
   topics: readonly DiscussionListTopic[],
-  query: string,
-  filter: ForumFilter
+  query: string
 ) => {
   const terms = normalize(query).trim().split(/\s+/u).filter(Boolean);
   return topics.filter((topic) => {
     const haystack = normalize(
       `${topic.episode ?? ""} ${topic.title} ${topic.author?.name ?? ""}`
     );
-    return (
-      (filter !== "hot" || topic.replyCount >= 50) &&
-      (filter !== "unanswered" || topic.replyCount === 0) &&
-      terms.every((term) => haystack.includes(term))
-    );
+    return terms.every((term) => haystack.includes(term));
   });
 };
 
@@ -135,7 +141,7 @@ const useDrawerPostingActions = (
     "loggedIn" | "onLoginRequired" | "source" | "startDiscussionHref"
   >,
   posting: ReturnType<typeof useDiscussionsFeed>["posting"],
-  hasGroup: boolean
+  needsJoin: boolean
 ) => {
   const [joinPrompt, setJoinPrompt] = useState(false);
   if (!loggedIn) {
@@ -146,17 +152,34 @@ const useDrawerPostingActions = (
       onLogin: login,
     };
   }
-  const needsJoin = posting.postingStatus === "join";
-  const joinInHeader = needsJoin && hasGroup;
-  const fallback = source.kind === "group" ? source.href : startDiscussionHref;
+  const fallback =
+    source.kind === "group" ? `${source.href}new_topic` : startDiscussionHref;
   return {
-    composeHref: joinInHeader
+    composeHref: needsJoin
       ? undefined
       : (posting.startDiscussionHref ?? fallback),
-    joinHref: needsJoin ? source.href : undefined,
-    joined: posting.postingStatus === "allowed",
-    notice: joinPrompt && joinInHeader ? "加入小组后才能发言" : undefined,
-    onCompose: joinInHeader ? () => setJoinPrompt(true) : undefined,
+    notice: joinPrompt && needsJoin ? "加入小组后才能发言" : undefined,
+    onCompose: needsJoin ? () => setJoinPrompt(true) : undefined,
+  };
+};
+
+const useDiscussionHeader = (feed: DiscussionsPage | undefined) => {
+  const [header, setHeader] = useState<DiscussionHeader>();
+  useEffect(() => {
+    if (feed) {
+      setHeader((previous) => ({
+        group: feed.group ?? previous?.group,
+        groupFilters: previous?.groupFilters ?? feed.groupFilters,
+        participantCount: feed.participantCount ?? previous?.participantCount,
+        total: feed.total ?? previous?.total,
+      }));
+    }
+  }, [feed]);
+  return {
+    group: feed?.group ?? header?.group,
+    groupFilters: header?.groupFilters ?? feed?.groupFilters,
+    participantCount: feed?.participantCount ?? header?.participantCount,
+    total: feed?.total ?? header?.total,
   };
 };
 
@@ -174,19 +197,35 @@ const SubjectDiscussionsDrawer = ({
 }: SubjectDiscussionsDrawerProps) => {
   const [view, setView] = useState<"recent" | "hot" | "elite">("recent");
   const [sort, setSort] = useState<"time" | "vote">("time");
-  const [filter, setFilter] = useState<ForumFilter>("all");
   const [query, setQuery] = useState("");
+  const [selection, setSelection] = useState({ tab: "", episode: "" });
   const scrollRef = useRef<HTMLElement>(null);
   const introPending = useDrawerIntro(doc, intro);
   const isGroup = source.kind === "group";
-  const { feed, more, phase, posting, reload } = useDiscussionsFeed(
-    discussionListHref(source, isGroup ? view : sort),
-    authRevision
+  const [membershipRevision, setMembershipRevision] = useState(0);
+  const membership = useGroupMembership(
+    isGroup ? source.id : undefined,
+    loggedIn,
+    authRevision,
+    () => setMembershipRevision((current) => current + 1)
   );
+  const { feed, more, phase, posting, reload } = useDiscussionsFeed(
+    discussionListHref(source, isGroup ? view : sort, selection),
+    authRevision + membershipRevision
+  );
+  const header = useDiscussionHeader(feed);
+  const { group, groupFilters } = header;
+  const joined =
+    membership.state?.joined ?? posting.postingStatus === "allowed";
+  const needsJoin =
+    isGroup &&
+    (membership.state
+      ? !membership.state.joined
+      : posting.postingStatus === "join");
   const postingActions = useDrawerPostingActions(
     { loggedIn, onLoginRequired, source, startDiscussionHref },
     posting,
-    Boolean(feed?.group)
+    needsJoin
   );
   const { onOpenTopic, topicModal } = useDiscussionTopic({
     doc,
@@ -195,11 +234,7 @@ const SubjectDiscussionsDrawer = ({
     onLoginRequired,
     scrollRef,
   });
-  const visibleTopics = filterTopics(
-    feed?.topics ?? [],
-    query,
-    isGroup ? "all" : filter
-  );
+  const visibleTopics = filterTopics(feed?.topics ?? [], query);
   const common = {
     ...discussionFeedDisplay(introPending, feed, phase),
     ...postingActions,
@@ -209,7 +244,7 @@ const SubjectDiscussionsDrawer = ({
     onQueryChange: setQuery,
     onReset: () => {
       setQuery("");
-      setFilter("all");
+      setSelection({ tab: "", episode: "" });
     },
     onRetry: feed ? more : reload,
     overlayContent: (
@@ -220,29 +255,61 @@ const SubjectDiscussionsDrawer = ({
     ),
     query,
     scrollRef,
-    showSkeleton: introPending || intro,
+    showSkeleton: introPending,
     sourceHref: source.href,
     surfaceInert: Boolean(topicModal || loginModal),
     topics: visibleTopics,
-    total: feed?.total ?? total,
+    total: header.total ?? total,
   };
   return isGroup ? (
     <DiscussionsDrawer
       {...common}
-      group={feed?.group}
+      episode={selection.episode}
+      group={group}
+      groupActions={
+        <GroupActions
+          joined={joined}
+          loggedIn={loggedIn}
+          membership={membership}
+          onLoginRequired={onLoginRequired}
+          recommendation={
+            <GroupRecommendation
+              groupHref={source.href}
+              loggedIn={loggedIn}
+              onLoginRequired={onLoginRequired}
+              onRecommended={() => membership.report({ text: "已推荐小组" })}
+            />
+          }
+          requiresJoin={needsJoin || !loggedIn}
+        />
+      }
+      groupFeedback={membership.prompt ? undefined : membership.feedback}
+      groupFilters={groupFilters}
+      groupPrompt={<GroupMembershipPrompt membership={membership} />}
+      groupHeaderPending={!group && phase === "loading" && !feed}
       groupHref={source.href}
       mode="group"
-      onViewChange={setView}
+      onEpisodeChange={(episode) => {
+        setView("recent");
+        setSelection({ ...selection, episode });
+      }}
+      onTabChange={(tab) => {
+        setView("recent");
+        setSelection({ ...selection, tab });
+      }}
+      onViewChange={(nextView) => {
+        setSelection({ tab: "", episode: "" });
+        setView(nextView);
+      }}
+      tab={selection.tab}
       view={view}
     />
   ) : (
     <DiscussionsDrawer
       {...common}
-      filter={filter}
       mode="forum"
-      onFilterChange={setFilter}
       onSortChange={setSort}
-      participants={feed?.participantCount}
+      participants={header.participantCount}
       sort={sort}
     />
   );

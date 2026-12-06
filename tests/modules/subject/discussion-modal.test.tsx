@@ -26,19 +26,18 @@ const discussionPage = (markup: string, finalUrl = href) => ({
   status: 200,
 });
 
-const discussion = (authRevision: number) => (
+const discussion = (authRevision: number, topicHref = href) => (
   <DiscussionModal
     authRevision={authRevision}
     loggedIn
     onClose={() => {}}
     onLoginRequired={() => {}}
-    topic={{ href, replies: 4, title: "93分钟还是91啊？" }}
+    topic={{ href: topicHref, replies: 4, title: "93分钟还是91啊？" }}
   />
 );
 
-const openDiscussion = async (markup: string) => {
-  vi.mocked(gmGetResponse).mockResolvedValue(discussionPage(markup));
-  const root = renderIntoRoot(discussion(0));
+const openDiscussionReplies = async (topicHref = href) => {
+  const root = renderIntoRoot(discussion(0, topicHref));
   await vi.waitFor(() => expect(root.textContent).toContain("讨论正文样本"));
   const toggle = root.querySelector<HTMLButtonElement>(".atv-reader-toggle");
   toggle?.click();
@@ -48,12 +47,74 @@ const openDiscussion = async (markup: string) => {
   return root;
 };
 
+const openDiscussion = (markup: string) => {
+  vi.mocked(gmGetResponse).mockResolvedValue(discussionPage(markup));
+  return openDiscussionReplies();
+};
+
 const responses = (rows: string) => `<div id="comments">${rows}</div>`;
+
+const groupReplies = (id: number, content: string) => `
+  <ul id="comments"><li class="comment-item" data-cid="${id}">
+    <div class="reply-content"><div class="markdown"><p>${content}</p></div></div>
+  </li></ul>`;
+
+const groupPager = (nextHref: string) =>
+  `<div class="paginator"><span class="next"><a href="${nextHref}">后页&gt;</a></span></div>`;
+
+const groupPage = (finalUrl: string, markup: string) => ({
+  finalUrl,
+  responseText: `<div id="content"><h1>小组话题</h1>${markup}</div>`,
+  status: 200,
+});
+
+const loadMoreReplies = (root: HTMLElement) => {
+  const control = [...root.querySelectorAll("button, a")].find(
+    (element) => element.textContent?.trim() === "加载更多回应"
+  );
+  if (!(control instanceof HTMLElement)) {
+    throw new TypeError("Missing discussion pagination control");
+  }
+  control.click();
+};
 
 describe(DiscussionModal, () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.resetAllMocks();
+  });
+
+  it("keeps quoted images in the quote without carrying native control text into it", async () => {
+    const root = await openDiscussion(
+      responses(`
+      <div class="comment-item" data-cid="30274297"><div class="content">
+        <div class="reply-quote">
+          <span class="short">引用文字</span>
+          <div class="all"><span>引用文字</span>
+            <div class="cmt-img-wrapper"><div class="cmt-img">
+              <img data-orig="https://img3.doubanio.com/view/photo/large/public/p2876652668.webp">
+              <a class="view-raw">+</a><img class="loading" src="https://img3.doubanio.com/pics/loading.gif">
+            </div></div>
+          </div>
+          <span class="pubdate"><a href="https://www.douban.com/people/example/">原作者</a></span>
+        </div>
+        <p>当前回应</p>
+        <div class="cmt-img"><img src="https://img3.doubanio.com/view/photo/large/public/p123.webp"></div>
+      </div></div>`)
+    );
+    const quote = root.querySelector(".atv-comment-quote");
+    expect(quote?.querySelector("p")?.textContent).toBe("引用文字");
+    expect(quote?.querySelector("img")?.getAttribute("src")).toContain(
+      "p2876652668.webp"
+    );
+    const bodyImages = root.querySelectorAll(
+      ".atv-photo-comment > .atv-comment-attachments img"
+    );
+    expect(
+      Array.from(bodyImages, (img) => img.getAttribute("src"))
+    ).toStrictEqual([
+      "https://img3.doubanio.com/view/photo/large/public/p123.webp",
+    ]);
   });
 
   it("retains previously read discussion pages when login refreshes the first page", async () => {
@@ -67,13 +128,7 @@ describe(DiscussionModal, () => {
     vi.mocked(gmGetResponse).mockResolvedValueOnce(
       discussionPage(responses(secondPage), `${href}?start=30`)
     );
-    const more = [...root.querySelectorAll("button, a")].find(
-      (element) => element.textContent?.trim() === "加载更多回应"
-    );
-    if (!(more instanceof HTMLElement)) {
-      throw new TypeError("Missing discussion pagination control");
-    }
-    more.click();
+    loadMoreReplies(root);
     await vi.waitFor(() => expect(root.textContent).toContain("第二页回应"));
     vi.mocked(gmGetResponse).mockResolvedValueOnce(
       discussionPage(firstMarkup.replace("第一页回应", "已刷新第一页回应"))
@@ -84,6 +139,46 @@ describe(DiscussionModal, () => {
     );
     expect(root.textContent).toContain("第二页回应");
     expect(root.textContent).not.toContain("加载更多回应");
+  });
+
+  it("loads legacy group replies when later pages omit the discussion body", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const groupHref = "https://www.douban.com/group/topic/309230552/";
+    const secondHref = `${groupHref}?_spm_id=MjYyODgzMzU0&start=100`;
+    const lastHref = `${groupHref}?_spm_id=MjYyODgzMzU0&start=200`;
+    vi.mocked(gmGetResponse)
+      .mockResolvedValueOnce(
+        groupPage(
+          groupHref,
+          `<div id="topic-content"><div id="link-report"><div class="rich-content">讨论正文样本</div></div></div>
+           ${groupReplies(1, "首屏小组回应")}${groupPager(secondHref)}`
+        )
+      )
+      .mockResolvedValueOnce(
+        groupPage(
+          secondHref,
+          `${groupReplies(101, "后页小组回应")}${groupPager(lastHref)}`
+        )
+      )
+      .mockResolvedValueOnce(
+        groupPage(lastHref, groupReplies(201, "末页小组回应"))
+      );
+    const root = await openDiscussionReplies(groupHref);
+
+    loadMoreReplies(root);
+    await vi.waitFor(() => {
+      expect(root.textContent).not.toContain("回应加载失败");
+      expect(root.textContent).toContain("后页小组回应");
+    });
+    loadMoreReplies(root);
+    await vi.waitFor(() => expect(root.textContent).toContain("末页小组回应"));
+    expect(root.textContent).toContain("首屏小组回应");
+    expect(root.textContent).toContain("后页小组回应");
+    expect(root.textContent).toContain("讨论正文样本");
+    expect(root.textContent).not.toContain("加载更多回应");
+    expect(
+      vi.mocked(gmGetResponse).mock.calls.map(([url]) => url)
+    ).toStrictEqual([groupHref, secondHref, lastHref]);
   });
 
   it("renders Bilibili video embeds inside the discussion body", async () => {

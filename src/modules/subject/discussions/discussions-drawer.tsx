@@ -1,3 +1,4 @@
+import { Fragment } from "preact";
 import type { ComponentChildren, RefObject } from "preact";
 import {
   useEffect,
@@ -8,10 +9,12 @@ import {
 } from "preact/hooks";
 
 import type {
+  DiscussionGroupFilters,
   DiscussionGroupInfo,
   DiscussionListTopic,
   DiscussionView,
 } from "@/domains/subject-discussions";
+import { DrawerSelect } from "@/shared/components/common/drawer-select";
 import {
   IconChevron,
   IconClose,
@@ -33,7 +36,6 @@ import { numberFormatter } from "../navigation/feedback-drawer-header";
 
 type ForumSort = Extract<DiscussionView, "time" | "vote">;
 type GroupView = Exclude<DiscussionView, ForumSort>;
-type ForumFilter = "all" | "hot" | "unanswered";
 
 type DiscussionsDrawerProps = {
   onClose: () => void;
@@ -52,8 +54,6 @@ type DiscussionsDrawerProps = {
   groupHref?: string | undefined;
   sourceHref?: string | undefined;
   composeHref?: string | undefined;
-  joinHref?: string | undefined;
-  joined?: boolean | undefined;
   notice?: string | undefined;
   onCompose?: (() => void) | undefined;
   onLogin?: (() => void) | undefined;
@@ -66,11 +66,18 @@ type DiscussionsDrawerProps = {
       mode: "group";
       view: GroupView;
       onViewChange: (view: GroupView) => void;
+      groupFilters?: DiscussionGroupFilters | undefined;
+      groupHeaderPending?: boolean | undefined;
+      groupActions: ComponentChildren;
+      groupPrompt?: ComponentChildren;
+      groupFeedback?: { text: string; error?: boolean } | undefined;
+      tab: string;
+      episode: string;
+      onTabChange: (tab: string) => void;
+      onEpisodeChange: (episode: string) => void;
     }
   | {
       mode: "forum";
-      filter: ForumFilter;
-      onFilterChange: (filter: ForumFilter) => void;
       sort: ForumSort;
       onSortChange: (sort: ForumSort) => void;
     }
@@ -81,20 +88,9 @@ const groupViews = [
   ["hot", "最热讨论"],
   ["elite", "精华讨论"],
 ] as const;
-const groupDividers = {
-  elite: "精华归档",
-  hot: "热议排行",
-  recent: "近期活跃",
-};
-const forumDividers = { time: "最新回应", vote: "高回应热帖" };
-const forumFilters = [
-  ["all", "全部"],
-  ["hot", "热议"],
-  ["unanswered", "待回应"],
-] as const;
 const forumSorts = [
-  ["time", "最新回应"],
   ["vote", "最多回应"],
+  ["time", "最新回应"],
 ] as const;
 const composeLabels = { forum: "发起讨论", group: "小组发言" };
 
@@ -121,7 +117,7 @@ const DrawerCompose = ({
 }) => {
   const label = composeLabels[mode];
   const className = iconOnly
-    ? "atv-modal-icon-button atv-comments-drawer-write atv-discussions-header-action"
+    ? "atv-modal-icon-button atv-comments-drawer-write"
     : "atv-comments-drawer-retry atv-discussions-primary";
   const content = iconOnly ? <IconPencil /> : label;
   if (composeHref) {
@@ -152,50 +148,62 @@ const DrawerCompose = ({
 const GroupIdentity = ({
   group,
   groupHref,
-  joinHref,
-  joined,
+  groupHeaderPending,
+  groupActions,
+  groupFeedback,
 }: Pick<
-  DiscussionsDrawerProps,
-  "group" | "groupHref" | "joinHref" | "joined"
+  Extract<DiscussionsDrawerProps, { mode: "group" }>,
+  | "group"
+  | "groupHeaderPending"
+  | "groupHref"
+  | "groupActions"
+  | "groupFeedback"
 >) => {
-  if (!group) {
-    return null;
+  if (groupHeaderPending) {
+    return (
+      <div
+        aria-hidden="true"
+        class="atv-discussions-group atv-discussions-group-skeleton"
+      >
+        <div class="atv-discussions-group-identity">
+          <span class="atv-discussions-group-icon atv-skeleton-block" />
+          <div class="atv-discussions-group-meta">
+            <span class="atv-skeleton-block" />
+            <span class="atv-skeleton-block" />
+          </div>
+        </div>
+      </div>
+    );
   }
-  const [initial] = group.name;
+  const name = group?.name || "豆瓣小组";
+  const [initial] = name;
   const memberLabel =
-    group.memberCount === undefined
+    group?.memberCount === undefined
       ? undefined
       : `${numberFormatter.format(group.memberCount)} 位成员`;
-  const details = [memberLabel, group.category].filter(Boolean).join(" · ");
+  const details = [memberLabel, group?.category].filter(Boolean).join(" · ");
   return (
     <div class="atv-discussions-group">
       <div class="atv-discussions-group-identity">
         <span aria-hidden="true" class="atv-discussions-group-icon">
-          <SafeImage alt="" fallback={initial} src={group.iconHref} />
+          <SafeImage alt="" fallback={initial} src={group?.iconHref} />
         </span>
         <div class="atv-discussions-group-meta">
           <div class="atv-discussions-group-name">
-            {groupHref ? (
-              <a href={groupHref}>{group.name}</a>
-            ) : (
-              <span>{group.name}</span>
-            )}
-            {group.official ? (
+            {groupHref ? <a href={groupHref}>{name}</a> : <span>{name}</span>}
+            {group?.official ? (
               <span class="atv-discussions-official">官方</span>
             ) : null}
           </div>
-          {details ? <small>{details}</small> : null}
+          <small
+            aria-live="polite"
+            data-error={groupFeedback?.error ? "" : undefined}
+          >
+            {groupFeedback?.text ?? details}
+          </small>
         </div>
       </div>
-      {joined ? <span class="atv-discussions-joined">已加入</span> : null}
-      {joinHref ? (
-        <a
-          class="atv-comments-drawer-retry atv-discussions-primary"
-          href={joinHref}
-        >
-          加入小组
-        </a>
-      ) : null}
+      {groupActions}
     </div>
   );
 };
@@ -275,6 +283,86 @@ const DrawerOptions = <Value extends string>({
   </fieldset>
 );
 
+const GroupFilters = ({
+  episode,
+  groupFilters,
+  groupHeaderPending,
+  onEpisodeChange,
+  onTabChange,
+  tab,
+}: Extract<DiscussionsDrawerProps, { mode: "group" }>) => {
+  if (!groupFilters) {
+    return groupHeaderPending ? (
+      <div
+        aria-hidden="true"
+        class="atv-discussions-group-filters atv-discussions-filter-skeleton"
+      >
+        <span class="atv-skeleton-block" />
+        <span class="atv-skeleton-block" />
+      </div>
+    ) : null;
+  }
+  const { categories, episodes } = groupFilters;
+  return (
+    <div class="atv-discussions-group-filters">
+      {categories.length > 0 ? (
+        <DrawerSelect
+          active={Boolean(tab)}
+          label="分类"
+          onChange={onTabChange}
+          value={tab}
+        >
+          {categories.map(({ label, value }) => (
+            <option key={value} value={value}>
+              {value ? label : "全部分类"}
+            </option>
+          ))}
+        </DrawerSelect>
+      ) : null}
+      {episodes.length > 0 ? (
+        <DrawerSelect
+          active={Boolean(episode)}
+          label="选集"
+          onChange={onEpisodeChange}
+          value={episode}
+        >
+          {episodes.map(({ label, options }) => {
+            const entries = options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ));
+            return label ? (
+              <optgroup key={label} label={label}>
+                {entries}
+              </optgroup>
+            ) : (
+              entries
+            );
+          })}
+        </DrawerSelect>
+      ) : null}
+    </div>
+  );
+};
+
+const GroupToolbar = (
+  props: Extract<DiscussionsDrawerProps, { mode: "group" }>
+) => (
+  <>
+    {props.tab || props.episode ? null : (
+      <DrawerOptions
+        className="atv-comments-drawer-chips"
+        label="小组讨论视图"
+        onChange={props.onViewChange}
+        options={groupViews}
+        value={props.view}
+      />
+    )}
+    {props.view === "recent" ? <GroupFilters {...props} /> : null}
+  </>
+);
+
 const DrawerHeader = ({
   titleId,
   ...props
@@ -288,21 +376,14 @@ const DrawerHeader = ({
   return (
     <header class="atv-comments-drawer-header">
       <div class="atv-comments-drawer-context">
-        <div class="atv-discussions-heading">
-          <h2 class="atv-comments-drawer-title" id={titleId}>
-            {heading}
-            {total === undefined ? null : (
-              <span class="atv-comments-drawer-total">
-                {numberFormatter.format(total)} 条
-              </span>
-            )}
-          </h2>
-          {mode === "forum" && participants !== undefined ? (
+        <h2 class="atv-comments-drawer-title" id={titleId}>
+          {heading}
+          {total === undefined ? null : (
             <span class="atv-comments-drawer-total">
-              {numberFormatter.format(participants)} 人参与
+              {numberFormatter.format(total)}
             </span>
-          ) : null}
-        </div>
+          )}
+        </h2>
         <div class="atv-comments-drawer-actions">
           {mode === "group" && infoLines.length > 0 ? (
             <button
@@ -327,6 +408,7 @@ const DrawerHeader = ({
         </div>
       </div>
       {mode === "group" ? <GroupIdentity {...props} /> : null}
+      {mode === "group" ? props.groupPrompt : null}
       {mode === "group" && infoLines.length > 0 ? (
         <div class="atv-discussions-info" hidden={!infoOpen} id={infoId}>
           {infoLines.map((line) => (
@@ -345,33 +427,28 @@ const DrawerHeader = ({
         </div>
       ) : null}
       <DrawerSearch {...props} />
-      <div class="atv-comments-drawer-filters">
+      <div
+        class="atv-comments-drawer-filters"
+        data-group-recent={
+          mode === "group" && props.view === "recent" ? "" : undefined
+        }
+      >
         {props.mode === "group" ? (
+          <GroupToolbar {...props} />
+        ) : (
           <DrawerOptions
             className="atv-comments-drawer-chips"
-            label="小组讨论视图"
-            onChange={props.onViewChange}
-            options={groupViews}
-            value={props.view}
+            label="讨论排序"
+            onChange={props.onSortChange}
+            options={forumSorts}
+            value={props.sort}
           />
-        ) : (
-          <>
-            <DrawerOptions
-              className="atv-comments-drawer-chips"
-              label="讨论筛选"
-              onChange={props.onFilterChange}
-              options={forumFilters}
-              value={props.filter}
-            />
-            <DrawerOptions
-              className="atv-comments-drawer-sort"
-              label="讨论排序"
-              onChange={props.onSortChange}
-              options={forumSorts}
-              value={props.sort}
-            />
-          </>
         )}
+        {mode === "forum" && participants !== undefined ? (
+          <span class="atv-comments-drawer-total atv-discussions-participants">
+            {numberFormatter.format(participants)} 人参与
+          </span>
+        ) : null}
       </div>
     </header>
   );
@@ -457,7 +534,6 @@ const DiscussionRow = ({
       </span>
       <span
         class="atv-discussions-reply"
-        data-tone={replyCount >= 100 ? "hot" : undefined}
         data-zero={replyCount === 0 ? "" : undefined}
       >
         <IconCommentBubble width={13} />
@@ -647,6 +723,62 @@ const drawerAnnouncement = (
   return `已显示 ${numberFormatter.format(count)} 条讨论`;
 };
 
+const discussionMonth = (
+  topic: DiscussionListTopic | undefined,
+  currentYear: number
+) => {
+  const date =
+    /^(?:(?<year>\d{4})-)?(?<month>0[1-9]|1[0-2])-\d{2}(?:\s|$)/u.exec(
+      topic?.lastReplyTime ?? ""
+    )?.groups;
+  return date
+    ? `${date.year ?? currentYear}年${Number(date.month)}月`
+    : undefined;
+};
+
+const DiscussionRows = ({ props }: { props: DiscussionsDrawerProps }) => {
+  const { onOpenTopic, topics } = props;
+  const query = props.query.trim();
+  const pinned =
+    props.mode === "group" && props.view === "recent" && !query
+      ? topics.filter((topic) => topic.pinned)
+      : [];
+  const rows = pinned.length ? topics.filter((topic) => !topic.pinned) : topics;
+  const terms = query
+    .split(/\s+/u)
+    .map((term) => term.replaceAll(regexSpecialChars, "\\$&"));
+  const pattern = query ? new RegExp(`(${terms.join("|")})`, "iu") : undefined;
+  const showMonths =
+    props.mode === "group" ? props.view === "recent" : props.sort === "time";
+  // oxlint-disable-next-line react/hook-use-state -- Native month/day labels use the year in which the drawer was opened.
+  const [currentYear] = useState(() => new Date().getFullYear());
+  return (
+    <>
+      {pinned.length > 0 ? (
+        <PinnedRack onOpenTopic={onOpenTopic} topics={pinned} />
+      ) : null}
+      {rows.map((topic, index) => {
+        const month = showMonths
+          ? discussionMonth(topic, currentYear)
+          : undefined;
+        return (
+          <Fragment key={topic.id}>
+            {month &&
+            month !== discussionMonth(rows[index - 1], currentYear) ? (
+              <h3 class="atv-comments-drawer-month">{month}</h3>
+            ) : null}
+            <DiscussionRow
+              onOpenTopic={onOpenTopic}
+              pattern={pattern}
+              topic={topic}
+            />
+          </Fragment>
+        );
+      })}
+    </>
+  );
+};
+
 const DrawerList = ({
   props,
   onReset,
@@ -658,7 +790,7 @@ const DrawerList = ({
   onRetry: () => void;
   sentinelRef: RefObject<HTMLSpanElement | null>;
 }) => {
-  const { onOpenTopic, status, tail, topics } = props;
+  const { status, tail, topics } = props;
   if (status === "loading") {
     return props.showSkeleton === false ? (
       <div class="atv-comments-drawer-tail">
@@ -673,37 +805,12 @@ const DrawerList = ({
   }
   const query = props.query.trim();
   const filtered =
-    Boolean(query) || (props.mode === "forum" && props.filter !== "all");
-  const pinned =
-    props.mode === "group" && props.view === "recent" && !query
-      ? topics.filter((topic) => topic.pinned)
-      : [];
-  const rows = pinned.length ? topics.filter((topic) => !topic.pinned) : topics;
-  const terms = query
-    .split(/\s+/u)
-    .map((term) => term.replaceAll(regexSpecialChars, "\\$&"));
-  const pattern = query ? new RegExp(`(${terms.join("|")})`, "iu") : undefined;
-  const divider =
-    props.mode === "group"
-      ? groupDividers[props.view]
-      : forumDividers[props.sort];
+    Boolean(query) ||
+    (props.mode === "group" && Boolean(props.tab || props.episode));
   const noResults = topics.length === 0;
   return (
     <>
-      {pinned.length > 0 ? (
-        <PinnedRack onOpenTopic={onOpenTopic} topics={pinned} />
-      ) : null}
-      {rows.length > 0 ? (
-        <h3 class="atv-comments-drawer-month">{divider}</h3>
-      ) : null}
-      {rows.map((topic) => (
-        <DiscussionRow
-          key={topic.id}
-          onOpenTopic={onOpenTopic}
-          pattern={pattern}
-          topic={topic}
-        />
-      ))}
+      <DiscussionRows props={props} />
       {noResults && tail === "done" ? (
         <DrawerEmpty
           kind={filtered ? "search" : "empty"}
@@ -744,12 +851,13 @@ const DiscussionsDrawer = (props: DiscussionsDrawerProps) => {
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef(onMore);
   const view = props.mode === "group" ? props.view : props.sort;
-  const filter = props.mode === "forum" ? props.filter : undefined;
+  const tab = props.mode === "group" ? props.tab : undefined;
+  const episode = props.mode === "group" ? props.episode : undefined;
   const canAutoLoad =
     status === "ready" &&
     tail === "more" &&
     !surfaceInert &&
-    (topics.length > 0 || (!query.trim() && (filter ?? "all") === "all"));
+    (topics.length > 0 || !query.trim());
 
   useLayoutEffect(() => {
     moreRef.current = onMore;
@@ -759,7 +867,7 @@ const DiscussionsDrawer = (props: DiscussionsDrawerProps) => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
     }
-  }, [filter, query, scrollRef, view]);
+  }, [episode, query, scrollRef, tab, view]);
 
   useLayoutEffect(
     () =>
@@ -777,7 +885,7 @@ const DiscussionsDrawer = (props: DiscussionsDrawerProps) => {
       () => moreRef.current(),
       moreButtonRef
     );
-  }, [canAutoLoad, filter, query, scrollRef, topics.length, view]);
+  }, [canAutoLoad, episode, query, scrollRef, tab, topics.length, view]);
 
   const actInList = (action: () => void) => {
     scrollRef.current?.focus({ preventScroll: true });

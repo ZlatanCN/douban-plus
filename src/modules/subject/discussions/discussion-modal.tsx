@@ -32,6 +32,7 @@ import { DiscussionCommentVote } from "./discussion-comment-vote";
 import {
   modernDiscussionTopic,
   readDiscussionPage,
+  readDiscussionResponses,
   setDiscussionCommentLike,
 } from "./discussion-detail";
 import type { DiscussionDetail } from "./discussion-detail";
@@ -198,10 +199,10 @@ const DiscussionModal = ({
     setLoadingPage(true);
     setPageError("");
     try {
-      const { responses } = await readDiscussionPage(href, signal);
+      const responses = await readDiscussionResponses(href, signal);
       signal.throwIfAborted();
       setDetail((current) => {
-        if (!current?.responses || !responses) {
+        if (!current?.responses) {
           return current;
         }
         const comments = mergeDiscussionComments(current.responses, responses);
@@ -309,13 +310,7 @@ const DiscussionModal = ({
         form.syncToBroadcast !== undefined &&
           (broadcast ?? form.syncToBroadcast),
         reply,
-        async (href) => {
-          const result = await readDiscussionPage(href, signal);
-          if (!result.responses) {
-            throw new Error("无法核实这条回应");
-          }
-          return result.responses;
-        },
+        (href) => readDiscussionResponses(href, signal),
         { image, multipart: true, signal }
       );
       signal.throwIfAborted();

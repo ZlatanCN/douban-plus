@@ -60,7 +60,7 @@ const readDiscussionActions = (page: Document, url: URL) => {
   };
 };
 
-const readDiscussionPage = async (href: string, signal?: AbortSignal) => {
+const fetchDiscussionDocument = async (href: string, signal?: AbortSignal) => {
   const requested = new URL(href);
   const response = await gmGetResponse(
     href,
@@ -74,10 +74,22 @@ const readDiscussionPage = async (href: string, signal?: AbortSignal) => {
   ) {
     throw new Error("豆瓣将此讨论转到了其他页面");
   }
-  const page = new DOMParser().parseFromString(
-    response.responseText,
-    "text/html"
-  );
+  return {
+    page: new DOMParser().parseFromString(response.responseText, "text/html"),
+    url,
+  };
+};
+
+const readDiscussionResponses = async (href: string, signal?: AbortSignal) => {
+  const { page, url } = await fetchDiscussionDocument(href, signal);
+  if (!page.querySelector("#comments")) {
+    throw new Error("无法读取讨论回应");
+  }
+  return extractLegacyResponses(page, url);
+};
+
+const readDiscussionPage = async (href: string, signal?: AbortSignal) => {
+  const { page, url } = await fetchDiscussionDocument(href, signal);
   const body = page.querySelector(
     ".post-content #link-report > div:not(.post-author), #topic-content #link-report .rich-content, #topic-content .topic-richtext"
   );
@@ -135,5 +147,10 @@ const setDiscussionCommentLike = async (
   return Number.isFinite(result.count) ? result.count : undefined;
 };
 
-export { modernDiscussionTopic, readDiscussionPage, setDiscussionCommentLike };
+export {
+  modernDiscussionTopic,
+  readDiscussionPage,
+  readDiscussionResponses,
+  setDiscussionCommentLike,
+};
 export type { DiscussionDetail };

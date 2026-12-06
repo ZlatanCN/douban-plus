@@ -46,6 +46,10 @@ const useDiscussionsFeed = (href: string, authRevision: number) => {
     href: string;
     posting: Posting;
   }>();
+  const [lastPosting, setLastPosting] = useState<{
+    authRevision: number;
+    posting: Posting;
+  }>();
 
   useEffect(() => {
     const changed =
@@ -75,10 +79,26 @@ const useDiscussionsFeed = (href: string, authRevision: number) => {
     return () => controller.abort();
   }, [authRevision, href]);
 
-  const posting =
+  const currentPosting =
     refresh?.href === href && refresh.authRevision === authRevision
       ? refresh.posting
-      : postingFromPage(list.feed);
+      : list.feed && postingFromPage(list.feed);
+  const { postingStatus, startDiscussionHref } = currentPosting ?? {};
+  useEffect(() => {
+    if (postingStatus !== undefined || startDiscussionHref !== undefined) {
+      setLastPosting({
+        authRevision,
+        posting: {
+          ...(postingStatus === undefined ? {} : { postingStatus }),
+          ...(startDiscussionHref === undefined ? {} : { startDiscussionHref }),
+        },
+      });
+    }
+  }, [authRevision, postingStatus, startDiscussionHref]);
+
+  const posting =
+    currentPosting ??
+    (lastPosting?.authRevision === authRevision ? lastPosting.posting : {});
   return { ...list, posting };
 };
 

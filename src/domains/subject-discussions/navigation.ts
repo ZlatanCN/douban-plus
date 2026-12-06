@@ -40,12 +40,34 @@ const classifyDiscussions = (href: string): DiscussionSource | undefined => {
   return undefined;
 };
 
+const isNativeFilterId = (value: string): boolean => /^\d+$/u.test(value);
+
+const readNumericParam = (url: URL, param: string): string | null => {
+  const values = url.searchParams.getAll(param);
+  const value = values[0] ?? "";
+  return values.length > 1 || (value && !isNativeFilterId(value))
+    ? null
+    : value;
+};
+
 const discussionListHref = (
   source: DiscussionSource,
-  view: DiscussionView
+  view: DiscussionView,
+  selection?: { tab: string; episode: string }
 ): string => {
   if (source.kind === "forum") {
     return `${source.href}?sort_by=${view === "vote" ? "vote" : "time"}`;
+  }
+  const params = new URLSearchParams();
+  const { tab = "", episode = "" } = selection ?? {};
+  if (isNativeFilterId(tab)) {
+    params.set("tab", tab);
+  }
+  if (isNativeFilterId(episode)) {
+    params.set("episode", episode);
+  }
+  if (params.size) {
+    return `${source.href}?${params}`;
   }
   if (view === "hot" || view === "elite") {
     return `${source.href}?type=${view === "hot" ? "essence" : "elite"}`;
@@ -53,5 +75,11 @@ const discussionListHref = (
   return source.href;
 };
 
-export { classifyDiscussions, discussionListHref, FORUM_ORIGIN, GROUP_ORIGIN };
+export {
+  classifyDiscussions,
+  discussionListHref,
+  FORUM_ORIGIN,
+  GROUP_ORIGIN,
+  readNumericParam,
+};
 export type { DiscussionSource, DiscussionView };

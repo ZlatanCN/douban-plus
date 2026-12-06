@@ -201,6 +201,14 @@
   cursor: pointer;
 }
 
+.atv-share-composer-count {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-micro);
+  font-variant-numeric: tabular-nums;
+  margin-block-start: 4px;
+  text-align: end;
+}
+
 .atv-discussion-collection-body {
   min-block-size: 0;
   overflow-y: auto;

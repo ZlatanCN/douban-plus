@@ -23,6 +23,13 @@ type DiscussionGroupInfo = {
   rules?: string;
 };
 
+type DiscussionFilterOption = { label: string; value: string };
+
+type DiscussionGroupFilters = {
+  categories: DiscussionFilterOption[];
+  episodes: { label: string; options: DiscussionFilterOption[] }[];
+};
+
 type DiscussionsPage = {
   source: DiscussionSource;
   topics: DiscussionListTopic[];
@@ -30,8 +37,15 @@ type DiscussionsPage = {
   total?: number;
   participantCount?: number;
   group?: DiscussionGroupInfo;
+  groupFilters?: DiscussionGroupFilters;
   startDiscussionHref?: string;
   postingStatus?: "login" | "join" | "allowed";
 };
 
-export type { DiscussionGroupInfo, DiscussionListTopic, DiscussionsPage };
+export type {
+  DiscussionFilterOption,
+  DiscussionGroupFilters,
+  DiscussionGroupInfo,
+  DiscussionListTopic,
+  DiscussionsPage,
+};

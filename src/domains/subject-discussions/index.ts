@@ -1,4 +1,5 @@
 export type {
+  DiscussionGroupFilters,
   DiscussionGroupInfo,
   DiscussionListTopic,
   DiscussionsPage,

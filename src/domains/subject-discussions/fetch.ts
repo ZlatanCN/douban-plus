@@ -2,55 +2,84 @@ import { $$ } from "@/shared/utils/dom";
 import { gmGetResponse } from "@/shared/utils/request";
 
 import type { DiscussionsPage } from "./domain";
+import { extractGroupFilters } from "./filters";
 import {
   extractForumInfo,
   extractGroup,
   extractGroupPosting,
   linkUrl,
 } from "./metadata";
-import { classifyDiscussions } from "./navigation";
+import { classifyDiscussions, readNumericParam } from "./navigation";
 import type { DiscussionSource } from "./navigation";
 import { extractTopic } from "./topics";
 
-const pageStart = (url: URL): number =>
-  Number(url.searchParams.get("start") ?? 0);
-
-const listView = (url: URL, source: DiscussionSource): string | null => {
-  const param = source.kind === "group" ? "type" : "sort_by";
-  const values = url.searchParams.getAll(param);
-  return values.length > 1
-    ? null
-    : values[0] || (source.kind === "forum" ? "time" : "");
+type ListPosition = {
+  episode: string;
+  start: number;
+  tab: string;
+  view: string;
 };
+
+const listPosition = (
+  url: URL,
+  source: DiscussionSource
+): ListPosition | null => {
+  const offset = readNumericParam(url, "start");
+  const start = Number(offset);
+  if (offset === null || !Number.isSafeInteger(start)) {
+    return null;
+  }
+  if (source.kind === "forum") {
+    const values = url.searchParams.getAll("sort_by");
+    const view = values[0] || "time";
+    return values.length <= 1 && (view === "time" || view === "vote")
+      ? { episode: "", start, tab: "", view }
+      : null;
+  }
+  const values = url.searchParams.getAll("type");
+  const view = values[0] || "new";
+  const tab = readNumericParam(url, "tab");
+  const episode = readNumericParam(url, "episode");
+  return values.length <= 1 &&
+    (view === "new" || view === "essence" || view === "elite") &&
+    tab !== null &&
+    episode !== null
+    ? { episode, start, tab, view }
+    : null;
+};
+
+const sameFilters = (left: ListPosition, right: ListPosition): boolean =>
+  left.view === right.view &&
+  left.tab === right.tab &&
+  left.episode === right.episode;
 
 const extractNext = (
   doc: Document,
   url: URL,
-  source: DiscussionSource
+  source: DiscussionSource,
+  current: ListPosition
 ): string | null => {
-  const current = pageStart(url);
-  const view = listView(url, source);
-  let next: URL | undefined;
+  let next: { href: string; start: number } | undefined;
   for (const link of doc.querySelectorAll(
     ".paginator a[href], .group-topics-more a[href]"
   )) {
     const target = linkUrl(link, url);
-    if (
-      !target ||
-      classifyDiscussions(target.href)?.href !== source.href ||
-      listView(target, source) !== view
-    ) {
+    if (!target || classifyDiscussions(target.href)?.href !== source.href) {
       continue;
     }
-    const start = pageStart(target);
-    if (!Number.isSafeInteger(start) || start <= current) {
+    const position = listPosition(target, source);
+    if (
+      !position ||
+      position.start <= current.start ||
+      !sameFilters(position, current)
+    ) {
       continue;
     }
     if (link.matches('.next a, [rel~="next"]')) {
       return target.href;
     }
-    if (!next || start < pageStart(next)) {
-      next = target;
+    if (!next || position.start < next.start) {
+      next = { href: target.href, start: position.start };
     }
   }
   return next?.href ?? null;
@@ -66,18 +95,21 @@ const fetchDiscussionsPage = async (
   }
   const requested = new URL(href);
   requested.hash = "";
-  const view = listView(requested, source);
-  if (view === null) {
+  const current = listPosition(requested, source);
+  if (!current) {
     throw new Error("讨论列表导航目标无效");
   }
   const response = await gmGetResponse(requested.href, location.href, {
     signal,
   });
-  const url = new URL(response.finalUrl);
+  const url = URL.parse(response.finalUrl);
+  const result = url && listPosition(url, source);
   if (
+    !url ||
     classifyDiscussions(url.href)?.href !== source.href ||
-    pageStart(url) !== pageStart(requested) ||
-    listView(url, source) !== view
+    !result ||
+    result.start !== current.start ||
+    !sameFilters(result, current)
   ) {
     throw new Error("豆瓣将讨论列表转到了其他页面");
   }
@@ -85,8 +117,11 @@ const fetchDiscussionsPage = async (
     response.responseText,
     "text/html"
   );
-  const tables = $$("table.olt", doc);
-  if (tables.length === 0) {
+  const emptyGroupList =
+    source.kind === "group" &&
+    /\/discussion\/?$/u.test(url.pathname) &&
+    doc.querySelector(".article #group-new-topic-bar.discussion");
+  if (!doc.querySelector("table.olt") && !emptyGroupList) {
     throw new Error("无法读取讨论列表");
   }
   const topics = $$<HTMLTableRowElement>("table.olt tr", doc).flatMap((row) => {
@@ -95,12 +130,15 @@ const fetchDiscussionsPage = async (
   });
   const group =
     source.kind === "group" ? extractGroup(doc, url, source) : undefined;
+  const groupFilters =
+    source.kind === "group" ? extractGroupFilters(doc, url, source) : undefined;
   return {
     ...(group ? { group } : {}),
+    ...(groupFilters ? { groupFilters } : {}),
     ...(source.kind === "group"
       ? extractGroupPosting(doc, url, source)
       : extractForumInfo(doc, url, source)),
-    next: extractNext(doc, url, source),
+    next: extractNext(doc, url, source, result),
     source,
     topics,
   };

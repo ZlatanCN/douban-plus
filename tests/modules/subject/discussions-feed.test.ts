@@ -59,6 +59,164 @@ describe("discussion list", () => {
     ).toBeUndefined();
   });
 
+  it("builds native group filter URLs without the view type", () => {
+    const group = { href: groupHref, id: "653616", kind: "group" } as const;
+    expect(
+      discussionListHref(group, "elite", { episode: "26690", tab: "2585" })
+    ).toBe(`${groupHref}?tab=2585&episode=26690`);
+    expect(
+      discussionListHref(group, "hot", {
+        episode: "26690",
+        tab: "2&type=elite",
+      })
+    ).toBe(`${groupHref}?episode=26690`);
+    expect(
+      discussionListHref(group, "recent", { episode: "", tab: "2585" })
+    ).toBe(`${groupHref}?tab=2585`);
+    expect(discussionListHref(group, "elite", { episode: "", tab: "" })).toBe(
+      `${groupHref}?type=elite`
+    );
+  });
+
+  it("reads native group categories and season options without short-list duplicates", async () => {
+    respondWith(`
+      <ul class="group-custom-tabs">
+        <li><a href="${groupHref}#tabs">全部</a></li>
+        <li><a href="?tab=2585#tabs">资讯动态</a></li>
+        <li><a href="?tab=2585#tabs">资讯动态</a></li>
+        <li><a href="?tab=invalid#tabs">无效分类</a></li>
+        <li><a href="/group/42/?tab=7">其他小组</a></li>
+      </ul>
+      <ul class="tags-episode-dropdown-menu">
+        <li>
+          <div class="tags-episode-group-full hide">
+            <span class="tags-episode-item"><a href="${groupHref}#tabs">整部剧</a></span>
+          </div>
+        </li>
+        <li>
+          <div class="tags-episode-group-short">
+            <span class="tags-episode-item"><a href="?episode=28563#tabs">第一季</a></span>
+            <span class="tags-episode-item"><a href="?episode=26690#tabs">S1E1</a></span>
+          </div>
+          <div class="tags-episode-group-full hide">
+            <span class="tags-episode-item"><a href="?episode=28563#tabs">第一季</a></span>
+            <span class="tags-episode-item"><a href="?episode=26690#tabs">S1E1</a></span>
+            <span class="tags-episode-item"><a href="?episode=26691#tabs">S1E2</a></span>
+            <span class="tags-episode-item"><a href="javascript: void(0)">收起</a></span>
+          </div>
+        </li>
+        <li>
+          <div class="tags-episode-group-short">
+            <span class="tags-episode-item"><a href="?episode=28562#tabs">第二季</a></span>
+            <span class="tags-episode-item"><a href="?episode=26660#tabs">S2E1</a></span>
+            <span class="tags-episode-item"><a href="?episode=26660#tabs">S2E1</a></span>
+          </div>
+        </li>
+      </ul>
+      <table class="olt"><tr class="th"><td>讨论</td></tr></table>
+    `);
+    const page = await fetchDiscussionsPage(
+      `${groupHref}?tab=2585&episode=26690`,
+      new AbortController().signal
+    );
+    expect(page.topics).toStrictEqual([]);
+    expect(page.groupFilters).toStrictEqual({
+      categories: [
+        { label: "全部", value: "" },
+        { label: "资讯动态", value: "2585" },
+      ],
+      episodes: [
+        { label: "", options: [{ label: "整部剧", value: "" }] },
+        {
+          label: "第一季",
+          options: [
+            { label: "第一季", value: "28563" },
+            { label: "S1E1", value: "26690" },
+            { label: "S1E2", value: "26691" },
+          ],
+        },
+        {
+          label: "第二季",
+          options: [
+            { label: "第二季", value: "28562" },
+            { label: "S2E1", value: "26660" },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("only follows advancing group cursors with the same category and episode", async () => {
+    respondWith(`
+      <table class="olt"></table>
+      <div class="paginator">
+        <a rel="next" href="?start=25&amp;tab=2585">Missing episode</a>
+        <a rel="next" href="?start=25&amp;episode=26690">Missing category</a>
+        <a rel="next" href="?start=25&amp;tab=2585&amp;episode=26691">Changed episode</a>
+        <a rel="next" href="?start=25&amp;tab=2585&amp;episode=26690&amp;type=elite">Changed type</a>
+        <a rel="next" href="?start=25&amp;start=50&amp;tab=2585&amp;episode=26690">Duplicate offset</a>
+        <a rel="next" href="?start=25&amp;tab=2585&amp;episode=26690&amp;episode=26690">Duplicate episode</a>
+        <a rel="next" href="?start=0&amp;tab=2585&amp;episode=26690">Current page</a>
+        <a href="?start=50&amp;tab=2585&amp;episode=26690">2</a>
+      </div>
+    `);
+    await expect(
+      fetchDiscussionsPage(
+        `${groupHref}?tab=2585&episode=26690`,
+        new AbortController().signal
+      )
+    ).resolves.toMatchObject({
+      next: `${groupHref}?start=50&tab=2585&episode=26690`,
+    });
+  });
+
+  it.each([
+    "start=50&episode=26690",
+    "start=50&tab=2585",
+    "start=50&tab=2585&episode=26691",
+    "start=50&tab=2585&tab=2585&episode=26690",
+    "start=50&start=50&tab=2585&episode=26690",
+    "start=0&tab=2585&episode=26690",
+  ])(
+    "rejects a redirect that changes the group position to %s",
+    async (params) => {
+      respondWith('<table class="olt"></table>', `${groupHref}?${params}`);
+      await expect(
+        fetchDiscussionsPage(
+          `${groupHref}?start=50&tab=2585&episode=26690`,
+          new AbortController().signal
+        )
+      ).rejects.toThrow("豆瓣将讨论列表转到了其他页面");
+    }
+  );
+
+  it("accepts omitted group defaults in redirects and cursors", async () => {
+    respondWith(
+      `
+      <table class="olt"></table>
+      <div class="paginator"><a rel="next" href="?start=50&amp;type=new&amp;tab=">2</a></div>
+    `,
+      groupHref
+    );
+    await expect(
+      fetchDiscussionsPage(
+        `${groupHref}?start=0&type=&tab=&episode=`,
+        new AbortController().signal
+      )
+    ).resolves.toMatchObject({ next: `${groupHref}?start=50&type=new&tab=` });
+  });
+
+  it("rejects malformed group navigation before loading it", async () => {
+    const callCount = request.mock.calls.length;
+    await expect(
+      fetchDiscussionsPage(
+        `${groupHref}?tab=2585&episode=invalid`,
+        new AbortController().signal
+      )
+    ).rejects.toThrow("讨论列表导航目标无效");
+    expect(request).toHaveBeenCalledTimes(callCount);
+  });
+
   it("reads pinned group topics and group membership context", async () => {
     respondWith(`
     <div id="group-info"><h1>测试小组</h1><div class="group-icon">
@@ -200,6 +358,21 @@ describe("discussion list", () => {
     respondWith('<table class="olt"><tr><th>讨论</th></tr></table>');
     await expect(
       fetchDiscussionsPage(groupHref, new AbortController().signal)
+    ).resolves.toMatchObject({ next: null, topics: [] });
+  });
+
+  it("returns an empty list for the native group discussion page without a table", async () => {
+    respondWith(`
+      <div class="article">
+        <div id="group-new-topic-bar" class="discussion">只有小组成员才能发言</div>
+        <div></div>
+      </div>
+    `);
+    await expect(
+      fetchDiscussionsPage(
+        `${groupHref}discussion?start=999999&tab=2585&episode=26690`,
+        new AbortController().signal
+      )
     ).resolves.toMatchObject({ next: null, topics: [] });
   });
 
