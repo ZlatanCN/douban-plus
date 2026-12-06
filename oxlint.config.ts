@@ -17,6 +17,10 @@ export default defineConfig({
   jsPlugins: ["./scripts/oxlint-plugin.mjs"],
   overrides: [
     {
+      files: ["src/**/*.{jsx,tsx}"],
+      rules: { "douban-plus/require-busy-button-content": "error" },
+    },
+    {
       excludeFiles: [
         // SafeImage renders the shared image element.
         "src/shared/components/common/safe-image.tsx",
