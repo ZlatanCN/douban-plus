@@ -9,7 +9,7 @@ import { Stars } from "@/shared/components/common/stars";
 import { Section } from "@/shared/components/layout/section";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { isPlainPrimaryClick } from "@/shared/utils/click";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
 import type {
   PeoplePerspective,
@@ -65,16 +65,14 @@ const StatusHeadline = ({
             href={item.targetHref}
             onClick={
               noteId
-                ? (event) => {
-                    if (isPlainPrimaryClick(event)) {
-                      event.preventDefault();
+                ? (event) =>
+                    handleNativeNavigationLink(event, false, () => {
                       onOpenNote({
                         href: item.targetHref ?? "",
                         id: noteId,
                         title: item.targetTitle ?? "",
                       });
-                    }
-                  }
+                    })
                 : undefined
             }
             rel="noopener noreferrer"

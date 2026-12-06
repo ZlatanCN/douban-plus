@@ -1,13 +1,19 @@
-const staticString = (node) => {
-  if (node?.type === "Literal" && typeof node.value === "string") {
-    return node.value;
+import { staticPropertyName, staticString } from "./static-names.mjs";
+
+const hasLocalBinding = (sourceCode, identifier) => {
+  for (
+    let scope = sourceCode.getScope(identifier);
+    scope;
+    scope = scope.upper
+  ) {
+    if (scope.set.get(identifier.name)?.defs.length) {
+      return true;
+    }
   }
-  if (node?.type === "TemplateLiteral" && node.expressions.length === 0) {
-    return node.quasis[0].value.cooked;
-  }
+  return false;
 };
 
-export default {
+const nativeDialog = {
   meta: {
     messages: {
       useModalShell: "Use ModalShell to create dialogs.",
@@ -25,15 +31,13 @@ export default {
         if (
           callee.type !== "MemberExpression" ||
           callee.object.type !== "Identifier" ||
-          callee.object.name !== "document"
+          callee.object.name !== "document" ||
+          hasLocalBinding(context.sourceCode, callee.object)
         ) {
           return;
         }
 
-        const method =
-          !callee.computed && callee.property.type === "Identifier"
-            ? callee.property.name
-            : staticString(callee.property);
+        const method = staticPropertyName(callee.property, callee.computed);
         const [tag] = node.arguments;
         if (
           method === "createElement" &&
@@ -50,3 +54,5 @@ export default {
     };
   },
 };
+
+export { nativeDialog };

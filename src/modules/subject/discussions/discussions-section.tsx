@@ -10,7 +10,6 @@ import { Section } from "@/shared/components/layout/section";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
-import { isPlainPrimaryClick } from "@/shared/utils/click";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
 import { DiscussionModal } from "./discussion-modal";
@@ -120,13 +119,11 @@ const DiscussionBoard = ({
               aria-label={`打开讨论：${topic.title}`}
               class="atv-discussion-topic-link"
               href={topic.href}
-              onClick={(event) => {
-                if (!isPlainPrimaryClick(event)) {
-                  return;
-                }
-                event.preventDefault();
-                onOpenTopic(topic, event.currentTarget);
-              }}
+              onClick={(event) =>
+                handleNativeNavigationLink(event, false, () =>
+                  onOpenTopic(topic, event.currentTarget)
+                )
+              }
               rel="noopener"
               target="_blank"
             />

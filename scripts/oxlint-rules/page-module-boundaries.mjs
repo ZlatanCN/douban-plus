@@ -1,5 +1,8 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { staticString } from "./static-names.mjs";
 
 const sourceRoot = fileURLToPath(new URL("../../src/", import.meta.url));
 
@@ -13,7 +16,7 @@ const resolveSource = (source, importer) => {
   return null;
 };
 
-export default {
+const pageModuleBoundaries = {
   meta: {
     messages: {
       privatePageModule:
@@ -27,10 +30,11 @@ export default {
     const [ownerDirectory, owner] = from.split(path.sep);
 
     const checkSource = ({ source }) => {
-      if (source?.type !== "Literal" || typeof source.value !== "string") {
+      const specifier = staticString(source);
+      if (!specifier) {
         return;
       }
-      const target = resolveSource(source.value, importer);
+      const target = resolveSource(specifier, importer);
       if (!target) {
         return;
       }
@@ -43,7 +47,11 @@ export default {
       if (ownerDirectory === "modules" && owner === page) {
         return;
       }
-      if (from === "main.ts" && segments.length === 0) {
+      if (
+        from === "main.ts" &&
+        segments.length === 0 &&
+        existsSync(path.join(target, "index.ts"))
+      ) {
         return;
       }
       context.report({ messageId: "privatePageModule", node: source });
@@ -57,3 +65,5 @@ export default {
     };
   },
 };
+
+export { pageModuleBoundaries };

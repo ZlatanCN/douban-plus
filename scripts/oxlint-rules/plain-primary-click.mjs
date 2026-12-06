@@ -1,3 +1,5 @@
+import { staticPropertyName } from "./static-names.mjs";
+
 const modifiers = new Set(["altKey", "ctrlKey", "metaKey", "shiftKey"]);
 
 const isZero = (node) => node.type === "Literal" && node.value === 0;
@@ -33,15 +35,13 @@ const hasCompleteClickCheck = (root) => {
     const member = clickMember(node, root.operator);
     if (
       member?.type !== "MemberExpression" ||
-      member.computed ||
       member.optional ||
-      member.object.type !== "Identifier" ||
-      member.property.type !== "Identifier"
+      member.object.type !== "Identifier"
     ) {
       continue;
     }
 
-    const field = member.property.name;
+    const field = staticPropertyName(member.property, member.computed);
     if (
       node.type === "BinaryExpression"
         ? field !== "button"
@@ -62,7 +62,7 @@ const hasCompleteClickCheck = (root) => {
   return false;
 };
 
-export default {
+const plainPrimaryClick = {
   meta: {
     messages: {
       usePlainPrimaryClick:
@@ -89,3 +89,5 @@ export default {
     };
   },
 };
+
+export { plainPrimaryClick };

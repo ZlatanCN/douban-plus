@@ -6,7 +6,7 @@ import { Stars } from "@/shared/components/common/stars";
 import { Section } from "@/shared/components/layout/section";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { isPlainPrimaryClick } from "@/shared/utils/click";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
 import type {
   PeopleIdentity,
@@ -228,12 +228,8 @@ const ManuscriptNoteCard = ({
       href={note.href}
       onClick={
         canOpenInModal
-          ? (event) => {
-              if (isPlainPrimaryClick(event)) {
-                event.preventDefault();
-                onOpenNote(note);
-              }
-            }
+          ? (event) =>
+              handleNativeNavigationLink(event, false, () => onOpenNote(note))
           : undefined
       }
       rel="noopener noreferrer"

@@ -3,6 +3,8 @@ import core from "ultracite/oxlint/core";
 import react from "ultracite/oxlint/react";
 import vitest from "ultracite/oxlint/vitest";
 
+const sourceFiles = ["src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
+
 export default defineConfig({
   extends: [core, react, vitest],
   ignorePatterns: [...(core.ignorePatterns ?? []), ".agents", ".claude"],
@@ -27,17 +29,17 @@ export default defineConfig({
       rules: { "douban-plus/prefer-safe-image": "error" },
     },
     {
-      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      files: sourceFiles,
       rules: { "douban-plus/page-module-boundaries": "error" },
     },
     {
       excludeFiles: ["src/shared/utils/click.ts"],
-      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      files: sourceFiles,
       rules: { "douban-plus/prefer-plain-primary-click": "error" },
     },
     {
       excludeFiles: ["src/shared/components/common/html-content.tsx"],
-      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      files: sourceFiles,
       rules: { "douban-plus/no-raw-html": "error" },
     },
     {
@@ -45,12 +47,12 @@ export default defineConfig({
         "src/shared/components/modal/modal-shell.tsx",
         "src/shared/components/layout/search/global-search.tsx",
       ],
-      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      files: sourceFiles,
       rules: { "douban-plus/prefer-modal-shell": "error" },
     },
     {
       excludeFiles: ["src/shared/utils/request.ts"],
-      files: ["src/**/*.{js,jsx,ts,tsx}"],
+      files: sourceFiles,
       rules: {
         "no-restricted-imports": [
           "error",

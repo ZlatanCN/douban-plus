@@ -1,19 +1,6 @@
-const staticPropertyName = (property, computed) => {
-  if (!computed && property.type === "Identifier") {
-    return property.name;
-  }
-  if (property.type === "Literal") {
-    return property.value;
-  }
-  if (
-    property.type === "TemplateLiteral" &&
-    property.expressions.length === 0
-  ) {
-    return property.quasis[0].value.cooked;
-  }
-};
+import { staticPropertyName } from "./static-names.mjs";
 
-export default {
+const htmlRendering = {
   meta: {
     messages: {
       useHtmlContent: "Use HtmlContent to sanitize and render HTML.",
@@ -107,3 +94,5 @@ export default {
     };
   },
 };
+
+export { htmlRendering };

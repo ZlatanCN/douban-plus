@@ -1,7 +1,7 @@
-import htmlRendering from "./oxlint-rules/html-rendering.mjs";
-import nativeDialog from "./oxlint-rules/native-dialog.mjs";
-import pageModuleBoundaries from "./oxlint-rules/page-module-boundaries.mjs";
-import plainPrimaryClick from "./oxlint-rules/plain-primary-click.mjs";
+import { htmlRendering } from "./oxlint-rules/html-rendering.mjs";
+import { nativeDialog } from "./oxlint-rules/native-dialog.mjs";
+import { pageModuleBoundaries } from "./oxlint-rules/page-module-boundaries.mjs";
+import { plainPrimaryClick } from "./oxlint-rules/plain-primary-click.mjs";
 
 const jsxName = (node) =>
   node.type === "JSXIdentifier" ? node.name : undefined;

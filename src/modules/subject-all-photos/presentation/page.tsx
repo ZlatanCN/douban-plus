@@ -12,7 +12,7 @@ import {
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { isPlainPrimaryClick } from "@/shared/utils/click";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
 import type {
   ResolvedSubjectAllPhotosPageData,
@@ -74,21 +74,19 @@ const PhotoGroup = ({
               aria-label={`查看《${title}》${group.label}第 ${photoIndex + 1} 张`}
               class="atv-photo-archive-tile"
               href={photo.href}
-              onClick={(event) => {
-                if (!isPlainPrimaryClick(event)) {
-                  return;
-                }
-                event.preventDefault();
-                const image = event.currentTarget.querySelector("img");
-                onOpenPhoto(
-                  {
-                    ...photo,
-                    origin: event.currentTarget,
-                    src: image?.currentSrc || image?.src || photo.src,
-                  },
-                  group.label
-                );
-              }}
+              onClick={(event) =>
+                handleNativeNavigationLink(event, false, () => {
+                  const image = event.currentTarget.querySelector("img");
+                  onOpenPhoto(
+                    {
+                      ...photo,
+                      origin: event.currentTarget,
+                      src: image?.currentSrc || image?.src || photo.src,
+                    },
+                    group.label
+                  );
+                })
+              }
             >
               <SafeImage alt="" {...archivePhotoSource(photo.src)} />
             </a>

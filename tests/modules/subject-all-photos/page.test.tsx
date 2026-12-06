@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SubjectAllPhotosPage } from "@/modules/subject-all-photos/presentation/page";
@@ -185,6 +186,26 @@ describe(SubjectAllPhotosPage, () => {
     expect(group.tabIndex).toBe(-1);
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(focus).not.toHaveBeenCalled();
+  });
+
+  it("leaves the photo reader closed when a tile click was already cancelled", async () => {
+    document.body.append(root);
+    render(
+      <SubjectAllPhotosPage data={resolvedPageData} doc={document} />,
+      root
+    );
+
+    const tile = root.querySelector(".atv-photo-archive-tile");
+    if (!tile) {
+      throw new Error("Expected a photo tile");
+    }
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+    event.preventDefault();
+    await act(() => {
+      tile.dispatchEvent(event);
+    });
+
+    expect(root.querySelector("dialog[open]")).toBeNull();
   });
 
   it("renders archive images as responsive proportion-preserving sources", () => {
