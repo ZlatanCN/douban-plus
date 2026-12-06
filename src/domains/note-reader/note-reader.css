@@ -55,14 +55,6 @@
   line-height: var(--atv-line-height-body);
 }
 
-.atv-note-reshare-count {
-  color: var(--atv-text-tertiary);
-  font-size: var(--atv-type-micro);
-  font-variant-numeric: tabular-nums;
-  margin-block-start: 4px;
-  text-align: end;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .atv-note-tag:hover {
     border-color: var(--atv-accent-border);

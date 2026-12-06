@@ -1,10 +1,11 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions -- Native details toggle and key events drive the disclosure. */
-import { useId, useRef, useState } from "preact/hooks";
+import { useId, useRef } from "preact/hooks";
 
 import { IconClose, IconReshareArrows } from "@/shared/components/common/icons";
-import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
-
-import { MAX_RESHARE_LENGTH } from "./note-api";
+import {
+  ShareComposer,
+  useShareComposer,
+} from "@/shared/components/common/share-composer";
 
 type NoteReshareProps = {
   count: number;
@@ -15,15 +16,9 @@ const NoteReshare = ({ count, onReshare }: NoteReshareProps) => {
   const titleId = useId();
   const trigger = useRef<HTMLElement>(null);
   const details = useRef<HTMLDetailsElement>(null);
-  const [draft, setDraft] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const composer = useShareComposer();
+  const { reset, saving } = composer;
   const label = `转发日记（${count}）`;
-
-  const reset = (): void => {
-    setDraft("");
-    setError("");
-  };
 
   const closePanel = (): void => {
     if (details.current) {
@@ -32,21 +27,6 @@ const NoteReshare = ({ count, onReshare }: NoteReshareProps) => {
       reset();
       trigger.current?.focus();
     }
-  };
-
-  const handleSubmit = async (): Promise<void> => {
-    if (saving) {
-      return;
-    }
-    setSaving(true);
-    setError("");
-    try {
-      await onReshare(draft);
-      closePanel();
-    } catch (error_) {
-      setError(error_ instanceof Error ? error_.message : "转发失败，请重试");
-    }
-    setSaving(false);
   };
 
   return (
@@ -102,45 +82,13 @@ const NoteReshare = ({ count, onReshare }: NoteReshareProps) => {
             <IconClose size={15} />
           </button>
         </header>
-        <div class="atv-discussion-collection-body">
-          <textarea
-            aria-label="转发附言（选填）"
-            class="atv-discussion-collection-input"
-            disabled={saving}
-            maxLength={MAX_RESHARE_LENGTH}
-            onInput={(event) => setDraft(event.currentTarget.value)}
-            placeholder="顺便说点什么（选填）"
-            rows={3}
-            value={draft}
-          />
-          <div class="atv-note-reshare-count">
-            {draft.length}/{MAX_RESHARE_LENGTH}
-          </div>
-          {error ? (
-            <output class="atv-discussion-collection-error">{error}</output>
-          ) : null}
-        </div>
-        <footer class="atv-discussion-collection-buttons">
-          <button
-            class="atv-discussion-collection-secondary"
-            disabled={saving}
-            onClick={closePanel}
-            type="button"
-          >
-            取消
-          </button>
-          <button
-            aria-busy={saving}
-            class="atv-discussion-collection-primary atv-busy-btn"
-            disabled={saving}
-            onClick={handleSubmit}
-            type="button"
-          >
-            <BusyButtonContent busy={saving} busyLabel="正在转发日记">
-              转发
-            </BusyButtonContent>
-          </button>
-        </footer>
+        <ShareComposer
+          action="转发"
+          composer={composer}
+          objectLabel="日记"
+          onCancel={closePanel}
+          onShare={onReshare}
+        />
       </section>
     </details>
   );
