@@ -1,5 +1,5 @@
-import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import type { ComponentChildren, RefObject } from "preact";
+import { useRef, useState } from "preact/hooks";
 
 import { discussionListHref } from "@/domains/subject-discussions";
 import type {
@@ -71,20 +71,33 @@ const useDiscussionTopic = ({
   authRevision,
   loggedIn,
   onLoginRequired,
+  scrollRef,
 }: Pick<
   SubjectDiscussionsDrawerProps,
   "doc" | "authRevision" | "loggedIn" | "onLoginRequired"
->) => {
+> & { scrollRef: RefObject<HTMLElement | null> }) => {
   const topic = useModalRequest<{
     topic: DiscussionListTopic;
     trigger: HTMLAnchorElement;
   }>();
   const closeTopic = () => {
-    const trigger = topic.active?.value.trigger;
+    const opened = topic.active?.value;
     topic.handleClose();
-    doc.defaultView?.requestAnimationFrame(() =>
-      trigger?.focus({ preventScroll: true })
-    );
+    doc.defaultView?.requestAnimationFrame(() => {
+      const scroll = scrollRef.current;
+      if (!(opened && scroll?.isConnected)) {
+        return;
+      }
+      const row = scroll.contains(opened.trigger)
+        ? opened.trigger
+        : [...scroll.querySelectorAll<HTMLElement>("[data-topic-id]")].find(
+            (link) => link.dataset.topicId === opened.topic.id
+          );
+      row?.focus({ preventScroll: true });
+      if (!row || doc.activeElement !== row) {
+        scroll.focus({ preventScroll: true });
+      }
+    });
   };
   const activeTopic = topic.active?.value.topic;
   const topicModal =
@@ -111,17 +124,39 @@ const useDiscussionTopic = ({
   };
 };
 
-const groupDrawerProps = (
-  feed: ReturnType<typeof useDiscussionsFeed>["feed"],
-  href: string,
-  joinPrompt: boolean
+const useDrawerPostingActions = (
+  {
+    loggedIn,
+    onLoginRequired,
+    source,
+    startDiscussionHref,
+  }: Pick<
+    SubjectDiscussionsDrawerProps,
+    "loggedIn" | "onLoginRequired" | "source" | "startDiscussionHref"
+  >,
+  posting: ReturnType<typeof useDiscussionsFeed>["posting"],
+  hasGroup: boolean
 ) => {
-  const needsJoin = feed?.postingStatus === "join";
+  const [joinPrompt, setJoinPrompt] = useState(false);
+  if (!loggedIn) {
+    const login = () => onLoginRequired("发布讨论");
+    return {
+      notice: "登录后即可发起讨论和回应",
+      onCompose: login,
+      onLogin: login,
+    };
+  }
+  const needsJoin = posting.postingStatus === "join";
+  const joinInHeader = needsJoin && hasGroup;
+  const fallback = source.kind === "group" ? source.href : startDiscussionHref;
   return {
-    group: feed?.group,
-    groupHref: href,
-    joinHref: needsJoin ? href : undefined,
-    notice: joinPrompt && needsJoin ? "加入小组后才能发言" : undefined,
+    composeHref: joinInHeader
+      ? undefined
+      : (posting.startDiscussionHref ?? fallback),
+    joinHref: needsJoin ? source.href : undefined,
+    joined: posting.postingStatus === "allowed",
+    notice: joinPrompt && joinInHeader ? "加入小组后才能发言" : undefined,
+    onCompose: joinInHeader ? () => setJoinPrompt(true) : undefined,
   };
 };
 
@@ -141,30 +176,25 @@ const SubjectDiscussionsDrawer = ({
   const [sort, setSort] = useState<"time" | "vote">("time");
   const [filter, setFilter] = useState<ForumFilter>("all");
   const [query, setQuery] = useState("");
-  const [joinPrompt, setJoinPrompt] = useState(false);
+  const scrollRef = useRef<HTMLElement>(null);
   const introPending = useDrawerIntro(doc, intro);
-  const { feed, more, phase, reload } = useDiscussionsFeed(
-    discussionListHref(source, source.kind === "group" ? view : sort),
+  const isGroup = source.kind === "group";
+  const { feed, more, phase, posting, reload } = useDiscussionsFeed(
+    discussionListHref(source, isGroup ? view : sort),
     authRevision
   );
-  const needsJoin = feed?.postingStatus === "join";
-  const needsLogin = !loggedIn || feed?.postingStatus === "login";
-  const composeHref = feed?.startDiscussionHref ?? startDiscussionHref;
-  const compose = () => {
-    if (needsLogin) {
-      onLoginRequired("发布讨论");
-      return;
-    }
-    setJoinPrompt(true);
-  };
+  const postingActions = useDrawerPostingActions(
+    { loggedIn, onLoginRequired, source, startDiscussionHref },
+    posting,
+    Boolean(feed?.group)
+  );
   const { onOpenTopic, topicModal } = useDiscussionTopic({
     doc,
     authRevision,
     loggedIn,
     onLoginRequired,
+    scrollRef,
   });
-  const isGroup = source.kind === "group";
-  const requiresComposeAction = needsJoin || needsLogin;
   const visibleTopics = filterTopics(
     feed?.topics ?? [],
     query,
@@ -172,10 +202,8 @@ const SubjectDiscussionsDrawer = ({
   );
   const common = {
     ...discussionFeedDisplay(introPending, feed, phase),
-    composeHref: requiresComposeAction ? undefined : composeHref,
-    doc,
+    ...postingActions,
     onClose,
-    onCompose: requiresComposeAction ? compose : undefined,
     onMore: more,
     onOpenTopic,
     onQueryChange: setQuery,
@@ -191,6 +219,7 @@ const SubjectDiscussionsDrawer = ({
       </>
     ),
     query,
+    scrollRef,
     showSkeleton: introPending || intro,
     sourceHref: source.href,
     surfaceInert: Boolean(topicModal || loginModal),
@@ -200,7 +229,8 @@ const SubjectDiscussionsDrawer = ({
   return isGroup ? (
     <DiscussionsDrawer
       {...common}
-      {...groupDrawerProps(feed, source.href, joinPrompt)}
+      group={feed?.group}
+      groupHref={source.href}
       mode="group"
       onViewChange={setView}
       view={view}

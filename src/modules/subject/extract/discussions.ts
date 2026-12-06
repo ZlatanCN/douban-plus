@@ -1,3 +1,4 @@
+import { classifyDiscussions } from "@/domains/subject-discussions/navigation";
 import type {
   DiscussionActivity,
   DiscussionAuthor,
@@ -14,9 +15,6 @@ const DOUBAN_ORIGIN = "https://www.douban.com/";
 
 const TOPIC_PATH =
   /^\/(?:group\/topic\/\d+|topic\/\d+|subject\/\d+\/discussion\/\d+)\/?$/u;
-
-const DISCUSSION_COLLECTION_PATH = /^\/subject\/\d+\/discussion\/?$/u;
-const COLLECTION_PATH = /^\/(?:group\/\d+|subject\/\d+\/discussion)\/?$/u;
 
 const START_DISCUSSION_PATH =
   /^\/(?:group\/\d+|topic\/create|subject\/\d+\/discussion\/create|register)\/?$/u;
@@ -190,9 +188,10 @@ const extractStartDiscussionHref = (container: Element): string => {
   return rawHref ? normalizeDoubanHref(rawHref, START_DISCUSSION_PATH) : "";
 };
 
-const linkHref = (link: HTMLAnchorElement | null, path: RegExp): string => {
-  const rawHref = link?.getAttribute("href")?.trim() ?? "";
-  return rawHref ? normalizeDoubanHref(rawHref, path) : "";
+const collectionHref = (link: HTMLAnchorElement | null): string => {
+  const rawHref = link?.getAttribute("href")?.trim();
+  const url = rawHref ? toSafeDoubanUrl(rawHref) : undefined;
+  return url && classifyDiscussions(url.href) ? url.href : "";
 };
 
 const extractLinkTotal = (link: Element | null): number | undefined => {
@@ -210,7 +209,7 @@ const extractAllDiscussions = (
 ): DiscussionCollectionLink | undefined => {
   /* Strategy 1: <p> link after the table (小组讨论 / 讨论区 Type 2) */
   const pLink = container.querySelector<HTMLAnchorElement>("p a");
-  const pHref = linkHref(pLink, COLLECTION_PATH);
+  const pHref = collectionHref(pLink);
   if (pHref) {
     const total = extractLinkTotal(pLink);
     return total === undefined ? { href: pHref } : { href: pHref, total };
@@ -218,7 +217,7 @@ const extractAllDiscussions = (
 
   /* Strategy 2: "全部" link inside <h2> (讨论区 Type 1) */
   const h2Link = container.querySelector<HTMLAnchorElement>("h2 .pl a");
-  const h2Href = linkHref(h2Link, DISCUSSION_COLLECTION_PATH);
+  const h2Href = collectionHref(h2Link);
   if (h2Href) {
     return { href: h2Href };
   }
@@ -227,7 +226,7 @@ const extractAllDiscussions = (
   const listLink = container.querySelector<HTMLAnchorElement>(
     ".mv-discussion-list a"
   );
-  const listHref = linkHref(listLink, DISCUSSION_COLLECTION_PATH);
+  const listHref = collectionHref(listLink);
   if (listHref) {
     const total = extractLinkTotal(listLink);
     return total === undefined ? { href: listHref } : { href: listHref, total };

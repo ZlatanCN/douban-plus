@@ -11,6 +11,11 @@ import { ModalShell } from "@/shared/components/modal";
 import type { ScoreFilterKey } from "@/shared/utils/rating-bands";
 
 import {
+  observeDrawerFade,
+  observeDrawerPagination,
+  syncDrawerFade,
+} from "../navigation/drawer-observers";
+import {
   FeedbackDrawerHeader,
   numberFormatter,
 } from "../navigation/feedback-drawer-header";
@@ -231,13 +236,6 @@ const DrawerEmpty = ({
   );
 };
 
-const syncFade = (scroller: HTMLElement, fade: HTMLElement) => {
-  fade.toggleAttribute(
-    "data-hidden",
-    scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 12
-  );
-};
-
 const announcement = ({
   status,
   tail,
@@ -410,64 +408,30 @@ const ReviewsDrawer = (props: ReviewsDrawerProps) => {
     }
   }, [query, score, sort]);
 
-  useLayoutEffect(() => {
-    const scroller = scrollRef.current;
-    const list = listRef.current;
-    const fade = fadeRef.current;
-    if (!(scroller && list && fade)) {
-      return;
-    }
-    const update = () => syncFade(scroller, fade);
-    const observer =
-      doc.defaultView?.ResizeObserver &&
-      new doc.defaultView.ResizeObserver(update);
-    observer?.observe(scroller);
-    observer?.observe(list);
-    scroller.addEventListener("scroll", update, { passive: true });
-    update();
-    return () => {
-      observer?.disconnect();
-      scroller.removeEventListener("scroll", update);
-    };
-  }, [doc]);
+  useLayoutEffect(
+    () =>
+      observeDrawerFade(scrollRef.current, listRef.current, fadeRef.current),
+    []
+  );
 
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     const fade = fadeRef.current;
     if (scroller && fade) {
-      syncFade(scroller, fade);
+      syncDrawerFade(scroller, fade);
     }
   }, [reviews, query, score, sort, status, tail]);
 
   useEffect(() => {
-    const scroller = scrollRef.current;
-    const sentinel = sentinelRef.current;
-    const Observer = doc.defaultView?.IntersectionObserver;
-    if (!watchNextPage || surfaceInert || !(scroller && sentinel && Observer)) {
+    if (!(watchNextPage && !surfaceInert)) {
       return;
     }
-    let watching = true;
-    const observer = new Observer(
-      (entries) => {
-        if (
-          !watching ||
-          doc.activeElement === moreButtonRef.current ||
-          !entries.some(({ isIntersecting }) => isIntersecting) ||
-          scroller.closest('[data-phase="closing"]')
-        ) {
-          return;
-        }
-        watching = false;
-        observer.disconnect();
-        moreRef.current();
-      },
-      { root: scroller, rootMargin: "0px 0px 280px 0px" }
+    return observeDrawerPagination(
+      scrollRef.current,
+      sentinelRef.current,
+      () => moreRef.current(),
+      moreButtonRef
     );
-    observer.observe(sentinel);
-    return () => {
-      watching = false;
-      observer.disconnect();
-    };
   }, [
     reviews.length,
     doc,

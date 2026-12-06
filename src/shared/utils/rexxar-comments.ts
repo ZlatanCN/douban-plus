@@ -366,7 +366,7 @@ const postRexxarCommentRequest = async (
   }
 
   let body: string | FormData;
-  if (image) {
+  if (image || topic.kind === "group/topic") {
     const formBody = new (pageWindow?.FormData ?? FormData)();
     buildCommentBody(formBody, ck, text, syncToStatus, image, replyTo);
     body = formBody;
@@ -419,7 +419,9 @@ const submitRexxarComment = async (
       payloadErrorMessage(errorPayload) || "评论没有发送成功，请稍后重试"
     );
   }
-  const payload = responseText ? parsePayload(responseText) : null;
+  const readPayload =
+    topic.kind === "group/topic" ? tryParsePayload : parsePayload;
+  const payload = responseText ? readPayload(responseText) : null;
   const apiError = apiErrorMessage(payload);
   if (apiError) {
     throw new Error(apiError);

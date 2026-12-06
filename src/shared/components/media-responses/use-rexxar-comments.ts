@@ -247,10 +247,54 @@ const threadReplyCount = (
     (comment) => comment.id === rootCommentId
   )?.totalReplies ?? 0;
 
+const sendRexxarResponse = async ({
+  image,
+  replyTo,
+  syncToStatus,
+  text,
+  topic,
+  unconfirmed,
+}: {
+  image: File | null;
+  replyTo: ThreadedRexxarReplyTarget | null;
+  syncToStatus: boolean;
+  text: string;
+  topic: RexxarCommentTopic;
+  unconfirmed: Set<string>;
+}) => {
+  const key =
+    topic.kind === "group/topic"
+      ? JSON.stringify([
+          topic.id,
+          text,
+          replyTo?.commentId,
+          image?.name,
+          image?.size,
+          image?.lastModified,
+        ])
+      : null;
+  const message = "豆瓣尚未确认这条回应，请先刷新并检查回应列表，避免重复发送";
+  if (key && unconfirmed.has(key)) {
+    throw new Error(message);
+  }
+  const comment = await submitRexxarComment(
+    topic,
+    text,
+    syncToStatus,
+    image,
+    replyTo
+  );
+  if (key && !comment) {
+    unconfirmed.add(key);
+    throw new Error(message);
+  }
+  return comment;
+};
+
 const useRexxarComments = (
   topic: RexxarCommentTopic | null,
   isAuthenticated: boolean,
-  options?: { noun?: "评论" | "回应"; subjectNoun?: "影评" | "日记" }
+  options?: { noun?: "评论" | "回应"; subjectNoun?: "影评" | "日记" | "讨论" }
 ): RexxarCommentsController => {
   const noun = options?.noun ?? "评论";
   const subjectNoun = options?.subjectNoun ?? "影评";
@@ -259,6 +303,7 @@ const useRexxarComments = (
   const requestGeneration = useRef(0);
   const isLoadingMoreRef = useRef(false);
   const isSubmittingRef = useRef(false);
+  const uncertainDiscussionSubmissions = useRef(new Set<string>());
   const likingIds = useRef(new Set<string>());
   const topicId = topic?.id ?? "";
   const topicKind = topic?.kind ?? "review";
@@ -463,6 +508,10 @@ const useRexxarComments = (
     [state.comments, state.pendingComments, topicHref, topicId, topicKind]
   );
 
+  const canSubmit =
+    topicKind === "group/topic"
+      ? state.canComment === true
+      : state.canComment !== false;
   const submit = useCallback(
     async (
       text: string,
@@ -476,7 +525,7 @@ const useRexxarComments = (
       if (!isAuthenticated) {
         throw new Error("请先登录豆瓣");
       }
-      if (state.canComment === false) {
+      if (!canSubmit) {
         throw new Error(`这篇${subjectNoun}目前不能${noun}`);
       }
       if (!text.trim() && !image) {
@@ -503,13 +552,14 @@ const useRexxarComments = (
         : state.total;
       let submittedComment: RexxarComment | null = null;
       try {
-        submittedComment = await submitRexxarComment(
-          activeTopic,
-          text.trim(),
-          syncToStatus,
+        submittedComment = await sendRexxarResponse({
           image,
-          replyTo
-        );
+          replyTo,
+          syncToStatus,
+          text: text.trim(),
+          topic: activeTopic,
+          unconfirmed: uncertainDiscussionSubmissions.current,
+        });
       } catch (error) {
         isSubmittingRef.current = false;
         throw error;
@@ -590,9 +640,9 @@ const useRexxarComments = (
       }
     },
     [
+      canSubmit,
       isAuthenticated,
       noun,
-      state.canComment,
       state.comments,
       state.pendingComments,
       state.total,

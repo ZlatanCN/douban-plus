@@ -34,7 +34,7 @@ type RexxarCommentsProps = {
   onLoginRequired?: (action: string) => void;
   showAuthorBadge?: boolean;
   showIpLocation?: boolean;
-  subjectNoun?: "影评" | "日记";
+  subjectNoun?: "影评" | "日记" | "讨论";
   voteControls: ComponentChildren;
 };
 
@@ -359,7 +359,7 @@ const RexxarCommentEntry = ({
   noun: "评论" | "回应";
   onLoginRequired?: (action: string) => void;
   onOpenComposer: () => void;
-  subjectNoun: "影评" | "日记";
+  subjectNoun: "影评" | "日记" | "讨论";
 }) => {
   if (!isAuthenticated) {
     return (

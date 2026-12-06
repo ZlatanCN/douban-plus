@@ -18,25 +18,23 @@ import {
   mergeLegacyResponsePagination,
 } from "@/shared/components/media-responses/legacy-responses";
 import { MediaResponsesList } from "@/shared/components/media-responses/response-panel";
+import { RexxarComments } from "@/shared/components/media-responses/rexxar-comments";
 import type {
   MediaComment,
   MediaCommentReplyTarget,
   MediaResponseData,
 } from "@/shared/components/media-responses/types";
+import { useRexxarComments } from "@/shared/components/media-responses/use-rexxar-comments";
 import { ReaderArticleSkeleton } from "@/shared/components/modal/reader-article-skeleton";
 import { ReaderModal } from "@/shared/components/modal/reader-modal";
-import { submitRexxarComment } from "@/shared/utils/rexxar-comments";
 
 import { DiscussionCommentVote } from "./discussion-comment-vote";
 import {
+  modernDiscussionTopic,
   readDiscussionPage,
   setDiscussionCommentLike,
 } from "./discussion-detail";
 import type { DiscussionDetail } from "./discussion-detail";
-import {
-  modernDiscussionTopic,
-  toMediaComment,
-} from "./discussion-modern-responses";
 
 const DiscussionByline = ({ detail }: { detail: DiscussionDetail }) => (
   <div class="atv-discussion-byline">
@@ -63,34 +61,6 @@ const mergeDiscussionComments = (
     [...current.comments, ...incoming.comments].map((row) => [row.id, row])
   );
   return [...rows.values()].toSorted(byResponsePosition);
-};
-
-const submitModernDiscussionComment = async (
-  form: NonNullable<MediaResponseData["commentForm"]>,
-  content: string,
-  broadcast: boolean | null,
-  image: File | null,
-  reply: MediaCommentReplyTarget | null
-) => {
-  if (form.kind !== "rexxar") {
-    return null;
-  }
-  const topic = modernDiscussionTopic(new URL(form.pageHref));
-  const posted =
-    topic &&
-    (await submitRexxarComment(
-      topic,
-      content,
-      broadcast ?? false,
-      image,
-      reply
-        ? { author: reply.author, commentId: reply.cid, text: reply.content }
-        : null
-    ));
-  if (!posted) {
-    throw new Error("豆瓣尚未确认这条回应，请先检查回应列表");
-  }
-  return posted;
 };
 
 const DiscussionModal = ({
@@ -124,6 +94,11 @@ const DiscussionModal = ({
   const composer = useRef<HTMLDivElement>(null);
   const responseSession = useRef<AbortController | null>(null);
   const responsePending = useRef(false);
+  const modernTopic = modernDiscussionTopic(new URL(topic.href));
+  const modernComments = useRexxarComments(modernTopic, loggedIn, {
+    noun: "回应",
+    subjectNoun: "讨论",
+  });
 
   useLayoutEffect(() => {
     const request = new AbortController();
@@ -139,7 +114,11 @@ const DiscussionModal = ({
         const result = await readDiscussionPage(topic.href, request.signal);
         if (!request.signal.aborted) {
           setDetail((current) => {
-            if (!current || current.apiPath !== result.apiPath) {
+            if (
+              !current?.responses ||
+              !result.responses ||
+              current.apiPath !== result.apiPath
+            ) {
               return result;
             }
             const comments = mergeDiscussionComments(
@@ -222,7 +201,7 @@ const DiscussionModal = ({
       const { responses } = await readDiscussionPage(href, signal);
       signal.throwIfAborted();
       setDetail((current) => {
-        if (!current) {
+        if (!current?.responses || !responses) {
           return current;
         }
         const comments = mergeDiscussionComments(current.responses, responses);
@@ -290,7 +269,7 @@ const DiscussionModal = ({
       onLoginRequired("回应讨论");
       return;
     }
-    if (!detail?.responses.commentForm || submitting) {
+    if (!detail?.responses?.commentForm || submitting) {
       return;
     }
     setReply({
@@ -303,13 +282,14 @@ const DiscussionModal = ({
   };
 
   const submitComment = async () => {
-    const form = detail?.responses.commentForm;
+    const responses = detail?.responses;
+    const form = responses?.commentForm;
     const content = draft.trim();
     const signal = responseSession.current?.signal;
     if (
-      !detail ||
+      !responses ||
       (!content && !image) ||
-      !form ||
+      form?.kind !== "legacy" ||
       !signal ||
       responsePending.current
     ) {
@@ -321,62 +301,35 @@ const DiscussionModal = ({
     setCommentMessage("");
     setSubmitFailed(false);
     try {
-      const confirmed =
-        form.kind === "legacy"
-          ? await confirmLegacyResponse(
-              document,
-              detail.responses,
-              form,
-              content,
-              form.syncToBroadcast !== undefined &&
-                (broadcast ?? form.syncToBroadcast),
-              reply,
-              async (href) => {
-                const { responses } = await readDiscussionPage(href, signal);
-                return responses;
-              },
-              { image, multipart: true, signal }
-            )
-          : null;
-      const posted = await submitModernDiscussionComment(
+      const confirmed = await confirmLegacyResponse(
+        document,
+        responses,
         form,
         content,
-        broadcast,
-        image,
-        reply
+        form.syncToBroadcast !== undefined &&
+          (broadcast ?? form.syncToBroadcast),
+        reply,
+        async (href) => {
+          const result = await readDiscussionPage(href, signal);
+          if (!result.responses) {
+            throw new Error("无法核实这条回应");
+          }
+          return result.responses;
+        },
+        { image, multipart: true, signal }
       );
       signal.throwIfAborted();
-      setDetail((current) => {
-        if (!current) {
-          return current;
-        }
-        const responses = confirmed
-          ? applyConfirmedLegacyResponse(current.responses, confirmed)
-          : current.responses;
-        const comments =
-          posted && !responses.comments.some((row) => row.id === posted.id)
-            ? [
-                ...responses.comments,
-                toMediaComment(posted, Number.MAX_SAFE_INTEGER),
-              ]
-            : responses.comments;
-        return {
-          ...current,
-          responses: {
-            ...responses,
-            comments: comments.toSorted(byResponsePosition),
-            pagination:
-              posted && comments !== responses.comments
-                ? {
-                    ...responses.pagination,
-                    totalComments:
-                      (responses.pagination.totalComments ??
-                        responses.comments.length) + 1,
-                  }
-                : responses.pagination,
-          },
-        };
-      });
+      setDetail((current) =>
+        current?.responses
+          ? {
+              ...current,
+              responses: applyConfirmedLegacyResponse(
+                current.responses,
+                confirmed
+              ),
+            }
+          : current
+      );
       setDraft("");
       setImage(null);
       setBroadcast(null);
@@ -398,15 +351,55 @@ const DiscussionModal = ({
     setSubmitting(false);
   };
 
+  const renderActions = (post: DiscussionDetail) => {
+    const likeLabel = `${post.liked ? "取消点赞" : "点赞"}（${post.likes}）`;
+    return (
+      <>
+        {post.canLike ? (
+          <button
+            aria-label={likeLabel}
+            aria-pressed={post.liked}
+            class={`atv-social-action atv-discussion-like${post.liked ? " is-liked" : ""}`}
+            disabled={liking}
+            onClick={toggleLike}
+            title={likeLabel}
+            type="button"
+          >
+            <IconThumb height="16" width="16" />
+            <span aria-hidden="true" class="atv-social-action-count">
+              {post.likes}
+            </span>
+          </button>
+        ) : null}
+        {post.canCollect && loggedIn ? (
+          <DoulistCollections
+            apiPath={post.apiPath}
+            collected={post.collected}
+            key={authRevision}
+            onChange={(collected) =>
+              setDetail((current) => current && { ...current, collected })
+            }
+          />
+        ) : null}
+        {post.canCollect && !loggedIn ? (
+          <button
+            aria-label="收藏讨论"
+            class="atv-social-action"
+            onClick={() => onLoginRequired("收藏讨论")}
+            title="收藏讨论"
+            type="button"
+          >
+            <DoulistBookmark collected={false} />
+          </button>
+        ) : null}
+      </>
+    );
+  };
+
   const renderDock = (post: DiscussionDetail) => {
-    const form = post.responses.commentForm;
-    if (composerOpen && loggedIn && form) {
-      const imageAccept =
-        form.kind === "legacy"
-          ? form.imageAccept
-          : "image/jpeg,image/png,image/gif,image/bmp";
-      const syncToBroadcast =
-        form.kind === "legacy" ? form.syncToBroadcast : false;
+    const form = post.responses?.commentForm;
+    if (composerOpen && loggedIn && form?.kind === "legacy") {
+      const { imageAccept, syncToBroadcast } = form;
       return (
         <CommentComposer
           attachment={
@@ -436,53 +429,15 @@ const DiscussionModal = ({
         />
       );
     }
-
-    const likeLabel = `${post.liked ? "取消点赞" : "点赞"}（${post.likes}）`;
     return (
       <>
         <div class="atv-photo-comments-dock-compact atv-discussion-dock-row">
-          {post.responses.commentForm || !loggedIn ? (
+          {form || !loggedIn ? (
             <CommentEntry label="写下回应" onClick={openComposer} />
           ) : (
             <p class="atv-discussion-dock-unavailable">这篇讨论暂未开放回应</p>
           )}
-          {post.canLike ? (
-            <button
-              aria-label={likeLabel}
-              aria-pressed={post.liked}
-              class={`atv-social-action atv-discussion-like${post.liked ? " is-liked" : ""}`}
-              disabled={liking}
-              onClick={toggleLike}
-              title={likeLabel}
-              type="button"
-            >
-              <IconThumb height="16" width="16" />
-              <span aria-hidden="true" class="atv-social-action-count">
-                {post.likes}
-              </span>
-            </button>
-          ) : null}
-          {post.canCollect && loggedIn ? (
-            <DoulistCollections
-              apiPath={post.apiPath}
-              collected={post.collected}
-              key={authRevision}
-              onChange={(collected) =>
-                setDetail((current) => current && { ...current, collected })
-              }
-            />
-          ) : null}
-          {post.canCollect && !loggedIn ? (
-            <button
-              aria-label="收藏讨论"
-              class="atv-social-action"
-              onClick={() => onLoginRequired("收藏讨论")}
-              title="收藏讨论"
-              type="button"
-            >
-              <DoulistBookmark collected={false} />
-            </button>
-          ) : null}
+          {renderActions(post)}
         </div>
         {likeError ? (
           <output class="atv-photo-social-message is-error">{likeError}</output>
@@ -495,7 +450,11 @@ const DiscussionModal = ({
   };
 
   const commentCount =
-    detail?.responses.pagination.totalComments ?? topic.replies ?? null;
+    (modernTopic && modernComments.status === "loaded"
+      ? modernComments.total
+      : detail?.responses?.pagination.totalComments) ??
+    topic.replies ??
+    null;
   return (
     <ReaderModal
       articleLabel="讨论正文"
@@ -512,47 +471,63 @@ const DiscussionModal = ({
       }
       id="atv-discussion-modal"
       onClose={onClose}
-      renderComments={(open) => (
-        <>
-          <MediaResponsesList
+      renderComments={(open) =>
+        modernTopic ? (
+          <RexxarComments
             active={open}
-            detail={detail?.responses ?? null}
-            error={error && !detail ? "回应加载失败" : ""}
-            isNavigating={loadingPage}
+            comments={modernComments}
+            dockStatus={likeError ? { error: true, text: likeError } : null}
+            draftId="atv-discussion-comment-draft"
+            enableLike
+            isAuthenticated={loggedIn}
             listLabel="讨论回应列表"
-            onLoadMore={loadResponses}
-            onReply={startReply}
-            pageError={pageError}
-            renderCommentAction={(comment) =>
-              detail && comment.vote ? (
-                <DiscussionCommentVote
-                  author={comment.author}
-                  canUnlike={detail.apiPath.startsWith("group/topic/")}
-                  initial={comment.vote}
-                  key={authRevision}
-                  onLoginRequired={() => onLoginRequired("给回应点赞")}
-                  onVote={
-                    loggedIn
-                      ? (liked) =>
-                          setDiscussionCommentLike(
-                            detail.apiPath,
-                            comment.id,
-                            liked,
-                            topic.href
-                          )
-                      : undefined
-                  }
-                />
-              ) : null
-            }
+            noun="回应"
+            onLoginRequired={onLoginRequired}
+            subjectNoun="讨论"
+            voteControls={detail ? renderActions(detail) : null}
           />
-          {detail ? (
-            <div class="atv-photo-comments-dock" ref={composer}>
-              {renderDock(detail)}
-            </div>
-          ) : null}
-        </>
-      )}
+        ) : (
+          <>
+            <MediaResponsesList
+              active={open}
+              detail={detail?.responses ?? null}
+              error={error && !detail ? "回应加载失败" : ""}
+              isNavigating={loadingPage}
+              listLabel="讨论回应列表"
+              onLoadMore={loadResponses}
+              onReply={startReply}
+              pageError={pageError}
+              renderCommentAction={(comment) =>
+                detail && comment.vote ? (
+                  <DiscussionCommentVote
+                    author={comment.author}
+                    canUnlike={detail.apiPath.startsWith("group/topic/")}
+                    initial={comment.vote}
+                    key={authRevision}
+                    onLoginRequired={() => onLoginRequired("给回应点赞")}
+                    onVote={
+                      loggedIn
+                        ? (liked) =>
+                            setDiscussionCommentLike(
+                              detail.apiPath,
+                              comment.id,
+                              liked,
+                              topic.href
+                            )
+                        : undefined
+                    }
+                  />
+                ) : null
+              }
+            />
+            {detail ? (
+              <div class="atv-photo-comments-dock" ref={composer}>
+                {renderDock(detail)}
+              </div>
+            ) : null}
+          </>
+        )
+      }
       titleId="atv-discussion-modal-title"
     >
       {detail ? (

@@ -19,15 +19,16 @@ import {
   IconPencil,
   IconSearch,
 } from "@/shared/components/common/icons";
-import {
-  BusyButtonContent,
-  LoadingSpinner,
-} from "@/shared/components/common/loading-spinner";
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 import { isPlainPrimaryClick } from "@/shared/utils/click";
 
+import {
+  observeDrawerFade,
+  observeDrawerPagination,
+} from "../navigation/drawer-observers";
 import { numberFormatter } from "../navigation/feedback-drawer-header";
 
 type ForumSort = Extract<DiscussionView, "time" | "vote">;
@@ -35,11 +36,11 @@ type GroupView = Exclude<DiscussionView, ForumSort>;
 type ForumFilter = "all" | "hot" | "unanswered";
 
 type DiscussionsDrawerProps = {
-  doc: Document;
   onClose: () => void;
   overlayContent?: ComponentChildren;
   surfaceInert?: boolean | undefined;
   query: string;
+  scrollRef: RefObject<HTMLElement | null>;
   onQueryChange: (query: string) => void;
   topics: readonly DiscussionListTopic[];
   status: "loading" | "error" | "ready";
@@ -53,10 +54,8 @@ type DiscussionsDrawerProps = {
   composeHref?: string | undefined;
   joinHref?: string | undefined;
   joined?: boolean | undefined;
-  joinPending?: boolean | undefined;
   notice?: string | undefined;
   onCompose?: (() => void) | undefined;
-  onJoin?: (() => void) | undefined;
   onLogin?: (() => void) | undefined;
   onRetry: () => void;
   onMore: () => void;
@@ -131,16 +130,6 @@ const DrawerCompose = ({
         aria-label={label}
         class={className}
         href={composeHref}
-        onClick={(event) => {
-          if (
-            onCompose &&
-            isPlainPrimaryClick(event) &&
-            !event.defaultPrevented
-          ) {
-            event.preventDefault();
-            onCompose();
-          }
-        }}
         title={iconOnly ? label : undefined}
       >
         {content}
@@ -165,11 +154,9 @@ const GroupIdentity = ({
   groupHref,
   joinHref,
   joined,
-  joinPending,
-  onJoin,
 }: Pick<
   DiscussionsDrawerProps,
-  "group" | "groupHref" | "joinHref" | "joined" | "joinPending" | "onJoin"
+  "group" | "groupHref" | "joinHref" | "joined"
 >) => {
   if (!group) {
     return null;
@@ -201,22 +188,7 @@ const GroupIdentity = ({
         </div>
       </div>
       {joined ? <span class="atv-discussions-joined">已加入</span> : null}
-      {!joined && onJoin ? (
-        <button
-          class="atv-comments-drawer-retry atv-discussions-primary"
-          disabled={joinPending}
-          onClick={onJoin}
-          type="button"
-        >
-          <BusyButtonContent
-            busy={Boolean(joinPending)}
-            busyLabel="正在加入小组"
-          >
-            加入小组
-          </BusyButtonContent>
-        </button>
-      ) : null}
-      {!joined && !onJoin && joinHref ? (
+      {joinHref ? (
         <a
           class="atv-comments-drawer-retry atv-discussions-primary"
           href={joinHref}
@@ -447,6 +419,7 @@ const DiscussionRow = ({
           ? "atv-discussions-row atv-discussions-row-compact"
           : "atv-comments-drawer-row atv-discussions-row"
       }
+      data-topic-id={topic.id}
       href={href}
       onClick={(click) => {
         if (isPlainPrimaryClick(click) && !click.defaultPrevented) {
@@ -752,20 +725,19 @@ const DrawerList = ({
 
 const DiscussionsDrawer = (props: DiscussionsDrawerProps) => {
   const {
-    doc,
     onClose,
     onMore,
     onReset,
     onRetry,
     overlayContent,
     query,
+    scrollRef,
     status,
     surfaceInert,
     tail,
     topics,
   } = props;
   const titleId = useId();
-  const scrollRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLSpanElement>(null);
@@ -787,62 +759,25 @@ const DiscussionsDrawer = (props: DiscussionsDrawerProps) => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = 0;
     }
-  }, [view, filter, query]);
+  }, [filter, query, scrollRef, view]);
 
-  useLayoutEffect(() => {
-    const scroll = scrollRef.current;
-    const list = listRef.current;
-    const fade = fadeRef.current;
-    if (!(scroll && list && fade)) {
-      return;
-    }
-    const update = () =>
-      fade.toggleAttribute(
-        "data-hidden",
-        scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 12
-      );
-    const Observer = doc.defaultView?.ResizeObserver;
-    const observer = Observer && new Observer(update);
-    observer?.observe(scroll);
-    observer?.observe(list);
-    scroll.addEventListener("scroll", update, { passive: true });
-    update();
-    return () => {
-      observer?.disconnect();
-      scroll.removeEventListener("scroll", update);
-    };
-  }, [doc]);
+  useLayoutEffect(
+    () =>
+      observeDrawerFade(scrollRef.current, listRef.current, fadeRef.current),
+    [scrollRef]
+  );
 
   useEffect(() => {
-    const root = scrollRef.current;
-    const sentinel = sentinelRef.current;
-    const Observer = doc.defaultView?.IntersectionObserver;
-    if (!(canAutoLoad && root && sentinel && Observer)) {
+    if (!canAutoLoad) {
       return;
     }
-    let watching = true;
-    const observer = new Observer(
-      (entries) => {
-        if (
-          !watching ||
-          doc.activeElement === moreButtonRef.current ||
-          root.closest('[data-phase="closing"]') ||
-          !entries.some(({ isIntersecting }) => isIntersecting)
-        ) {
-          return;
-        }
-        watching = false;
-        observer.disconnect();
-        moreRef.current();
-      },
-      { root, rootMargin: "0px 0px 280px" }
+    return observeDrawerPagination(
+      scrollRef.current,
+      sentinelRef.current,
+      () => moreRef.current(),
+      moreButtonRef
     );
-    observer.observe(sentinel);
-    return () => {
-      watching = false;
-      observer.disconnect();
-    };
-  }, [canAutoLoad, doc, filter, query, topics.length, view]);
+  }, [canAutoLoad, filter, query, scrollRef, topics.length, view]);
 
   const actInList = (action: () => void) => {
     scrollRef.current?.focus({ preventScroll: true });

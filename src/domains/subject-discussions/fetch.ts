@@ -15,18 +15,31 @@ import { extractTopic } from "./topics";
 const pageStart = (url: URL): number =>
   Number(url.searchParams.get("start") ?? 0);
 
+const listView = (url: URL, source: DiscussionSource): string | null => {
+  const param = source.kind === "group" ? "type" : "sort_by";
+  const values = url.searchParams.getAll(param);
+  return values.length > 1
+    ? null
+    : values[0] || (source.kind === "forum" ? "time" : "");
+};
+
 const extractNext = (
   doc: Document,
   url: URL,
   source: DiscussionSource
 ): string | null => {
   const current = pageStart(url);
+  const view = listView(url, source);
   let next: URL | undefined;
   for (const link of doc.querySelectorAll(
     ".paginator a[href], .group-topics-more a[href]"
   )) {
     const target = linkUrl(link, url);
-    if (!target || classifyDiscussions(target.href)?.href !== source.href) {
+    if (
+      !target ||
+      classifyDiscussions(target.href)?.href !== source.href ||
+      listView(target, source) !== view
+    ) {
       continue;
     }
     const start = pageStart(target);
@@ -53,13 +66,18 @@ const fetchDiscussionsPage = async (
   }
   const requested = new URL(href);
   requested.hash = "";
+  const view = listView(requested, source);
+  if (view === null) {
+    throw new Error("讨论列表导航目标无效");
+  }
   const response = await gmGetResponse(requested.href, location.href, {
     signal,
   });
   const url = new URL(response.finalUrl);
   if (
     classifyDiscussions(url.href)?.href !== source.href ||
-    pageStart(url) !== pageStart(requested)
+    pageStart(url) !== pageStart(requested) ||
+    listView(url, source) !== view
   ) {
     throw new Error("豆瓣将讨论列表转到了其他页面");
   }

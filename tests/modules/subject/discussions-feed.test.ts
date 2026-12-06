@@ -155,6 +155,47 @@ describe("discussion list", () => {
     });
   });
 
+  it("ignores an elite pager link that drops the active group type", async () => {
+    respondWith(`
+      <table class="olt"></table>
+      <div class="paginator">
+        <a rel="next" href="?start=25">2</a>
+        <a href="?start=50&amp;type=elite">3</a>
+      </div>
+    `);
+    await expect(
+      fetchDiscussionsPage(
+        `${groupHref}?type=elite`,
+        new AbortController().signal
+      )
+    ).resolves.toMatchObject({ next: `${groupHref}?start=50&type=elite` });
+  });
+
+  it("rejects a vote-sorted page redirected to the default forum sort", async () => {
+    const href = "https://movie.douban.com/subject/1292052/discussion/";
+    respondWith('<table class="olt"></table>', `${href}?start=20&sort_by=time`);
+    await expect(
+      fetchDiscussionsPage(
+        `${href}?start=20&sort_by=vote`,
+        new AbortController().signal
+      )
+    ).rejects.toThrow("豆瓣将讨论列表转到了其他页面");
+  });
+
+  it("accepts the omitted forum default in redirects and cursors", async () => {
+    const href = "https://movie.douban.com/subject/1292052/discussion/";
+    respondWith(
+      `
+      <table class="olt"></table>
+      <div class="paginator"><a rel="next" href="?start=20">2</a></div>
+    `,
+      href
+    );
+    await expect(
+      fetchDiscussionsPage(`${href}?sort_by=time`, new AbortController().signal)
+    ).resolves.toMatchObject({ next: `${href}?start=20` });
+  });
+
   it("returns an empty list when a valid page only has the table header", async () => {
     respondWith('<table class="olt"><tr><th>讨论</th></tr></table>');
     await expect(

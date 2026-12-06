@@ -116,13 +116,13 @@ describe(extractDiscussions, () => {
     <table class="olt"><tbody>
       <tr><td><a href="/group/topic/480926084/">讨论主题</a></td></tr>
     </tbody></table>
-    <p><a href="/group/653616#topics">去这部剧集的小组讨论（全部15166条）</a></p>
+    <p><a href="/group/653616/discussion?from=subject#topics">去这部剧集的小组讨论（全部15166条）</a></p>
   </div>
 </body></html>`);
 
     expect(extractDiscussions(doc)).toStrictEqual({
       allDiscussions: {
-        href: "https://www.douban.com/group/653616#topics",
+        href: "https://www.douban.com/group/653616/discussion?from=subject#topics",
         total: 15_166,
       },
       startDiscussionHref:

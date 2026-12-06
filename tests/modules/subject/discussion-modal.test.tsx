@@ -2,12 +2,13 @@ import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DiscussionModal } from "@/modules/subject/discussions/discussion-modal";
-import { gmGetResponse, gmPostResponse } from "@/shared/utils/request";
+import { gmGet, gmGetResponse, gmPostResponse } from "@/shared/utils/request";
 
 import { renderIntoRoot } from "../../helpers/render";
 
 vi.mock(import("@/shared/utils/request"), async (importOriginal) => ({
   ...(await importOriginal()),
+  gmGet: vi.fn<typeof gmGet>(),
   gmGetResponse: vi.fn<typeof gmGetResponse>(),
   gmPostResponse: vi.fn<typeof gmPostResponse>(),
 }));
@@ -185,6 +186,105 @@ describe(DiscussionModal, () => {
       expect(gmPostResponse).toHaveBeenCalledOnce();
     }
   );
+});
+
+const openModernDiscussion = () => {
+  const modernHref = "https://www.douban.com/topic/498779535/";
+  vi.mocked(gmGetResponse).mockResolvedValue({
+    finalUrl: modernHref,
+    responseText:
+      '<div id="content"><h1>新版话题</h1><div id="topic-content"><div class="topic-richtext"><p>新版话题正文</p></div></div></div>',
+    status: 200,
+  });
+  return renderIntoRoot(
+    <DiscussionModal
+      authRevision={0}
+      loggedIn
+      onClose={() => {}}
+      onLoginRequired={() => {}}
+      topic={{ href: modernHref, title: "新版话题" }}
+    />
+  );
+};
+
+describe("modern discussion responses", () => {
+  afterEach(() => vi.resetAllMocks());
+
+  it("keeps the article readable and retries only the failed response request", async () => {
+    let fail = true;
+    vi.mocked(gmGet).mockImplementation((url) => {
+      if (url.includes("/allow_comment")) {
+        return Promise.resolve('{"allow_comment":true}');
+      }
+      if (fail) {
+        return Promise.reject(new Error("request failed"));
+      }
+      return Promise.resolve(
+        '{"comments":[{"id":"586","text":"新版回应样本"}],"total":1}'
+      );
+    });
+    const root = openModernDiscussion();
+    await vi.waitFor(() => expect(root.textContent).toContain("新版话题正文"));
+    root.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
+    const retry = await vi.waitFor(() => {
+      const button = root.querySelector<HTMLButtonElement>(
+        ".atv-photo-comments-state button"
+      );
+      expect(button).not.toBeNull();
+      return button;
+    });
+    fail = false;
+    retry?.click();
+    await vi.waitFor(() => expect(root.textContent).toContain("新版回应样本"));
+    expect(gmGetResponse).toHaveBeenCalledOnce();
+  });
+
+  it("retains the draft and prevents repeating an unconfirmed response", async () => {
+    vi.mocked(gmGet).mockImplementation((url) =>
+      Promise.resolve(
+        url.includes("/allow_comment")
+          ? '{"allow_comment":true}'
+          : '{"comments":[],"total":0}'
+      )
+    );
+    vi.mocked(gmPostResponse).mockResolvedValue({
+      finalUrl:
+        "https://m.douban.com/rexxar/api/v2/group/topic/498779535/create_comment",
+      responseText: "{}",
+      status: 200,
+    });
+    const root = openModernDiscussion();
+    await vi.waitFor(() => expect(root.textContent).toContain("还没有回应"));
+    root.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
+    root
+      .querySelector<HTMLButtonElement>('button[aria-label="写下回应"]')
+      ?.click();
+    const draft = await vi.waitFor(() => {
+      const input = root.querySelector("textarea");
+      if (!input) {
+        throw new Error("Missing discussion response input");
+      }
+      return input;
+    });
+    draft.value = "等待确认的回应";
+    draft.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.waitFor(() =>
+      expect(draft.form?.querySelector('button[type="submit"]')).toHaveProperty(
+        "disabled",
+        false
+      )
+    );
+    draft.form?.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() => expect(root.textContent).toContain("避免重复发送"));
+    draft.form?.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() => expect(root.textContent).toContain("避免重复发送"));
+    expect(draft.value).toBe("等待确认的回应");
+    expect(gmPostResponse).toHaveBeenCalledOnce();
+  });
 });
 
 describe("DiscussionModal collections", () => {
