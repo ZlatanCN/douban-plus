@@ -1050,7 +1050,7 @@
 	function G(n, t) {
 		return "function" == typeof t ? t(n) : t;
 	}
-	var isPlainPrimaryClick$1 = (event) => event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+	var isPlainPrimaryClick = (event) => event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 	var scrollToSection = (doc, sectionId) => {
 		const target = doc.querySelector(`#${sectionId}`);
 		if (!target) return;
@@ -1064,7 +1064,7 @@
 		target.focus({ preventScroll: true });
 	};
 	var handleLayoutNavigationClick = (event, doc, sectionId) => {
-		if (event.defaultPrevented || !isPlainPrimaryClick$1(event)) return;
+		if (event.defaultPrevented || !isPlainPrimaryClick(event)) return;
 		event.preventDefault();
 		scrollToSection(doc, sectionId);
 	};
@@ -21088,7 +21088,6 @@ input::placeholder {
 		return url.pathname.match(NOTE_PATH_RE)?.groups?.id ?? null;
 	};
 	var canonicalNoteUrl = (id) => `${DOUBAN_MAIN_ORIGIN$1}/note/${id}/`;
-	var isPlainPrimaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 	var DOUBAN_MAIN_ORIGIN = "https://www.douban.com";
 	var SHARE_RECOMMEND_URL = `${DOUBAN_MAIN_ORIGIN}/share/recommend`;
 	var RESHARE_PARAM_KEYS = [
@@ -22254,6 +22253,164 @@ input::placeholder {
 			children: articleBody
 		});
 	};
+	var handleNativeNavigationLink = (event, locked, activate) => {
+		if (event.defaultPrevented || !isPlainPrimaryClick(event)) return;
+		event.preventDefault();
+		if (!locked) activate();
+	};
+	var fetchNativePage = async ({ extract, href, incompleteMessage, invalidResponseMessage, invalidTargetMessage, isValidUrl, origin, requestErrorMessage, signal }) => {
+		const requestedUrl = new URL(href, origin);
+		if (!isValidUrl(requestedUrl)) throw new Error(invalidTargetMessage);
+		const response = await fetch(requestedUrl.href, {
+			credentials: "include",
+			mode: "same-origin",
+			signal
+		});
+		if (!response.ok) throw new Error(requestErrorMessage(response.status));
+		const responseHref = response.url || requestedUrl.href;
+		const responseUrl = new URL(responseHref, origin);
+		if (!isValidUrl(responseUrl) || responseUrl.pathname.replace(/\/$/u, "") !== requestedUrl.pathname.replace(/\/$/u, "")) throw new Error(invalidResponseMessage);
+		const sourceDoc = new DOMParser().parseFromString(await response.text(), "text/html");
+		const data = extract(sourceDoc, responseUrl.href);
+		const nativeContent = sourceDoc.querySelector("#content");
+		if (!data || !nativeContent) throw new Error(incompleteMessage);
+		return {
+			data,
+			href: responseUrl.href,
+			nativeContent
+		};
+	};
+	var replaceNativeContent = (doc, sourceContent) => {
+		const currentContent = doc.querySelector("#content");
+		if (!currentContent) throw new Error("当前原生页面缺少内容容器");
+		currentContent.replaceWith(doc.importNode(sourceContent, true));
+	};
+	var isAbortError = (error) => error instanceof DOMException && error.name === "AbortError";
+	var writeHistory = (doc, method, href) => {
+		try {
+			doc.defaultView?.history[method](null, "", href);
+		} catch {}
+	};
+	var createNativeNavigation = ({ doc, getTitle, loadPage, onFailure, onPending, onSuccess }) => {
+		let activeController = null;
+		let lastSuccessfulHref = doc.location.href;
+		let sequence = 0;
+		const navigate = async (target) => {
+			if (target.source === "user" && activeController) return false;
+			activeController?.abort();
+			const controller = new AbortController();
+			activeController = controller;
+			sequence += 1;
+			const requestSequence = sequence;
+			const previousHref = lastSuccessfulHref;
+			onPending(target);
+			try {
+				const result = await loadPage(target.href, controller.signal);
+				if (controller.signal.aborted || requestSequence !== sequence) return false;
+				replaceNativeContent(doc, result.nativeContent);
+				lastSuccessfulHref = result.href;
+				doc.title = getTitle(result);
+				if (target.source === "user") writeHistory(doc, "pushState", result.href);
+				activeController = null;
+				onSuccess(result, target);
+				return true;
+			} catch (error) {
+				if (controller.signal.aborted || requestSequence !== sequence) return false;
+				activeController = null;
+				if (!isAbortError(error) && doc.location.href !== previousHref) writeHistory(doc, "replaceState", previousHref);
+				if (!isAbortError(error)) onFailure(target);
+				return false;
+			}
+		};
+		return {
+			dispose: () => {
+				activeController?.abort();
+				activeController = null;
+				sequence += 1;
+			},
+			navigate
+		};
+	};
+	var useNativeNavigation = ({ doc, getTitle, initialData, loadPage, refreshLabel }) => {
+		const [data, setData] = d(initialData);
+		const [pending, setPending] = d(null);
+		const [failure, setFailure] = d(null);
+		const [version, setVersion] = d(0);
+		const retryTargetRef = T(null);
+		const navigator = w(() => createNativeNavigation({
+			doc,
+			getTitle,
+			loadPage,
+			onFailure: (target) => {
+				retryTargetRef.current = target;
+				setPending(null);
+				setFailure(target);
+			},
+			onPending: (target) => {
+				setFailure(null);
+				setPending(target);
+			},
+			onSuccess: (result, target) => {
+				retryTargetRef.current = null;
+				setData(result.data);
+				setPending(null);
+				setFailure(null);
+				if (target.source !== "sync") setVersion((current) => current + 1);
+			}
+		}), [
+			doc,
+			getTitle,
+			loadPage
+		]);
+		A(() => {
+			const view = doc.defaultView;
+			if (!view) return () => navigator.dispose();
+			const onPopState = () => {
+				navigator.navigate({
+					href: view.location.href,
+					label: "历史记录",
+					source: "history"
+				});
+			};
+			view.addEventListener("popstate", onPopState);
+			return () => {
+				view.removeEventListener("popstate", onPopState);
+				navigator.dispose();
+			};
+		}, [doc, navigator]);
+		const navigate = b((href, label) => {
+			navigator.navigate({
+				href,
+				label,
+				source: "user"
+			});
+		}, [navigator]);
+		const retry = b(() => {
+			const target = retryTargetRef.current;
+			if (target) navigator.navigate({
+				...target,
+				source: "user"
+			});
+		}, [navigator]);
+		return {
+			data,
+			dismissFailure: b(() => setFailure(null), []),
+			failure,
+			navigate,
+			pending,
+			refresh: b(() => navigator.navigate({
+				href: doc.location.href,
+				label: refreshLabel,
+				source: "sync"
+			}), [
+				doc,
+				navigator,
+				refreshLabel
+			]),
+			retry,
+			version
+		};
+	};
 	var INITIAL_THREAD = {
 		canAddComment: true,
 		comments: [],
@@ -22615,16 +22772,13 @@ input::placeholder {
 					item.targetTitle && item.targetHref ? a("a", {
 						class: "atv-people-status-target",
 						href: item.targetHref,
-						onClick: noteId ? (event) => {
-							if (isPlainPrimaryClick(event)) {
-								event.preventDefault();
-								onOpenNote({
-									href: item.targetHref ?? "",
-									id: noteId,
-									title: item.targetTitle ?? ""
-								});
-							}
-						} : void 0,
+						onClick: noteId ? (event) => handleNativeNavigationLink(event, false, () => {
+							onOpenNote({
+								href: item.targetHref ?? "",
+								id: noteId,
+								title: item.targetTitle ?? ""
+							});
+						}) : void 0,
 						rel: "noopener noreferrer",
 						target: "_blank",
 						children: item.targetTitle
@@ -23106,12 +23260,7 @@ input::placeholder {
 		return a("a", {
 			class: "atv-people-manuscript-sheet",
 			href: note.href,
-			onClick: canOpenInModal ? (event) => {
-				if (isPlainPrimaryClick(event)) {
-					event.preventDefault();
-					onOpenNote(note);
-				}
-			} : void 0,
+			onClick: canOpenInModal ? (event) => handleNativeNavigationLink(event, false, () => onOpenNote(note)) : void 0,
 			rel: "noopener noreferrer",
 			target: "_blank",
 			children: [
@@ -27803,164 +27952,6 @@ input::placeholder {
 			setVoteState
 		};
 	};
-	var handleNativeNavigationLink = (event, locked, activate) => {
-		if (event.defaultPrevented || !isPlainPrimaryClick$1(event)) return;
-		event.preventDefault();
-		if (!locked) activate();
-	};
-	var fetchNativePage = async ({ extract, href, incompleteMessage, invalidResponseMessage, invalidTargetMessage, isValidUrl, origin, requestErrorMessage, signal }) => {
-		const requestedUrl = new URL(href, origin);
-		if (!isValidUrl(requestedUrl)) throw new Error(invalidTargetMessage);
-		const response = await fetch(requestedUrl.href, {
-			credentials: "include",
-			mode: "same-origin",
-			signal
-		});
-		if (!response.ok) throw new Error(requestErrorMessage(response.status));
-		const responseHref = response.url || requestedUrl.href;
-		const responseUrl = new URL(responseHref, origin);
-		if (!isValidUrl(responseUrl) || responseUrl.pathname.replace(/\/$/u, "") !== requestedUrl.pathname.replace(/\/$/u, "")) throw new Error(invalidResponseMessage);
-		const sourceDoc = new DOMParser().parseFromString(await response.text(), "text/html");
-		const data = extract(sourceDoc, responseUrl.href);
-		const nativeContent = sourceDoc.querySelector("#content");
-		if (!data || !nativeContent) throw new Error(incompleteMessage);
-		return {
-			data,
-			href: responseUrl.href,
-			nativeContent
-		};
-	};
-	var replaceNativeContent = (doc, sourceContent) => {
-		const currentContent = doc.querySelector("#content");
-		if (!currentContent) throw new Error("当前原生页面缺少内容容器");
-		currentContent.replaceWith(doc.importNode(sourceContent, true));
-	};
-	var isAbortError = (error) => error instanceof DOMException && error.name === "AbortError";
-	var writeHistory = (doc, method, href) => {
-		try {
-			doc.defaultView?.history[method](null, "", href);
-		} catch {}
-	};
-	var createNativeNavigation = ({ doc, getTitle, loadPage, onFailure, onPending, onSuccess }) => {
-		let activeController = null;
-		let lastSuccessfulHref = doc.location.href;
-		let sequence = 0;
-		const navigate = async (target) => {
-			if (target.source === "user" && activeController) return false;
-			activeController?.abort();
-			const controller = new AbortController();
-			activeController = controller;
-			sequence += 1;
-			const requestSequence = sequence;
-			const previousHref = lastSuccessfulHref;
-			onPending(target);
-			try {
-				const result = await loadPage(target.href, controller.signal);
-				if (controller.signal.aborted || requestSequence !== sequence) return false;
-				replaceNativeContent(doc, result.nativeContent);
-				lastSuccessfulHref = result.href;
-				doc.title = getTitle(result);
-				if (target.source === "user") writeHistory(doc, "pushState", result.href);
-				activeController = null;
-				onSuccess(result, target);
-				return true;
-			} catch (error) {
-				if (controller.signal.aborted || requestSequence !== sequence) return false;
-				activeController = null;
-				if (!isAbortError(error) && doc.location.href !== previousHref) writeHistory(doc, "replaceState", previousHref);
-				if (!isAbortError(error)) onFailure(target);
-				return false;
-			}
-		};
-		return {
-			dispose: () => {
-				activeController?.abort();
-				activeController = null;
-				sequence += 1;
-			},
-			navigate
-		};
-	};
-	var useNativeNavigation = ({ doc, getTitle, initialData, loadPage, refreshLabel }) => {
-		const [data, setData] = d(initialData);
-		const [pending, setPending] = d(null);
-		const [failure, setFailure] = d(null);
-		const [version, setVersion] = d(0);
-		const retryTargetRef = T(null);
-		const navigator = w(() => createNativeNavigation({
-			doc,
-			getTitle,
-			loadPage,
-			onFailure: (target) => {
-				retryTargetRef.current = target;
-				setPending(null);
-				setFailure(target);
-			},
-			onPending: (target) => {
-				setFailure(null);
-				setPending(target);
-			},
-			onSuccess: (result, target) => {
-				retryTargetRef.current = null;
-				setData(result.data);
-				setPending(null);
-				setFailure(null);
-				if (target.source !== "sync") setVersion((current) => current + 1);
-			}
-		}), [
-			doc,
-			getTitle,
-			loadPage
-		]);
-		A(() => {
-			const view = doc.defaultView;
-			if (!view) return () => navigator.dispose();
-			const onPopState = () => {
-				navigator.navigate({
-					href: view.location.href,
-					label: "历史记录",
-					source: "history"
-				});
-			};
-			view.addEventListener("popstate", onPopState);
-			return () => {
-				view.removeEventListener("popstate", onPopState);
-				navigator.dispose();
-			};
-		}, [doc, navigator]);
-		const navigate = b((href, label) => {
-			navigator.navigate({
-				href,
-				label,
-				source: "user"
-			});
-		}, [navigator]);
-		const retry = b(() => {
-			const target = retryTargetRef.current;
-			if (target) navigator.navigate({
-				...target,
-				source: "user"
-			});
-		}, [navigator]);
-		return {
-			data,
-			dismissFailure: b(() => setFailure(null), []),
-			failure,
-			navigate,
-			pending,
-			refresh: b(() => navigator.navigate({
-				href: doc.location.href,
-				label: refreshLabel,
-				source: "sync"
-			}), [
-				doc,
-				navigator,
-				refreshLabel
-			]),
-			retry,
-			version
-		};
-	};
 	var CommentAvatar = ({ className, comment }) => a("div", {
 		class: className,
 		"data-cid": comment.cid || void 0,
@@ -28375,17 +28366,9 @@ input::placeholder {
 		observer.observe(sentinel);
 		return stop;
 	};
-	var labels = {
-		comment: {
-			name: "短评",
-			search: "搜索短评内容或作者",
-			unit: "条"
-		},
-		review: {
-			name: "影评",
-			search: "搜索影评标题或作者",
-			unit: "篇"
-		}
+	var units = {
+		comment: "条",
+		review: "篇"
 	};
 	var scores = [
 		["all", "全部"],
@@ -28431,8 +28414,9 @@ input::placeholder {
 			] }, label))]
 		})]
 	});
-	var FeedbackDrawerHeader = ({ action, kind, counts, distribution, loaded, query, score, sort, onQueryChange, onScoreChange, onSortChange, titleId, total }) => {
-		const copy = labels[kind];
+	var FeedbackDrawerHeader = ({ action, kind, label, counts, distribution, loaded, query, score, sort, onQueryChange, onScoreChange, onSortChange, titleId, total }) => {
+		const unit = units[kind];
+		const searchPlaceholder = kind === "comment" ? `搜索${label}内容或作者` : `搜索${label}标题或作者`;
 		const searchId = P();
 		const searchRef = T(null);
 		return a("header", {
@@ -28445,15 +28429,15 @@ input::placeholder {
 						id: titleId,
 						children: [
 							"全部",
-							copy.name,
+							label,
 							total !== void 0 || loaded !== void 0 ? a("span", {
 								class: "atv-comments-drawer-total",
-								children: total === void 0 ? `已加载 ${numberFormatter$3.format(loaded ?? 0)} ${copy.unit}` : numberFormatter$3.format(total)
+								children: total === void 0 ? `已加载 ${numberFormatter$3.format(loaded ?? 0)} ${unit}` : numberFormatter$3.format(total)
 							}) : null
 						]
 					}), a("div", {
 						class: "atv-comments-drawer-actions",
-						children: [action, a(DrawerCloseButton, { label: `关闭${copy.name}抽屉` })]
+						children: [action, a(DrawerCloseButton, { label: `关闭${label}抽屉` })]
 					})]
 				}),
 				a("div", {
@@ -28463,14 +28447,14 @@ input::placeholder {
 						a("label", {
 							class: "atv-sr-only",
 							htmlFor: searchId,
-							children: copy.search
+							children: searchPlaceholder
 						}),
 						a("input", {
 							autoComplete: "off",
 							id: searchId,
 							name: `${kind}-search`,
 							onInput: (event) => onQueryChange(event.currentTarget.value),
-							placeholder: copy.search,
+							placeholder: searchPlaceholder,
 							ref: searchRef,
 							spellcheck: false,
 							type: "search",
@@ -28493,12 +28477,12 @@ input::placeholder {
 					children: [a("fieldset", {
 						"aria-label": "评价筛选",
 						class: "atv-comments-drawer-chips",
-						children: scores.map(([key, label]) => a("button", {
+						children: scores.map(([key, scoreLabel]) => a("button", {
 							"aria-pressed": score === key,
 							class: "atv-comments-drawer-chip",
 							onClick: () => onScoreChange(key),
 							type: "button",
-							children: [label, typeof counts[key] === "number" ? a("span", {
+							children: [scoreLabel, typeof counts[key] === "number" ? a("span", {
 								class: "atv-comments-drawer-chip-count",
 								title: kind === "comment" ? "已加载短评中的条数" : void 0,
 								children: numberFormatter$3.format(counts[key])
@@ -28507,16 +28491,16 @@ input::placeholder {
 					}), a("fieldset", {
 						"aria-label": "排序",
 						class: "atv-comments-drawer-sort",
-						children: sorts.map(([key, label]) => a("button", {
+						children: sorts.map(([key, sortLabel]) => a("button", {
 							"aria-pressed": sort === key,
 							onClick: () => onSortChange(key),
 							type: "button",
-							children: label
+							children: sortLabel
 						}, key))
 					})]
 				}),
 				distribution.length > 0 ? a(DrawerDistribution, {
-					label: `已加载${copy.name}`,
+					label: `已加载${label}`,
 					segments: distribution
 				}) : null
 			]
@@ -28856,6 +28840,7 @@ input::placeholder {
 					children: a(IconPencil, {})
 				}) : null,
 				kind: "comment",
+				label: getSubjectSectionCopy("comments"),
 				counts,
 				distribution: status === "ready" ? distribution : [],
 				onQueryChange,
@@ -30182,11 +30167,7 @@ input::placeholder {
 						"aria-label": `打开讨论：${topic.title}`,
 						class: "atv-discussion-topic-link",
 						href: topic.href,
-						onClick: (event) => {
-							if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-							event.preventDefault();
-							onOpenTopic(topic, event.currentTarget);
-						},
+						onClick: (event) => handleNativeNavigationLink(event, false, () => onOpenTopic(topic, event.currentTarget)),
 						rel: "noopener",
 						target: "_blank"
 					}), a("div", {
@@ -30532,7 +30513,7 @@ input::placeholder {
 			"data-topic-id": topic.id,
 			href,
 			onClick: (click) => {
-				if (isPlainPrimaryClick$1(click) && !click.defaultPrevented) {
+				if (isPlainPrimaryClick(click) && !click.defaultPrevented) {
 					click.preventDefault();
 					onOpenTopic(topic, click.currentTarget);
 				}
@@ -37778,7 +37759,7 @@ input::placeholder {
 			]
 		}, row))
 	});
-	var emptyStates = {
+	var emptyStates = (label) => ({
 		error: {
 			action: "重新加载",
 			detail: "豆瓣那边没有响应，稍等一下再试。",
@@ -37808,11 +37789,11 @@ input::placeholder {
 					})
 				]
 			}),
-			title: "影评没有加载出来"
+			title: `${label}没有加载出来`
 		},
 		follows: {
-			action: "看全部影评",
-			detail: "切回「热门」或「最新」，能看到所有豆瓣用户的影评。",
+			action: `看全部${label}`,
+			detail: `切回「热门」或「最新」，能看到所有豆瓣用户的${label}。`,
 			icon: a("svg", {
 				"aria-hidden": "true",
 				fill: "none",
@@ -37840,17 +37821,17 @@ input::placeholder {
 					})
 				]
 			}),
-			title: "友邻还没有人写影评"
+			title: `友邻还没有人写${label}`
 		},
 		search: {
 			action: "清除筛选",
-			detail: "换个关键词，或者清除筛选看看全部影评。",
+			detail: `换个关键词，或者清除筛选看看全部${label}。`,
 			icon: a(IconSearch, {}),
-			title: "没有匹配的影评"
+			title: `没有匹配的${label}`
 		}
-	};
-	var DrawerEmpty = ({ kind, onAction }) => {
-		const { action, detail, icon, title } = emptyStates[kind];
+	});
+	var DrawerEmpty = ({ kind, label, onAction }) => {
+		const { action, detail, icon, title } = emptyStates(label)[kind];
 		return a("div", {
 			class: "atv-comments-drawer-empty",
 			children: [
@@ -37865,15 +37846,15 @@ input::placeholder {
 			]
 		});
 	};
-	var announcement = ({ status, tail, noFriends, score, query, totalShown }) => {
-		if (status === "loading") return "正在读取影评";
-		if (status === "error") return "影评加载失败";
-		if (tail === "loading") return "正在加载更多影评";
-		if (tail === "error") return "更多影评加载失败";
-		if (!totalShown && tail === "done") return emptyStates[noFriends ? "follows" : "search"].title;
-		return `${query.trim() || score !== "all" ? "找到" : "已显示"} ${numberFormatter$3.format(totalShown)} 篇影评`;
+	var announcement = ({ noFriends, query, score, status, tail, totalShown }, label) => {
+		if (status === "loading") return `正在读取${label}`;
+		if (status === "error") return `${label}加载失败`;
+		if (tail === "loading") return `正在加载更多${label}`;
+		if (tail === "error") return `更多${label}加载失败`;
+		if (!totalShown && tail === "done") return emptyStates(label)[noFriends ? "follows" : "search"].title;
+		return `${query.trim() || score !== "all" ? "找到" : "已显示"} ${numberFormatter$3.format(totalShown)} 篇${label}`;
 	};
-	var DrawerRows = ({ canAutoLoad, reviews, isEmpty, noFriends, onManualPage, onOpenReview, onReset, onRetry, renderVote, moreButtonRef, sentinelRef, showSkeleton, sort, status, tail, totalShown }) => a($$1, { children: [
+	var DrawerRows = ({ canAutoLoad, reviews, isEmpty, noFriends, onManualPage, onOpenReview, onReset, onRetry, renderVote, moreButtonRef, sentinelRef, showSkeleton, sort, status, tail, totalShown, label }) => a($$1, { children: [
 		status === "loading" && showSkeleton ? a(DrawerSkeleton, {}) : null,
 		status === "loading" && !showSkeleton ? a("div", {
 			class: "atv-comments-drawer-tail",
@@ -37881,10 +37862,12 @@ input::placeholder {
 		}) : null,
 		status === "error" ? a(DrawerEmpty, {
 			kind: "error",
+			label,
 			onAction: onRetry
 		}) : null,
 		isEmpty ? a(DrawerEmpty, {
 			kind: noFriends ? "follows" : "search",
+			label,
 			onAction: onReset
 		}) : null,
 		status === "ready" ? reviews.map((review, index) => {
@@ -37905,7 +37888,11 @@ input::placeholder {
 		}) : null,
 		status === "ready" && tail === "more" && !canAutoLoad && !reviews.length ? a("p", {
 			class: "atv-comments-drawer-tail",
-			children: "已加载的影评中没有匹配结果"
+			children: [
+				"已加载的",
+				label,
+				"中没有匹配结果"
+			]
 		}) : null,
 		canAutoLoad ? a("span", {
 			"aria-hidden": "true",
@@ -37934,15 +37921,17 @@ input::placeholder {
 					children: [
 						"已显示全部 ",
 						numberFormatter$3.format(totalShown),
-						" 篇影评"
+						" 篇",
+						label
 					]
 				}) : null
 			]
 		}) : null
 	] });
 	var ReviewsDrawer = (props) => {
-		const { reviews, counts, distribution, doc, onClose, onMore, onQueryChange, onScoreChange, onSortChange, overlayContent, query, score, sort, status, surfaceInert, tail, total, totalShown } = props;
+		const { reviews, counts, distribution, doc, isTV, onClose, onMore, onQueryChange, onScoreChange, onSortChange, overlayContent, query, score, sort, status, surfaceInert, tail, total, totalShown } = props;
 		const titleId = P();
+		const reviewLabel = getSubjectSectionCopy(isTV ? "tvReviews" : "movieReviews");
 		const scrollRef = T(null);
 		const listRef = T(null);
 		const sentinelRef = T(null);
@@ -38001,6 +37990,7 @@ input::placeholder {
 			...typeof surfaceInert === "boolean" ? { surfaceInert } : {},
 			children: [a(FeedbackDrawerHeader, {
 				kind: "review",
+				label: reviewLabel,
 				counts,
 				distribution: status === "ready" && reviews.length > 0 && !query.trim() ? distribution : [],
 				loaded: status === "ready" ? props.totalLoaded : void 0,
@@ -38015,13 +38005,13 @@ input::placeholder {
 			}), a("div", {
 				class: "atv-comments-drawer-body",
 				children: [a("section", {
-					"aria-label": "影评列表",
+					"aria-label": `${reviewLabel}列表`,
 					class: "atv-comments-drawer-scroll",
 					ref: scrollRef,
 					tabIndex: 0,
 					children: [a("output", {
 						class: "atv-sr-only",
-						children: announcement(props)
+						children: announcement(props, reviewLabel)
 					}), a("div", {
 						class: "atv-comments-drawer-list",
 						ref: listRef,
@@ -38029,6 +38019,7 @@ input::placeholder {
 							...props,
 							canAutoLoad: watchNextPage,
 							isEmpty,
+							label: reviewLabel,
 							moreButtonRef,
 							onManualPage: () => {
 								scrollRef.current?.focus({ preventScroll: true });
@@ -38084,7 +38075,7 @@ input::placeholder {
 		};
 	};
 	var useReviewsFeed = (href, authRevision) => usePagedFeed(href, authRevision, readReviewsFeed);
-	var SubjectReviewsDrawer = ({ authRevision, doc, href, intro, loggedIn, onClose, onLoginRequired, onOpenReview, onReviewsLoaded, overlayContent, renderVote, suspended }) => {
+	var SubjectReviewsDrawer = ({ authRevision, doc, href, intro, isTV, loggedIn, onClose, onLoginRequired, onOpenReview, onReviewsLoaded, overlayContent, renderVote, suspended }) => {
 		const [score, setScore] = d("all");
 		const [sort, setSort] = d("hot");
 		const [query, setQuery] = d("");
@@ -38103,6 +38094,7 @@ input::placeholder {
 			counts: feed ? reviewScoreCounts(feed.reviews, feed.ratings, feed.total) : {},
 			distribution: reviewDistribution(reviews, score),
 			doc,
+			isTV,
 			noFriends,
 			onClose,
 			onMore: more,
@@ -38117,7 +38109,7 @@ input::placeholder {
 			onScoreChange: setScore,
 			onSortChange: (next) => {
 				if (next === "follows" && !loggedIn) {
-					onLoginRequired("查看好友影评", () => setSort(next));
+					onLoginRequired(`查看好友${getSubjectSectionCopy(isTV ? "tvReviews" : "movieReviews")}`, () => setSort(next));
 					return;
 				}
 				setSort(next);
@@ -38471,6 +38463,7 @@ input::placeholder {
 				doc,
 				href: reviewsDrawerRequest.href,
 				intro: !hasOpenedReviews,
+				isTV: data.isTV,
 				loggedIn: interest.loggedIn,
 				onClose: () => {
 					setHasOpenedReviews(true);
@@ -43433,16 +43426,14 @@ input::placeholder {
 						"aria-label": `查看《${title}》${group.label}第 ${photoIndex + 1} 张`,
 						class: "atv-photo-archive-tile",
 						href: photo.href,
-						onClick: (event) => {
-							if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-							event.preventDefault();
+						onClick: (event) => handleNativeNavigationLink(event, false, () => {
 							const image = event.currentTarget.querySelector("img");
 							onOpenPhoto({
 								...photo,
 								origin: event.currentTarget,
 								src: image?.currentSrc || image?.src || photo.src
 							}, group.label);
-						},
+						}),
 						children: a(SafeImage, {
 							alt: "",
 							...archivePhotoSource(photo.src)

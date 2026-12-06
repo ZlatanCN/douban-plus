@@ -18,6 +18,7 @@ type DistributionSegment = {
 
 type DrawerHeaderProps = {
   kind: "comment" | "review";
+  label: string;
   action?: ComponentChildren;
   counts: Readonly<Partial<Record<ScoreFilterKey, number>>>;
   distribution: readonly DistributionSegment[];
@@ -32,10 +33,7 @@ type DrawerHeaderProps = {
   onSortChange: (sort: CommentSortKey) => void;
 };
 
-const labels = {
-  comment: { name: "短评", search: "搜索短评内容或作者", unit: "条" },
-  review: { name: "影评", search: "搜索影评标题或作者", unit: "篇" },
-};
+const units = { comment: "条", review: "篇" } as const;
 
 const scores = [
   ["all", "全部"],
@@ -94,6 +92,7 @@ const DrawerDistribution = ({
 const FeedbackDrawerHeader = ({
   action,
   kind,
+  label,
   counts,
   distribution,
   loaded,
@@ -106,38 +105,40 @@ const FeedbackDrawerHeader = ({
   titleId,
   total,
 }: DrawerHeaderProps) => {
-  const copy = labels[kind];
+  const unit = units[kind];
+  const searchPlaceholder =
+    kind === "comment" ? `搜索${label}内容或作者` : `搜索${label}标题或作者`;
   const searchId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   return (
     <header class="atv-comments-drawer-header">
       <div class="atv-comments-drawer-context">
         <h2 class="atv-comments-drawer-title" id={titleId}>
-          全部{copy.name}
+          全部{label}
           {total !== undefined || loaded !== undefined ? (
             <span class="atv-comments-drawer-total">
               {total === undefined
-                ? `已加载 ${numberFormatter.format(loaded ?? 0)} ${copy.unit}`
+                ? `已加载 ${numberFormatter.format(loaded ?? 0)} ${unit}`
                 : numberFormatter.format(total)}
             </span>
           ) : null}
         </h2>
         <div class="atv-comments-drawer-actions">
           {action}
-          <DrawerCloseButton label={`关闭${copy.name}抽屉`} />
+          <DrawerCloseButton label={`关闭${label}抽屉`} />
         </div>
       </div>
       <div class="atv-comments-drawer-search">
         <IconSearch />
         <label class="atv-sr-only" htmlFor={searchId}>
-          {copy.search}
+          {searchPlaceholder}
         </label>
         <input
           autoComplete="off"
           id={searchId}
           name={`${kind}-search`}
           onInput={(event) => onQueryChange(event.currentTarget.value)}
-          placeholder={copy.search}
+          placeholder={searchPlaceholder}
           ref={searchRef}
           spellcheck={false}
           type="search"
@@ -159,7 +160,7 @@ const FeedbackDrawerHeader = ({
       </div>
       <div class="atv-comments-drawer-filters">
         <fieldset aria-label="评价筛选" class="atv-comments-drawer-chips">
-          {scores.map(([key, label]) => (
+          {scores.map(([key, scoreLabel]) => (
             <button
               aria-pressed={score === key}
               class="atv-comments-drawer-chip"
@@ -167,7 +168,7 @@ const FeedbackDrawerHeader = ({
               onClick={() => onScoreChange(key)}
               type="button"
             >
-              {label}
+              {scoreLabel}
               {typeof counts[key] === "number" ? (
                 <span
                   class="atv-comments-drawer-chip-count"
@@ -180,23 +181,20 @@ const FeedbackDrawerHeader = ({
           ))}
         </fieldset>
         <fieldset aria-label="排序" class="atv-comments-drawer-sort">
-          {sorts.map(([key, label]) => (
+          {sorts.map(([key, sortLabel]) => (
             <button
               aria-pressed={sort === key}
               key={key}
               onClick={() => onSortChange(key)}
               type="button"
             >
-              {label}
+              {sortLabel}
             </button>
           ))}
         </fieldset>
       </div>
       {distribution.length > 0 ? (
-        <DrawerDistribution
-          label={`已加载${copy.name}`}
-          segments={distribution}
-        />
+        <DrawerDistribution label={`已加载${label}`} segments={distribution} />
       ) : null}
     </header>
   );

@@ -23,6 +23,7 @@ import {
   numberFormatter,
 } from "../navigation/feedback-drawer-header";
 import type { DistributionSegment } from "../navigation/feedback-drawer-header";
+import { getSubjectSectionCopy } from "../navigation/section-copy";
 
 type CommentsDrawerProps = {
   doc: Document;
@@ -463,6 +464,7 @@ const CommentsDrawer = (props: CommentsDrawerProps) => {
           ) : null
         }
         kind="comment"
+        label={getSubjectSectionCopy("comments")}
         counts={counts}
         distribution={status === "ready" ? distribution : []}
         onQueryChange={onQueryChange}

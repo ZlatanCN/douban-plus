@@ -498,6 +498,7 @@ const SubjectPage = ({
           doc={doc}
           href={reviewsDrawerRequest.href}
           intro={!hasOpenedReviews}
+          isTV={data.isTV}
           loggedIn={interest.loggedIn}
           onClose={() => {
             setHasOpenedReviews(true);

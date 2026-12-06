@@ -20,9 +20,11 @@ import {
   numberFormatter,
 } from "../navigation/feedback-drawer-header";
 import type { DistributionSegment } from "../navigation/feedback-drawer-header";
+import { getSubjectSectionCopy } from "../navigation/section-copy";
 
 type ReviewsDrawerProps = {
   doc: Document;
+  isTV: boolean;
   onClose: () => void;
   overlayContent?: ComponentChildren;
   surfaceInert?: boolean;
@@ -162,7 +164,7 @@ const DrawerSkeleton = () => (
   </div>
 );
 
-const emptyStates = {
+const emptyStates = (label: string) => ({
   error: {
     action: "重新加载",
     detail: "豆瓣那边没有响应，稍等一下再试。",
@@ -184,11 +186,11 @@ const emptyStates = {
         <circle cx="8" cy="11.4" fill="currentColor" r=".85" />
       </svg>
     ),
-    title: "影评没有加载出来",
+    title: `${label}没有加载出来`,
   },
   follows: {
-    action: "看全部影评",
-    detail: "切回「热门」或「最新」，能看到所有豆瓣用户的影评。",
+    action: `看全部${label}`,
+    detail: `切回「热门」或「最新」，能看到所有豆瓣用户的${label}。`,
     icon: (
       <svg
         aria-hidden="true"
@@ -206,24 +208,26 @@ const emptyStates = {
         <path d="M11 9.6c2 .3 3.5 1.6 3.5 3.4" stroke-linecap="round" />
       </svg>
     ),
-    title: "友邻还没有人写影评",
+    title: `友邻还没有人写${label}`,
   },
   search: {
     action: "清除筛选",
-    detail: "换个关键词，或者清除筛选看看全部影评。",
+    detail: `换个关键词，或者清除筛选看看全部${label}。`,
     icon: <IconSearch />,
-    title: "没有匹配的影评",
+    title: `没有匹配的${label}`,
   },
-};
+});
 
 const DrawerEmpty = ({
   kind,
+  label,
   onAction,
 }: {
-  kind: keyof typeof emptyStates;
+  kind: "error" | "follows" | "search";
+  label: string;
   onAction: () => void;
 }) => {
-  const { action, detail, icon, title } = emptyStates[kind];
+  const { action, detail, icon, title } = emptyStates(label)[kind];
   return (
     <div class="atv-comments-drawer-empty">
       {icon}
@@ -236,30 +240,26 @@ const DrawerEmpty = ({
   );
 };
 
-const announcement = ({
-  status,
-  tail,
-  noFriends,
-  score,
-  query,
-  totalShown,
-}: ReviewsDrawerProps) => {
+const announcement = (
+  { noFriends, query, score, status, tail, totalShown }: ReviewsDrawerProps,
+  label: string
+) => {
   if (status === "loading") {
-    return "正在读取影评";
+    return `正在读取${label}`;
   }
   if (status === "error") {
-    return "影评加载失败";
+    return `${label}加载失败`;
   }
   if (tail === "loading") {
-    return "正在加载更多影评";
+    return `正在加载更多${label}`;
   }
   if (tail === "error") {
-    return "更多影评加载失败";
+    return `更多${label}加载失败`;
   }
   if (!totalShown && tail === "done") {
-    return emptyStates[noFriends ? "follows" : "search"].title;
+    return emptyStates(label)[noFriends ? "follows" : "search"].title;
   }
-  return `${query.trim() || score !== "all" ? "找到" : "已显示"} ${numberFormatter.format(totalShown)} 篇影评`;
+  return `${query.trim() || score !== "all" ? "找到" : "已显示"} ${numberFormatter.format(totalShown)} 篇${label}`;
 };
 
 const DrawerRows = ({
@@ -279,9 +279,11 @@ const DrawerRows = ({
   status,
   tail,
   totalShown,
+  label,
 }: ReviewsDrawerProps & {
   canAutoLoad: boolean;
   isEmpty: boolean;
+  label: string;
   onManualPage: () => void;
   moreButtonRef: RefObject<HTMLButtonElement | null>;
   sentinelRef: RefObject<HTMLSpanElement | null>;
@@ -294,10 +296,14 @@ const DrawerRows = ({
       </div>
     ) : null}
     {status === "error" ? (
-      <DrawerEmpty kind="error" onAction={onRetry} />
+      <DrawerEmpty kind="error" label={label} onAction={onRetry} />
     ) : null}
     {isEmpty ? (
-      <DrawerEmpty kind={noFriends ? "follows" : "search"} onAction={onReset} />
+      <DrawerEmpty
+        kind={noFriends ? "follows" : "search"}
+        label={label}
+        onAction={onReset}
+      />
     ) : null}
     {status === "ready"
       ? reviews.map((review, index) => {
@@ -322,7 +328,7 @@ const DrawerRows = ({
     tail === "more" &&
     !canAutoLoad &&
     !reviews.length ? (
-      <p class="atv-comments-drawer-tail">已加载的影评中没有匹配结果</p>
+      <p class="atv-comments-drawer-tail">已加载的{label}中没有匹配结果</p>
     ) : null}
     {canAutoLoad ? (
       <span
@@ -355,7 +361,7 @@ const DrawerRows = ({
         ) : null}
         {tail === "done" ? (
           <span class="atv-comments-drawer-end">
-            已显示全部 {numberFormatter.format(totalShown)} 篇影评
+            已显示全部 {numberFormatter.format(totalShown)} 篇{label}
           </span>
         ) : null}
       </div>
@@ -369,6 +375,7 @@ const ReviewsDrawer = (props: ReviewsDrawerProps) => {
     counts,
     distribution,
     doc,
+    isTV,
     onClose,
     onMore,
     onQueryChange,
@@ -385,6 +392,9 @@ const ReviewsDrawer = (props: ReviewsDrawerProps) => {
     totalShown,
   } = props;
   const titleId = useId();
+  const reviewLabel = getSubjectSectionCopy(
+    isTV ? "tvReviews" : "movieReviews"
+  );
   const scrollRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLSpanElement>(null);
@@ -457,6 +467,7 @@ const ReviewsDrawer = (props: ReviewsDrawerProps) => {
     >
       <FeedbackDrawerHeader
         kind="review"
+        label={reviewLabel}
         counts={counts}
         distribution={
           status === "ready" && reviews.length > 0 && !query.trim()
@@ -475,18 +486,21 @@ const ReviewsDrawer = (props: ReviewsDrawerProps) => {
       />
       <div class="atv-comments-drawer-body">
         <section
-          aria-label="影评列表"
+          aria-label={`${reviewLabel}列表`}
           class="atv-comments-drawer-scroll"
           ref={scrollRef}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need to focus the scrolling region.
           tabIndex={0}
         >
-          <output class="atv-sr-only">{announcement(props)}</output>
+          <output class="atv-sr-only">
+            {announcement(props, reviewLabel)}
+          </output>
           <div class="atv-comments-drawer-list" ref={listRef}>
             <DrawerRows
               {...props}
               canAutoLoad={watchNextPage}
               isEmpty={isEmpty}
+              label={reviewLabel}
               moreButtonRef={moreButtonRef}
               onManualPage={() => {
                 scrollRef.current?.focus({ preventScroll: true });

@@ -11,6 +11,7 @@ import {
 } from "@/domains/subject-reviews";
 import type { ScoreFilterKey } from "@/shared/utils/rating-bands";
 
+import { getSubjectSectionCopy } from "../navigation/section-copy";
 import { useDrawerIntro } from "../navigation/use-drawer-intro";
 import { ReviewsDrawer } from "./reviews-drawer";
 import { reviewsFeedHref, useReviewsFeed } from "./reviews-feed";
@@ -20,6 +21,7 @@ type SubjectReviewsDrawerProps = {
   doc: Document;
   href: string;
   intro: boolean;
+  isTV: boolean;
   loggedIn: boolean;
   onClose: () => void;
   onLoginRequired: (action: string, resume: () => void) => void;
@@ -35,6 +37,7 @@ const SubjectReviewsDrawer = ({
   doc,
   href,
   intro,
+  isTV,
   loggedIn,
   onClose,
   onLoginRequired,
@@ -71,6 +74,7 @@ const SubjectReviewsDrawer = ({
       }
       distribution={reviewDistribution(reviews, score)}
       doc={doc}
+      isTV={isTV}
       noFriends={noFriends}
       onClose={onClose}
       onMore={more}
@@ -89,7 +93,10 @@ const SubjectReviewsDrawer = ({
       onScoreChange={setScore}
       onSortChange={(next) => {
         if (next === "follows" && !loggedIn) {
-          onLoginRequired("查看好友影评", () => setSort(next));
+          onLoginRequired(
+            `查看好友${getSubjectSectionCopy(isTV ? "tvReviews" : "movieReviews")}`,
+            () => setSort(next)
+          );
           return;
         }
         setSort(next);

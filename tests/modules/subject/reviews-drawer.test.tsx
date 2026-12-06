@@ -19,7 +19,7 @@ const nativePage = (id: string, next?: string) =>
 
 const root = document.createElement("div");
 
-const mount = () => {
+const mount = ({ isTV = true }: { isTV?: boolean } = {}) => {
   const onOpenReview =
     vi.fn<(review: unknown, trigger: HTMLButtonElement) => void>();
   document.body.append(root);
@@ -29,6 +29,7 @@ const mount = () => {
       doc={document}
       href={href}
       intro={false}
+      isTV={isTV}
       loggedIn
       onClose={() => {}}
       onLoginRequired={() => {}}
@@ -86,8 +87,35 @@ describe("native review drawer", () => {
     );
     mount();
     await vi.waitFor(() =>
-      expect(root.textContent).toContain("已显示全部 1 篇影评")
+      expect(root.textContent).toContain("已显示全部 1 篇剧评")
     );
     expect(root.textContent).not.toContain("加载更多");
+  });
+
+  it("names the drawer after the subject kind", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(nativePage("101"))
+    );
+    mount();
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain("已显示全部 1 篇剧评")
+    );
+    expect(
+      root.querySelector(".atv-comments-drawer-title")?.textContent
+    ).toContain("全部剧评");
+
+    render(null, root);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(nativePage("101"))
+    );
+    mount({ isTV: false });
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain("已显示全部 1 篇影评")
+    );
+    expect(
+      root.querySelector(".atv-comments-drawer-title")?.textContent
+    ).toContain("全部影评");
   });
 });
