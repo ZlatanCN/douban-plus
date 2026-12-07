@@ -3,7 +3,7 @@ import type { ComponentChildren, RefObject } from "preact";
 import { useEffect, useId, useLayoutEffect, useRef } from "preact/hooks";
 
 import type { ReviewSortKey, SubjectReview } from "@/domains/subject-reviews";
-import { IconSearch } from "@/shared/components/common/icons";
+import { IconPencil, IconSearch } from "@/shared/components/common/icons";
 import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { Stars } from "@/shared/components/common/stars";
@@ -26,6 +26,7 @@ type ReviewsDrawerProps = {
   doc: Document;
   isTV: boolean;
   onClose: () => void;
+  onWrite?: (trigger: HTMLButtonElement) => void;
   overlayContent?: ComponentChildren;
   surfaceInert?: boolean;
   query: string;
@@ -466,6 +467,20 @@ const ReviewsDrawer = (props: ReviewsDrawerProps) => {
       {...(typeof surfaceInert === "boolean" ? { surfaceInert } : {})}
     >
       <FeedbackDrawerHeader
+        action={
+          props.onWrite ? (
+            <button
+              aria-haspopup="dialog"
+              aria-label={`写${reviewLabel}`}
+              class="atv-modal-icon-button atv-comments-drawer-write"
+              onClick={(event) => props.onWrite?.(event.currentTarget)}
+              title={`写${reviewLabel}`}
+              type="button"
+            >
+              <IconPencil />
+            </button>
+          ) : null
+        }
         kind="review"
         label={reviewLabel}
         counts={counts}

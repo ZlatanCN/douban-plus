@@ -1,8 +1,8 @@
 import type { ComponentChildren } from "preact";
-import { useLayoutEffect, useState } from "preact/hooks";
+import { useLayoutEffect, useMemo, useState } from "preact/hooks";
 
 import type { Review } from "@/domains/review-reader";
-import type { ReviewSortKey } from "@/domains/subject-reviews";
+import type { ReviewSortKey, SubjectReview } from "@/domains/subject-reviews";
 import {
   reviewDistribution,
   reviewFromDirectory,
@@ -16,6 +16,18 @@ import { useDrawerIntro } from "../navigation/use-drawer-intro";
 import { ReviewsDrawer } from "./reviews-drawer";
 import { reviewsFeedHref, useReviewsFeed } from "./reviews-feed";
 
+const mergeOptimisticReviews = (
+  optimisticReviews: readonly SubjectReview[] | undefined,
+  feedReviews: readonly SubjectReview[]
+): readonly SubjectReview[] => {
+  if (!optimisticReviews?.length) {
+    return feedReviews;
+  }
+  const seen = new Set(feedReviews.map((item) => item.id));
+  const prepended = optimisticReviews.filter((item) => !seen.has(item.id));
+  return prepended.length ? [...prepended, ...feedReviews] : feedReviews;
+};
+
 type SubjectReviewsDrawerProps = {
   authRevision: number;
   doc: Document;
@@ -27,6 +39,8 @@ type SubjectReviewsDrawerProps = {
   onLoginRequired: (action: string, resume: () => void) => void;
   onReviewsLoaded: (reviews: readonly Review[]) => void;
   onOpenReview: (review: Review, trigger: HTMLButtonElement) => void;
+  onWrite?: (trigger: HTMLButtonElement) => void;
+  optimisticReviews?: readonly SubjectReview[];
   overlayContent: ComponentChildren;
   renderVote: (review: Review) => ComponentChildren;
   suspended: boolean;
@@ -43,6 +57,8 @@ const SubjectReviewsDrawer = ({
   onLoginRequired,
   onOpenReview,
   onReviewsLoaded,
+  onWrite,
+  optimisticReviews,
   overlayContent,
   renderVote,
   suspended,
@@ -55,22 +71,30 @@ const SubjectReviewsDrawer = ({
     reviewsFeedHref(href, sort),
     authRevision
   );
+  const baseReviews = useMemo(
+    () => mergeOptimisticReviews(optimisticReviews, feed?.reviews ?? []),
+    [feed?.reviews, optimisticReviews]
+  );
   useLayoutEffect(() => {
-    if (feed?.reviews.length) {
-      onReviewsLoaded(feed.reviews.map(reviewFromDirectory));
+    if (baseReviews.length) {
+      onReviewsLoaded(baseReviews.map(reviewFromDirectory));
     }
-  }, [feed, onReviewsLoaded]);
-  const reviews = searchReviews(feed?.reviews ?? [], query, score);
-  const noFriends = sort === "follows" && feed?.reviews.length === 0;
+  }, [baseReviews, onReviewsLoaded]);
+  const reviews = searchReviews(baseReviews, query, score);
+  const noFriends = sort === "follows" && baseReviews.length === 0;
   const renderedPhase = feed ? "ready" : phase;
   const pagePhase = phase === "ready" ? "more" : phase;
   const status = introPending ? "loading" : renderedPhase;
   const tail = feed?.next ? pagePhase : "done";
+  const mergedTotal =
+    feed?.total === undefined
+      ? undefined
+      : Math.max(feed.total, baseReviews.length);
 
   return (
     <ReviewsDrawer
       counts={
-        feed ? reviewScoreCounts(feed.reviews, feed.ratings, feed.total) : {}
+        feed ? reviewScoreCounts(baseReviews, feed.ratings, mergedTotal) : {}
       }
       distribution={reviewDistribution(reviews, score)}
       doc={doc}
@@ -101,6 +125,7 @@ const SubjectReviewsDrawer = ({
         }
         setSort(next);
       }}
+      {...(onWrite ? { onWrite } : {})}
       overlayContent={overlayContent}
       query={query}
       renderVote={(review) => renderVote(reviewFromDirectory(review))}
@@ -111,8 +136,8 @@ const SubjectReviewsDrawer = ({
       status={status}
       surfaceInert={suspended}
       tail={tail}
-      total={feed?.total}
-      totalLoaded={feed?.reviews.length ?? 0}
+      total={mergedTotal}
+      totalLoaded={baseReviews.length}
       totalShown={reviews.length}
     />
   );

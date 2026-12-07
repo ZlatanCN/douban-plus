@@ -47,6 +47,7 @@ import { useSubjectPhotoUpload } from "../media/use-subject-photo-upload";
 import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
 import { SubjectReviewsDrawer } from "../reviews/subject-reviews-drawer";
+import { useSubjectReviewCompose } from "../reviews/use-subject-review-compose";
 import type { SubjectPageRuntime } from "./types";
 
 type SubjectPageProps = {
@@ -304,6 +305,18 @@ const SubjectPage = ({
       title: data.title.primary,
       year: data.year,
     });
+  const { composeOpen, onWriteReview, optimisticReviews, reviewComposeModal } =
+    useSubjectReviewCompose({
+      authRevision: photoAuthRevision,
+      doc,
+      isTV: data.isTV,
+      loggedIn: interest.loggedIn,
+      poster: data.poster,
+      requestLogin,
+      restoreTrigger,
+      subjectId: data.subjectId,
+      subjectTitle: data.title.primary,
+    });
   const mediaModal = activeMediaModal.active ? (
     <ModalSession request={activeMediaModal.active}>
       <SubjectMediaModal
@@ -510,9 +523,12 @@ const SubjectPage = ({
             activeReview.handleOpen({ review, trigger })
           }
           onReviewsLoaded={handleReviewsLoaded}
+          onWrite={onWriteReview}
+          optimisticReviews={optimisticReviews}
           overlayContent={
             <>
               {reviewModal}
+              {reviewComposeModal}
               {loginModal}
             </>
           }
@@ -526,7 +542,9 @@ const SubjectPage = ({
               state={reviewVotes.getVoteState(review)}
             />
           )}
-          suspended={[activeReview.active, activeLogin].some(Boolean)}
+          suspended={[activeReview.active, composeOpen, activeLogin].some(
+            Boolean
+          )}
         />
       ) : (
         reviewModal

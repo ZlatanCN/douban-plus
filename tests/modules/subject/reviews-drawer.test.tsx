@@ -2,6 +2,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { SubjectReview } from "@/domains/subject-reviews";
 import { SubjectReviewsDrawer } from "@/modules/subject/reviews/subject-reviews-drawer";
 
 const href = "https://movie.douban.com/subject/3016187/reviews";
@@ -19,7 +20,15 @@ const nativePage = (id: string, next?: string) =>
 
 const root = document.createElement("div");
 
-const mount = ({ isTV = true }: { isTV?: boolean } = {}) => {
+const mount = ({
+  isTV = true,
+  onWrite,
+  optimisticReviews,
+}: {
+  isTV?: boolean;
+  onWrite?: (trigger: HTMLButtonElement) => void;
+  optimisticReviews?: readonly SubjectReview[];
+} = {}) => {
   const onOpenReview =
     vi.fn<(review: unknown, trigger: HTMLButtonElement) => void>();
   document.body.append(root);
@@ -35,6 +44,8 @@ const mount = ({ isTV = true }: { isTV?: boolean } = {}) => {
       onLoginRequired={() => {}}
       onOpenReview={onOpenReview}
       onReviewsLoaded={() => {}}
+      {...(onWrite ? { onWrite } : {})}
+      {...(optimisticReviews ? { optimisticReviews } : {})}
       overlayContent={null}
       renderVote={() => null}
       suspended={false}
@@ -117,5 +128,70 @@ describe("native review drawer", () => {
     expect(
       root.querySelector(".atv-comments-drawer-title")?.textContent
     ).toContain("全部影评");
+  });
+
+  it("renders a circular icon write button matching comments/discussions and prepends deduplicated optimistic reviews", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(nativePage("101"))
+    );
+    const onWrite = vi.fn<(trigger: HTMLButtonElement) => void>();
+    const optimisticReviews: SubjectReview[] = [
+      {
+        author: {
+          avatar: null,
+          href: "https://www.douban.com/people/me/",
+          name: "窑山村霸",
+        },
+        content: "刚发表的热乎剧评",
+        href: "https://movie.douban.com/review/999/",
+        id: "999",
+        ratingWord: "力荐",
+        reply: null,
+        spoiler: false,
+        stars: 5,
+        time: "刚刚",
+        title: "新发布标题",
+        usefulCount: 0,
+        uselessCount: 0,
+      },
+      {
+        author: { avatar: null, href: null, name: "Alice" },
+        content: "重复条目应去重",
+        href: "https://movie.douban.com/review/101/",
+        id: "101",
+        ratingWord: "推荐",
+        reply: null,
+        spoiler: false,
+        stars: 4,
+        time: "刚刚",
+        title: "原生影评 101",
+        usefulCount: 0,
+        uselessCount: 0,
+      },
+    ];
+
+    mount({ isTV: true, onWrite, optimisticReviews });
+    await vi.waitFor(() => expect(openButtons()).toHaveLength(2));
+
+    const writeBtn = root.querySelector<HTMLButtonElement>(
+      ".atv-comments-drawer-write"
+    );
+    expect({
+      ariaLabel: writeBtn?.getAttribute("aria-label"),
+      firstTitle: root.querySelector(".atv-review-title")?.textContent,
+      hasPopup: writeBtn?.getAttribute("aria-haspopup"),
+      textContent: writeBtn?.textContent?.trim(),
+    }).toMatchObject({
+      ariaLabel: "写剧评",
+      firstTitle: expect.stringContaining("新发布标题"),
+      hasPopup: "dialog",
+      textContent: "",
+    });
+
+    await act(() => {
+      writeBtn?.click();
+    });
+    expect(onWrite).toHaveBeenCalledWith(writeBtn);
   });
 });
