@@ -6,10 +6,6 @@ import { subjectAllPhotosPage } from "@/modules/subject-all-photos";
 import { subjectCelebritiesPage } from "@/modules/subject-celebrities";
 import { subjectCommentsPage } from "@/modules/subject-comments";
 import { subjectReviewsPage } from "@/modules/subject-reviews";
-import {
-  installLoginFrameTheme,
-  isDoubanLoginFrame,
-} from "@/shared/components/login-modal";
 import { findMatchingPage } from "@/shared/runtime/page-mount";
 import type { PageMount } from "@/shared/runtime/page-mount";
 import { startEnhancedPage } from "@/shared/runtime/page-startup";
@@ -41,8 +37,6 @@ const mountPageWhenReady = async (): Promise<void> => {
   }
 };
 
-if (isDoubanLoginFrame()) {
-  installLoginFrameTheme();
-} else if (window.self === window.top) {
+if (window.self === window.top) {
   mountPageWhenReady();
 }

@@ -77,8 +77,8 @@ describe(SubjectCommentsPage, () => {
       ?.click();
 
     await vi.waitFor(() =>
-      expect(root.querySelector("#atv-login-modal-desc")?.textContent).toBe(
-        "登录后才能给短评投票。"
+      expect(root.querySelector("#atv-login-modal-title")?.textContent).toBe(
+        "登录豆瓣"
       )
     );
 
@@ -127,8 +127,8 @@ describe(SubjectCommentsPage, () => {
       ?.click();
 
     await vi.waitFor(() =>
-      expect(root.querySelector("#atv-login-modal-desc")?.textContent).toBe(
-        "登录后才能查看最新短评。"
+      expect(root.querySelector("#atv-login-modal-title")?.textContent).toBe(
+        "登录豆瓣"
       )
     );
     expect(navigate).not.toHaveBeenCalled();

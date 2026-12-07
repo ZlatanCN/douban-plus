@@ -170,8 +170,8 @@ describe(SubjectReviewsPage, () => {
       ?.querySelector<HTMLButtonElement>(".atv-photo-comment-login button")
       ?.click();
     await vi.waitFor(() =>
-      expect(root?.querySelector("#atv-login-modal-desc")?.textContent).toBe(
-        "登录后才能评论这篇影评。"
+      expect(root?.querySelector("#atv-login-modal-title")?.textContent).toBe(
+        "登录豆瓣"
       )
     );
 
@@ -231,21 +231,12 @@ describe(SubjectReviewsPage, () => {
   });
 
   it.each([
-    {
-      action: "筛选影评",
-      selector: ".atv-subject-reviews-option[href*='sort=time']",
-    },
-    {
-      action: "查看我关注的影评",
-      selector: ".atv-subject-reviews-option[href*='sort=follow']",
-    },
-    {
-      action: "筛选影评",
-      selector: ".atv-subject-reviews-option[href*='rating=5']",
-    },
+    ".atv-subject-reviews-option[href*='sort=time']",
+    ".atv-subject-reviews-option[href*='sort=follow']",
+    ".atv-subject-reviews-option[href*='rating=5']",
   ])(
-    "opens the login modal for the unauthenticated $selector filter",
-    async ({ action, selector }) => {
+    "opens the login modal for the unauthenticated %s filter",
+    async (selector) => {
       const { cleanup, doc } = createTestDoc(
         "<title>权力的游戏 第一季的剧评 (677)</title>",
         "/subject/3016187/reviews"
@@ -259,8 +250,8 @@ describe(SubjectReviewsPage, () => {
       filter?.click();
 
       await vi.waitFor(() =>
-        expect(root?.querySelector("#atv-login-modal-desc")?.textContent).toBe(
-          `登录后才能${action}。`
+        expect(root?.querySelector("#atv-login-modal-title")?.textContent).toBe(
+          "登录豆瓣"
         )
       );
 

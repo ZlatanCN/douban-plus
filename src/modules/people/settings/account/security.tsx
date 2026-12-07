@@ -3,11 +3,11 @@ import { useEffect, useId, useState } from "preact/hooks";
 import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { gmGetResponse } from "@/shared/utils/request";
 
-import type { ChallengeProof } from "./captcha";
+import type { CaptchaProof } from "./captcha";
 import { accountOrigin, accountPost, loadAccount, settingsUrl } from "./native";
 import type { Account } from "./native";
 
-type Run = (task: (proof?: ChallengeProof) => Promise<void>) => void;
+type Run = (task: (proof?: CaptchaProof) => Promise<void>) => void;
 type Report = (message: string, error?: boolean) => void;
 type Drawer = "password" | "phone" | "email" | "wechat" | "weibo";
 

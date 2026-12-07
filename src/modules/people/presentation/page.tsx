@@ -189,7 +189,6 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
       {login.active ? (
         <ModalSession request={login.active}>
           <LoginModal
-            action={login.active.value.action}
             onAuthenticated={() => {
               const continuation = login.active?.value.onAuthenticated;
               setAuthRevision((revision) => revision + 1);

@@ -279,7 +279,6 @@ const SubjectAllPhotosPage = ({
       {activeLogin ? (
         <ModalSession request={activeLogin}>
           <LoginModal
-            action={activeLogin.value}
             onAuthenticated={handleLoginAuthenticated}
             onClose={handleLoginClose}
           />

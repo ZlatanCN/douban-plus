@@ -11,7 +11,7 @@ import { DoulistsSection } from "@/modules/people/presentation/doulists";
 import { PeoplePage } from "@/modules/people/presentation/page";
 import { StatusesSection } from "@/modules/people/presentation/statuses";
 import { WritingSection } from "@/modules/people/presentation/writing";
-import * as nativeLoginModule from "@/shared/components/login-modal/native-login-frame";
+import * as loginSessionModule from "@/shared/components/login-modal/login-session";
 import * as requestModule from "@/shared/utils/request";
 
 import { createTestDoc } from "../../helpers/doc";
@@ -462,13 +462,10 @@ describe("WritingSection & cross-subdomain ReviewContentModal", () => {
       "location",
       new URL("https://www.douban.com/people/BloodzBoi/")
     );
-    let notifyLogin:
-      | ((state: nativeLoginModule.NativeLoginAdoptionState) => void)
-      | undefined;
-    vi.spyOn(nativeLoginModule, "mountNativeLoginFrame").mockImplementation(
-      (_host, onStateChange) => {
-        notifyLogin = onStateChange;
-        onStateChange({ kind: "ready" });
+    let notifyLogin: (() => void) | undefined;
+    vi.spyOn(loginSessionModule, "watchLoginSession").mockImplementation(
+      (_doc, onAuthenticated) => {
+        notifyLogin = onAuthenticated;
         return () => {};
       }
     );
@@ -540,14 +537,14 @@ describe("WritingSection & cross-subdomain ReviewContentModal", () => {
 
     await vi.waitFor(() =>
       expect(
-        pageRoot.querySelector("#atv-login-modal-desc")?.textContent
-      ).toContain("给影评投票")
+        pageRoot.querySelector("#atv-login-modal-title")?.textContent
+      ).toBe("登录豆瓣")
     );
 
     // Complete login -> LoginModal closes, ReviewContentModal stays open, and resumed vote updates count
     vi.spyOn(requestModule, "getCk").mockReturnValue("fresh-ck");
     act(() => {
-      notifyLogin?.({ kind: "authenticated" });
+      notifyLogin?.();
     });
 
     await vi.waitFor(() => {

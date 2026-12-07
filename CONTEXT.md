@@ -493,9 +493,8 @@ The 20 scenarios are designed to isolate different performance dimensions: slow 
 10. **Account-gated actions (2026-07-28)** — 作品标记 owns its account gate in `src/shared/components/interest-form/use-interest-marking.tsx`; short-comment and review voting keep their page-level guards, while all three reuse `src/shared/components/login-modal/` for login presentation:
 
 - Account-gated actions are: interest marking, short-comment voting, and review useful/useless voting
-  - Logged-out attempts open an ATV modal shell, and `mountNativeLoginFrame` creates the official `accounts.douban.com/passport/login_popup` iframe directly. The login module owns iframe creation, trusted-origin/path validation, styling, load/error state, `ck` session detection, and cleanup; it never discovers or mutates host-page login triggers, native dialog wrappers, or masks.
-  - This keeps the authentication provider at the account-origin boundary. Subject pages, review pages, and other callers only request a login session and receive the authenticated continuation; they do not depend on which Douban page DOM happens to be mounted.
-  - The userscript also matches `accounts.douban.com/passport/login*` and runs only `src/shared/components/login-modal/login-frame-theme.ts` there, so the iframe receives ATV login styling without copying login DOM, reading credentials, binding submit handlers, or running the subject app in the account origin
+  - Logged-out attempts open a compact native ATV `LoginModal` (`408px` centered card / `<=600px` bottom sheet) with 0 DOM jumps across QR, SMS + 29 country codes, Password + overseas login, 3-step password recovery, in-modal `TencentCaptcha`, in-modal legal reader, and popup OAuth; `watchLoginSession` detects `ck` authentication across tabs/popups so callers never depend on which Douban page DOM is mounted.
+  - This keeps authentication cleanly decoupled from host pages: subject pages, review pages, and other callers only open `LoginModal` and receive `onAuthenticated`, without mounting cross-origin login iframes or depending on host page DOM.
   - Comment and review vote controls receive preflight guards so counts do not briefly change and roll back when the user is logged out
   - API modules still keep their `ck` checks as the final safety net
 

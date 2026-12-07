@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { movieHomePage } from "@/modules/movie-home";
-import * as nativeLogin from "@/shared/components/login-modal/native-login-frame";
+import * as loginSession from "@/shared/components/login-modal/login-session";
 import * as request from "@/shared/utils/request";
 
 import { createTestDoc, mockCookie } from "../../helpers/doc";
@@ -64,9 +64,9 @@ describe("movie homepage interactions", () => {
         .spyOn(request, "getCk")
         .mockReturnValue(loggedIn ? "fixture" : "");
       const loginReady = Promise.withResolvers<() => void>();
-      vi.spyOn(nativeLogin, "mountNativeLoginFrame").mockImplementation(
-        (_host, onStateChange) => {
-          loginReady.resolve(() => onStateChange({ kind: "authenticated" }));
+      vi.spyOn(loginSession, "watchLoginSession").mockImplementation(
+        (_doc, onAuthenticated) => {
+          loginReady.resolve(onAuthenticated);
           return () => {};
         }
       );
@@ -104,12 +104,10 @@ describe("movie homepage interactions", () => {
         vote("down")?.click();
         await vi.waitFor(() =>
           expect({
-            prompt: doc.querySelector("#atv-login-modal-desc")?.textContent,
+            open: Boolean(doc.querySelector("#atv-login-modal")),
             writes: post.mock.calls.length,
           }).toStrictEqual(
-            loggedIn
-              ? { prompt: undefined, writes: 1 }
-              : { prompt: "登录后才能给影评投票。", writes: 0 }
+            loggedIn ? { open: false, writes: 1 } : { open: true, writes: 0 }
           )
         );
         if (!loggedIn) {
@@ -174,8 +172,8 @@ describe("movie homepage interactions", () => {
           .querySelector<HTMLButtonElement>(".atv-photo-comment-login button")
           ?.click();
         await vi.waitFor(() =>
-          expect(doc.querySelector("#atv-login-modal-desc")?.textContent).toBe(
-            "登录后才能评论这篇影评。"
+          expect(doc.querySelector("#atv-login-modal-title")?.textContent).toBe(
+            "登录豆瓣"
           )
         );
       } finally {

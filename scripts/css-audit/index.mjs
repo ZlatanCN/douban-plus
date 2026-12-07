@@ -191,9 +191,7 @@ const main = () => {
   const root = path.resolve("src");
   const result = analyzeSources({
     cssSources: loadCssSources(path.join(root, "styles.css")),
-    hostHtmlSources: loadHtmlSources(
-      path.resolve("tests/fixtures/login-frame")
-    ),
+    hostHtmlSources: loadHtmlSources(path.resolve("tests/fixtures")),
     runtimeSources: listRuntimeSources(root),
   });
   if (process.argv.includes("--json")) {

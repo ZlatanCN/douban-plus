@@ -181,7 +181,6 @@ const Reviews = ({ reviews }: ReviewsProps) => {
       {login.active ? (
         <ModalSession request={login.active}>
           <LoginModal
-            action={login.active.value.action}
             onAuthenticated={() => {
               setLoggedIn(true);
               login.active?.value.resumeVote?.();

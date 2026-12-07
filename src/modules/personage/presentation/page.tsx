@@ -179,7 +179,6 @@ const PersonagePage = ({ doc, profile, sections }: PersonagePageProps) => {
       {login.active ? (
         <ModalSession request={login.active}>
           <LoginModal
-            action={login.active.value}
             onAuthenticated={() => {
               setAuthRevision((revision) => revision + 1);
               login.handleClose();

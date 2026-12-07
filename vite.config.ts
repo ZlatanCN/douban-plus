@@ -99,7 +99,6 @@ export default defineConfig({
           "*://movie.douban.com/*",
           "*://www.douban.com/people/*",
           "*://www.douban.com/personage/*",
-          "https://accounts.douban.com/passport/login*",
         ],
         name: "Douban Plus",
         namespace: "https://github.com/ZlatanCN/douban-plus",

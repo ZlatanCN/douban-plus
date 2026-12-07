@@ -15,7 +15,6 @@
 // @match        *://movie.douban.com/*
 // @match        *://www.douban.com/people/*
 // @match        *://www.douban.com/personage/*
-// @match        https://accounts.douban.com/passport/login*
 // @exclude      *://movie.douban.com/subject/*/photos*
 // @exclude      *://movie.douban.com/subject/*/photos[?]*
 // @tag          douban

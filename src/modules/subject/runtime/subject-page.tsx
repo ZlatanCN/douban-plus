@@ -332,7 +332,6 @@ const SubjectPage = ({
   const loginModal = activeLogin ? (
     <ModalSession request={activeLogin}>
       <LoginModal
-        action={activeLogin.value.action}
         onAuthenticated={handleLoginAuthenticated}
         onClose={handleCloseLogin}
       />

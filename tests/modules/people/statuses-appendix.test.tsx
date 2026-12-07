@@ -13,7 +13,7 @@ import type {
 import { AppendixSection } from "@/modules/people/presentation/appendix";
 import { PeoplePage } from "@/modules/people/presentation/page";
 import { StatusesSection } from "@/modules/people/presentation/statuses";
-import * as nativeLoginModule from "@/shared/components/login-modal/native-login-frame";
+import * as loginSessionModule from "@/shared/components/login-modal/login-session";
 import * as requestModule from "@/shared/utils/request";
 
 import { createTestDoc } from "../../helpers/doc";
@@ -471,13 +471,10 @@ describe("StatusesSection & AppendixSection (#122)", () => {
   });
 
   it("mounts StatusesSection & AppendixSection in PeoplePage and resumes action after login", async () => {
-    let notifyLogin:
-      | ((state: nativeLoginModule.NativeLoginAdoptionState) => void)
-      | undefined;
-    vi.spyOn(nativeLoginModule, "mountNativeLoginFrame").mockImplementation(
-      (_host, onStateChange) => {
-        notifyLogin = onStateChange;
-        onStateChange({ kind: "ready" });
+    let notifyLogin: (() => void) | undefined;
+    vi.spyOn(loginSessionModule, "watchLoginSession").mockImplementation(
+      (_doc, onAuthenticated) => {
+        notifyLogin = onAuthenticated;
         return () => {};
       }
     );
@@ -517,15 +514,15 @@ describe("StatusesSection & AppendixSection (#122)", () => {
     });
 
     await vi.waitFor(() => {
-      expect(
-        root.querySelector("#atv-login-modal-desc")?.textContent
-      ).toContain("点赞该广播");
+      expect(root.querySelector("#atv-login-modal-title")?.textContent).toBe(
+        "登录豆瓣"
+      );
     });
     expect(fetchSpy).not.toHaveBeenCalled();
 
     getCkSpy.mockReturnValue("fresh-ck");
     act(() => {
-      notifyLogin?.({ kind: "authenticated" });
+      notifyLogin?.();
     });
 
     await vi.waitFor(() => {

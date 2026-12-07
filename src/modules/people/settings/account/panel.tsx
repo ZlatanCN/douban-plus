@@ -5,7 +5,7 @@ import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 import { SettingsSkeletonRows } from "../skeleton";
 import { AppGrants, Danger } from "./actions";
 import { Captcha } from "./captcha";
-import type { ChallengeProof, PendingChallenge } from "./captcha";
+import type { CaptchaProof, PendingChallenge } from "./captcha";
 import {
   AccountChallengeError,
   accountPost,
@@ -101,7 +101,7 @@ const AccountSettingsPanel = ({
       // eslint-disable-next-line react/immutability -- Prevent duplicate submissions before the next render.
       locked.current = true;
       setActiveAction(scope);
-      const execute = async (proof?: ChallengeProof) => {
+      const execute = async (proof?: CaptchaProof) => {
         try {
           await task(proof);
         } catch (error) {

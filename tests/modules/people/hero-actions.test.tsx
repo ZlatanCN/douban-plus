@@ -15,21 +15,21 @@ import {
 import { extractPeopleProfile } from "@/modules/people/extract/profile";
 import { PeopleHero } from "@/modules/people/presentation/hero";
 import { mountPeople } from "@/modules/people/runtime/mount";
-import * as nativeLoginFrameModule from "@/shared/components/login-modal/native-login-frame";
+import * as loginSessionModule from "@/shared/components/login-modal/login-session";
 import * as request from "@/shared/utils/request";
 
 import { createTestDoc, mockCookie } from "../../helpers/doc";
 import { renderIntoRoot } from "../../helpers/render";
 
 vi.mock(
-  import("@/shared/components/login-modal/native-login-frame"),
+  import("@/shared/components/login-modal/login-session"),
   async (importOriginal) => {
     const actual = await importOriginal();
     return {
       ...actual,
-      mountNativeLoginFrame: vi.fn<
-        typeof nativeLoginFrameModule.mountNativeLoginFrame
-      >(actual.mountNativeLoginFrame),
+      watchLoginSession: vi.fn<typeof loginSessionModule.watchLoginSession>(
+        actual.watchLoginSession
+      ),
     };
   }
 );
@@ -1219,8 +1219,8 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
       await vi.waitFor(() =>
         expect(doc.querySelector("#atv-login-modal")).not.toBeNull()
       );
-      expect(doc.querySelector("#atv-login-modal-desc")?.textContent).toContain(
-        "关注用户"
+      expect(doc.querySelector("#atv-login-modal-title")?.textContent).toBe(
+        "登录豆瓣"
       );
 
       act(() => {
@@ -1245,9 +1245,7 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
           ?.click();
       });
       await vi.waitFor(() =>
-        expect(
-          doc.querySelector("#atv-login-modal-desc")?.textContent
-        ).toContain("加入黑名单")
+        expect(doc.querySelector("#atv-login-modal")).not.toBeNull()
       );
     } finally {
       restoreCookie();
@@ -1571,13 +1569,12 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
   it("rolls back stranger mutations and triggers LoginModal on 401/403, then refreshes live identity via /people/<id>/ after authentication", async () => {
     const restoreCookie = mockCookie(document, "ck=expiredCk");
     let triggerAuth: (() => void) | undefined;
-    vi.mocked(
-      nativeLoginFrameModule.mountNativeLoginFrame
-    ).mockImplementationOnce((_host, onStateChange) => {
-      onStateChange({ kind: "ready" });
-      triggerAuth = () => onStateChange({ kind: "authenticated" });
-      return () => {};
-    });
+    vi.mocked(loginSessionModule.watchLoginSession).mockImplementationOnce(
+      (_doc, onAuthenticated) => {
+        triggerAuth = onAuthenticated;
+        return () => {};
+      }
+    );
 
     const fetchMock = vi
       .fn<typeof fetch>()
@@ -1650,9 +1647,7 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
             ?.click();
         });
         await vi.waitFor(() =>
-          expect(
-            doc.querySelector("#atv-login-modal-desc")?.textContent
-          ).toContain("管理关注分组")
+          expect(doc.querySelector("#atv-login-modal")).not.toBeNull()
         );
         expect(
           doc
@@ -1692,9 +1687,7 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
             ?.click();
         });
         await vi.waitFor(() =>
-          expect(
-            doc.querySelector("#atv-login-modal-desc")?.textContent
-          ).toContain("加入黑名单")
+          expect(doc.querySelector("#atv-login-modal")).not.toBeNull()
         );
         expect(
           doc.querySelector(".atv-people-pill-btn.is-following")?.textContent

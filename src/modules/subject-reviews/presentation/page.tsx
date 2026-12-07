@@ -197,7 +197,6 @@ const SubjectReviewsPage = ({
       {login.active ? (
         <ModalSession request={login.active}>
           <LoginModal
-            action={login.active.value.action}
             onAuthenticated={handleAuthenticated}
             onClose={login.handleClose}
           />
