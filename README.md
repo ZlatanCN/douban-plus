@@ -70,15 +70,16 @@ pnpm install
 pnpm dev
 ```
 
-| 命令             | 用途                                         |
-| ---------------- | -------------------------------------------- |
-| `pnpm dev`       | 启动 Vite 开发服务器与 userscript 开发注入。 |
-| `pnpm run fix`   | 格式化与修复源码样式。                       |
-| `pnpm typecheck` | 检查源码和测试的 TypeScript 类型。           |
-| `pnpm test`      | 运行 Vitest 单元与集成测试。                 |
-| `pnpm check:css` | 静态审计死 CSS、动态边界和宿主选择器。       |
-| `pnpm build`     | 生成 `dist/douban-plus.user.js`。            |
-| `pnpm test:e2e`  | 在真实豆瓣页面执行 Playwright QA。           |
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm dev` | 启动 Vite 开发服务器与 userscript 开发注入。 |
+| `pnpm lint` | 并行执行 Ultracite、Stylelint 与 CSS 静态审计。 |
+| `pnpm fix` | 格式化并自动修复 TS/CSS 样式问题。 |
+| `pnpm typecheck` | 并行检查源码和测试的 TypeScript 类型。 |
+| `pnpm test` | 运行 Vitest 单元、集成与属性测试（`--coverage` 查看覆盖率）。 |
+| `pnpm build` | 生成 `dist/douban-plus.user.js`。 |
+| `pnpm test:e2e` | 运行 Playwright 确定性 E2E（加 `-- --live` 可跑线上豆瓣烟雾测试）。 |
+| `pnpm ci` | 一键并行执行全部静态检查、测试、构建与 E2E。 |
 
 开发注入由 `vite-plugin-monkey` 提供。若豆瓣页面 CSP 阻止本地开发注入，需要在本地浏览器环境中处理该限制。
 

@@ -15,22 +15,14 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "test:e2e": "tsx tests/qa.ts",
-    "test:html-browser": "tsx tests/visual/html-content.ts",
-    "test:visual": "tsx tests/visual/movie-home.ts",
-    "test:visual:history": "tsx tests/visual/movie-home-history.ts",
-    "test:visual:update": "tsx tests/visual/movie-home.ts --update",
-    "qa:ratings-live": "DP_LIVE_RATING_AUDIT=1 vitest run tests/qa/live-rating-audit-runtime.test.tsx --reporter=verbose",
     "lint": "node scripts/run-parallel.mjs \"ultracite check\" \"stylelint \\\"src/**/*.css\\\"\" \"node scripts/css-audit/index.mjs\"",
-    "check:css": "node scripts/css-audit/index.mjs",
     "fix": "ultracite fix && stylelint \"src/**/*.css\" --fix",
-    "format": "ultracite fix",
     "typecheck": "node scripts/run-parallel.mjs \"tsc\" \"tsc -p tests/tsconfig.json\"",
-    "ci": "pnpm lint && tsc && tsc -p tests/tsconfig.json && vitest run && vite build && tsx tests/qa.ts"
+    "test": "vitest run",
+    "test:e2e": "tsx tests/qa.ts",
+    "test:visual": "tsx tests/visual/movie-home.ts && tsx tests/visual/movie-home-history.ts",
+    "qa:ratings-live": "DP_LIVE_RATING_AUDIT=1 vitest run tests/qa/live-rating-audit-runtime.test.tsx --reporter=verbose",
+    "ci": "node scripts/run-parallel.mjs \"pnpm lint\" \"pnpm typecheck\" \"pnpm test\" \"pnpm build\" && node scripts/run-parallel.mjs \"pnpm test:e2e\" \"tsx tests/visual/html-content.ts\""
   },
   "dependencies": {
     "dompurify": "3.5.0",

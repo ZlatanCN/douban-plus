@@ -28,7 +28,8 @@ jobs:
 
       - run: pnpm run lint
       - run: pnpm run typecheck
-      - run: pnpm run test:coverage --reporter=verbose
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run test:html-browser
+      - run: pnpm run test --coverage --reporter=verbose
       - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:e2e
+      - run: pnpm exec tsx tests/visual/html-content.ts
