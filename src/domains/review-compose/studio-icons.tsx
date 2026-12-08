@@ -1,5 +1,7 @@
 import type { ComponentChildren } from "preact";
 
+import { IconTrash as SharedIconTrash } from "@/shared/components/common/icons";
+
 type SvgProps = {
   size?: number;
 };
@@ -206,15 +208,7 @@ const IconKeyboard = ({ size = 15 }: SvgProps) =>
     </>
   );
 
-const IconTrash = ({ size = 14 }: SvgProps) =>
-  icon(
-    size,
-    <>
-      <path d="M3 6h18" />
-      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-    </>
-  );
+const IconTrash = ({ size = 14 }: SvgProps) => <SharedIconTrash size={size} />;
 
 const IconStar = ({
   filled,
