@@ -120,6 +120,10 @@
 /* The sliding active marker jumps to the active item without sliding
    motion under reduced-motion preference. */
 @media (prefers-reduced-motion: reduce) {
+  .atv-stickynav {
+    transform: none;
+  }
+
   .atv-stickynav-marker {
     transition: none;
   }
