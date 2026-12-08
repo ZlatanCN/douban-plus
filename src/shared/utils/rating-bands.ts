@@ -1,7 +1,12 @@
 type ScoreFilterKey = "all" | "h" | "m" | "l";
 
 const scoreOf = (rating: number | null): ScoreFilterKey => {
-  if (rating === null || rating === 0) {
+  if (
+    rating === null ||
+    !Number.isInteger(rating) ||
+    rating < 1 ||
+    rating > 5
+  ) {
     return "all";
   }
   if (rating >= 4) {
