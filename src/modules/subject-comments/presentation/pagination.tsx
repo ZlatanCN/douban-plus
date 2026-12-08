@@ -2,7 +2,7 @@ import type {
   SubjectCommentsBrowseOption,
   SubjectCommentsPaginationLink,
 } from "@/domains/subject-comments";
-import { IconArrow } from "@/shared/components/common/icons";
+import { PaginationBar } from "@/shared/components/subpage/pagination-bar";
 
 type CommentsPaginationProps = {
   isBrowsingLocked: boolean;
@@ -52,68 +52,32 @@ const CommentsPagination = ({
   const prevLink = pagination.find(isPreviousLink) ?? null;
   const nextLink = pagination.find(isNextLink) ?? null;
   const activePage = pagination.find((link) => link.active);
-  const numericPages = pagination.filter((link) => isNumericLabel(link.label));
-  const lastNumeric = numericPages.at(-1);
-  const indicator = formatIndicator(activePage, lastNumeric);
+  const lastNumeric = pagination.findLast((link) => isNumericLabel(link.label));
 
   return (
-    <nav aria-label="原生短评分页导航" class="atv-pagination">
-      {prevLink?.href ? (
-        <a
-          aria-disabled={isBrowsingLocked ? "true" : undefined}
-          aria-label="上一页"
-          class="atv-pagination-control"
-          href={prevLink.href}
-          onClick={(event) =>
-            navigateBrowse(event, {
-              active: false,
-              href: prevLink.href ?? "",
-              label: prevLink.label,
-            })
-          }
-        >
-          <IconArrow class="is-previous" />
-        </a>
-      ) : (
-        <span
-          aria-disabled="true"
-          aria-label="上一页"
-          class="atv-pagination-control is-disabled"
-        >
-          <IconArrow class="is-previous" />
-        </span>
-      )}
-      {indicator ? (
-        <span aria-current="page" class="atv-pagination-indicator">
-          {indicator}
-        </span>
-      ) : null}
-      {nextLink?.href ? (
-        <a
-          aria-disabled={isBrowsingLocked ? "true" : undefined}
-          aria-label="下一页"
-          class="atv-pagination-control"
-          href={nextLink.href}
-          onClick={(event) =>
-            navigateBrowse(event, {
-              active: false,
-              href: nextLink.href ?? "",
-              label: nextLink.label,
-            })
-          }
-        >
-          <IconArrow />
-        </a>
-      ) : (
-        <span
-          aria-disabled="true"
-          aria-label="下一页"
-          class="atv-pagination-control is-disabled"
-        >
-          <IconArrow />
-        </span>
-      )}
-    </nav>
+    <PaginationBar
+      ariaLabel="原生短评分页导航"
+      indicator={formatIndicator(activePage, lastNumeric)}
+      locked={isBrowsingLocked}
+      nextHref={nextLink?.href ?? null}
+      onNext={(event) =>
+        nextLink &&
+        navigateBrowse(event, {
+          active: false,
+          href: nextLink.href ?? "",
+          label: nextLink.label,
+        })
+      }
+      onPrev={(event) =>
+        prevLink &&
+        navigateBrowse(event, {
+          active: false,
+          href: prevLink.href ?? "",
+          label: prevLink.label,
+        })
+      }
+      prevHref={prevLink?.href ?? null}
+    />
   );
 };
 

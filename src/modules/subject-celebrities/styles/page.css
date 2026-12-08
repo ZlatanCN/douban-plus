@@ -1,46 +1,6 @@
 /* ---------- Subject celebrities / Credit Atlas ---------- */
 .atv-celebrities {
   overflow: clip;
-  max-width: var(--atv-page-frame-width);
-  min-height: 100dvh;
-  padding: 0 var(--atv-page-frame-gutter) 96px;
-  margin: 0 auto;
-}
-
-.atv-celebrities-hero {
-  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);
-}
-
-.atv-celebrities-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.atv-celebrities-kicker,
-.atv-credit-works > span {
-  margin: 0;
-  color: var(--atv-accent-bright);
-  font-size: var(--atv-type-micro);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.atv-celebrities-hero h1 {
-  max-width: 980px;
-  margin: 10px 0 0;
-  color: var(--atv-text-primary);
-  font-size: var(--atv-type-subpage-title);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: -0.025em;
-  line-height: var(--atv-line-height-display);
-  text-wrap: balance;
-}
-
-.atv-celebrities-kicker {
-  margin-top: clamp(20px, 2.2vw, 28px);
 }
 
 .atv-celebrities-count {
@@ -50,23 +10,6 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-semibold);
   letter-spacing: 0.01em;
-}
-
-.atv-credit-back {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 12px;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: var(--atv-radius-pill);
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-semibold);
-  gap: 6px;
-  transition:
-    background-color var(--atv-duration-feedback) var(--atv-ease-out),
-    border-color var(--atv-duration-feedback) var(--atv-ease-out),
-    color var(--atv-duration-feedback) var(--atv-ease-out),
-    transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
 .atv-credit-back:active,

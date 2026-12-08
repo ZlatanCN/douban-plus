@@ -1,4 +1,4 @@
-import { IconArrow } from "@/shared/components/common/icons";
+import { PaginationBar } from "@/shared/components/subpage/pagination-bar";
 
 import type { SubjectReviewsNavigationState } from "../runtime/navigation";
 
@@ -153,51 +153,15 @@ const PaginationNav = ({
     return null;
   }
   return (
-    <nav aria-label="影评分页" class="atv-pagination">
-      {prevHref ? (
-        <a
-          aria-disabled={locked ? "true" : undefined}
-          aria-label="上一页"
-          class="atv-pagination-control"
-          href={prevHref}
-          onClick={(event) => onNavigate(event, prevHref, prevLabel)}
-        >
-          <IconArrow class="is-previous" />
-        </a>
-      ) : (
-        <span
-          aria-disabled="true"
-          aria-label="上一页"
-          class="atv-pagination-control is-disabled"
-        >
-          <IconArrow class="is-previous" />
-        </span>
-      )}
-      {hasIndicator ? (
-        <span aria-current="page" class="atv-pagination-indicator">
-          {`${currentPageStr} / ${totalPageStr}`}
-        </span>
-      ) : null}
-      {nextHref ? (
-        <a
-          aria-disabled={locked ? "true" : undefined}
-          aria-label="下一页"
-          class="atv-pagination-control"
-          href={nextHref}
-          onClick={(event) => onNavigate(event, nextHref, nextLabel)}
-        >
-          <IconArrow />
-        </a>
-      ) : (
-        <span
-          aria-disabled="true"
-          aria-label="下一页"
-          class="atv-pagination-control is-disabled"
-        >
-          <IconArrow />
-        </span>
-      )}
-    </nav>
+    <PaginationBar
+      ariaLabel="影评分页"
+      indicator={hasIndicator ? `${currentPageStr} / ${totalPageStr}` : null}
+      locked={locked}
+      nextHref={nextHref}
+      onNext={(event) => nextHref && onNavigate(event, nextHref, nextLabel)}
+      onPrev={(event) => prevHref && onNavigate(event, prevHref, prevLabel)}
+      prevHref={prevHref}
+    />
   );
 };
 

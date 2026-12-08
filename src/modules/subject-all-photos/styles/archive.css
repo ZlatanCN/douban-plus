@@ -1,21 +1,6 @@
 /* ---------- Subject photo archive: frame and identity ---------- */
 .atv-photo-archive {
-  max-width: var(--atv-page-frame-width);
-  min-height: 100dvh;
-  padding: 0 var(--atv-page-frame-gutter) 96px;
-  margin: 0 auto;
   background: var(--atv-bg-primary);
-}
-
-.atv-photo-archive-hero {
-  padding: clamp(44px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);
-}
-
-.atv-photo-archive-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
 }
 
 .atv-photo-archive-back,
@@ -74,24 +59,7 @@
 }
 
 .atv-photo-archive-intro > p {
-  margin: 0;
-  color: var(--atv-accent-bright);
-  font-size: var(--atv-type-micro);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: 0.08em;
   line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.atv-photo-archive-intro h1 {
-  max-width: 980px;
-  margin: 10px 0 0;
-  color: var(--atv-text-primary);
-  font-size: var(--atv-type-subpage-title);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: -0.025em;
-  line-height: var(--atv-line-height-display);
-  text-wrap: balance;
 }
 
 .atv-photo-archive-index {

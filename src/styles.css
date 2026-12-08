@@ -35,6 +35,7 @@
 @import "./modules/movie-home/styles/recent-hot.css";
 @import "./modules/movie-home/styles/editorial.css";
 @import "./modules/movie-home/styles/responsive.css";
+@import "./shared/styles/subpage-shell.css";
 @import "./modules/subject-celebrities/styles/page.css";
 @import "./modules/subject-all-photos/styles/archive.css";
 @import "./modules/subject-all-photos/styles/groups.css";
@@ -56,6 +57,7 @@
 @import "./modules/subject/styles/details.css";
 @import "./modules/subject/styles/streaming.css";
 @import "./modules/subject/styles/comments.css";
+@import "./modules/subject/styles/drawer-shell.css";
 @import "./modules/subject/styles/comments-drawer.css";
 @import "./shared/styles/modals.css";
 @import "./shared/styles/drawer-select.css";
