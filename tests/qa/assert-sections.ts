@@ -1,17 +1,16 @@
-import { ROOT_SEL, warn } from "./assert-helpers";
+import { ROOT_SEL, record, warn } from "./assert-helpers";
 import {
-  COLOR_GOLD_RGB,
   EXTERNAL_URL_REGEX,
   PERSONAGE_LINK_REGEX,
   SUBJECT_LINK_REGEX,
 } from "./constants";
-import { record } from "./logger";
 import type { AssertCtx } from "./types";
 
-const assertCast = async ({ page, scenario }: AssertCtx): Promise<void> => {
+const assertCast = async (ctx: AssertCtx): Promise<void> => {
+  const { page } = ctx;
   const castCards = await page.$$(`${ROOT_SEL} .atv-cast-card`);
   record(
-    scenario.name,
+    ctx,
     `cast cards rendered (${castCards.length})`,
     castCards.length > 0
   );
@@ -24,29 +23,26 @@ const assertCast = async ({ page, scenario }: AssertCtx): Promise<void> => {
       )
       .catch(() => "");
     record(
-      scenario.name,
+      ctx,
       `cast link points to personage page (got: "${firstCastLink.slice(0, 60)}")`,
       PERSONAGE_LINK_REGEX.test(firstCastLink)
     );
   }
 };
 
-const assertPhotos = async ({ page, scenario }: AssertCtx): Promise<void> => {
-  const photoTiles = await page.$$(`${ROOT_SEL} .atv-photo-tile`);
+const assertPhotos = async (ctx: AssertCtx): Promise<void> => {
+  const photoTiles = await ctx.page.$$(`${ROOT_SEL} .atv-photo-tile`);
   record(
-    scenario.name,
+    ctx,
     `photo tiles rendered (${photoTiles.length})`,
     photoTiles.length > 0
   );
 };
 
-const assertRecommendations = async ({
-  page,
-  scenario,
-}: AssertCtx): Promise<void> => {
-  const recCards = await page.$$(`${ROOT_SEL} .atv-rec-card`);
+const assertRecommendations = async (ctx: AssertCtx): Promise<void> => {
+  const recCards = await ctx.page.$$(`${ROOT_SEL} .atv-rec-card`);
   record(
-    scenario.name,
+    ctx,
     `recommendation cards rendered (${recCards.length})`,
     recCards.length > 0
   );
@@ -59,7 +55,7 @@ const assertRecommendations = async ({
       )
       .catch(() => "");
     record(
-      scenario.name,
+      ctx,
       `rec link to subject page (got: "${firstRecLink.slice(0, 60)}")`,
       SUBJECT_LINK_REGEX.test(firstRecLink)
     );
@@ -67,8 +63,7 @@ const assertRecommendations = async ({
 };
 
 const assertComments = async (ctx: AssertCtx): Promise<void> => {
-  const { page, scenario } = ctx;
-  const commentCards = await page.$$(`${ROOT_SEL} .atv-comment-card`);
+  const commentCards = await ctx.page.$$(`${ROOT_SEL} .atv-comment-card`);
   if (commentCards.length === 0) {
     warn(
       ctx,
@@ -78,7 +73,7 @@ const assertComments = async (ctx: AssertCtx): Promise<void> => {
     return;
   }
   record(
-    scenario.name,
+    ctx,
     `comment cards rendered (${commentCards.length})`,
     commentCards.length > 0
   );
@@ -88,7 +83,7 @@ const assertComments = async (ctx: AssertCtx): Promise<void> => {
     body: card.querySelector(".atv-comment-body")?.textContent?.trim() || "",
   }));
   record(
-    scenario.name,
+    ctx,
     `comment has author + body (author: "${firstComment.author.slice(0, 12)}")`,
     firstComment.author.length > 0 && firstComment.body.length > 0
   );
@@ -107,8 +102,7 @@ const evaluateStreamCard = (el: Element) => {
 };
 
 const assertStreaming = async (ctx: AssertCtx): Promise<void> => {
-  const { page, scenario } = ctx;
-  const streamCards = await page.$$(`${ROOT_SEL} .atv-stream-card`);
+  const streamCards = await ctx.page.$$(`${ROOT_SEL} .atv-stream-card`);
   if (streamCards.length === 0) {
     warn(
       ctx,
@@ -117,17 +111,6 @@ const assertStreaming = async (ctx: AssertCtx): Promise<void> => {
     );
     return;
   }
-
-  const firstStream = await streamCards[0].evaluate(evaluateStreamCard);
-  const valid =
-    firstStream.tag === "A" &&
-    EXTERNAL_URL_REGEX.test(firstStream.href) &&
-    (firstStream.name.length > 0 || firstStream.isCombined);
-  record(
-    scenario.name,
-    `streaming cards rendered (${streamCards.length}, ${firstStream.tag} "${firstStream.label.slice(0, 10)}")`,
-    valid
-  );
 
   const cardInfos = await Promise.all(
     streamCards.map((card) => card.evaluate(evaluateStreamCard))
@@ -138,36 +121,20 @@ const assertStreaming = async (ctx: AssertCtx): Promise<void> => {
       EXTERNAL_URL_REGEX.test(info.href) &&
       (info.name.length > 0 || info.isCombined)
   );
-  record(
-    scenario.name,
-    `all ${streamCards.length} streaming cards valid <a>`,
-    allValid
-  );
+  record(ctx, `all ${streamCards.length} streaming cards valid <a>`, allValid);
 };
 
 const assertAwards = async (ctx: AssertCtx): Promise<void> => {
-  const { page, scenario } = ctx;
-  const allLabels = await page.$$(`${ROOT_SEL} .atv-info-label`);
-
-  const colors = await Promise.all(
-    allLabels.map((label) => label.evaluate((el) => getComputedStyle(el).color))
-  );
-  const awardCount = colors.filter((color) => color === COLOR_GOLD_RGB).length;
-
-  if (awardCount > 0) {
-    record(
-      scenario.name,
-      `awards in info grid (${awardCount} rows)`,
-      awardCount > 0
-    );
+  const awardLabels = await ctx.page.$$(`${ROOT_SEL} .atv-info-label-award`);
+  if (awardLabels.length > 0) {
+    record(ctx, `awards in info grid (${awardLabels.length} rows)`, true);
   } else {
     warn(ctx, "data-missing", "no awards found in info grid");
   }
 };
 
 const assertInfoGrid = async (ctx: AssertCtx): Promise<void> => {
-  const { page, scenario } = ctx;
-  const infoLabels = await page.$$(`${ROOT_SEL} .atv-info-label`);
+  const infoLabels = await ctx.page.$$(`${ROOT_SEL} .atv-info-label`);
   if (infoLabels.length === 0) {
     warn(ctx, "data-missing", "no info labels in info grid");
     return;
@@ -183,16 +150,10 @@ const assertInfoGrid = async (ctx: AssertCtx): Promise<void> => {
   );
 
   for (const { text, value } of labelInfos) {
-    if (text === "导演") {
+    if (text === "导演" || text === "制片国家/地区") {
       record(
-        scenario.name,
-        `info-grid 导演 (got: "${value.slice(0, 30)}")`,
-        value.length > 0
-      );
-    } else if (text === "制片国家/地区") {
-      record(
-        scenario.name,
-        `info-grid 制片国家/地区 (got: "${value.slice(0, 30)}")`,
+        ctx,
+        `info-grid ${text} (got: "${value.slice(0, 30)}")`,
         value.length > 0
       );
     }

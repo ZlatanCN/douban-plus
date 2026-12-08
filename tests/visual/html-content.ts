@@ -58,7 +58,7 @@ const checkFixture = async (trustedTypes: boolean): Promise<void> => {
     blocked.push(url);
     return route.abort();
   });
-  await page.goto(origin);
+  await page.goto(origin, { waitUntil: "networkidle" });
   const actual = await page.evaluate(() => ({
     cell: document.querySelector("td")?.getAttributeNames(),
     classes: document.querySelector("p")?.className,
@@ -127,11 +127,14 @@ const checkFixture = async (trustedTypes: boolean): Promise<void> => {
   });
   assert.ok(!actual.wholeText?.includes("blocked"));
   assert.ok(!actual.wholeText?.includes("fallback"));
-  assert.deepEqual(blocked, [
-    "https://img1.doubanio.com/fixture.jpg",
-    "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8",
-    "https://player.bilibili.com/player.html?aid=123456&p=2&autoplay=0",
-  ]);
+  assert.deepEqual(
+    blocked.toSorted(),
+    [
+      "https://img1.doubanio.com/fixture.jpg",
+      "https://player.bilibili.com/player.html?aid=123456&p=2&autoplay=0",
+      "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8",
+    ].toSorted()
+  );
   await page.close();
   console.log(
     `${browserName} rich HTML fixture passed (Trusted Types CSP: ${trustedTypes})`

@@ -6,14 +6,16 @@ import {
   assertAwards,
   assertCast,
   assertCommentOverlay,
-  assertCommentOverlayExpandBtn,
-  assertCommentOverlayVote,
   assertComments,
   assertExpandInline,
   assertHero,
   assertIMDb,
-  assertInterestModal,
+  assertInfoGrid,
+  assertInterestOrLoginModal,
+  assertMovieHomePage,
   assertNoScriptErrors,
+  assertPeoplePage,
+  assertPersonagePage,
   assertPhotos,
   assertPosterModal,
   assertRating,
@@ -22,13 +24,12 @@ import {
   assertScrollFlash,
   assertStickyNav,
   assertStreaming,
+  assertSubjectDrawers,
   assertSummaryTeaser,
-  assertTitleCorrect,
-  assertTrailerTile,
-  assertTVMeta,
-  assertTVStreamingPopup,
   assertTVTerms,
+  assertTrailerTile,
   assertVideoModal,
+  captureFailureScreenshot,
   captureScreenshots,
 } from "./asserts";
 import {
@@ -36,21 +37,38 @@ import {
   ATV_STACK_REGEX,
   C,
   DOUBAN_NOISE_REGEX,
+  FIXTURE_DEADLINE_MS,
   gmShim,
   injectAfterLoad,
-  MAX_RETRIES,
-  SCENARIO_DEADLINE_MS,
+  LIVE_DEADLINE_MS,
+  LIVE_MAX_RETRIES,
   TIMEOUT_CONTENT_READY,
+  TIMEOUT_LIVE_CONTENT_READY,
   TIMEOUT_PAGE_LOAD,
 } from "./constants";
-import { record } from "./logger";
-import type { AssertCtx, Scenario } from "./types";
+import { installFixtureRoutes } from "./fixtures";
+import { createCollector } from "./logger";
+import type {
+  AssertCtx,
+  Scenario,
+  ScenarioMode,
+  ScenarioReport,
+} from "./types";
 
-const createScenarioContext = (browser: Browser): Promise<BrowserContext> =>
+type RunScenarioOptions = {
+  captureScreenshots: boolean;
+  mode: ScenarioMode;
+};
+
+const createScenarioContext = (
+  browser: Browser,
+  mode: ScenarioMode
+): Promise<BrowserContext> =>
   browser.newContext({
     locale: "zh-CN",
+    reducedMotion: mode === "fixture" ? "reduce" : "no-preference",
     userAgent:
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     viewport: { height: 900, width: 1440 },
   });
 
@@ -80,125 +98,228 @@ const collectAtvErrors = (page: Page, ourErrors: string[]): void => {
   });
 };
 
-const waitForContent = async (
+const waitForNativeContent = async (
   page: Page,
-  scenario: Scenario
+  scenario: Scenario,
+  mode: ScenarioMode
 ): Promise<void> => {
+  const timeout =
+    mode === "live" ? TIMEOUT_LIVE_CONTENT_READY : TIMEOUT_CONTENT_READY;
   await page.goto(scenario.url, {
     timeout: TIMEOUT_PAGE_LOAD,
     waitUntil: "domcontentloaded",
   });
-  try {
-    await page.waitForSelector("#content", {
-      timeout: TIMEOUT_CONTENT_READY,
-    });
-  } catch {
-    console.log(
-      `  ${C.yellow}WARN${C.reset} ${scenario.name} page load timeout`
-    );
-  }
+  await page.waitForSelector("#content, #wrapper", { timeout });
 };
 
-const injectUserscript = async (page: Page): Promise<void> => {
+const injectUserscript = async (
+  page: Page,
+  mode: ScenarioMode
+): Promise<void> => {
+  const timeout =
+    mode === "live" ? TIMEOUT_LIVE_CONTENT_READY : TIMEOUT_CONTENT_READY;
   await page.addScriptTag({
     content: `${gmShim}\n${injectAfterLoad}`,
   });
-  await page.waitForSelector("#atv-douban-root", {
-    timeout: TIMEOUT_CONTENT_READY,
-  });
+  await page.waitForSelector("#atv-douban-root", { timeout });
 };
 
-const runAssertionPhases = async (ctx: AssertCtx): Promise<void> => {
+const runSubjectAssertions = async (ctx: AssertCtx): Promise<void> => {
   await assertRoot(ctx);
   await assertHero(ctx);
-  await assertTitleCorrect(ctx);
   await assertRating(ctx);
   await assertTVTerms(ctx);
+  await assertSummaryTeaser(ctx);
+  await assertInfoGrid(ctx);
+  await assertAwards(ctx);
+  await assertIMDb(ctx);
 
   await assertCast(ctx);
   await assertPhotos(ctx);
   await assertRecommendations(ctx);
   await assertComments(ctx);
-
-  await assertSummaryTeaser(ctx);
-  await assertExpandInline(ctx);
-  await assertCommentOverlayExpandBtn(ctx);
-  await assertCommentOverlay(ctx);
-  await assertCommentOverlayVote(ctx);
-  await assertInterestModal(ctx);
-
-  await assertIMDb(ctx);
-  assertNoScriptErrors(ctx);
-  await assertStickyNav(ctx);
-  await assertScrollFlash(ctx);
-
-  await assertTVMeta(ctx);
   await assertStreaming(ctx);
-  await assertTVStreamingPopup(ctx);
-  await assertAwards(ctx);
+
+  await assertExpandInline(ctx);
+  await assertCommentOverlay(ctx);
+  await assertInterestOrLoginModal(ctx);
+  await assertSubjectDrawers(ctx);
+
   await assertPosterModal(ctx);
   await assertTrailerTile(ctx);
   await assertVideoModal(ctx);
 
+  await assertStickyNav(ctx);
+  await assertScrollFlash(ctx);
+  assertNoScriptErrors(ctx);
   await captureScreenshots(ctx);
+};
+
+const runAssertionPhases = async (ctx: AssertCtx): Promise<void> => {
+  switch (ctx.scenario.kind) {
+    case "movie":
+    case "tv": {
+      await runSubjectAssertions(ctx);
+      return;
+    }
+    case "movie-home": {
+      await assertRoot(ctx);
+      await assertMovieHomePage(ctx);
+      assertNoScriptErrors(ctx);
+      await captureScreenshots(ctx);
+      return;
+    }
+    case "personage": {
+      await assertRoot(ctx);
+      await assertPersonagePage(ctx);
+      assertNoScriptErrors(ctx);
+      await captureScreenshots(ctx);
+      return;
+    }
+    case "people": {
+      await assertRoot(ctx);
+      await assertPeoplePage(ctx);
+      assertNoScriptErrors(ctx);
+      await captureScreenshots(ctx);
+      return;
+    }
+    default: {
+      ctx.scenario.kind satisfies never;
+    }
+  }
+};
+
+const withDeadline = async <T>(
+  task: Promise<T>,
+  deadlineMs: number,
+  onTimeout: () => void
+): Promise<T> => {
+  let timer: ReturnType<typeof globalThis.setTimeout> | undefined;
+  // oxlint-disable-next-line promise/avoid-new
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = globalThis.setTimeout(() => {
+      onTimeout();
+      reject(new Error(`deadline exceeded (${deadlineMs / 1000}s)`));
+    }, deadlineMs);
+  });
+  try {
+    return await Promise.race([task, timeout]);
+  } finally {
+    if (timer !== undefined) {
+      globalThis.clearTimeout(timer);
+    }
+  }
 };
 
 const runScenarioAttempt = async (
   browser: Browser,
-  scenario: Scenario
-): Promise<void> => {
-  const context = await createScenarioContext(browser);
+  scenario: Scenario,
+  options: RunScenarioOptions
+): Promise<ScenarioReport> => {
+  const start = Date.now();
+  const collector = createCollector(scenario.name);
+  const context = await createScenarioContext(browser, options.mode);
+  if (options.mode === "fixture") {
+    await installFixtureRoutes(context, scenario);
+  }
   const page = await context.newPage();
   const ourErrors: string[] = [];
   collectAtvErrors(page, ourErrors);
 
+  const deadlineMs =
+    options.mode === "live" ? LIVE_DEADLINE_MS : FIXTURE_DEADLINE_MS;
+
   try {
-    await waitForContent(page, scenario);
-    await injectUserscript(page);
-    await runAssertionPhases({ ourErrors, page, scenario });
+    await withDeadline(
+      (async () => {
+        await waitForNativeContent(page, scenario, options.mode);
+        await injectUserscript(page, options.mode);
+        await runAssertionPhases({
+          captureScreenshots: options.captureScreenshots,
+          collector,
+          mode: options.mode,
+          ourErrors,
+          page,
+          scenario,
+        });
+      })(),
+      deadlineMs,
+      () => {
+        void page.close().catch(() => null);
+        void context.close().catch(() => null);
+      }
+    );
+
+    if (collector.results.some((item) => !item.pass)) {
+      const screenshotPath = await captureFailureScreenshot(
+        page,
+        scenario.name
+      );
+      if (screenshotPath) {
+        collector.warn(
+          "browser-policy",
+          `failure screenshot saved → ${screenshotPath}`
+        );
+      }
+    }
+
+    return {
+      elapsedMs: Date.now() - start,
+      kind: scenario.kind,
+      name: scenario.name,
+      results: collector.results,
+      warnings: collector.warnings,
+    };
   } finally {
     await page.close().catch(() => null);
     await context.close().catch(() => null);
   }
 };
 
-const withScenarioDeadline = async (task: Promise<void>): Promise<void> => {
-  // oxlint-disable-next-line promise/avoid-new
-  const timeout = new Promise<never>((_resolve, reject) => {
-    globalThis.setTimeout(() => {
-      reject(new Error(`deadline exceeded (${SCENARIO_DEADLINE_MS / 1000}s)`));
-    }, SCENARIO_DEADLINE_MS);
-  });
-  await Promise.race([task, timeout]);
-};
-
 const runScenario = async (
   browser: Browser,
-  scenario: Scenario
-): Promise<void> => {
-  // oxlint-disable-next-line no-unreachable-loop -- assertion throws on failure, caught below, loop continues
-  for (let attempt = 1; attempt <= MAX_RETRIES; attempt += 1) {
+  scenario: Scenario,
+  options: RunScenarioOptions
+): Promise<ScenarioReport> => {
+  const maxAttempts = options.mode === "live" ? LIVE_MAX_RETRIES : 1;
+  const start = Date.now();
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       // oxlint-disable-next-line no-await-in-loop
-      await withScenarioDeadline(runScenarioAttempt(browser, scenario));
-      return;
+      return await runScenarioAttempt(browser, scenario, options);
     } catch (error) {
-      if (attempt < MAX_RETRIES) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (attempt < maxAttempts) {
         console.log(
-          `  ${C.yellow}RETRY${C.reset} ${scenario.name} (${attempt}/${MAX_RETRIES}): ${(error as Error).message.slice(0, 120)}`
+          `  ${C.yellow}RETRY${C.reset} ${scenario.name} (${attempt}/${maxAttempts}): ${message.slice(0, 120)}`
         );
         // oxlint-disable-next-line no-await-in-loop
-        await delay(2000);
+        await delay(1500);
         continue;
       }
-      record(
-        scenario.name,
-        "scenario completed without throw",
-        false,
-        (error as Error).message
-      );
+      const collector = createCollector(scenario.name);
+      collector.record("scenario completed without throw", false, message);
+      return {
+        elapsedMs: Date.now() - start,
+        kind: scenario.kind,
+        name: scenario.name,
+        results: collector.results,
+        warnings: collector.warnings,
+      };
     }
   }
+
+  const collector = createCollector(scenario.name);
+  collector.record("scenario completed", false, "unreachable retry exit");
+  return {
+    elapsedMs: Date.now() - start,
+    kind: scenario.kind,
+    name: scenario.name,
+    results: collector.results,
+    warnings: collector.warnings,
+  };
 };
 
 export { runScenario };
+export type { RunScenarioOptions };
