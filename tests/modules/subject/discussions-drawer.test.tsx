@@ -177,6 +177,12 @@ const row = (id: number) =>
 
 describe("subject discussion drawer", () => {
   beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      addEventListener: () => {},
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      removeEventListener: () => {},
+    }));
     document.body.append(root);
     membershipApi.readGroupMembership.mockRejectedValue(
       new Error("test membership unavailable")
@@ -186,6 +192,8 @@ describe("subject discussion drawer", () => {
   afterEach(() => {
     render(null, root);
     root.remove();
+    vi.unstubAllGlobals();
+    vi.stubGlobal("GM_xmlhttpRequest", request);
     request.mockReset();
     onLoginRequired.mockClear();
     for (const mock of Object.values(membershipApi)) {

@@ -5,6 +5,7 @@ import {
   CommentPanelHeading,
 } from "@/shared/components/media-responses/comment-panel-controls";
 import {
+  appendUniqueLegacyComments,
   MediaResponseLoginRequiredError,
   mergeLegacyResponsePagination,
 } from "@/shared/components/media-responses/legacy-responses";
@@ -158,21 +159,10 @@ const PhotoCommentsModal = ({
           if (!current) {
             return current;
           }
-          const knownIds = new Set(
-            current.comments.map((comment) => comment.id).filter(Boolean)
+          const combined = appendUniqueLegacyComments(
+            current.comments,
+            page.comments
           );
-          const comments = page.comments.filter((comment) => {
-            if (!comment.id) {
-              return true;
-            }
-            if (knownIds.has(comment.id)) {
-              return false;
-            }
-            knownIds.add(comment.id);
-            return true;
-          });
-
-          const combined = [...current.comments, ...comments];
           const pagination = personagePhotoTopic(new URL(current.pageHref))
             ? {
                 ...page.pagination,

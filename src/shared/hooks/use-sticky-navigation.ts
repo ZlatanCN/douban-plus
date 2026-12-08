@@ -17,7 +17,7 @@ const SCROLL_BOUNDARY_TOLERANCE = 1;
 
 const getScrollMarginTop = (element: Element, view: Window): number => {
   const scrollMarginTop = Number(
-    view.getComputedStyle(element).scrollMarginTop.replace("px", "")
+    (view.getComputedStyle(element).scrollMarginTop ?? "").replace("px", "")
   );
   return Number.isFinite(scrollMarginTop) ? scrollMarginTop : 0;
 };
@@ -137,12 +137,19 @@ const useStickyNavigation = (
       return;
     }
     const elements = new Map<string, Element>();
+    const scrollMargins = new Map<string, number>();
     for (const section of sections) {
       const element = doc.querySelector(`#${section.id}`);
       if (element) {
         elements.set(section.id, element);
+        scrollMargins.set(section.id, getScrollMarginTop(element, view));
       }
     }
+    const refreshScrollMargins = (): void => {
+      for (const [id, element] of elements) {
+        scrollMargins.set(id, getScrollMarginTop(element, view));
+      }
+    };
     let pending = false;
     let frame: number | undefined;
 
@@ -154,10 +161,8 @@ const useStickyNavigation = (
           continue;
         }
         const rect = element.getBoundingClientRect();
-        if (
-          rect.top <=
-          getScrollMarginTop(element, view) + SCROLL_BOUNDARY_TOLERANCE
-        ) {
+        const scrollMarginTop = scrollMargins.get(section.id) ?? 0;
+        if (rect.top <= scrollMarginTop + SCROLL_BOUNDARY_TOLERANCE) {
           activeId = section.id;
         }
       }
@@ -174,6 +179,11 @@ const useStickyNavigation = (
       frame = view.requestAnimationFrame(pick);
     };
 
+    const handleResize = (): void => {
+      refreshScrollMargins();
+      schedulePick();
+    };
+
     const observer = new view.IntersectionObserver(schedulePick, {
       threshold: [0, 0.25, 0.5],
     });
@@ -182,11 +192,13 @@ const useStickyNavigation = (
       observer.observe(element);
     }
     view.addEventListener("scroll", schedulePick, { passive: true });
+    view.addEventListener("resize", handleResize, { passive: true });
     pick();
 
     return () => {
       observer.disconnect();
       view.removeEventListener("scroll", schedulePick);
+      view.removeEventListener("resize", handleResize);
       if (frame !== undefined) {
         view.cancelAnimationFrame(frame);
       }

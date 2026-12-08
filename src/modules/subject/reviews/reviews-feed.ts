@@ -33,16 +33,24 @@ const nextPage = (
   if (!candidate) {
     return null;
   }
-  const current = new URL(href);
-  const next = new URL(candidate);
+  let current: URL;
+  let next: URL;
+  try {
+    current = new URL(href);
+    next = new URL(candidate, current);
+  } catch {
+    return null;
+  }
   const offset = Number(next.searchParams.get("start"));
+  const currentOffset = Number(current.searchParams.get("start") ?? 0);
   return next.origin === current.origin &&
     next.pathname.replace(/\/$/u, "") ===
       current.pathname.replace(/\/$/u, "") &&
     nativeSort(next) === nativeSort(current) &&
     !next.searchParams.get("rating") &&
     Number.isSafeInteger(offset) &&
-    offset > Number(current.searchParams.get("start") ?? 0)
+    Number.isSafeInteger(currentOffset) &&
+    offset > currentOffset
     ? next.href
     : null;
 };
@@ -73,4 +81,4 @@ const readReviewsFeed = async (
 const useReviewsFeed = (href: string, authRevision: number) =>
   usePagedFeed(href, authRevision, readReviewsFeed);
 
-export { reviewsFeedHref, useReviewsFeed };
+export { nextPage, reviewsFeedHref, useReviewsFeed };

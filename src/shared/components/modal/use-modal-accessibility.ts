@@ -85,7 +85,10 @@ const useModalAccessibility = ({
       cancelAnimationFrame(frame);
       doc.removeEventListener("keydown", onKeydown);
       overlay.removeEventListener("cancel", onCancel);
-      stack.overlays.splice(stack.overlays.indexOf(entry), 1);
+      const entryIndex = stack.overlays.indexOf(entry);
+      if (entryIndex !== -1) {
+        stack.overlays.splice(entryIndex, 1);
+      }
       if (stack.overlays.length === 0) {
         doc.body.style.overflow = stack.previousOverflow;
         documentDialogs.delete(doc);

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
 import { CommentEntry } from "@/shared/components/media-responses/comment-panel-controls";
 import {
+  appendUniqueLegacyComments,
   applyConfirmedLegacyResponse,
   confirmLegacyResponse,
   extractLegacyResponses,
@@ -16,6 +17,7 @@ import type {
   MediaCommentReplyTarget,
   MediaResponseData,
 } from "@/shared/components/media-responses/types";
+import { parseHtml } from "@/shared/utils/dom";
 import { getCk } from "@/shared/utils/request";
 
 type TrailerResponsesProps = {
@@ -44,10 +46,7 @@ const readTrailerResponses = async (
   if (!response.ok) {
     throw new Error("暂时无法加载预告片回应");
   }
-  const doc = new DOMParser().parseFromString(
-    await response.text(),
-    "text/html"
-  );
+  const doc = parseHtml(await response.text());
   if (!doc.querySelector("#comments, #add_comment")) {
     throw new Error("暂时无法读取预告片回应");
   }
@@ -128,11 +127,10 @@ const TrailerResponses = ({
       signal.throwIfAborted();
       updateData(href, (saved) => {
         const current = saved ?? detail;
-        const ids = new Set(current.comments.map(({ id }) => id));
-        const comments = [
-          ...current.comments,
-          ...next.comments.filter(({ id }) => !ids.has(id)),
-        ];
+        const comments = appendUniqueLegacyComments(
+          current.comments,
+          next.comments
+        );
         return {
           ...current,
           comments,

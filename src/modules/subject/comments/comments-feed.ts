@@ -25,9 +25,12 @@ const feedHref = (
     hot: "new_score",
     new: "time",
   } as const;
+  url.searchParams.delete("start");
   url.searchParams.set("sort", nativeSort[sort]);
   if (sort === "hot" && score !== "all") {
     url.searchParams.set("percent_type", score);
+  } else {
+    url.searchParams.delete("percent_type");
   }
   return url.href;
 };
