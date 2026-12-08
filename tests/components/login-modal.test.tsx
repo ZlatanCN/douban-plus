@@ -126,6 +126,9 @@ describe(LoginModal, () => {
         await vi.advanceTimersByTimeAsync(3000);
       });
       await flush();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
       vi.useRealTimers();
       await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
       expect({

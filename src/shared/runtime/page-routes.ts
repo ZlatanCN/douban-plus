@@ -15,7 +15,7 @@ const enhancedPageRoutes = {
     path: /^\/people\/[^/]+\/?$/u,
   },
   personage: { hostname: "www.douban.com", path: /^\/personage\/\d+\/?$/u },
-  subject: { hostname: movieHostname, path: /^\/subject\/[^/]+\/?$/u },
+  subject: { hostname: movieHostname, path: /^\/subject\/\d+\/?$/u },
   subjectAllPhotos: {
     hostname: movieHostname,
     path: /^\/subject\/\d+\/all_photos\/?$/u,

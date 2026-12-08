@@ -9,7 +9,9 @@ type MovieHomePaging = {
 };
 
 const createMovieHomePaging = (movieCount: number): MovieHomePaging => {
-  const pageCount = Math.max(1, Math.ceil(movieCount / PAGE_SIZE));
+  const safeCount =
+    Number.isFinite(movieCount) && movieCount > 0 ? movieCount : 0;
+  const pageCount = Math.max(1, Math.ceil(safeCount / PAGE_SIZE));
   const clampPage = (page: number): number => {
     if (!Number.isInteger(page)) {
       return 1;

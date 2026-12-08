@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { Trailer } from "@/modules/subject/domain";
 import { extractLegacyResponses } from "@/shared/components/media-responses/legacy-responses";
 import type { MediaResponseData } from "@/shared/components/media-responses/types";
+import { isRecord } from "@/shared/utils/dom";
 
 import { trailerChoices } from "../media/trailer-data";
 
@@ -23,9 +24,6 @@ type TrailerAcquisitionRecord = {
   result: TrailerAcquisitionState;
   trailerPageUrl: string | null;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const safeEmbedUrl = (value: unknown): string | null => {
   if (typeof value !== "string" || !value) {

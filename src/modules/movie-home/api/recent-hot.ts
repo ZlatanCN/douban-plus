@@ -4,6 +4,7 @@ import type {
   MovieHomeRecentHotTag,
 } from "@/modules/movie-home/domain";
 import { hrefValueOf, imageValueOf } from "@/modules/movie-home/extract/native";
+import { isRecord } from "@/shared/utils/dom";
 
 type RecentHotApiItem = {
   episodes_info?: unknown;
@@ -17,9 +18,6 @@ type RecentHotApiItem = {
 type RecentHotApiResponse = {
   items?: unknown;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const parseRecentHotItem = (value: unknown): MovieHomeRecentHotItem | null => {
   if (!isRecord(value)) {

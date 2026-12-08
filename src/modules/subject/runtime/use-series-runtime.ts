@@ -33,6 +33,20 @@ const readSeriesRuntime = (
   return resolveCurrentSeries(items, doc);
 };
 
+const sameSeries = (
+  left: readonly ResolvedSeriesItem[],
+  right: readonly ResolvedSeriesItem[]
+): boolean =>
+  left.length === right.length &&
+  left.every(
+    (item, index) =>
+      item.title === right[index]?.title &&
+      item.link === right[index]?.link &&
+      item.poster === right[index]?.poster &&
+      item.rating === right[index]?.rating &&
+      item.isCurrent === right[index]?.isCurrent
+  );
+
 const useSeriesRuntime = (
   initial: SeriesItem[],
   doc: Document
@@ -40,12 +54,15 @@ const useSeriesRuntime = (
   const [result, setResult] = useState(() => readSeriesRuntime(initial, doc));
 
   useEffect(() => {
+    const update = (): void => {
+      const next = readSeriesRuntime(initial, doc);
+      setResult((previous) => (sameSeries(previous, next) ? previous : next));
+    };
     const container = doc.querySelector("#series-items");
     if (!container) {
-      setResult(readSeriesRuntime(initial, doc));
+      update();
       return;
     }
-    const update = (): void => setResult(readSeriesRuntime(initial, doc));
     update();
     const observer = new MutationObserver(update);
     observer.observe(container, { childList: true, subtree: true });

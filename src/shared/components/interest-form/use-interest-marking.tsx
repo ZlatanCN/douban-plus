@@ -281,4 +281,9 @@ const useInterestMarking = ({
   };
 };
 
-export { useInterestMarking };
+export {
+  interestAfterRemoval,
+  interestFromSavedForm,
+  saveOptionsFromForm,
+  useInterestMarking,
+};

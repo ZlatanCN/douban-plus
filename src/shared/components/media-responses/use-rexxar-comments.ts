@@ -314,6 +314,9 @@ const useRexxarComments = (
     // eslint-disable-next-line react/immutability -- Invalidate requests from the previous effect.
     requestGeneration.current = generation;
     isLoadingMoreRef.current = false;
+    isSubmittingRef.current = false;
+    likingIds.current.clear();
+    uncertainDiscussionSubmissions.current.clear();
     if (!topicId || !topicHref) {
       setState(emptyState());
       return;

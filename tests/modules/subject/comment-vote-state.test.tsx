@@ -159,7 +159,20 @@ const nativeCommentRow = (
     <span class="vote-count">5</span><a class="vote-comment">有用</a>
   </div>`;
 
+const stubReducedMotion = (reduced = true): void => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    addEventListener: () => {},
+    matches: reduced && query === "(prefers-reduced-motion: reduce)",
+    media: query,
+    removeEventListener: () => {},
+  }));
+};
+
 describe("short-comment drawer on the subject page", () => {
+  beforeEach(() => {
+    stubReducedMotion(true);
+  });
+
   it("uses the marking form to write a short comment and refreshes the open drawer on save", async () => {
     const writeButton = '<a class="comment_btn j a_collect_btn">我要写短评</a>';
     const fetchComments = vi
@@ -233,6 +246,8 @@ describe("short-comment drawer on the subject page", () => {
   });
 
   it("opens the drawer, retains the URL and shares optimistic votes with the short-comment section", async () => {
+    stubReducedMotion(false);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const fetchComments = vi
       .fn<typeof fetch>()
       .mockResolvedValue(
@@ -251,14 +266,14 @@ describe("short-comment drawer on the subject page", () => {
           "#atv-comments a[aria-haspopup=dialog]"
         )
         ?.click();
-      const drawer = await vi.waitFor(() => {
-        const element = root.querySelector("#atv-comments-drawer");
-        expect(element).not.toBeNull();
-        return element;
-      });
+      await Promise.resolve();
+      const drawer = root.querySelector("#atv-comments-drawer");
+      expect(drawer).not.toBeNull();
       expect(
         drawer?.querySelector(".atv-comments-drawer-skeleton-row")
       ).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(620);
+      vi.useRealTimers();
       const button = await vi.waitFor(
         () => {
           const element = drawer?.querySelector<HTMLButtonElement>(
@@ -280,6 +295,7 @@ describe("short-comment drawer on the subject page", () => {
       );
       expect(location.href).toBe(initialHref);
     } finally {
+      vi.useRealTimers();
       render(null, root);
       vi.unstubAllGlobals();
     }
@@ -462,6 +478,10 @@ const nativePhoto = (id: string) => `<li data-id="${id}"><div class="cover">
   </div></li>`;
 
 describe("media drawer on the subject page", () => {
+  beforeEach(() => {
+    stubReducedMotion(true);
+  });
+
   it("opens the native upload modal only from the drawer, even without preview images", async () => {
     vi.stubGlobal(
       "fetch",
@@ -751,6 +771,10 @@ describe("media drawer on the subject page", () => {
 });
 
 describe("cast drawer on the subject page", () => {
+  beforeEach(() => {
+    stubReducedMotion(true);
+  });
+
   it("opens the complete native credits without navigating", async () => {
     const fetchCredits = vi.fn<typeof fetch>().mockResolvedValue(
       new Response(`<main id="content"><h1>电影 的全部演职员</h1>

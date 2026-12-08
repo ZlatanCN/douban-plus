@@ -21,7 +21,7 @@ const extractRating = (doc: Document): RatingInfo | null => {
     $<HTMLElement>('strong[property="v:average"]', doc);
   const raw = safeText(scoreEl);
   const score = raw ? Number(raw) : Number.NaN;
-  if (!score || Number.isNaN(score) || score <= 0) {
+  if (!Number.isFinite(score) || score <= 0 || score > 10) {
     return null;
   }
 

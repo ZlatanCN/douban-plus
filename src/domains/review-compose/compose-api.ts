@@ -1,3 +1,8 @@
+import {
+  hasDoubanLoginForm as hasLoginForm,
+  isDoubanLoginUrl as isLoginUrl,
+  parseHtml,
+} from "@/shared/utils/dom";
 import { gmGetResponse, gmPostResponse } from "@/shared/utils/request";
 
 import type {
@@ -18,31 +23,6 @@ const UPDATE_REVIEW_ENDPOINT = `${MOVIE_ORIGIN}/j/review/{id}/update`;
 const VIDEO_INFO_ENDPOINT = `${DOUBAN_MAIN_ORIGIN}/j/note/get_video_info`;
 const SUBJECT_SUGGEST_ENDPOINT = `${DOUBAN_MAIN_ORIGIN}/j/note/get_subject_suggest`;
 const CAPTCHA_ENDPOINT = `${DOUBAN_MAIN_ORIGIN}/j/misc/captcha`;
-
-const isLoginUrl = (value: string): boolean => {
-  try {
-    const url = new URL(value);
-    return (
-      url.origin === "https://accounts.douban.com" &&
-      /^\/passport\/login\/?$/u.test(url.pathname)
-    );
-  } catch {
-    return false;
-  }
-};
-
-const hasLoginForm = (doc: Document, base: string): boolean =>
-  [...doc.forms].some((form) => {
-    const action = form.getAttribute("action");
-    if (!action) {
-      return false;
-    }
-    try {
-      return isLoginUrl(new URL(action, base).href);
-    } catch {
-      return false;
-    }
-  });
 
 const readBalancedBlock = (source: string, marker: string): string => {
   const match = new RegExp(`\\b${marker}\\s*=\\s*\\{`, "u").exec(source);
@@ -244,7 +224,7 @@ const readReviewComposeSession = async (
     throw new Error(`HTTP ${response.status}`);
   }
   const html = await response.text();
-  const doc = new DOMParser().parseFromString(html, "text/html");
+  const doc = parseHtml(html);
   return parseReviewComposeSession(doc, response.url || url);
 };
 

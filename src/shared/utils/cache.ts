@@ -14,24 +14,69 @@ const createCache = <T>(
   storageKey: string,
   ttlMs: number = 24 * 60 * 60 * 1000
 ): Cache<T> => {
+  let cachedRaw: string | null | undefined;
+  let cachedEntries: Map<string, CacheEntry<T>> | null = null;
+
   const load = (): Map<string, CacheEntry<T>> => {
     try {
       const raw = localStorage.getItem(storageKey);
-      if (!raw) {
-        return new Map();
+      if (raw === cachedRaw && cachedEntries) {
+        return cachedEntries;
       }
-      const parsed = JSON.parse(raw) as [string, CacheEntry<T>][];
-      return new Map(parsed);
+      if (!raw) {
+        cachedRaw = raw;
+        cachedEntries = new Map();
+        return cachedEntries;
+      }
+      const parsed: unknown = JSON.parse(raw);
+      const map = Array.isArray(parsed)
+        ? new Map<string, CacheEntry<T>>(parsed as [string, CacheEntry<T>][])
+        : new Map<string, CacheEntry<T>>();
+      cachedRaw = raw;
+      cachedEntries = map;
+      return map;
     } catch {
+      cachedRaw = undefined;
+      cachedEntries = null;
       return new Map();
     }
   };
 
   const persist = (entries: Map<string, CacheEntry<T>>): void => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify([...entries.entries()]));
-    } catch {
-      /* quota exceeded or unavailable */
+    const tryWrite = (map: Map<string, CacheEntry<T>>): boolean => {
+      try {
+        const serialized = JSON.stringify([...map.entries()]);
+        localStorage.setItem(storageKey, serialized);
+        cachedRaw = serialized;
+        cachedEntries = map;
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    if (tryWrite(entries)) {
+      return;
+    }
+    if (entries.size > 1) {
+      const trimmed = new Map(
+        [...entries.entries()].slice(Math.ceil(entries.size / 2))
+      );
+      tryWrite(trimmed);
+    }
+  };
+
+  const pruneExpired = (
+    entries: Map<string, CacheEntry<T>>,
+    now: number
+  ): void => {
+    for (const [k, entry] of entries) {
+      if (
+        !entry ||
+        !Number.isFinite(entry.expiresAt) ||
+        now > entry.expiresAt
+      ) {
+        entries.delete(k);
+      }
     }
   };
 
@@ -51,8 +96,10 @@ const createCache = <T>(
     },
 
     set(key: string, value: T): void {
+      const now = Date.now();
       const entries = load();
-      entries.set(key, { expiresAt: Date.now() + ttlMs, value });
+      pruneExpired(entries, now);
+      entries.set(key, { expiresAt: now + ttlMs, value });
       persist(entries);
     },
   };

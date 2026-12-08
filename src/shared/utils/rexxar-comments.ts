@@ -1,3 +1,4 @@
+import { isRecord } from "@/shared/utils/dom";
 import {
   getCk,
   gmGet,
@@ -44,9 +45,6 @@ type RexxarCommentReplyTarget = {
 };
 
 const rexxarCommentPageSize = 50;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isDoubanProfileUrl = (value: unknown): value is string => {
   if (typeof value !== "string") {

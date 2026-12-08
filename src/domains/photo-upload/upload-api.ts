@@ -1,3 +1,9 @@
+import {
+  hasDoubanLoginForm as hasLoginForm,
+  isDoubanLoginUrl as isLoginUrl,
+  parseHtml,
+} from "@/shared/utils/dom";
+
 const movieOrigin = "https://movie.douban.com";
 const uploadPath = /^\/subject\/(?<subjectId>\d+)\/mupload\/?$/u;
 const uploadEndpoint = `${movieOrigin}/j/addphoto`;
@@ -55,34 +61,6 @@ const safePhotoUploadHref = (value: string, baseHref: string): string => {
     ? url.href
     : "";
 };
-
-const parseHtml = (html: string): Document =>
-  new DOMParser().parseFromString(html, "text/html");
-
-const isLoginUrl = (value: string): boolean => {
-  try {
-    const url = new URL(value);
-    return (
-      url.origin === "https://accounts.douban.com" &&
-      /^\/passport\/login\/?$/u.test(url.pathname)
-    );
-  } catch {
-    return false;
-  }
-};
-
-const hasLoginForm = (doc: Document, base: string): boolean =>
-  [...doc.forms].some((form) => {
-    const action = form.getAttribute("action");
-    if (!action) {
-      return false;
-    }
-    try {
-      return isLoginUrl(new URL(action, base).href);
-    } catch {
-      return false;
-    }
-  });
 
 const hiddenValue = (form: HTMLFormElement, name: string): string | undefined =>
   form.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`)

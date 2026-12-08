@@ -65,10 +65,11 @@ const reviewVoteApi = createVoteState<
     hydrate: (stored) => ({ voted: voteDirection(stored) }),
     serialize: (state) => ({ type: state.voted ?? "useful" }),
   },
-  toItem: (review, state) => ({
+  toItem: ({ voted: _previousVoted, ...review }, state) => ({
     ...review,
     usefulCount: state.usefulCount,
     uselessCount: state.uselessCount,
+    ...(state.voted ? { voted: state.voted } : {}),
   }),
   votedOf: (state) => state.voted,
   withVoted: (state, direction) => ({ ...state, voted: direction }),

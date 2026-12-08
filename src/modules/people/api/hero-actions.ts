@@ -1,3 +1,4 @@
+import { isRecord } from "@/shared/utils/dom";
 import { getCk } from "@/shared/utils/request";
 
 import type { PeopleFollowGroup, PeopleIdentity } from "../domain";
@@ -23,9 +24,6 @@ const HTML_DOCUMENT_PATTERN =
   /^\s*(?:<!doctype\b|<html\b|<head\b|<body\b|<script\b|<div\b|<form\b)/iu;
 const LOGIN_HTML_PATTERN =
   /accounts\.douban\.com\/passport\/login|\/passport\/login|name=["']form_email["']|id=["']login[-_]|<title>[^<]*登录[^<]*<\/title>|请先登录|请登录|未登录/iu;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const isLoginRedirectUrl = (rawUrl: string | null | undefined): boolean => {
   const trimmed = rawUrl?.trim();

@@ -525,7 +525,28 @@ const confirmLegacyResponse = async (
   throw new Error("未能确认回应是否发送成功。请在豆瓣核对后再发送。");
 };
 
+const appendUniqueLegacyComments = (
+  existing: readonly MediaComment[],
+  incoming: readonly MediaComment[]
+): MediaComment[] => {
+  const knownIds = new Set(
+    existing.map((comment) => comment.id).filter(Boolean)
+  );
+  const appended = incoming.filter((comment) => {
+    if (!comment.id) {
+      return true;
+    }
+    if (knownIds.has(comment.id)) {
+      return false;
+    }
+    knownIds.add(comment.id);
+    return true;
+  });
+  return [...existing, ...appended];
+};
+
 export {
+  appendUniqueLegacyComments,
   applyConfirmedLegacyResponse,
   confirmLegacyResponse,
   extractLegacyResponses,

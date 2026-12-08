@@ -10,6 +10,7 @@
 
 import createDOMPurify from "dompurify";
 import type { ComponentChildren, HTMLAttributes, Ref } from "preact";
+import { useMemo } from "preact/hooks";
 
 import { retryDoubanImage } from "../../utils/douban-image-url";
 
@@ -136,7 +137,12 @@ const normalizeVideoEmbedUrl = (value: string): string | null => {
     const normalized = new URL(`https://${url.hostname}${embedPath}`);
     for (const key of bilibiliEmbedParams) {
       const param = url.searchParams.get(key);
-      if (param !== null && param !== "") {
+      if (param === null || param === "") {
+        continue;
+      }
+      const valid =
+        key === "bvid" ? bilibiliBvid.test(param) : bilibiliDigits.test(param);
+      if (valid) {
         normalized.searchParams.set(key, param);
       }
     }
@@ -152,13 +158,17 @@ const normalizeVideoEmbedUrl = (value: string): string | null => {
 };
 
 const isReviewImageUrl = (value: string): boolean => {
-  if (!webUrlPrefix.test(value)) {
+  const trimmed = value.trim();
+  if (!webUrlPrefix.test(trimmed)) {
     return false;
   }
   try {
-    const url = new URL(value, doubanMovieOrigin);
+    const url = new URL(trimmed, doubanMovieOrigin);
     return (
       (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.port &&
+      !url.username &&
+      !url.password &&
       (url.origin === doubanMovieOrigin ||
         url.hostname.endsWith(".doubanio.com") ||
         /^img\d*\.douban\.com$/u.test(url.hostname))
@@ -168,65 +178,75 @@ const isReviewImageUrl = (value: string): boolean => {
   }
 };
 
-const purifier = createDOMPurify(window);
-purifier.addHook("uponSanitizeElement", (node, data) => {
-  if (data.tagName !== "iframe" || !("getAttribute" in node)) {
-    return;
-  }
-  const frame = node as Element;
-  if (!normalizeVideoEmbedUrl(frame.getAttribute("src") ?? "")) {
-    frame.remove();
-    return;
-  }
-  frame.textContent = "";
-});
-purifier.addHook("uponSanitizeAttribute", (node, attribute) => {
-  const { attrName, attrValue } = attribute;
-  const tag = node.localName;
-  if (attrName === "class") {
-    const classes = attrValue
-      .split(/\s+/u)
-      .filter((name) => reviewClasses.has(name));
-    attribute.attrValue = classes.join(" ");
-    attribute.keepAttr = classes.length > 0;
-  } else if (tag === "a" && attrName === "href") {
-    attribute.keepAttr =
-      webUrlPrefix.test(attrValue) || attrValue.startsWith("#");
-  } else if (tag === "img" && allowedImgAttrs.has(attrName)) {
-    attribute.keepAttr = attrName !== "src" || isReviewImageUrl(attrValue);
-  } else if (tag === "iframe" && attrName === "src") {
-    const embedUrl = normalizeVideoEmbedUrl(attrValue);
-    if (embedUrl) {
-      attribute.attrValue = embedUrl;
-      attribute.keepAttr = true;
-    } else {
-      attribute.keepAttr = false;
-    }
-  } else {
-    attribute.keepAttr =
-      (tag === "td" || tag === "th") && allowedTableCellAttrs.has(attrName);
-  }
-});
-purifier.addHook("afterSanitizeAttributes", (node) => {
-  if (node.localName !== "iframe") {
-    return;
-  }
-  const embedUrl = normalizeVideoEmbedUrl(node.getAttribute("src") ?? "");
-  if (!embedUrl) {
-    node.remove();
-    return;
-  }
-  node.setAttribute("src", embedUrl);
-  node.setAttribute("sandbox", videoIframeSandbox);
-  node.setAttribute("allow", "fullscreen");
-  node.setAttribute("allowfullscreen", "");
-  node.setAttribute("loading", "lazy");
-  node.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  node.setAttribute("title", "哔哩哔哩视频播放器");
-});
+let cachedPurifier: ReturnType<typeof createDOMPurify> | null = null;
 
-const sanitizeHtml = (html: string) =>
-  purifier.isSupported
+const getPurifier = (): ReturnType<typeof createDOMPurify> => {
+  if (cachedPurifier) {
+    return cachedPurifier;
+  }
+  const purifier = createDOMPurify(window);
+  purifier.addHook("uponSanitizeElement", (node, data) => {
+    if (data.tagName !== "iframe" || !("getAttribute" in node)) {
+      return;
+    }
+    const frame = node as Element;
+    if (!normalizeVideoEmbedUrl(frame.getAttribute("src") ?? "")) {
+      frame.remove();
+      return;
+    }
+    frame.textContent = "";
+  });
+  purifier.addHook("uponSanitizeAttribute", (node, attribute) => {
+    const { attrName, attrValue } = attribute;
+    const tag = node.localName;
+    if (attrName === "class") {
+      const classes = attrValue
+        .split(/\s+/u)
+        .filter((name) => reviewClasses.has(name));
+      attribute.attrValue = classes.join(" ");
+      attribute.keepAttr = classes.length > 0;
+    } else if (tag === "a" && attrName === "href") {
+      attribute.keepAttr =
+        webUrlPrefix.test(attrValue) || attrValue.startsWith("#");
+    } else if (tag === "img" && allowedImgAttrs.has(attrName)) {
+      attribute.keepAttr = attrName !== "src" || isReviewImageUrl(attrValue);
+    } else if (tag === "iframe" && attrName === "src") {
+      const embedUrl = normalizeVideoEmbedUrl(attrValue);
+      if (embedUrl) {
+        attribute.attrValue = embedUrl;
+        attribute.keepAttr = true;
+      } else {
+        attribute.keepAttr = false;
+      }
+    } else {
+      attribute.keepAttr =
+        (tag === "td" || tag === "th") && allowedTableCellAttrs.has(attrName);
+    }
+  });
+  purifier.addHook("afterSanitizeAttributes", (node) => {
+    if (node.localName !== "iframe") {
+      return;
+    }
+    const embedUrl = normalizeVideoEmbedUrl(node.getAttribute("src") ?? "");
+    if (!embedUrl) {
+      node.remove();
+      return;
+    }
+    node.setAttribute("src", embedUrl);
+    node.setAttribute("sandbox", videoIframeSandbox);
+    node.setAttribute("allow", "fullscreen");
+    node.setAttribute("allowfullscreen", "");
+    node.setAttribute("loading", "lazy");
+    node.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    node.setAttribute("title", "哔哩哔哩视频播放器");
+  });
+  cachedPurifier = purifier;
+  return purifier;
+};
+
+const sanitizeHtml = (html: string) => {
+  const purifier = getPurifier();
+  return purifier.isSupported
     ? purifier.sanitize(html, {
         ADD_FORBID_CONTENTS: [
           "embed",
@@ -249,6 +269,7 @@ const sanitizeHtml = (html: string) =>
         RETURN_TRUSTED_TYPE: true,
       })
     : "";
+};
 
 /**
  * Render boundary for external rich HTML. The `html` prop is always sanitized
@@ -271,26 +292,33 @@ const HtmlContent = ({
   contentRef?: Ref<HTMLDivElement>;
   html?: string;
   children?: ComponentChildren;
-}) => (
-  <div
-    class={className}
-    {...(contentRef ? { ref: contentRef } : {})}
-    // Preact passes this value directly to innerHTML, which accepts TrustedHTML
-    // even though Preact types the prop as a string.
-    // oxlint-disable-next-line react/no-danger
-    {...(html
-      ? { dangerouslySetInnerHTML: { __html: sanitizeHtml(html) as string } }
-      : {})}
-    {...rest}
-    onErrorCapture={(event) => {
-      if (html && event.target instanceof HTMLImageElement) {
-        retryDoubanImage(event.target);
-      }
-      onErrorCapture?.(event);
-    }}
-  >
-    {html ? null : children}
-  </div>
-);
+}) => {
+  const sanitized = useMemo(
+    () => (html ? (sanitizeHtml(html) as string) : null),
+    [html]
+  );
 
-export { HtmlContent, normalizeVideoEmbedUrl };
+  return (
+    <div
+      class={className}
+      {...(contentRef ? { ref: contentRef } : {})}
+      // Preact passes this value directly to innerHTML, which accepts TrustedHTML
+      // even though Preact types the prop as a string.
+      // oxlint-disable-next-line react/no-danger
+      {...(sanitized === null
+        ? {}
+        : { dangerouslySetInnerHTML: { __html: sanitized } })}
+      {...rest}
+      onErrorCapture={(event) => {
+        if (html && event.target instanceof HTMLImageElement) {
+          retryDoubanImage(event.target);
+        }
+        onErrorCapture?.(event);
+      }}
+    >
+      {html ? null : children}
+    </div>
+  );
+};
+
+export { HtmlContent, isReviewImageUrl, normalizeVideoEmbedUrl };

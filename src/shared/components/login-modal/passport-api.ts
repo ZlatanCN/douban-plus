@@ -1,4 +1,5 @@
 import type { CaptchaProof } from "@/shared/components/captcha/tencent-captcha-frame";
+import { isRecord } from "@/shared/utils/dom";
 import { getCk, gmGetResponse, gmPostResponse } from "@/shared/utils/request";
 
 import { PassportCaptchaError } from "./passport-captcha-error";
@@ -34,9 +35,6 @@ type AgreementSectionContent = {
   privacy: AgreementEntry[];
   terms: AgreementEntry[];
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const readString = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";

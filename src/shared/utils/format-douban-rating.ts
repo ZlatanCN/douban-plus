@@ -12,7 +12,8 @@ const formatDoubanRating = (value: unknown): string | null => {
     return null;
   }
 
-  return rating.toFixed(1);
+  const formatted = rating.toFixed(1);
+  return formatted === "0.0" ? null : formatted;
 };
 
 export { formatDoubanRating };

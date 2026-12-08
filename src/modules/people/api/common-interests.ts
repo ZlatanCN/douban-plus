@@ -1,3 +1,5 @@
+import { isRecord } from "@/shared/utils/dom";
+
 import type { PeopleMediaItem } from "../domain";
 import { parseCommonItemsHtml } from "../extract/shelves";
 
@@ -21,9 +23,6 @@ type FetchCommonInterestsResult = {
   items: PeopleMediaItem[];
   total: number | null;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const parsePositiveTotal = (value: unknown): number | null => {
   let parsed: number;

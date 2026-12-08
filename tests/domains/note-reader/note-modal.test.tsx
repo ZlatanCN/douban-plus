@@ -323,13 +323,15 @@ describe(NoteContentModal, () => {
       />
     );
 
-    await vi.waitFor(() =>
-      expect(root.textContent).toContain("釜山电影节日记正文")
-    );
-    const bodyCallsAfterLoad = entranceSpy.mock.calls.filter(
-      ([, config]) => config === springsModule.springConfigs.reviewBodyEntrance
-    ).length;
-    expect(bodyCallsAfterLoad).toBe(1);
+    await vi.waitFor(() => {
+      expect(root.textContent).toContain("釜山电影节日记正文");
+      expect(
+        entranceSpy.mock.calls.filter(
+          ([, config]) =>
+            config === springsModule.springConfigs.reviewBodyEntrance
+        )
+      ).toHaveLength(1);
+    });
 
     await act(() => {
       root.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();

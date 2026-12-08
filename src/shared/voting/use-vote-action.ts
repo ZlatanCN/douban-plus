@@ -1,4 +1,4 @@
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 
 import type { VoteOutcome, VotePersistOptions } from "./vote-state";
 
@@ -67,22 +67,32 @@ const useVoteAction = <
 ) => {
   const { canVote, getState, onVote, setState } = wiring;
   const [loading, setLoading] = useState(false);
+  const loadingRef = useRef(false);
 
   const vote = useCallback(
     async (dir: Dir): Promise<void> => {
       const state = getState();
-      if (loading || state.unconfirmed || api.votedOf(state) === dir) {
+      if (
+        loadingRef.current ||
+        state.unconfirmed ||
+        api.votedOf(state) === dir
+      ) {
         return;
       }
       if (canVote && !canVote()) {
         return;
       }
 
+      loadingRef.current = true;
       setLoading(true);
-      await runVoteTransition(api, { getState, onVote, setState }, dir);
-      setLoading(false);
+      await runVoteTransition(api, { getState, onVote, setState }, dir).finally(
+        () => {
+          loadingRef.current = false;
+          setLoading(false);
+        }
+      );
     },
-    [api, canVote, getState, loading, onVote, setState]
+    [api, canVote, getState, onVote, setState]
   );
 
   return { loading, vote };

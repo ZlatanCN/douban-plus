@@ -190,6 +190,7 @@ describe(BlacklistSettingsPanel, () => {
         expect.stringContaining("移出黑名单失败"),
         true
       );
+      expect(onCountChange).toHaveBeenLastCalledWith(2);
     });
     expect({
       count: onCountChange.mock.lastCall,

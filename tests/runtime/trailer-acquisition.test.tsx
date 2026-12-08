@@ -91,7 +91,7 @@ describe("Trailer acquisition", () => {
     await vi.waitFor(() =>
       expect(root.querySelector("output")?.dataset.status).toBe("failed")
     );
-    vi.advanceTimersByTime(1500);
+    await vi.advanceTimersByTimeAsync(1600);
 
     expect(open).toHaveBeenCalledExactlyOnceWith(
       trailer.trailerPageUrl,

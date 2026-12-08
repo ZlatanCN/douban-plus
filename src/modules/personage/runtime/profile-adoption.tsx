@@ -88,19 +88,31 @@ const PersonageProfileAdoption = ({
       }
     };
 
+    const atvRoot = doc.querySelector("#atv-douban-root");
+    const nativeContainer = doc.querySelector("#content");
+    const observeTarget =
+      nativeContainer && (!atvRoot || !nativeContainer.contains(atvRoot))
+        ? nativeContainer
+        : doc.body;
+
     const observer = new MutationObserver((mutations) => {
-      const hasNativeMutation = mutations.some(({ target }) => {
-        const element =
-          target instanceof Element ? target : target.parentElement;
-        return !element?.closest("#atv-douban-root");
-      });
+      const hasNativeMutation =
+        observeTarget === nativeContainer ||
+        mutations.some(({ target }) => {
+          if (atvRoot?.contains(target)) {
+            return false;
+          }
+          const element =
+            target instanceof Element ? target : target.parentElement;
+          return !element?.closest("#atv-douban-root");
+        });
       if (hasNativeMutation) {
         view.clearTimeout(timer);
         timer = view.setTimeout(refreshProfile, 200);
       }
     });
 
-    observer.observe(doc.body, {
+    observer.observe(observeTarget, {
       attributeFilter: ["aria-label", "class", "href", "src", "style", "title"],
       characterData: true,
       childList: true,

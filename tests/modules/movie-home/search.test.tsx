@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { movieHomePage } from "@/modules/movie-home";
 import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
@@ -37,6 +37,7 @@ const typeQuery = async (input: HTMLInputElement, value: string) => {
 };
 
 const finishSuggestions = async (doc: Document): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(250);
   await vi.waitFor(
     () => {
       const panel = doc.querySelector<HTMLElement>(
@@ -45,7 +46,7 @@ const finishSuggestions = async (doc: Document): Promise<void> => {
       expect(panel).not.toBeNull();
       expect(panel?.getAttribute("aria-busy")).not.toBe("true");
     },
-    { timeout: 3000 }
+    { interval: 5, timeout: 3000 }
   );
 };
 
@@ -107,7 +108,12 @@ const sameTitleSuggestionResponse = [
 ] as const;
 
 describe("movie homepage search", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     document.body.innerHTML = "";
@@ -342,12 +348,13 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "梁朝伟");
+    await vi.advanceTimersByTimeAsync(250);
     await vi.waitFor(
       () =>
         expect(doc.querySelectorAll(".atv-global-search-option")).toHaveLength(
           2
         ),
-      { timeout: 3000 }
+      { interval: 5, timeout: 3000 }
     );
     await vi.waitFor(
       () =>
@@ -437,12 +444,13 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "无间道");
+    await vi.advanceTimersByTimeAsync(250);
     await vi.waitFor(
       () =>
         expect(
           doc.querySelector(".atv-global-search-status")?.textContent
         ).toContain("暂无影视直达条目"),
-      { timeout: 3000 }
+      { interval: 5, timeout: 3000 }
     );
 
     await pressKey(input, "Enter");
@@ -533,7 +541,10 @@ describe("movie homepage search", () => {
 
     await typeQuery(input, "梁朝伟");
     await finishSuggestions(doc);
-    await vi.waitFor(() => expect(gmGetResponse).toHaveBeenCalledOnce());
+    await vi.advanceTimersByTimeAsync(150);
+    await vi.waitFor(() => expect(gmGetResponse).toHaveBeenCalledOnce(), {
+      interval: 5,
+    });
     expect(
       selected()?.querySelector(".atv-global-search-skeleton-lines")
     ).not.toBeNull();
@@ -544,8 +555,9 @@ describe("movie homepage search", () => {
         '<strong property="v:average">8.2</strong><p property="v:summary">一段新的故事。</p>',
       status: 200,
     });
-    await vi.waitFor(() =>
-      expect(selected()?.textContent).toContain("一段新的故事。")
+    await vi.waitFor(
+      () => expect(selected()?.textContent).toContain("一段新的故事。"),
+      { interval: 5 }
     );
     expect(
       selected()?.querySelector(".atv-global-search-skeleton-lines")
@@ -555,11 +567,16 @@ describe("movie homepage search", () => {
     expect(
       selected()?.querySelector(".atv-global-search-skeleton-lines")
     ).not.toBeNull();
-    await vi.waitFor(() => expect(gmGetResponse).toHaveBeenCalledTimes(2));
-    await vi.waitFor(() =>
-      expect(
-        selected()?.querySelector(".atv-global-search-skeleton-lines")
-      ).toBeNull()
+    await vi.advanceTimersByTimeAsync(150);
+    await vi.waitFor(() => expect(gmGetResponse).toHaveBeenCalledTimes(2), {
+      interval: 5,
+    });
+    await vi.waitFor(
+      () =>
+        expect(
+          selected()?.querySelector(".atv-global-search-skeleton-lines")
+        ).toBeNull(),
+      { interval: 5 }
     );
     expect(selected()?.textContent).toContain("梁朝伟");
     expect(selected()?.textContent).not.toContain("一段新的故事。");
@@ -589,10 +606,14 @@ describe("movie homepage search", () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     movieHomePage.mount(doc);
     await typeQuery(queryInput(doc), "赞达亚");
-    await vi.waitFor(() =>
-      expect(doc.querySelector(".atv-global-search-summary")?.textContent).toBe(
-        "演出经历从舞台开始。"
-      )
+    await vi.advanceTimersByTimeAsync(250);
+    await vi.advanceTimersByTimeAsync(150);
+    await vi.waitFor(
+      () =>
+        expect(
+          doc.querySelector(".atv-global-search-summary")?.textContent
+        ).toBe("演出经历从舞台开始。"),
+      { interval: 5 }
     );
     cleanup();
   });
@@ -616,12 +637,13 @@ describe("movie homepage search", () => {
     movieHomePage.mount(doc);
 
     await typeQuery(queryInput(doc), "候选");
+    await vi.advanceTimersByTimeAsync(250);
     await vi.waitFor(
       () =>
         expect(doc.querySelectorAll(".atv-global-search-option")).toHaveLength(
           5
         ),
-      { timeout: 3000 }
+      { interval: 5, timeout: 3000 }
     );
     cleanup();
   });
@@ -655,7 +677,9 @@ describe("movie homepage search", () => {
     const input = queryInput(doc);
 
     await typeQuery(input, "旧查询");
+    await vi.advanceTimersByTimeAsync(250);
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce(), {
+      interval: 5,
       timeout: 3000,
     });
 

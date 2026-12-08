@@ -1,3 +1,4 @@
+import { isRecord } from "@/shared/utils/dom";
 import { gmGetResponse } from "@/shared/utils/request";
 
 type SearchSuggestion = {
@@ -23,9 +24,6 @@ const celebrityPathPattern = /^\/celebrity\/(?<id>\d+)\/?$/u;
 
 const normalizeSearchQuery = (query: string): string =>
   query.trim().replaceAll(/\s+/gu, " ");
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const optionalText = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
