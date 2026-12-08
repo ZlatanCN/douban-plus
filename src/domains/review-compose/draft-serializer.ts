@@ -64,9 +64,21 @@ const isTextBlock = (
 ): block is Extract<ReviewComposeBlock, { type: ReviewTextBlockType }> =>
   TEXT_BLOCK_TYPES.has(block.type);
 
-const blockKeyFromId = (id: string, index: number): string => {
+const blockKeyFromId = (
+  id: string,
+  index: number,
+  usedKeys: Set<string>
+): string => {
   const cleaned = id.replaceAll(/[^a-zA-Z0-9]/gu, "");
-  return cleaned.slice(0, 8) || `blk${index}`;
+  const base = cleaned.slice(0, 8) || `blk${index}`;
+  let candidate = base;
+  let suffix = index;
+  while (usedKeys.has(candidate)) {
+    candidate = `${base.slice(0, 5)}${suffix.toString(36)}`;
+    suffix += 1;
+  }
+  usedKeys.add(candidate);
+  return candidate;
 };
 
 const parseInlineHtml = (
@@ -162,6 +174,7 @@ const serializeToDraftRaw = (
 ): DraftRawContentState => {
   const blocks: DraftRawBlock[] = [];
   const entityMap: Record<string, DraftRawEntity> = {};
+  const usedKeys = new Set<string>();
   let nextEntityKey = 0;
 
   const addEntity = (entity: DraftRawEntity): number => {
@@ -172,7 +185,7 @@ const serializeToDraftRaw = (
   };
 
   for (const [index, block] of doc.blocks.entries()) {
-    const key = blockKeyFromId(block.id, index);
+    const key = blockKeyFromId(block.id, index, usedKeys);
     if (isTextBlock(block)) {
       const parsed = parseInlineHtml(block.html, (url) =>
         addEntity({ data: { url }, mutability: "MUTABLE", type: "LINK" })

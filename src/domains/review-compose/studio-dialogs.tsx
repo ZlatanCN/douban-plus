@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import { IconClose } from "@/shared/components/common/icons";
@@ -30,6 +31,69 @@ const SUBJECT_TYPE_LABELS: Record<string, string> = {
   music: "音乐",
   tv: "电视剧",
 };
+
+const StudioSubmodalShell = ({
+  children,
+  className = "",
+  onClose,
+  title,
+}: {
+  children: ComponentChildren;
+  className?: string;
+  onClose: () => void;
+  title: string;
+}) => (
+  <div class={`atv-rc-submodal${className ? ` ${className}` : ""}`}>
+    <div class="atv-rc-submodal-hd">
+      <h3>{title}</h3>
+      <button
+        aria-label="关闭"
+        class="atv-rc-icon-btn"
+        onClick={onClose}
+        type="button"
+      >
+        <IconClose size={14} />
+      </button>
+    </div>
+    {children}
+  </div>
+);
+
+const ConfirmSubmodal = ({
+  confirmLabel,
+  message,
+  onClose,
+  onConfirm,
+  title,
+}: {
+  confirmLabel: string;
+  message: string;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+}) => (
+  <StudioSubmodalShell className="is-confirm" onClose={onClose} title={title}>
+    <div class="atv-rc-submodal-bd">
+      <p class="atv-rc-confirm-text">{message}</p>
+    </div>
+    <div class="atv-rc-submodal-ft is-end">
+      <button
+        class="atv-rc-btn-ghost is-compact"
+        onClick={onClose}
+        type="button"
+      >
+        取消
+      </button>
+      <button
+        class="atv-rc-btn-danger is-compact"
+        onClick={onConfirm}
+        type="button"
+      >
+        {confirmLabel}
+      </button>
+    </div>
+  </StudioSubmodalShell>
+);
 
 const VideoInsertDialog = ({
   onClose,
@@ -75,18 +139,7 @@ const VideoInsertDialog = ({
   };
 
   return (
-    <div class="atv-rc-submodal">
-      <div class="atv-rc-submodal-hd">
-        <h3>插入视频</h3>
-        <button
-          aria-label="关闭"
-          class="atv-rc-icon-btn"
-          onClick={onClose}
-          type="button"
-        >
-          <IconClose size={14} />
-        </button>
-      </div>
+    <StudioSubmodalShell onClose={onClose} title="插入视频">
       <form
         onSubmit={(event) => {
           handleSubmit(event);
@@ -137,7 +190,7 @@ const VideoInsertDialog = ({
           </div>
         </div>
       </form>
-    </div>
+    </StudioSubmodalShell>
   );
 };
 
@@ -194,18 +247,11 @@ const SubjectSearchDialog = ({
   }, [onSearch, query, tab]);
 
   return (
-    <div class="atv-rc-submodal is-wide">
-      <div class="atv-rc-submodal-hd">
-        <h3>插入书影音等</h3>
-        <button
-          aria-label="关闭"
-          class="atv-rc-icon-btn"
-          onClick={onClose}
-          type="button"
-        >
-          <IconClose size={14} />
-        </button>
-      </div>
+    <StudioSubmodalShell
+      className="is-wide"
+      onClose={onClose}
+      title="插入书影音等"
+    >
       <div class="atv-rc-submodal-bd">
         <input
           aria-label="搜索书影音条目"
@@ -288,7 +334,7 @@ const SubjectSearchDialog = ({
           关闭
         </button>
       </div>
-    </div>
+    </StudioSubmodalShell>
   );
 };
 
@@ -335,18 +381,7 @@ const LinkInsertDialog = ({
   };
 
   return (
-    <div class="atv-rc-submodal">
-      <div class="atv-rc-submodal-hd">
-        <h3>插入链接</h3>
-        <button
-          aria-label="关闭"
-          class="atv-rc-icon-btn"
-          onClick={onClose}
-          type="button"
-        >
-          <IconClose size={14} />
-        </button>
-      </div>
+    <StudioSubmodalShell onClose={onClose} title="插入链接">
       <form onSubmit={handleSubmit}>
         <div class="atv-rc-submodal-bd">
           <input
@@ -412,7 +447,7 @@ const LinkInsertDialog = ({
           </div>
         </div>
       </form>
-    </div>
+    </StudioSubmodalShell>
   );
 };
 
@@ -475,76 +510,22 @@ const StudioSubmodal = ({
         />
       ) : null}
       {submodal.kind === "confirm-intro" ? (
-        <div class="atv-rc-submodal is-confirm">
-          <div class="atv-rc-submodal-hd">
-            <h3>提示</h3>
-            <button
-              aria-label="关闭"
-              class="atv-rc-icon-btn"
-              onClick={onClose}
-              type="button"
-            >
-              <IconClose size={14} />
-            </button>
-          </div>
-          <div class="atv-rc-submodal-bd">
-            <p class="atv-rc-confirm-text">
-              确定删除导语？已输入的导语内容将被清空。
-            </p>
-          </div>
-          <div class="atv-rc-submodal-ft is-end">
-            <button
-              class="atv-rc-btn-ghost is-compact"
-              onClick={onClose}
-              type="button"
-            >
-              取消
-            </button>
-            <button
-              class="atv-rc-btn-danger is-compact"
-              onClick={onConfirmDeleteIntro}
-              type="button"
-            >
-              删除
-            </button>
-          </div>
-        </div>
+        <ConfirmSubmodal
+          confirmLabel="删除"
+          message="确定删除导语？已输入的导语内容将被清空。"
+          onClose={onClose}
+          onConfirm={onConfirmDeleteIntro}
+          title="提示"
+        />
       ) : null}
       {submodal.kind === "confirm-clear" ? (
-        <div class="atv-rc-submodal is-confirm">
-          <div class="atv-rc-submodal-hd">
-            <h3>清空草稿</h3>
-            <button
-              aria-label="关闭"
-              class="atv-rc-icon-btn"
-              onClick={onClose}
-              type="button"
-            >
-              <IconClose size={14} />
-            </button>
-          </div>
-          <div class="atv-rc-submodal-bd">
-            <p class="atv-rc-confirm-text">
-              确定清空当前标题、导语与全部正文内容？
-            </p>
-          </div>
-          <div class="atv-rc-submodal-ft is-end">
-            <button
-              class="atv-rc-btn-ghost is-compact"
-              onClick={onClose}
-              type="button"
-            >
-              取消
-            </button>
-            <button
-              class="atv-rc-btn-danger is-compact"
-              onClick={onClearDraft}
-              type="button"
-            >
-              清空
-            </button>
-          </div>
-        </div>
+        <ConfirmSubmodal
+          confirmLabel="清空"
+          message="确定清空当前标题、导语与全部正文内容？"
+          onClose={onClose}
+          onConfirm={onClearDraft}
+          title="清空草稿"
+        />
       ) : null}
     </div>
   );
