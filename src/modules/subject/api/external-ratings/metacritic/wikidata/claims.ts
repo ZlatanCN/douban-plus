@@ -1,14 +1,18 @@
+import {
+  ACTIVE_RANKS,
+  activeClaimValues,
+  EPISODE_TYPES,
+  SEASON_TYPES,
+  STANDARD_SERIES_TYPES,
+} from "@/modules/subject/api/external-ratings/shared/wikidata-claims";
+import type {
+  WikidataClaim as Claim,
+  WikidataEntity as Entity,
+  WikidataSnak as Snak,
+} from "@/modules/subject/api/external-ratings/shared/wikidata-claims";
 import { entityReference } from "@/modules/subject/api/external-ratings/shared/wikidata-client";
 import { isFilmInstance } from "@/modules/subject/api/external-ratings/shared/wikidata-identity";
 
-type Snak = { datavalue?: { value?: unknown }; snaktype?: string };
-type Claim = {
-  mainsnak?: Snak;
-  qualifiers?: Record<string, Snak[]>;
-  rank?: string;
-};
-
-type Entity = { claims?: Record<string, Claim[]>; id: string };
 type EntityKind = "episode" | "movie" | "season" | "series";
 type IdentityReferences = { creators: string[]; directors: string[] };
 type TargetFailure = { status: "ambiguous" } | { status: "missing" };
@@ -30,22 +34,14 @@ type MetacriticTarget = {
   status: "matched";
 };
 
-const ACTIVE_RANKS = new Set(["normal", "preferred"]);
 const TYPES = {
-  episode: new Set(["Q21191270"]),
-  season: new Set(["Q3464665"]),
-  series: new Set(["Q5398426", "Q15416", "Q1259759"]),
+  episode: EPISODE_TYPES,
+  season: SEASON_TYPES,
+  series: STANDARD_SERIES_TYPES,
 } satisfies Record<Exclude<EntityKind, "movie">, Set<string>>;
 const NON_MOVIE_TYPE_IDS = new Set(
   Object.values(TYPES).flatMap((types) => [...types])
 );
-
-const activeClaimValues = (claims: Claim[] | undefined): unknown[] =>
-  (claims ?? [])
-    .filter((claim) => ACTIVE_RANKS.has(claim.rank ?? ""))
-    .filter((claim) => claim.mainsnak?.snaktype === "value")
-    .map((claim) => claim.mainsnak?.datavalue?.value)
-    .filter((value) => value !== undefined);
 
 const uniqueReference = (
   claims: Record<string, Claim[]> | undefined,

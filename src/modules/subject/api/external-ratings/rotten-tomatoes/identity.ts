@@ -1,5 +1,6 @@
 import type { RtObjectKind } from "@/modules/subject/domain";
 import type { ResolutionContext } from "@/modules/subject/resolve/types";
+import { parseHtml } from "@/shared/utils/dom";
 
 import { readStructuredPage, structuredTypes } from "../shared/structured-page";
 import { fetchEntityNames } from "../shared/wikidata-client";
@@ -69,13 +70,20 @@ const readImdbIds = (value: unknown): string[] =>
     .map(readImdbId)
     .filter((id): id is string => id !== null);
 
-const readSemanticValue = (html: string, label: string): string | null => {
-  const document = new DOMParser().parseFromString(html, "text/html");
-  const term = [...document.querySelectorAll("dt")].find(
-    (candidate) => candidate.textContent?.trim() === label
-  );
-  const value = term?.nextElementSibling?.textContent?.trim();
-  return value || null;
+const readSemanticMap = (html: string): Map<string, string> => {
+  const doc = parseHtml(html);
+  const terms = new Map<string, string>();
+  for (const candidate of doc.querySelectorAll("dt")) {
+    const label = candidate.textContent?.trim();
+    if (!label || terms.has(label)) {
+      continue;
+    }
+    const value = candidate.nextElementSibling?.textContent?.trim();
+    if (value) {
+      terms.set(label, value);
+    }
+  }
+  return terms;
 };
 
 const readYear = (value: string | null | undefined): string | null =>
@@ -93,20 +101,21 @@ const readPageIdentity = (
   if (!work) {
     return null;
   }
+  const semantics = readSemanticMap(html);
   const title = typeof work.name === "string" ? work.name : null;
-  const semanticDate = readSemanticValue(
-    html,
-    kind === "movie" ? "Release Date (Theaters)" : "Release Date"
-  );
+  const semanticDate =
+    semantics.get(
+      kind === "movie" ? "Release Date (Theaters)" : "Release Date"
+    ) ?? null;
   const schemaDate =
     kind === "series" && typeof work.startDate === "string"
       ? work.startDate
       : undefined;
   const releaseYear = readYear(semanticDate) ?? readYear(schemaDate);
-  const creatorDetails = readSemanticValue(html, "Creator");
+  const creatorDetails = semantics.get("Creator") ?? null;
   const directors = [
     ...readPeople(work.director),
-    ...readPeople(readSemanticValue(html, "Director")),
+    ...readPeople(semantics.get("Director") ?? null),
   ];
   const creators = [
     ...readPeople(work.creator),
@@ -148,9 +157,9 @@ type RtAliasIdentityInput = {
 type AliasProof = "conflict" | "matched" | "unavailable";
 
 const stableIdentityMatch = (
-  input: RtAliasIdentityInput
+  input: RtAliasIdentityInput,
+  page: PageIdentity | null
 ): AliasProof | null => {
-  const page = readPageIdentity(input.html, input.kind);
   if (!page) {
     return "unavailable";
   }
@@ -172,13 +181,13 @@ const stableIdentityMatch = (
 };
 
 const provesRtAlias = (
-  input: RtAliasIdentityInput & { verifiedNames: string[] }
+  input: RtAliasIdentityInput & { verifiedNames: string[] },
+  page: PageIdentity | null
 ): AliasProof => {
-  const stableMatch = stableIdentityMatch(input);
+  const stableMatch = stableIdentityMatch(input, page);
   if (stableMatch !== null) {
     return stableMatch;
   }
-  const page = readPageIdentity(input.html, input.kind);
   if (!page) {
     return "unavailable";
   }
@@ -221,7 +230,8 @@ const verifiesRtAlias = async (
   input: RtAliasIdentityInput & { personIds: string[] },
   signal: AbortSignal
 ): Promise<AliasProof> => {
-  const stableMatch = stableIdentityMatch(input);
+  const page = readPageIdentity(input.html, input.kind);
+  const stableMatch = stableIdentityMatch(input, page);
   if (stableMatch !== null) {
     return stableMatch;
   }
@@ -229,7 +239,7 @@ const verifiesRtAlias = async (
     return "unavailable";
   }
   const verifiedNames = await identityNamesFor(input.personIds, signal);
-  return provesRtAlias({ ...input, verifiedNames });
+  return provesRtAlias({ ...input, verifiedNames }, page);
 };
 
 const contextIdentityEvidence = (

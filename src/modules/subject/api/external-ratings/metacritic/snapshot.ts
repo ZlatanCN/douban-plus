@@ -1,47 +1,13 @@
 import type { McObject, McRating } from "@/modules/subject/domain";
 
-const STORAGE_KEY = "dp:metacritic-snapshots:v2";
-const FRESH_AGE = 7 * 24 * 60 * 60 * 1000;
-const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+import { createRatingSnapshotStore } from "../shared/snapshot-store";
 
 type SnapshotStore = Record<string, McRating>;
-
-const identityKey = (object: McObject): string =>
-  JSON.stringify([
-    object.subjectId,
-    object.kind,
-    object.season,
-    object.seriesId,
-    object.seriesMetacriticId,
-    object.metacriticId,
-  ]);
-
-const readStore = (): SnapshotStore => {
-  try {
-    const parsed: unknown = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) ?? "{}"
-    );
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return {};
-    }
-    return parsed as SnapshotStore;
-  } catch {
-    return {};
-  }
+type McContext = {
+  kind: McObject["kind"];
+  season: number | null;
+  subjectId: string;
 };
-
-const writeStore = (store: SnapshotStore): void => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    // Storage is an optional performance feature; fetched ratings still render.
-  }
-};
-
-const withoutKey = (store: SnapshotStore, key: string): SnapshotStore =>
-  Object.fromEntries(
-    Object.entries(store).filter(([entryKey]) => entryKey !== key)
-  );
 
 const isMcScoreSide = (
   side: unknown,
@@ -95,63 +61,43 @@ const isRating = (value: unknown): value is McRating => {
   );
 };
 
-const usableSnapshot = (rating: McRating, now: number): McRating | null => {
-  const age = now - rating.fetchedAt;
-  if (age < 0 || age > MAX_AGE) {
-    return null;
-  }
-  return { ...rating, stale: age >= FRESH_AGE };
-};
+const store = createRatingSnapshotStore<McObject, McRating, McContext>({
+  identityKey: (object) =>
+    JSON.stringify([
+      object.subjectId,
+      object.kind,
+      object.season,
+      object.seriesId,
+      object.seriesMetacriticId,
+      object.metacriticId,
+    ]),
+  isRating,
+  matchesContext: (rating, { kind, season, subjectId }) =>
+    rating.object.subjectId === subjectId &&
+    rating.object.kind === kind &&
+    rating.object.season === season,
+  storageKey: "dp:metacritic-snapshots:v2",
+});
 
 const readSnapshot = (
   object: McObject,
   now: number = Date.now()
-): McRating | null => {
-  const store = readStore();
-  const key = identityKey(object);
-  const value = store[key];
-  if (!isRating(value) || identityKey(value.object) !== key) {
-    return null;
-  }
-  const snapshot = usableSnapshot(value, now);
-  if (!snapshot) {
-    writeStore(withoutKey(store, key));
-  }
-  return snapshot;
-};
+): McRating | null => store.readSnapshot(object, now);
 
 const readUniqueSnapshot = (
   subjectId: string,
   kind: McObject["kind"],
   season: number | null,
   now: number = Date.now()
-): McRating | null => {
-  const store = readStore();
-  const matches = Object.values(store)
-    .filter(isRating)
-    .filter(
-      (rating) =>
-        rating.object.subjectId === subjectId &&
-        rating.object.kind === kind &&
-        rating.object.season === season
-    )
-    .map((rating) => usableSnapshot(rating, now))
-    .filter((rating): rating is McRating => rating !== null);
-  return matches.length === 1 ? (matches[0] ?? null) : null;
-};
+): McRating | null =>
+  store.readUniqueSnapshot({ kind, season, subjectId }, now);
 
 const writeSnapshot = (rating: McRating): void => {
-  const store = readStore();
-  store[identityKey(rating.object)] = { ...rating, stale: false };
-  const entries = Object.entries(store).toSorted(
-    ([, left], [, right]) => right.fetchedAt - left.fetchedAt
-  );
-  writeStore(Object.fromEntries(entries.slice(0, 200)));
+  store.writeSnapshot(rating);
 };
 
 const removeSnapshot = (object: McObject): void => {
-  const store = readStore();
-  writeStore(withoutKey(store, identityKey(object)));
+  store.removeSnapshot(object);
 };
 
 const removeSnapshotsForContext = (
@@ -159,17 +105,7 @@ const removeSnapshotsForContext = (
   kind: McObject["kind"],
   season: number | null
 ): void => {
-  const store = readStore();
-  const filtered = Object.fromEntries(
-    Object.entries(store).filter(
-      ([, rating]) =>
-        !isRating(rating) ||
-        rating.object.subjectId !== subjectId ||
-        rating.object.kind !== kind ||
-        rating.object.season !== season
-    )
-  );
-  writeStore(filtered);
+  store.removeSnapshotsForContext({ kind, season, subjectId });
 };
 
 export {

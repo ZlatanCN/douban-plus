@@ -2,7 +2,7 @@ import type {
   ExternalRatingDiagnostic,
   ExternalRatingReason,
 } from "@/modules/subject/api/external-ratings/outcome";
-import { createExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
+import { createRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import type { RtRating } from "@/modules/subject/domain";
 import type { ResolutionContext } from "@/modules/subject/resolve/types";
 
@@ -43,13 +43,7 @@ const makeDiagnostic = (
   errorCode: string | null = null,
   fetchedAt: number | null = null
 ): ExternalRatingDiagnostic =>
-  createExternalRatingDiagnostic({
-    cacheAgeMs: fetchedAt === null ? null : Math.max(0, Date.now() - fetchedAt),
-    errorCode,
-    reason,
-    stage,
-    target,
-  });
+  createRatingDiagnostic(reason, stage, target, { errorCode, fetchedAt });
 
 const getSnapshotObject = (
   context: ResolutionContext,

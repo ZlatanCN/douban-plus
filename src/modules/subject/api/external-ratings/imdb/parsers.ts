@@ -120,9 +120,7 @@ const parseSeasonEpisodes = (
     if (
       typeof aggregateRating === "number" &&
       Number.isFinite(aggregateRating) &&
-      aggregateRating >= 0 &&
-      aggregateRating <= 10 &&
-      aggregateRating >= 0 &&
+      aggregateRating > 0 &&
       aggregateRating <= 10 &&
       typeof voteCount === "number" &&
       Number.isSafeInteger(voteCount) &&

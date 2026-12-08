@@ -2,7 +2,7 @@ import type {
   ExternalRatingDiagnostic,
   ExternalRatingReason,
 } from "@/modules/subject/api/external-ratings/outcome";
-import { createExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
+import { createRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 
 type OnMcOutcome = (diagnostic: ExternalRatingDiagnostic) => void;
 
@@ -13,13 +13,7 @@ const makeDiagnostic = (
   fetchedAt: number | null = null,
   errorCode: string | null = null
 ): ExternalRatingDiagnostic =>
-  createExternalRatingDiagnostic({
-    cacheAgeMs: fetchedAt === null ? null : Math.max(0, Date.now() - fetchedAt),
-    errorCode,
-    reason,
-    stage,
-    target,
-  });
+  createRatingDiagnostic(reason, stage, target, { errorCode, fetchedAt });
 
 const failureReasonFromError = (error: unknown): ExternalRatingReason => {
   if (error instanceof DOMException && error.name === "AbortError") {

@@ -30,6 +30,7 @@ const seasonPathFromUrl = (value: unknown, expected: string): string | null => {
     if (
       link.protocol === "https:" &&
       link.hostname === "www.rottentomatoes.com" &&
+      !link.port &&
       !link.username &&
       !link.password &&
       !link.search &&
@@ -60,12 +61,14 @@ const matchesRtPageIdentity = (
   if (
     canonical.protocol !== "https:" ||
     canonical.hostname !== "www.rottentomatoes.com" ||
+    canonical.port ||
     canonical.username ||
     canonical.password ||
     canonical.search ||
     canonical.hash ||
     request.protocol !== "https:" ||
     request.hostname !== "www.rottentomatoes.com" ||
+    request.port ||
     request.username ||
     request.password ||
     request.search ||
@@ -101,6 +104,7 @@ const readSeriesRtId = (page: StructuredPage): string | null => {
     if (
       url.protocol !== "https:" ||
       url.hostname !== "www.rottentomatoes.com" ||
+      url.port ||
       url.username ||
       url.password ||
       url.search ||

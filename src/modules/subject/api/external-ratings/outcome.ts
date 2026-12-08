@@ -84,8 +84,40 @@ const createExternalRatingDiagnostic = (
   };
 };
 
+const resolveCacheAgeMs = (options?: {
+  cacheAgeMs?: number | null;
+  fetchedAt?: number | null;
+}): number | null => {
+  if (options?.cacheAgeMs !== undefined) {
+    return options.cacheAgeMs;
+  }
+  if (options?.fetchedAt === undefined || options.fetchedAt === null) {
+    return null;
+  }
+  return Math.max(0, Date.now() - options.fetchedAt);
+};
+
+const createRatingDiagnostic = (
+  reason: ExternalRatingReason,
+  stage: ExternalRatingStage,
+  target: string | null,
+  options?: {
+    cacheAgeMs?: number | null;
+    errorCode?: string | null;
+    fetchedAt?: number | null;
+  }
+): ExternalRatingDiagnostic =>
+  createExternalRatingDiagnostic({
+    cacheAgeMs: resolveCacheAgeMs(options),
+    errorCode: options?.errorCode ?? null,
+    reason,
+    stage,
+    target,
+  });
+
 export {
   createExternalRatingDiagnostic,
+  createRatingDiagnostic,
   type ExternalRatingDiagnostic,
   type ExternalRatingOutcome,
   type ExternalRatingReason,

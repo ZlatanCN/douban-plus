@@ -2,7 +2,7 @@ import type {
   ExternalRatingDiagnostic,
   ExternalRatingReason,
 } from "@/modules/subject/api/external-ratings/outcome";
-import { createExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
+import { createRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import type { ImdbRating } from "@/modules/subject/domain";
 import { createCache } from "@/shared/utils/cache";
 
@@ -56,13 +56,7 @@ const makeDiagnostic = (
   cacheAgeMs: number | null = null,
   errorCode: string | null = null
 ): ExternalRatingDiagnostic =>
-  createExternalRatingDiagnostic({
-    cacheAgeMs,
-    errorCode,
-    reason,
-    stage,
-    target,
-  });
+  createRatingDiagnostic(reason, stage, target, { cacheAgeMs, errorCode });
 
 const cacheKeyFor = (context: ImdbRatingContext): string => {
   const titleId = context.imdbId ?? `douban-${context.subjectId}`;

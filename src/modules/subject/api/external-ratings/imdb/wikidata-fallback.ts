@@ -1,5 +1,17 @@
 import {
-  entityReference,
+  activeClaims as selectActiveClaims,
+  entityIdsFromSnaks,
+  EPISODE_TYPES,
+  SEASON_TYPES,
+  snakValue,
+  STANDARD_SERIES_TYPES,
+} from "@/modules/subject/api/external-ratings/shared/wikidata-claims";
+import type {
+  WikidataClaim,
+  WikidataEntity,
+  WikidataSnak,
+} from "@/modules/subject/api/external-ratings/shared/wikidata-claims";
+import {
   fetchEntities,
   findEntityCandidates,
 } from "@/modules/subject/api/external-ratings/shared/wikidata-client";
@@ -9,24 +21,11 @@ import type { ImdbRating, RtObjectKind } from "@/modules/subject/domain";
 const IMDB_ENTITY_ID = "Q37312";
 const GLOBAL_USER_RATING_UNIT = "Q137041451";
 const USER_RATING_UNIT = "Q80700183";
-const SERIES_TYPES = new Set(["Q5398426", "Q15416", "Q1259759"]);
-const SEASON_TYPES = new Set(["Q3464665"]);
-const EPISODE_TYPES = new Set(["Q21191270"]);
-const ACTIVE_RANKS = new Set(["normal", "preferred"]);
 const USER_RATING_UNITS = new Set([GLOBAL_USER_RATING_UNIT, USER_RATING_UNIT]);
 
-type Snak = { datavalue?: { value?: unknown }; snaktype?: string };
-type Claim = {
-  mainsnak?: Snak;
-  qualifiers?: Record<string, Snak[]>;
-  rank?: string;
-  references?: { snaks?: Record<string, Snak[]> }[];
-};
-type Entity = {
-  claims?: Record<string, Claim[]>;
-  id: string;
-  labels?: Record<string, { value?: unknown }>;
-};
+type Snak = WikidataSnak;
+type Claim = WikidataClaim;
+type Entity = WikidataEntity;
 type ImdbFallbackContext = {
   imdbId: string | null;
   kind: RtObjectKind;
@@ -82,23 +81,10 @@ const lookupFromSettled = (result: LookupSettled): LookupResult => {
 };
 
 const activeClaims = (entity: Entity, property: string): Claim[] =>
-  (entity.claims?.[property] ?? []).filter(
-    (claim) =>
-      ACTIVE_RANKS.has(claim.rank ?? "normal") &&
-      claim.mainsnak?.snaktype === "value"
-  );
+  selectActiveClaims(entity.claims?.[property], "normal");
 
-const snakValue = (snak: Snak | undefined): unknown =>
-  snak?.snaktype === "value" ? snak.datavalue?.value : undefined;
-
-const entityIds = (snaks: Snak[] | undefined): string[] => [
-  ...new Set(
-    (snaks ?? [])
-      .map(snakValue)
-      .map(entityReference)
-      .filter((id): id is string => id !== null)
-  ),
-];
+const entityIds = (snaks: Snak[] | undefined): string[] =>
+  entityIdsFromSnaks(snaks);
 
 const itemIds = (entity: Entity, property: string): string[] =>
   entityIds(
@@ -145,7 +131,7 @@ const entityKind = async (
 ): Promise<EntityKind> => {
   const types = itemIds(entity, "P31");
   const kinds = new Set<EntityKind>();
-  if (types.some((id) => SERIES_TYPES.has(id))) {
+  if (types.some((id) => STANDARD_SERIES_TYPES.has(id))) {
     kinds.add("series");
   }
   if (types.some((id) => SEASON_TYPES.has(id))) {

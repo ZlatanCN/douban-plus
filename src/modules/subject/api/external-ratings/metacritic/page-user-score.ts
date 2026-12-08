@@ -46,6 +46,7 @@ const isUserRatingsLink = (
       url.protocol === "https:" &&
       (url.hostname === "www.metacritic.com" ||
         url.hostname === "metacritic.com") &&
+      !url.port &&
       !url.username &&
       !url.password &&
       !url.hash &&
