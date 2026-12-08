@@ -1,16 +1,31 @@
+// @vitest-environment node
+
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+type OxlintDiagnostic = {
+  code?: string;
+  filename?: string;
+  labels?: { span?: { column?: number; line?: number } }[];
+  severity?: string;
+};
+
+type OxlintJsonOutput = {
+  diagnostics?: OxlintDiagnostic[];
+};
 
 const root = process.cwd();
 
@@ -78,10 +93,12 @@ const fixtureSources: Record<string, string> = {
 
 describe("Oxlint project rules", () => {
   let directory = "";
-  let lines: string[] = [];
+  let realDirectory = "";
+  let diagnostics: OxlintDiagnostic[] = [];
 
   beforeAll(() => {
     directory = mkdtempSync(path.join(tmpdir(), "douban-plus-oxlint-"));
+    realDirectory = realpathSync(directory);
     cpSync(
       path.join(root, "oxlint.config.ts"),
       path.join(directory, "oxlint.config.ts")
@@ -113,15 +130,16 @@ describe("Oxlint project rules", () => {
       [
         path.join(root, "node_modules/oxlint/bin/oxlint"),
         "--format",
-        "unix",
+        "json",
         ...Object.keys(fixtureSources),
       ],
-      { cwd: directory, encoding: "utf-8", timeout: 10_000 }
+      { cwd: realDirectory, encoding: "utf-8", timeout: 10_000 }
     );
     if (result.error || result.signal || result.stderr) {
       throw new Error(result.stderr || String(result.error ?? result.signal));
     }
-    lines = result.stdout.split("\n");
+    const parsed = JSON.parse(result.stdout) as OxlintJsonOutput;
+    diagnostics = parsed.diagnostics ?? [];
   });
 
   afterAll(() => {
@@ -130,12 +148,28 @@ describe("Oxlint project rules", () => {
     }
   });
 
+  const normalizeFilename = (filename: string): string => {
+    const raw = filename.startsWith("file://")
+      ? fileURLToPath(filename)
+      : filename;
+    const relative = path.isAbsolute(raw)
+      ? path.relative(realDirectory, realpathSync(raw))
+      : raw;
+    return relative.replaceAll("\\", "/");
+  };
+
   const findingsFor = (rules: string[]) =>
-    lines
-      .filter((line) => rules.some((rule) => line.includes(`(${rule})]`)))
-      .map((line) => {
-        const position = line.split(":").slice(0, 3).join(":");
-        return `${position} ${line.match(/\[Error\/(?<rule>[^\]]+)\]$/u)?.groups?.rule}`;
+    diagnostics
+      .filter(
+        ({ code, severity }) =>
+          severity === "error" &&
+          code !== undefined &&
+          rules.some((rule) => code.includes(`(${rule})`))
+      )
+      .map(({ code, filename, labels }) => {
+        const span = labels?.[0]?.span;
+        const normalized = normalizeFilename(filename ?? "");
+        return `${normalized}:${span?.line ?? 0}:${span?.column ?? 0} ${code}`;
       })
       .toSorted();
 
