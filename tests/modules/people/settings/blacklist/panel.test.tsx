@@ -114,7 +114,9 @@ describe(BlacklistSettingsPanel, () => {
     expect(root.querySelector(".atv-blacklist-members")?.textContent).toContain(
       "小白"
     );
-    expect(onCountChange).toHaveBeenCalledExactlyOnceWith(2);
+    await vi.waitFor(() =>
+      expect(onCountChange).toHaveBeenCalledExactlyOnceWith(2)
+    );
   });
 
   it("optimistically updates the count, then reconciles from the native removal response", async () => {
@@ -152,6 +154,7 @@ describe(BlacklistSettingsPanel, () => {
     });
     await vi.waitFor(() => {
       expect(onProfileChanged).toHaveBeenCalledOnce();
+      expect(onCountChange).toHaveBeenLastCalledWith(0);
     });
     expect({
       text: root.textContent,
