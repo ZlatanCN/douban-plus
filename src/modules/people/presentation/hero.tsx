@@ -75,6 +75,119 @@ const buildMetaItems = (
   return items;
 };
 
+type InlineEditorFormProps = {
+  ariaLabel: string;
+  className?: string;
+  draft: string;
+  maxLength?: number;
+  multiline?: boolean;
+  onCancel: () => void;
+  onDraftChange: (value: string) => void;
+  onSave: () => void;
+  placeholder: string;
+  saving: boolean;
+};
+
+const InlineEditorForm = ({
+  ariaLabel,
+  className = "",
+  draft,
+  maxLength,
+  multiline,
+  onCancel,
+  onDraftChange,
+  onSave,
+  placeholder,
+  saving,
+}: InlineEditorFormProps) => {
+  const fieldRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    fieldRef.current?.focus();
+  }, []);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onCancel();
+    }
+  };
+
+  return (
+    <form
+      class={`atv-people-inline-editor${className ? ` ${className}` : ""}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave();
+      }}
+    >
+      {multiline ? (
+        <textarea
+          aria-label={ariaLabel}
+          onInput={(event) => onDraftChange(event.currentTarget.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          ref={fieldRef}
+          rows={4}
+          value={draft}
+        />
+      ) : (
+        <input
+          aria-label={ariaLabel}
+          maxLength={maxLength}
+          onInput={(event) => onDraftChange(event.currentTarget.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          ref={fieldRef}
+          type="text"
+          value={draft}
+        />
+      )}
+      <div class="atv-people-inline-editor-actions">
+        <button
+          aria-busy={saving}
+          class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
+          disabled={saving}
+          onClick={onSave}
+          type="button"
+        >
+          <BusyButtonContent busy={saving} busyLabel="正在保存">
+            保存
+          </BusyButtonContent>
+        </button>
+        <button
+          class="atv-people-pill-btn is-ghost"
+          disabled={saving}
+          onClick={onCancel}
+          type="button"
+        >
+          取消
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const useRestoreFocusOnCancel = (isEditing: boolean, onCancel: () => void) => {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const restoreRef = useRef(false);
+
+  useEffect(() => {
+    if (!isEditing && restoreRef.current) {
+      restoreRef.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [isEditing]);
+
+  return {
+    cancelAndRestoreFocus: () => {
+      restoreRef.current = true;
+      onCancel();
+    },
+    triggerRef,
+  };
+};
+
 type HeroSignatureSectionProps = {
   isEditing: boolean;
   isSelf: boolean;
@@ -98,72 +211,23 @@ const HeroSignatureSection = ({
   signature,
   signatureDraft,
 }: HeroSignatureSectionProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const editTriggerRef = useRef<HTMLButtonElement>(null);
-  const restoreFocusRef = useRef(false);
-
-  useEffect(() => {
-    if (isEditing) {
-      inputRef.current?.focus();
-      return;
-    }
-    if (restoreFocusRef.current) {
-      restoreFocusRef.current = false;
-      editTriggerRef.current?.focus();
-    }
-  }, [isEditing]);
-
-  const cancelAndRestoreFocus = () => {
-    restoreFocusRef.current = true;
-    onCancel();
-  };
+  const { cancelAndRestoreFocus, triggerRef } = useRestoreFocusOnCancel(
+    isEditing,
+    onCancel
+  );
 
   if (isEditing) {
     return (
-      <form
-        class="atv-people-inline-editor"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSave();
-        }}
-      >
-        <input
-          aria-label="签名档"
-          maxLength={30}
-          onInput={(event) => onDraftChange(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              cancelAndRestoreFocus();
-            }
-          }}
-          placeholder="输入签名档…"
-          ref={inputRef}
-          type="text"
-          value={signatureDraft}
-        />
-        <div class="atv-people-inline-editor-actions">
-          <button
-            aria-busy={saving}
-            class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
-            disabled={saving}
-            onClick={onSave}
-            type="button"
-          >
-            <BusyButtonContent busy={saving} busyLabel="正在保存">
-              保存
-            </BusyButtonContent>
-          </button>
-          <button
-            class="atv-people-pill-btn is-ghost"
-            disabled={saving}
-            onClick={cancelAndRestoreFocus}
-            type="button"
-          >
-            取消
-          </button>
-        </div>
-      </form>
+      <InlineEditorForm
+        ariaLabel="签名档"
+        draft={signatureDraft}
+        maxLength={30}
+        onCancel={cancelAndRestoreFocus}
+        onDraftChange={onDraftChange}
+        onSave={onSave}
+        placeholder="输入签名档…"
+        saving={saving}
+      />
     );
   }
 
@@ -182,7 +246,7 @@ const HeroSignatureSection = ({
           class="atv-people-inline-edit-trigger"
           disabled={saving}
           onClick={onStartEdit}
-          ref={editTriggerRef}
+          ref={triggerRef}
           title="编辑签名档"
           type="button"
         >
@@ -216,73 +280,26 @@ const HeroBioSection = ({
   onStartEdit,
   saving,
 }: HeroBioSectionProps) => {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const editTriggerRef = useRef<HTMLButtonElement>(null);
-  const restoreFocusRef = useRef(false);
+  const { cancelAndRestoreFocus, triggerRef } = useRestoreFocusOnCancel(
+    isEditing,
+    onCancel
+  );
   const { canExpand, isExpanded, measurementRef, setIsExpanded } =
     useLineClampDisclosure(bioState.bioText, BIO_PREVIEW_LINE_COUNT);
 
-  useEffect(() => {
-    if (isEditing) {
-      textareaRef.current?.focus();
-      return;
-    }
-    if (restoreFocusRef.current) {
-      restoreFocusRef.current = false;
-      editTriggerRef.current?.focus();
-    }
-  }, [isEditing]);
-
-  const cancelAndRestoreFocus = () => {
-    restoreFocusRef.current = true;
-    onCancel();
-  };
-
   if (isEditing) {
     return (
-      <form
-        class="atv-people-inline-editor is-bio"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSave();
-        }}
-      >
-        <textarea
-          aria-label="个人简介"
-          onInput={(event) => onDraftChange(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              cancelAndRestoreFocus();
-            }
-          }}
-          placeholder="写点关于自己的介绍…"
-          ref={textareaRef}
-          rows={4}
-          value={bioDraft}
-        />
-        <div class="atv-people-inline-editor-actions">
-          <button
-            aria-busy={saving}
-            class="atv-people-pill-btn is-primary is-compact atv-busy-btn"
-            disabled={saving}
-            onClick={onSave}
-            type="button"
-          >
-            <BusyButtonContent busy={saving} busyLabel="正在保存">
-              保存
-            </BusyButtonContent>
-          </button>
-          <button
-            class="atv-people-pill-btn is-ghost"
-            disabled={saving}
-            onClick={cancelAndRestoreFocus}
-            type="button"
-          >
-            取消
-          </button>
-        </div>
-      </form>
+      <InlineEditorForm
+        ariaLabel="个人简介"
+        className="is-bio"
+        draft={bioDraft}
+        multiline
+        onCancel={cancelAndRestoreFocus}
+        onDraftChange={onDraftChange}
+        onSave={onSave}
+        placeholder="写点关于自己的介绍…"
+        saving={saving}
+      />
     );
   }
 
@@ -336,7 +353,7 @@ const HeroBioSection = ({
               class="atv-people-bio-edit-btn"
               disabled={saving}
               onClick={onStartEdit}
-              ref={editTriggerRef}
+              ref={triggerRef}
               type="button"
             >
               编辑简介

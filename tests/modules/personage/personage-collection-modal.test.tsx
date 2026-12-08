@@ -1,5 +1,5 @@
 import { render } from "preact";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PersonageCollectionModal } from "@/modules/personage/presentation/personage-collection-modal";
 
@@ -36,32 +36,46 @@ const openCollections = (request: typeof fetch) => {
 };
 
 const removeMembership = async (name = "第一豆列") => {
-  const choice = await vi.waitFor(() => {
-    const label = [...document.querySelectorAll("label")].find((item) =>
-      item.textContent?.includes(name)
-    );
-    const radio = label?.querySelector<HTMLInputElement>('input[type="radio"]');
-    expect(radio).toBeDefined();
-    return radio;
-  });
+  const choice = await vi.waitFor(
+    () => {
+      const label = [...document.querySelectorAll("label")].find((item) =>
+        item.textContent?.includes(name)
+      );
+      const radio = label?.querySelector<HTMLInputElement>(
+        'input[type="radio"]'
+      );
+      expect(radio).toBeDefined();
+      return radio;
+    },
+    { interval: 5 }
+  );
   choice?.click();
-  const submit = await vi.waitFor(() => {
-    const button = document.querySelector<HTMLButtonElement>(
-      'button[type="submit"]'
-    );
-    expect(button?.textContent).toBe("移除收藏");
-    return button;
-  });
+  const submit = await vi.waitFor(
+    () => {
+      const button = document.querySelector<HTMLButtonElement>(
+        'button[type="submit"]'
+      );
+      expect(button?.textContent).toBe("移除收藏");
+      return button;
+    },
+    { interval: 5 }
+  );
   submit?.click();
-  await vi.waitFor(() =>
-    expect(document.body.textContent).toContain(`已从「${name}」移除`)
+  await vi.waitFor(
+    () => expect(document.body.textContent).toContain(`已从「${name}」移除`),
+    { interval: 5 }
   );
 };
 
 const collectedList = { id: "1", is_collected: true, name: "第一豆列" };
 
 describe("PersonageCollectionModal membership", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
     render(null, root);
     root.remove();
     vi.unstubAllGlobals();
@@ -124,8 +138,10 @@ describe("PersonageCollectionModal membership", () => {
     }
     search.value = "示例";
     search.dispatchEvent(new Event("input", { bubbles: true }));
-    await vi.waitFor(() =>
-      expect(document.body.textContent).toContain("搜索结果")
+    await vi.advanceTimersByTimeAsync(300);
+    await vi.waitFor(
+      () => expect(document.body.textContent).toContain("搜索结果"),
+      { interval: 5 }
     );
     await removeMembership();
 
@@ -171,10 +187,16 @@ describe("PersonageCollectionModal membership", () => {
     }
     search.value = "搜索";
     search.dispatchEvent(new Event("input", { bubbles: true }));
-    await vi.waitFor(() => expect(root.textContent).toContain("搜索结果"));
+    await vi.advanceTimersByTimeAsync(300);
+    await vi.waitFor(() => expect(root.textContent).toContain("搜索结果"), {
+      interval: 5,
+    });
     search.value = "";
     search.dispatchEvent(new Event("input", { bubbles: true }));
-    await vi.waitFor(() => expect(root.textContent).toContain("第一豆列"));
+    await vi.advanceTimersByTimeAsync(300);
+    await vi.waitFor(() => expect(root.textContent).toContain("第一豆列"), {
+      interval: 5,
+    });
     expect(request.mock.calls[3]?.[0]).toContain("start=0");
     more()?.click();
     await removeMembership("第二豆列");
