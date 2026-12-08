@@ -3,6 +3,7 @@ import { useId } from "preact/hooks";
 import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 
 import { AreaCodePicker } from "./area-code-picker";
+import { LoginSubmitButton } from "./login-submit-button";
 
 type SmsLoginPanelProps = {
   areaCode: string;
@@ -122,16 +123,11 @@ const SmsLoginPanel = ({
         <p class="atv-login-form-hint">未注册手机号验证后将自动注册豆瓣账号</p>
       )}
 
-      <button
-        aria-busy={submitting}
-        class="atv-login-primary-btn atv-busy-btn"
-        disabled={submitting}
-        type="submit"
-      >
-        <BusyButtonContent busy={submitting} busyLabel="正在登录豆瓣">
-          登录豆瓣
-        </BusyButtonContent>
-      </button>
+      <LoginSubmitButton
+        busy={submitting}
+        busyLabel="正在登录豆瓣"
+        label="登录豆瓣"
+      />
     </form>
   );
 };

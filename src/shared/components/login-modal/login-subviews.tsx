@@ -10,6 +10,7 @@ import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 
 import { AreaCodePicker } from "./area-code-picker";
 import { IconAlertCircle, IconQq, IconWeChat, IconWeibo } from "./login-icons";
+import { LoginSubmitButton } from "./login-submit-button";
 import type {
   AgreementEntry,
   AgreementSectionContent,
@@ -197,16 +198,11 @@ const RecoveryStepIdentify = ({
       </output>
     ) : null}
 
-    <button
-      aria-busy={state.submitting}
-      class="atv-login-primary-btn atv-busy-btn"
-      disabled={state.submitting}
-      type="submit"
-    >
-      <BusyButtonContent busy={state.submitting} busyLabel="正在发送验证码">
-        发送重设验证码
-      </BusyButtonContent>
-    </button>
+    <LoginSubmitButton
+      busy={state.submitting}
+      busyLabel="正在发送验证码"
+      label="发送重设验证码"
+    />
   </form>
 );
 
@@ -288,16 +284,11 @@ const RecoveryStepVerify = ({
       </output>
     ) : null}
 
-    <button
-      aria-busy={state.submitting}
-      class="atv-login-primary-btn atv-busy-btn"
-      disabled={state.submitting}
-      type="submit"
-    >
-      <BusyButtonContent busy={state.submitting} busyLabel="正在校验验证码">
-        下一步
-      </BusyButtonContent>
-    </button>
+    <LoginSubmitButton
+      busy={state.submitting}
+      busyLabel="正在校验验证码"
+      label="下一步"
+    />
   </form>
 );
 
