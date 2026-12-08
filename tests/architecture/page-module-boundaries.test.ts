@@ -63,7 +63,9 @@ describe("page module boundaries", () => {
     const sharedRoot = path.join(sourceRoot, "shared");
     const entries = await readdir(sharedRoot);
 
-    expect(entries.filter((entry) => entry.endsWith(".css"))).toStrictEqual([]);
+    expect(
+      [...entries].filter((entry) => entry.endsWith(".css"))
+    ).toStrictEqual([]);
     await Promise.all(
       [
         "runtime/enhanced-document.ts",
