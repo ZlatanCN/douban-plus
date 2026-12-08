@@ -25,11 +25,11 @@
     "test:visual:history": "tsx tests/visual/movie-home-history.ts",
     "test:visual:update": "tsx tests/visual/movie-home.ts --update",
     "qa:ratings-live": "DP_LIVE_RATING_AUDIT=1 vitest run tests/qa/live-rating-audit-runtime.test.tsx --reporter=verbose",
-    "lint": "ultracite check && stylelint \"src/**/*.css\" && node scripts/css-audit/index.mjs",
+    "lint": "node scripts/run-parallel.mjs \"ultracite check\" \"stylelint \\\"src/**/*.css\\\"\" \"node scripts/css-audit/index.mjs\"",
     "check:css": "node scripts/css-audit/index.mjs",
     "fix": "ultracite fix && stylelint \"src/**/*.css\" --fix",
     "format": "ultracite fix",
-    "typecheck": "tsc && tsc -p tests/tsconfig.json",
+    "typecheck": "node scripts/run-parallel.mjs \"tsc\" \"tsc -p tests/tsconfig.json\"",
     "ci": "pnpm lint && tsc && tsc -p tests/tsconfig.json && vitest run && vite build && tsx tests/qa.ts"
   },
   "dependencies": {

@@ -25,6 +25,7 @@ export default defineConfig({
         statements: 40,
       },
     },
+    css: false,
     deps: {
       optimizer: {
         ssr: {
@@ -33,7 +34,12 @@ export default defineConfig({
       },
     },
     environment: "happy-dom",
+    exclude:
+      process.env.DP_LIVE_RATING_AUDIT === "1"
+        ? []
+        : ["tests/qa/live-rating-audit-runtime.test.tsx"],
     include: ["tests/**/*.{test.ts,test.tsx}"],
+    pool: "vmThreads",
     setupFiles: ["tests/setup.ts"],
     testTimeout: 10_000,
   },

@@ -37,7 +37,7 @@ const startupScript = `;(() => {
 
 export default defineConfig({
   build: {
-    cssMinify: false,
+    cssMinify: true,
     minify: false,
     rolldownOptions: {
       output: { comments: { annotation: false, jsdoc: false, legal: true } },

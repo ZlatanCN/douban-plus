@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { describe, expect, it } from "vitest";
 
 import { formatDoubanRating } from "@/shared/utils/format-douban-rating";
