@@ -11,45 +11,43 @@ import {
 } from "./project.mjs";
 import { parseRuntimeSources } from "./runtime-source.mjs";
 
-const branchStatus = (branch, state) => {
-  const hasStaticToken =
-    branch.classes.some((name) => state.staticClasses.has(name)) ||
-    branch.ids.some((name) => state.staticIds.has(name)) ||
-    branch.tags.some((name) => state.staticTags.has(name));
-  if (!branch.owned) {
-    if (matchesHostDom(branch.selector, state) || hasStaticToken) {
+const createBranchEvaluator = (state) => {
+  const dynamicPrefixes = [...state.dynamicClassPrefixes];
+  const hostMatchCache = new Map();
+  const hasHostDocs = state.hostDocuments.length > 0;
+
+  const matchesHostCached = (selector) => {
+    const cached = hostMatchCache.get(selector);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const matched = matchesHostDom(selector, state);
+    hostMatchCache.set(selector, matched);
+    return matched;
+  };
+
+  return (branch) => {
+    const hasStaticToken =
+      branch.classes.some((name) => state.staticClasses.has(name)) ||
+      branch.ids.some((name) => state.staticIds.has(name)) ||
+      branch.tags.some((name) => state.staticTags.has(name));
+    if (!branch.owned) {
+      if (hasStaticToken || matchesHostCached(branch.selector)) {
+        return "live";
+      }
+      return hasHostDocs ? "dead" : "unverified";
+    }
+    if (hasStaticToken) {
       return "live";
     }
-    return state.hostDocuments.length > 0 ? "dead" : "unverified";
-  }
-  if (hasStaticToken) {
-    return "live";
-  }
-  const hasDynamicToken = branch.classes.some((name) =>
-    [...state.dynamicClassPrefixes].some((prefix) => name.startsWith(prefix))
-  );
-  return hasDynamicToken ? "unverified" : "dead";
-};
-
-const ruleStatuses = (state) => {
-  const statuses = new Map();
-  for (const rule of state.cssRules) {
-    const statusesForRule = new Set(
-      rule.branches.map((branch) => branchStatus(branch, state))
+    const hasDynamicToken = branch.classes.some((name) =>
+      dynamicPrefixes.some((prefix) => name.startsWith(prefix))
     );
-    let status = "dead";
-    if (statusesForRule.has("unverified")) {
-      status = "unverified";
-    }
-    if (statusesForRule.has("live")) {
-      status = "live";
-    }
-    statuses.set(rule.id, status);
-  }
-  return statuses;
+    return hasDynamicToken ? "unverified" : "dead";
+  };
 };
 
-const liveCustomProperties = (state, statuses) => {
+const liveCustomProperties = (state, statuses, customPropsByName) => {
   const live = new Set(state.customRoots);
   const pending = [...live];
   for (const declaration of state.declarations) {
@@ -64,10 +62,11 @@ const liveCustomProperties = (state, statuses) => {
   }
   while (pending.length > 0) {
     const name = pending.pop();
-    for (const declaration of state.customProperties) {
-      if (declaration.name !== name) {
-        continue;
-      }
+    const declarations = customPropsByName.get(name);
+    if (!declarations) {
+      continue;
+    }
+    for (const declaration of declarations) {
       for (const dependency of declaration.dependencies) {
         if (!live.has(dependency)) {
           live.add(dependency);
@@ -89,6 +88,47 @@ const locationFor = (finding, state) => {
   return declaration ?? state.customRootLocations.get(finding.name) ?? finding;
 };
 
+const evaluateRules = (state, findings) => {
+  const evaluateBranch = createBranchEvaluator(state);
+  const statuses = new Map();
+
+  for (const rule of state.cssRules) {
+    let hasLive = false;
+    let hasUnverified = false;
+    for (const branch of rule.branches) {
+      const status = evaluateBranch(branch);
+      if (status === "live") {
+        hasLive = true;
+      } else if (status === "dead") {
+        findings.push({
+          file: branch.file,
+          kind: rule.branches.length > 1 ? "dead-selector-branch" : "dead-rule",
+          line: branch.line,
+          selector: branch.selector,
+        });
+      } else {
+        hasUnverified = true;
+        state.unverified.push({
+          file: branch.file,
+          kind: "host-dependent",
+          line: branch.line,
+          reason: "host-dependent selector",
+          selector: branch.selector,
+        });
+      }
+    }
+    let ruleStatus = "dead";
+    if (hasUnverified) {
+      ruleStatus = "unverified";
+    }
+    if (hasLive) {
+      ruleStatus = "live";
+    }
+    statuses.set(rule.id, ruleStatus);
+  }
+  return statuses;
+};
+
 const analyzeSources = ({
   cssSources,
   hostHtmlSources = [],
@@ -99,31 +139,24 @@ const analyzeSources = ({
   parseRuntimeSources(runtimeSources, state);
   parseHostHtmlSources(hostHtmlSources, state);
 
-  const statuses = ruleStatuses(state);
   const findings = [];
-  for (const rule of state.cssRules) {
-    for (const branch of rule.branches) {
-      const status = branchStatus(branch, state);
-      if (status === "dead") {
-        findings.push({
-          file: branch.file,
-          kind: rule.branches.length > 1 ? "dead-selector-branch" : "dead-rule",
-          line: branch.line,
-          selector: branch.selector,
-        });
-      } else if (status === "unverified") {
-        state.unverified.push({
-          file: branch.file,
-          kind: "host-dependent",
-          line: branch.line,
-          reason: "host-dependent selector",
-          selector: branch.selector,
-        });
-      }
+  const statuses = evaluateRules(state, findings);
+
+  const customPropsByName = new Map();
+  for (const declaration of state.customProperties) {
+    let list = customPropsByName.get(declaration.name);
+    if (!list) {
+      list = [];
+      customPropsByName.set(declaration.name, list);
     }
+    list.push(declaration);
   }
 
-  const liveProperties = liveCustomProperties(state, statuses);
+  const liveProperties = liveCustomProperties(
+    state,
+    statuses,
+    customPropsByName
+  );
   for (const declaration of state.customProperties) {
     if (!liveProperties.has(declaration.name)) {
       findings.push({ ...declaration, kind: "dead-custom-property" });
@@ -133,9 +166,7 @@ const analyzeSources = ({
   for (const name of liveProperties) {
     if (
       name.startsWith("--atv-") &&
-      !state.customProperties.some(
-        (declaration) => declaration.name === name
-      ) &&
+      !customPropsByName.has(name) &&
       !state.runtimeProvided.has(name)
     ) {
       findings.push({
