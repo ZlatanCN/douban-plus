@@ -27,19 +27,28 @@ type GmRequestOptions = {
   timeoutMs?: number;
 };
 
-const gmRequest = (
+const gmTransport = <T>(
   method: "GET" | "POST",
   url: string,
-  referer?: string,
-  extraHeaders?: Record<string, string>,
-  data?: string | FormData,
-  options: GmRequestOptions = {}
-): Promise<GmResponse> => {
+  config: {
+    data?: FormData | string;
+    extraHeaders?: Record<string, string>;
+    options?: GmRequestOptions;
+    referer?: string;
+    responseType?: "blob";
+  },
+  extractResult: (response: {
+    finalUrl?: string;
+    response?: unknown;
+    responseText: string;
+    status: number;
+  }) => T
+): Promise<T> => {
   const {
     acceptErrorStatus = false,
     signal,
     timeoutMs = DEFAULT_TIMEOUT_MS,
-  } = options;
+  } = config.options ?? {};
   if (signal?.aborted) {
     return Promise.reject(new DOMException("Request aborted", "AbortError"));
   }
@@ -66,13 +75,13 @@ const gmRequest = (
       cancelTransport();
     };
 
-    const resolveOnce = (response: GmResponse): void => {
+    const resolveOnce = (value: T): void => {
       if (settled) {
         return;
       }
       settled = true;
       signal?.removeEventListener("abort", abort);
-      resolve(response);
+      resolve(value);
     };
 
     const rejectOnce = (error: Error): void => {
@@ -86,16 +95,20 @@ const gmRequest = (
 
     signal?.addEventListener("abort", abort, { once: true });
     try {
+      const headers: Record<string, string> = { ...config.extraHeaders };
+      if (
+        !(config.data instanceof FormData || config.responseType === "blob")
+      ) {
+        headers["Content-Type"] = "application/x-www-form-urlencoded";
+      }
+      if (config.referer) {
+        headers.Referer = config.referer;
+      }
       request = getXhr()({
-        ...(data === undefined ? {} : { data }),
-        headers: {
-          ...(data instanceof FormData
-            ? {}
-            : { "Content-Type": "application/x-www-form-urlencoded" }),
-          ...(referer ? { Referer: referer } : {}),
-          ...extraHeaders,
-        },
+        ...(config.data === undefined ? {} : { data: config.data }),
+        headers,
         method,
+        ...(config.responseType ? { responseType: config.responseType } : {}),
         onabort: () =>
           rejectOnce(new DOMException("Request aborted", "AbortError")),
         onerror: () =>
@@ -120,11 +133,7 @@ const gmRequest = (
             rejectOnce(new Error(`HTTP ${response.status}`));
             return;
           }
-          resolveOnce({
-            finalUrl: response.finalUrl || url,
-            responseText: response.responseText,
-            status: response.status,
-          });
+          resolveOnce(extractResult(response));
         },
         ontimeout: () =>
           rejectOnce(new GmResponseUnavailableError("GM request timed out")),
@@ -141,6 +150,51 @@ const gmRequest = (
     }
   });
 };
+
+const gmRequest = (
+  method: "GET" | "POST",
+  url: string,
+  referer?: string,
+  extraHeaders?: Record<string, string>,
+  data?: string | FormData,
+  options: GmRequestOptions = {}
+): Promise<GmResponse> =>
+  gmTransport(
+    method,
+    url,
+    {
+      ...(data === undefined ? {} : { data }),
+      ...(extraHeaders ? { extraHeaders } : {}),
+      options,
+      ...(referer ? { referer } : {}),
+    },
+    (response) => ({
+      finalUrl: response.finalUrl || url,
+      responseText: response.responseText,
+      status: response.status,
+    })
+  );
+
+const gmGetBlob = (
+  url: string,
+  referer?: string,
+  options: GmRequestOptions = {}
+): Promise<Blob> =>
+  gmTransport(
+    "GET",
+    url,
+    {
+      options,
+      ...(referer ? { referer } : {}),
+      responseType: "blob",
+    },
+    (response) => {
+      if (response.response instanceof Blob) {
+        return response.response;
+      }
+      throw new GmResponseUnavailableError("Missing binary blob payload");
+    }
+  );
 
 const gmPost = async (
   url: string,
@@ -187,6 +241,7 @@ const gmPostResponse = (
 export {
   getCk,
   gmGet,
+  gmGetBlob,
   gmGetResponse,
   gmPost,
   gmPostResponse,

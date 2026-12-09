@@ -4,8 +4,8 @@ import { BusyButtonContent } from "./loading-spinner";
 
 const MAX_SHARE_LENGTH = 140;
 
-const useShareComposer = () => {
-  const [draft, setDraft] = useState("");
+const useShareComposer = (initialDraft = "") => {
+  const [draft, setDraft] = useState(initialDraft);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);

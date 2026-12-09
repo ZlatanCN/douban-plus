@@ -52,6 +52,7 @@
 @import "./modules/subject/styles/ratings.css";
 @import "./modules/subject/styles/hero-actions.css";
 @import "./modules/subject/styles/interest-panel.css";
+@import "./modules/subject/styles/social-actions.css";
 @import "./shared/styles/layout.css";
 @import "./modules/subject/styles/media.css";
 @import "./modules/subject/styles/details.css";

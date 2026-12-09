@@ -366,17 +366,151 @@ const LogoRT = (props: IconProps) => (
   </svg>
 );
 
+const IconAlertCircle = (props: IconProps) => (
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="24"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.8"
+    viewBox="0 0 24 24"
+    width="24"
+    {...props}
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5" />
+    <circle cx="12" cy="16.5" fill="currentColor" r="0.8" stroke="none" />
+  </svg>
+);
+
+const IconPlus = (props: IconProps) => (
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="16"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-width="1.8"
+    viewBox="0 0 16 16"
+    width="16"
+    {...props}
+  >
+    <path d="M8 3.2v9.6M3.2 8h9.6" />
+  </svg>
+);
+
+const IconLock = (props: IconProps) => (
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="12"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.5"
+    viewBox="0 0 14 14"
+    width="12"
+    {...props}
+  >
+    <rect height="5.8" rx="1.4" width="8.4" x="2.8" y="6.2" />
+    <path d="M4.6 6.2V4.5a2.4 2.4 0 0 1 4.8 0v1.7" />
+  </svg>
+);
+
+const IconCopy = (props: IconProps) => (
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="14"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.6"
+    viewBox="0 0 16 16"
+    width="14"
+    {...props}
+  >
+    <rect height="8" rx="1.6" width="8" x="5.5" y="5.5" />
+    <path d="M10.5 5.5V3.9A1.4 1.4 0 0 0 9.1 2.5H3.9A1.4 1.4 0 0 0 2.5 3.9v5.2a1.4 1.4 0 0 0 1.4 1.4h1.6" />
+  </svg>
+);
+
+const IconUpload = (props: IconProps) => (
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="16"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.65"
+    viewBox="0 0 20 20"
+    width="16"
+    {...props}
+  >
+    <path d="M10 13.5V4" />
+    <path d="m6.5 7.5 3.5-3.5 3.5 3.5" />
+    <path d="M4 13.5v1.8A1.7 1.7 0 0 0 5.7 17h8.6a1.7 1.7 0 0 0 1.7-1.7v-1.8" />
+  </svg>
+);
+
+const IconReset = (props: IconProps) => (
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="16"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.65"
+    viewBox="0 0 20 20"
+    width="16"
+    {...props}
+  >
+    <path d="M4.5 9.5a5.5 5.5 0 1 1 1.6 3.9" />
+    <path d="M4.5 5.5v4h4" />
+  </svg>
+);
+
+const IconMaximize = (props: IconProps) => (
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="16"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.65"
+    viewBox="0 0 20 20"
+    width="16"
+    {...props}
+  >
+    <path d="M12.5 3.5h4v4" />
+    <path d="M7.5 16.5h-4v-4" />
+    <path d="m16.5 3.5-4.7 4.7" />
+    <path d="m3.5 16.5 4.7-4.7" />
+  </svg>
+);
+
 export {
+  IconAlertCircle,
   IconArrow,
   IconCheck,
   IconChevron,
   IconClose,
   IconCommentBubble,
+  IconCopy,
   IconExpand,
   IconFilmPlaceholder,
   IconImage,
+  IconLock,
+  IconMaximize,
   IconPencil,
   IconPlay,
+  IconPlus,
+  IconReset,
   IconReshareArrows,
   IconSearch,
   IconSend,
@@ -386,6 +520,7 @@ export {
   IconStarHalf,
   IconThumb,
   IconTrash,
+  IconUpload,
   IconVoteTriangle,
   LogoDouban,
   LogoImdb,

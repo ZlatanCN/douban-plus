@@ -62,6 +62,7 @@ export default defineConfig({
       userscript: {
         connect: [
           "douban.com",
+          "doubanio.com",
           "movie.douban.com",
           "book.douban.com",
           "music.douban.com",
