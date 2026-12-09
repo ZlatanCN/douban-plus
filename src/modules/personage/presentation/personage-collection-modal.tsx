@@ -1,7 +1,13 @@
 /* eslint-disable complexity -- The form coordinates collection selection, creation and saving. */
-import { useEffect, useId, useState } from "preact/hooks";
+import { useId, useEffect, useState } from "preact/hooks";
 
-import { resolveDoulistMembership } from "@/domains/doulist";
+import {
+  createNativeDoulist,
+  resolveDoulistMembership,
+  setNativeDoulistCollection,
+  useNativeDoulists,
+} from "@/domains/doulist";
+import type { NativeDoulistItem } from "@/domains/doulist";
 import { IconCheck, IconSearch } from "@/shared/components/common/icons";
 import {
   BusyButtonContent,
@@ -12,84 +18,6 @@ import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
 import type { PersonageProfile } from "../domain";
-import {
-  createPersonageList,
-  readPersonageLists,
-  setPersonageCollection,
-} from "../runtime/personage-social";
-import type { PersonageList } from "../runtime/personage-social";
-
-const usePersonageLists = (id: string, query: string) => {
-  const [result, setResult] = useState<{
-    query: string;
-    rows: PersonageList[];
-    next: number | null;
-    comment?: string;
-    startsAtFirstPage: boolean;
-  }>();
-  const [request, setRequest] = useState({ query, start: 0, retry: 0 });
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading"
-  );
-  const active = result?.query === query ? result : undefined;
-  const start = request.query === query ? request.start : 0;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setStatus("loading");
-    const timeout = window.setTimeout(
-      async () => {
-        const page = await readPersonageLists(
-          id,
-          query,
-          start,
-          controller.signal
-        ).catch(() => null);
-        if (controller.signal.aborted) {
-          return;
-        }
-        if (!page) {
-          setStatus("error");
-          return;
-        }
-        setResult((previous) => {
-          const preceding =
-            start > 0 && previous?.query === query && previous.next === start
-              ? previous
-              : undefined;
-          return {
-            query,
-            rows: preceding ? [...preceding.rows, ...page.lists] : page.lists,
-            next: page.nextStart,
-            comment: page.comment ?? "",
-            startsAtFirstPage:
-              start === 0 || Boolean(preceding?.startsAtFirstPage),
-          };
-        });
-        setStatus("ready");
-      },
-      query && start === 0 ? 220 : 0
-    );
-    return () => {
-      window.clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [id, query, request.retry, start]);
-
-  return {
-    active,
-    status: active || status === "error" ? status : "loading",
-    load: (offset: number) => {
-      setStatus("loading");
-      setRequest((previous) => ({
-        query,
-        start: offset,
-        retry: previous.retry + 1,
-      }));
-    },
-    start,
-  };
-};
 
 type CollectionContentProps = {
   profile: PersonageProfile;
@@ -104,10 +32,10 @@ const CollectionContent = ({
 }: CollectionContentProps) => {
   const close = useModalClose();
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<PersonageList>();
-  const [created, setCreated] = useState<PersonageList[]>([]);
+  const [selected, setSelected] = useState<NativeDoulistItem>();
+  const [created, setCreated] = useState<NativeDoulistItem[]>([]);
   const [changed, setChanged] = useState<Record<string, boolean>>({});
-  const [browsed, setBrowsed] = useState<PersonageList[]>([]);
+  const [browsed, setBrowsed] = useState<NativeDoulistItem[]>([]);
   const [originalReason, setOriginalReason] = useState("");
   const [reason, setReason] = useState<string>();
   const [creating, setCreating] = useState(false);
@@ -116,7 +44,11 @@ const CollectionContent = ({
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; text: string }>();
   const query = search.trim();
-  const { active, load, start, status } = usePersonageLists(profile.id, query);
+  const { active, load, start, status } = useNativeDoulists({
+    id: profile.id,
+    query,
+    tkind: "1065",
+  });
   const updateSearch = (value: string) => {
     if (value.trim() !== query) {
       load(0);
@@ -131,7 +63,7 @@ const CollectionContent = ({
       ])
     ).values(),
   ];
-  const membershipFor = (row: PersonageList) =>
+  const membershipFor = (row: NativeDoulistItem) =>
     changed[row.id] ??
     browsed.find((item) => item.id === row.id)?.collected ??
     row.collected;
@@ -158,7 +90,7 @@ const CollectionContent = ({
     setBusy(true);
     setFeedback(undefined);
     try {
-      const list = await createPersonageList(name.trim(), isPrivate);
+      const list = await createNativeDoulist(name.trim(), isPrivate);
       setCreated((previous) => [list, ...previous]);
       updateSearch("");
       setSelected(list);
@@ -178,12 +110,13 @@ const CollectionContent = ({
     setBusy(true);
     setFeedback(undefined);
     try {
-      await setPersonageCollection(
-        profile.id,
-        selected.id,
-        !removing,
-        reason ?? originalReason
-      );
+      await setNativeDoulistCollection({
+        collect: !removing,
+        comment: reason ?? originalReason,
+        id: profile.id,
+        listId: selected.id,
+        tkind: "1065",
+      });
       setChanged((previous) => ({ ...previous, [selected.id]: !removing }));
       const complete =
         !query && active?.next === null && active.startsAtFirstPage;
