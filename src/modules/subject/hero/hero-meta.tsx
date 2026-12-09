@@ -1,7 +1,8 @@
 import type { ComponentChildren } from "preact";
 
 import { RE_SEASON_SUFFIX } from "@/modules/subject/constants";
-import type { InfoBlock } from "@/modules/subject/domain";
+import type { InfoBlock, RankLabel } from "@/modules/subject/domain";
+import { IconArrow } from "@/shared/components/common/icons";
 
 type HeroMetaProps = {
   info: Pick<
@@ -10,6 +11,7 @@ type HeroMetaProps = {
   >;
   isTV: boolean;
   leading?: ComponentChildren;
+  rankLabel: RankLabel | null;
   year: string;
 };
 
@@ -36,7 +38,7 @@ const formatHeroRuntime = (
   return { full, label };
 };
 
-const HeroMeta = ({ info, isTV, leading, year }: HeroMetaProps) => {
+const HeroMeta = ({ info, isTV, leading, rankLabel, year }: HeroMetaProps) => {
   const metaParts: MetaPart[] = [];
 
   if (year) {
@@ -82,6 +84,19 @@ const HeroMeta = ({ info, isTV, leading, year }: HeroMetaProps) => {
             </span>
           ))}
         </span>
+      ) : null}
+      {rankLabel ? (
+        <a
+          aria-label={`查看榜单：${rankLabel.title}，${rankLabel.position}`}
+          class="atv-rank-label"
+          href={rankLabel.href}
+          rel="noopener"
+          target="_blank"
+        >
+          <strong>{rankLabel.position}</strong>
+          <span class="atv-rank-label-title">{rankLabel.title}</span>
+          <IconArrow class="atv-rank-label-arrow" />
+        </a>
       ) : null}
     </div>
   );

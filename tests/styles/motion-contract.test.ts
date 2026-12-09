@@ -86,12 +86,12 @@ describe("motion style contract", () => {
     );
   });
 
-  it("keeps rank-label interaction feedback in the gold collection palette", () => {
+  it("shows the shared focus ring and underlines the rank title", () => {
     expect(heroCss).toContain(
-      ".atv-rank-label:hover .atv-rank-label-entry,\n.atv-rank-label:focus-visible .atv-rank-label-entry {\n  border-left-color: #ffd166;"
+      ".atv-rank-label:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);"
     );
-    expect(heroCss).not.toContain(
-      ".atv-rank-label:hover .atv-rank-label-entry,\n.atv-rank-label:focus-visible .atv-rank-label-entry {\n  border-left-color: var(--atv-accent-bright);"
+    expect(heroCss).toContain(
+      ".atv-rank-label:is(:hover, :focus-visible) .atv-rank-label-title {\n  color: var(--atv-text-primary);\n  text-decoration: underline;"
     );
   });
 

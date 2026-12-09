@@ -286,7 +286,15 @@ describe(Hero, () => {
     expect(rank?.getAttribute("aria-label")).toBe(
       "查看榜单：高分经典美剧榜，No.12"
     );
-    expect(rank?.querySelector(".atv-rank-label-entry")).not.toBeNull();
+    expect({
+      parent: rank?.parentElement?.className,
+      previous: rank?.previousElementSibling?.className,
+      next: rank?.nextElementSibling,
+    }).toStrictEqual({
+      parent: "atv-hero-meta",
+      previous: "atv-meta-chips",
+      next: null,
+    });
   });
 
   it("routes logged-out actions to the interest callback with an action label", () => {

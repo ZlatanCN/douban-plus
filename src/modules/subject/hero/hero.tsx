@@ -5,7 +5,6 @@ import type {
   HeroSocialProps,
 } from "@/modules/subject/domain";
 import type { RatingResultMap } from "@/modules/subject/resolve/types";
-import { IconArrow } from "@/shared/components/common/icons";
 import { noop } from "@/shared/utils/dom";
 
 import { RatingPanel } from "../ratings/rating-panel";
@@ -54,21 +53,6 @@ const Hero = ({
           {data.title.original ? (
             <div class="atv-hero-orig">{data.title.original}</div>
           ) : null}
-          {data.rankLabel ? (
-            <a
-              aria-label={`查看榜单：${data.rankLabel.title}，${data.rankLabel.position}`}
-              class="atv-rank-label"
-              href={data.rankLabel.href}
-              rel="noopener"
-              target="_blank"
-            >
-              <span class="atv-rank-label-entry">
-                <strong>{data.rankLabel.position}</strong>
-                <span class="atv-rank-label-title">{data.rankLabel.title}</span>
-                <IconArrow class="atv-rank-label-arrow" />
-              </span>
-            </a>
-          ) : null}
           <HeroMeta
             info={data.info}
             isTV={data.isTV}
@@ -77,6 +61,7 @@ const Hero = ({
                 <FirstBroadcastPlatform platform={firstBroadcastPlatform} />
               ) : null
             }
+            rankLabel={data.rankLabel ?? null}
             year={data.year}
           />
           <RatingPanel
