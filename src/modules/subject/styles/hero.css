@@ -360,6 +360,13 @@
   transform: translateY(-50%);
 }
 
+.atv-meta-runtime[title] {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentcolor 38%, transparent);
+  text-underline-offset: 4px;
+}
+
 .atv-meta-chips {
   display: inline-flex;
   flex-wrap: wrap;

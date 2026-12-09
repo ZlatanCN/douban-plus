@@ -193,6 +193,51 @@ describe(Hero, () => {
     expect(meta).not.toContain("季");
   });
 
+  it("shows only the primary movie runtime in Hero meta with full runtime title and includes TV episode runtime alongside episodes", () => {
+    const movie = renderSingle(
+      <Hero
+        callbacks={makeCallbacks()}
+        data={makeHeroData({
+          info: {
+            country: "美国",
+            episodeRuntime: "",
+            episodes: "",
+            genres: ["奇幻"],
+            runtime: "201分钟 / 254分钟(加长版)",
+            seasons: "",
+          },
+          year: "2003",
+        })}
+      />
+    );
+    const runtimeEl = movie.querySelector<HTMLElement>(".atv-meta-runtime");
+    expect(runtimeEl?.textContent).toBe("201分钟");
+    expect(runtimeEl?.getAttribute("title")).toBe(
+      "完整片长：201分钟 / 254分钟(加长版)"
+    );
+
+    const tv = renderSingle(
+      <Hero
+        callbacks={makeCallbacks()}
+        data={makeHeroData({
+          info: {
+            country: "美国",
+            episodeRuntime: "50分钟",
+            episodes: "10",
+            genres: ["科幻"],
+            runtime: "",
+            seasons: "2",
+          },
+          isTV: true,
+          year: "2025",
+        })}
+      />
+    );
+    const tvMeta = tv.querySelector(".atv-hero-meta")?.textContent ?? "";
+    expect(tvMeta).toContain("10集");
+    expect(tvMeta).toContain("50分钟");
+  });
+
   it("renders actions and summary", () => {
     const el = renderSingle(
       <Hero callbacks={makeCallbacks()} data={makeHeroData()} />

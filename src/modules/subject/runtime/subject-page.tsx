@@ -32,7 +32,7 @@ import { SubjectCommentsDrawer } from "../comments/subject-comments-drawer";
 import { DetailsSection } from "../details";
 import { DiscussionsSection } from "../discussions";
 import { useDiscussionDrawerSession } from "../discussions/subject-discussions-drawer";
-import { Hero } from "../hero";
+import { formatHeroRuntime, Hero } from "../hero";
 import {
   CastSection,
   PhotosSection,
@@ -48,6 +48,7 @@ import { SubjectStickyNav } from "../navigation/sticky-nav";
 import { ReviewsSection } from "../reviews";
 import { SubjectReviewsDrawer } from "../reviews/subject-reviews-drawer";
 import { useSubjectReviewCompose } from "../reviews/use-subject-review-compose";
+import { useSubjectSocial } from "../social/use-subject-social";
 import type { SubjectPageRuntime } from "./types";
 
 type SubjectPageProps = {
@@ -165,8 +166,8 @@ const restoreTrigger = (trigger?: HTMLElement): void => {
   }
 };
 
-const outsideDrawer = (modal: ComponentChildren, ...drawers: unknown[]) =>
-  drawers.some(Boolean) ? null : modal;
+const outsideDrawer = (modals: ComponentChildren, ...drawers: unknown[]) =>
+  drawers.some(Boolean) ? null : modals;
 
 const SubjectPage = ({
   data,
@@ -265,7 +266,12 @@ const SubjectPage = ({
       setCommentsWriteRevision((revision) => revision + 1),
     onLoginRequired: requestLogin,
     subjectId: data.subjectId,
-    subjectMeta: [data.year, data.info.country, data.info.genres.join(" / ")]
+    subjectMeta: [
+      data.year,
+      formatHeroRuntime(data.info, data.isTV).label,
+      data.info.country,
+      data.info.genres.join(" / "),
+    ]
       .filter(Boolean)
       .join(" · "),
     subjectPoster: data.poster,
@@ -317,6 +323,16 @@ const SubjectPage = ({
       subjectId: data.subjectId,
       subjectTitle: data.title.primary,
     });
+  const { heroSocial, modals: socialModals } = useSubjectSocial({
+    data,
+    doc,
+    externalRatings: runtime.externalRatings,
+    interest,
+    loggedIn: interest.loggedIn,
+    requestLogin,
+    summaryOverride: runtime.summary,
+  });
+
   const mediaModal = activeMediaModal.active ? (
     <ModalSession request={activeMediaModal.active}>
       <SubjectMediaModal
@@ -393,6 +409,7 @@ const SubjectPage = ({
             type: "poster",
           })
         }
+        social={heroSocial}
       />
       <StreamingSection streaming={data.streaming} />
       <SeriesSection items={runtime.series} />
@@ -633,7 +650,10 @@ const SubjectPage = ({
         <>
           {mediaModal}
           {outsideDrawer(
-            loginModal,
+            <>
+              {socialModals}
+              {loginModal}
+            </>,
             commentsDrawerRequest,
             reviewsDrawerRequest,
             discussionsDrawerRequest

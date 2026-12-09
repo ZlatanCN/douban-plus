@@ -1,10 +1,13 @@
 /* ── Generic Types ─────────────────────────────────────── */
 
+import type { ComponentChildren } from "preact";
+
 import type {
   AccountActionGuard as ReaderAccountActionGuard,
   Review as ReaderReview,
   ReviewVoteCallback as ReaderReviewVoteCallback,
 } from "@/domains/review-reader";
+import type { SubjectShareData } from "@/modules/subject/extract/share";
 import type { InterestState } from "@/shared/components/interest-form";
 
 export type {
@@ -246,6 +249,7 @@ type DoubanData = {
   awards: Award[];
   streaming: Streaming[];
   series: SeriesItem[];
+  share?: SubjectShareData;
   /** Interest state (wish/do/collect) extracted once at render time */
   interest: InterestState;
   isTV: boolean;
@@ -282,6 +286,18 @@ type HeroData = {
 type InterestOpenOptions = {
   action?: string;
   status?: Exclude<InterestState["status"], "none">;
+};
+
+type HeroSocialProps = {
+  doulistCollected: boolean;
+  doulistCount: number;
+  onOpenDoulist: () => void;
+  onOpenRecommend: () => void;
+  onToggleShare: () => void;
+  recommended: boolean;
+  setShareTrigger?: (element: HTMLButtonElement | null) => void;
+  shareOpen: boolean;
+  sharePopover?: ComponentChildren;
 };
 
 type HeroCallbacks = {
@@ -347,6 +363,7 @@ export type {
   DoubanData,
   HeroCallbacks,
   HeroData,
+  HeroSocialProps,
   ImdbRating,
   InfoBlock,
   InterestOpenOptions,

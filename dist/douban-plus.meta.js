@@ -34,6 +34,7 @@
 // @tag          userscript
 // @tag          油猴脚本
 // @connect      douban.com
+// @connect      doubanio.com
 // @connect      movie.douban.com
 // @connect      book.douban.com
 // @connect      music.douban.com

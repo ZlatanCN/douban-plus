@@ -20,6 +20,7 @@ import {
 } from "@/modules/subject/extract/rating";
 import { extractReviews } from "@/modules/subject/extract/reviews";
 import { extractSeries } from "@/modules/subject/extract/series";
+import { extractSubjectShareForData } from "@/modules/subject/extract/share";
 import {
   extractComments,
   extractRecommendations,
@@ -33,6 +34,12 @@ const isTVInfo = (info: DoubanData["info"]): boolean =>
 const extractDoubanData = (doc: Document, sessionCk?: string): DoubanData => {
   const info = extractInfo(doc);
   const isTV = isTVInfo(info);
+  const poster = extractPoster(doc);
+  const rating = extractRating(doc);
+  const subjectId = extractSubjectId(doc);
+  const title = extractTitle(doc);
+  const year = extractYear(doc);
+  const summary = extractSummary(doc);
 
   return {
     awards: extractAwards(doc),
@@ -43,18 +50,26 @@ const extractDoubanData = (doc: Document, sessionCk?: string): DoubanData => {
     interest: extractInterestState(doc, sessionCk),
     isTV,
     photos: extractPhotos(doc),
-    poster: extractPoster(doc),
+    poster,
     rankLabel: extractRankLabel(doc),
-    rating: extractRating(doc),
+    rating,
     recommendations: extractRecommendations(doc),
     reviews: extractReviews(doc),
     series: extractSeries(doc),
+    share: extractSubjectShareForData(doc, {
+      info,
+      poster,
+      rating,
+      subjectId,
+      title,
+      year,
+    }),
     streaming: extractStreaming(doc),
-    subjectId: extractSubjectId(doc),
-    summary: extractSummary(doc),
-    title: extractTitle(doc),
+    subjectId,
+    summary,
+    title,
     trailers: extractTrailers(doc),
-    year: extractYear(doc),
+    year,
   };
 };
 

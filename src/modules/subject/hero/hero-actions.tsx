@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "preact/hooks";
 
-import type { HeroCallbacks, InterestState } from "@/modules/subject/domain";
+import type {
+  HeroCallbacks,
+  HeroSocialProps,
+  InterestState,
+} from "@/modules/subject/domain";
 import { INTEREST_LABELS } from "@/modules/subject/domain";
 import {
   IconCheck,
@@ -10,6 +14,11 @@ import {
   IconThumb,
 } from "@/shared/components/common/icons";
 import {
+  IconDoulistAction,
+  IconRecommendHorn,
+  IconShareArrow,
+} from "@/shared/components/common/social-icons";
+import {
   playEntrance,
   springConfigs,
   stopMotionAnimation,
@@ -17,6 +26,7 @@ import {
 
 type HeroActionsProps = {
   callbacks: HeroCallbacks;
+  social?: HeroSocialProps | undefined;
   state: InterestState;
 };
 
@@ -35,7 +45,84 @@ const InterestButton = ({
   </button>
 );
 
-const HeroActions = ({ callbacks, state }: HeroActionsProps) => {
+const doulistLabels = (collected: boolean, count: number) => {
+  if (!collected) {
+    return { aria: "添加到片单", tip: "添加到片单" };
+  }
+  if (count > 0) {
+    return {
+      aria: `已加入 ${count} 个片单，管理片单`,
+      tip: `已加入 ${count} 个片单`,
+    };
+  }
+  return { aria: "管理片单", tip: "管理片单" };
+};
+
+const HeroSocialCluster = ({ social }: { social: HeroSocialProps }) => {
+  const { aria: doulistLabel, tip: doulistTip } = doulistLabels(
+    social.doulistCollected,
+    social.doulistCount
+  );
+  const attachShareTrigger = (node: HTMLButtonElement | null) => {
+    social.setShareTrigger?.(node);
+  };
+
+  return (
+    <div class="atv-hero-social-cluster">
+      <div class="atv-icon-action-wrap">
+        <button
+          aria-label={doulistLabel}
+          class={`atv-hero-icon-btn${social.doulistCollected ? " is-active" : ""}`}
+          onClick={() => social.onOpenDoulist()}
+          type="button"
+        >
+          <IconDoulistAction active={social.doulistCollected} />
+          {social.doulistCount > 0 ? (
+            <span class="atv-hero-icon-count">{social.doulistCount}</span>
+          ) : null}
+        </button>
+        <span class="atv-tooltip" role="tooltip">
+          {doulistTip}
+        </span>
+      </div>
+
+      <div class="atv-icon-action-wrap">
+        <button
+          aria-label={
+            social.recommended ? "已推荐到豆瓣广播" : "推荐到豆瓣广播"
+          }
+          class={`atv-hero-icon-btn${social.recommended ? " is-active" : ""}`}
+          onClick={() => social.onOpenRecommend()}
+          type="button"
+        >
+          <IconRecommendHorn active={social.recommended} />
+        </button>
+        <span class="atv-tooltip" role="tooltip">
+          {social.recommended ? "已推荐" : "推荐到豆瓣广播"}
+        </span>
+      </div>
+
+      <div class="atv-icon-action-wrap">
+        <button
+          aria-expanded={social.shareOpen}
+          aria-label="分享"
+          class="atv-hero-icon-btn"
+          onClick={() => social.onToggleShare()}
+          ref={attachShareTrigger}
+          type="button"
+        >
+          <IconShareArrow />
+        </button>
+        <span class="atv-tooltip" role="tooltip">
+          分享
+        </span>
+        {social.sharePopover}
+      </div>
+    </div>
+  );
+};
+
+const HeroActions = ({ callbacks, social, state }: HeroActionsProps) => {
   const interestPanelRef = useRef<HTMLDivElement>(null);
   const previousMarkedRef = useRef(state.marked);
 
@@ -52,71 +139,45 @@ const HeroActions = ({ callbacks, state }: HeroActionsProps) => {
     }
   }, [state.marked]);
 
-  if (!state.loggedIn) {
+  if (!state.loggedIn || !state.marked) {
+    const loggedOut = !state.loggedIn;
     return (
       <div class="atv-actions">
-        <InterestButton
-          className="atv-btn atv-btn-primary"
-          label="想看"
-          onClick={() =>
-            callbacks.handleOpenInterest(state, {
-              action: "标记想看",
-              status: "wish",
-            })
-          }
-        />
-        {state.hasWatching ? (
+        <div class="atv-actions-primary">
           <InterestButton
-            className="atv-btn atv-btn-secondary"
-            label="在看"
+            className="atv-btn atv-btn-primary"
+            label="想看"
             onClick={() =>
               callbacks.handleOpenInterest(state, {
-                action: "标记在看",
-                status: "do",
+                ...(loggedOut ? { action: "标记想看" } : {}),
+                status: "wish",
               })
             }
           />
-        ) : null}
-        <InterestButton
-          className="atv-btn atv-btn-secondary"
-          label="看过"
-          onClick={() =>
-            callbacks.handleOpenInterest(state, {
-              action: "标记看过",
-              status: "collect",
-            })
-          }
-        />
-      </div>
-    );
-  }
-
-  if (!state.marked) {
-    return (
-      <div class="atv-actions">
-        <InterestButton
-          className="atv-btn atv-btn-primary"
-          label="想看"
-          onClick={() =>
-            callbacks.handleOpenInterest(state, { status: "wish" })
-          }
-        />
-        {state.hasWatching ? (
+          {state.hasWatching ? (
+            <InterestButton
+              className="atv-btn atv-btn-secondary"
+              label="在看"
+              onClick={() =>
+                callbacks.handleOpenInterest(state, {
+                  ...(loggedOut ? { action: "标记在看" } : {}),
+                  status: "do",
+                })
+              }
+            />
+          ) : null}
           <InterestButton
             className="atv-btn atv-btn-secondary"
-            label="在看"
+            label="看过"
             onClick={() =>
-              callbacks.handleOpenInterest(state, { status: "do" })
+              callbacks.handleOpenInterest(state, {
+                ...(loggedOut ? { action: "标记看过" } : {}),
+                status: "collect",
+              })
             }
           />
-        ) : null}
-        <InterestButton
-          className="atv-btn atv-btn-secondary"
-          label="看过"
-          onClick={() =>
-            callbacks.handleOpenInterest(state, { status: "collect" })
-          }
-        />
+        </div>
+        {social ? <HeroSocialCluster social={social} /> : null}
       </div>
     );
   }
@@ -156,6 +217,7 @@ const HeroActions = ({ callbacks, state }: HeroActionsProps) => {
               {state.tags.join(" · ")}
             </span>
           ) : null}
+          {social ? <HeroSocialCluster social={social} /> : null}
         </div>
         {state.comment ? (
           <div class="atv-interest-panel-comment">

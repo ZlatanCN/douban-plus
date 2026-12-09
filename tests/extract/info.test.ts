@@ -185,6 +185,17 @@ describe(extractInfo, () => {
     expect(result.episodeRuntime).toBe("60分钟");
   });
 
+  it("extracts plain-text movie runtime when Douban omits span[property='v:runtime']", () => {
+    const doc = buildDoc(`<!DOCTYPE html>
+<html><body>
+<div id="info">
+  <span class="pl">片长:</span> 156分钟<br/>
+</div>
+</body></html>`);
+
+    expect(extractInfo(doc).runtime).toBe("156分钟");
+  });
+
   it("returns default values when no #info block exists", () => {
     const doc = buildDoc("<html><body><p>No info</p></body></html>");
     const result = extractInfo(doc);

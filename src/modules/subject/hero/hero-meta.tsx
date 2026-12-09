@@ -13,35 +13,65 @@ type HeroMetaProps = {
   year: string;
 };
 
+type MetaPart = {
+  isRuntime?: boolean;
+  key: string;
+  text: string;
+  title?: string;
+};
+
+const firstSegmentedText = (raw: string): string =>
+  raw
+    .split(/\s*\/\s*/u)
+    .map((part) => part.trim())
+    .find(Boolean) ?? "";
+
+/** Format runtime / episode summary shown in Hero metadata and interest forms. */
+const formatHeroRuntime = (
+  info: Pick<InfoBlock, "episodeRuntime" | "runtime">,
+  isTV: boolean
+): { full: string; label: string } => {
+  const full = (isTV ? info.episodeRuntime : info.runtime).trim();
+  const label = firstSegmentedText(full);
+  return { full, label };
+};
+
 const HeroMeta = ({ info, isTV, leading, year }: HeroMetaProps) => {
-  const metaParts: string[] = [];
+  const metaParts: MetaPart[] = [];
 
   if (year) {
-    metaParts.push(year);
+    metaParts.push({ key: `year-${year}`, text: year });
   }
-  if (isTV) {
-    // The season is part of the title, so the meta only carries the episode
-    // count (or the per-episode runtime when Douban omits it).
-    if (info.episodes) {
-      metaParts.push(
-        info.episodes + (RE_SEASON_SUFFIX.test(info.episodes) ? "集" : "")
-      );
-    } else if (info.episodeRuntime) {
-      metaParts.push(info.episodeRuntime);
-    }
-  } else if (info.runtime) {
-    metaParts.push(info.runtime);
+  if (isTV && info.episodes) {
+    const text =
+      info.episodes + (RE_SEASON_SUFFIX.test(info.episodes) ? "集" : "");
+    metaParts.push({ key: `episodes-${text}`, text });
+  }
+  const runtime = formatHeroRuntime(info, isTV);
+  if (runtime.label) {
+    metaParts.push({
+      isRuntime: true,
+      key: `runtime-${runtime.label}`,
+      text: runtime.label,
+      ...(runtime.full === runtime.label
+        ? {}
+        : { title: `完整片长：${runtime.full}` }),
+    });
   }
   if (info.country) {
-    metaParts.push(info.country);
+    metaParts.push({ key: `country-${info.country}`, text: info.country });
   }
 
   return (
     <div class="atv-hero-meta">
       {leading}
       {metaParts.map((part) => (
-        <span class="atv-meta-dot" key={part}>
-          {part}
+        <span
+          class={`atv-meta-dot${part.isRuntime ? " atv-meta-runtime" : ""}`}
+          key={part.key}
+          {...(part.title ? { title: part.title } : {})}
+        >
+          {part.text}
         </span>
       ))}
       {info.genres.length ? (
@@ -57,4 +87,4 @@ const HeroMeta = ({ info, isTV, leading, year }: HeroMetaProps) => {
   );
 };
 
-export { HeroMeta };
+export { formatHeroRuntime, HeroMeta };

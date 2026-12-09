@@ -196,12 +196,12 @@ const extractInfo = (doc: Document): InfoBlock => {
 
   /* ---- Runtime ---- */
   const runEls = $$('span[property="v:runtime"]', info);
-  if (runEls.length) {
-    out.runtime = runEls
-      .map((e) => (e.textContent || "").trim())
-      .filter(Boolean)
-      .join(" / ");
-  }
+  out.runtime = runEls.length
+    ? runEls
+        .map((e) => (e.textContent || "").trim())
+        .filter(Boolean)
+        .join(" / ")
+    : collectInfoTextAfter(info, "片长");
 
   /* ---- Episodes (TV) ---- */
   out.episodes = collectInfoTextAfter(info, "集数");

@@ -1,7 +1,15 @@
 .atv-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   margin-bottom: 26px;
+  gap: 12px 18px;
+}
+
+.atv-actions-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
 }
 

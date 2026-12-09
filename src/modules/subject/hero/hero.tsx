@@ -1,5 +1,9 @@
 import { displayTitle } from "@/modules/subject/display-title";
-import type { HeroCallbacks, HeroData } from "@/modules/subject/domain";
+import type {
+  HeroCallbacks,
+  HeroData,
+  HeroSocialProps,
+} from "@/modules/subject/domain";
 import type { RatingResultMap } from "@/modules/subject/resolve/types";
 import { IconArrow } from "@/shared/components/common/icons";
 import { noop } from "@/shared/utils/dom";
@@ -18,6 +22,7 @@ type HeroProps = {
   externalRatings?: RatingResultMap | null;
   firstBroadcastPlatform?: string | null;
   onOpenPoster?: (src: string, alt: string) => void;
+  social?: HeroSocialProps | undefined;
 };
 
 const Hero = ({
@@ -26,6 +31,7 @@ const Hero = ({
   externalRatings = null,
   firstBroadcastPlatform = null,
   onOpenPoster = noop,
+  social,
 }: HeroProps) => (
   <section class="atv-hero">
     <HeroBackground
@@ -78,7 +84,11 @@ const Hero = ({
             externalRatings={externalRatings}
             imdbId={data.imdbId}
           />
-          <HeroActions callbacks={callbacks} state={data.interest} />
+          <HeroActions
+            callbacks={callbacks}
+            social={social}
+            state={data.interest}
+          />
           {data.summary ? <HeroSummary text={data.summary} /> : null}
         </div>
       </div>
