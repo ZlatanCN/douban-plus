@@ -60,8 +60,8 @@ const createRatingSnapshotStore = <
     try {
       const serialized = JSON.stringify(store);
       localStorage.setItem(storageKey, serialized);
-      cachedRaw = serialized;
-      cachedStore = store;
+      cachedRaw = undefined;
+      cachedStore = null;
     } catch {
       // Storage is an optional performance feature; fetched ratings still render.
     }
@@ -77,7 +77,7 @@ const createRatingSnapshotStore = <
     if (age < 0 || age > MAX_AGE) {
       return null;
     }
-    return { ...rating, stale: age >= FRESH_AGE };
+    return structuredClone({ ...rating, stale: age >= FRESH_AGE });
   };
 
   return {
