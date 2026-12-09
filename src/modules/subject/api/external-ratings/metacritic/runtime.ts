@@ -43,6 +43,15 @@ const fetchFreshMappedRating = async (
     report(reportOutcome, "cancelled", "mapping", null, "aborted");
     return null;
   }
+  if (!resolution.complete && resolution.status === "matched") {
+    return fetchRatingForTarget(
+      context,
+      resolution.target,
+      signal,
+      reportOutcome,
+      true
+    );
+  }
   if (!resolution.complete || resolution.status === "error") {
     report(
       reportOutcome,

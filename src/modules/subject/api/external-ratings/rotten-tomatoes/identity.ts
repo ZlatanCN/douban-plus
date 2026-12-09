@@ -70,6 +70,10 @@ const readImdbIds = (value: unknown): string[] =>
     .map(readImdbId)
     .filter((id): id is string => id !== null);
 
+const readWorkImdbIds = (work: Record<string, unknown>): string[] => [
+  ...new Set([...readImdbIds(work.sameAs), ...readImdbIds(work.identifier)]),
+];
+
 const readSemanticMap = (html: string): Map<string, string> => {
   const doc = parseHtml(html);
   const terms = new Map<string, string>();
@@ -78,10 +82,7 @@ const readSemanticMap = (html: string): Map<string, string> => {
     if (!label || terms.has(label)) {
       continue;
     }
-    const value = candidate.nextElementSibling?.textContent?.trim();
-    if (value) {
-      terms.set(label, value);
-    }
+    terms.set(label, candidate.nextElementSibling?.textContent?.trim() ?? "");
   }
   return terms;
 };
@@ -122,14 +123,11 @@ const readPageIdentity = (
     ...readPeople(work.author),
     ...(creatorDetails?.split(/\s*,\s*/u).filter(Boolean) ?? []),
   ];
-  const imdbIds = [
-    ...readImdbIds(work.sameAs),
-    ...readImdbIds(work.identifier),
-  ];
+  const imdbIds = readWorkImdbIds(work);
   return {
     creators,
     directors,
-    imdbIds: [...new Set(imdbIds)],
+    imdbIds,
     releaseYear,
     title,
   };
@@ -147,7 +145,7 @@ const hasMatchingName = (expected: string[], actual: string[]): boolean =>
   });
 
 type RtAliasIdentityInput = {
-  evidence: IdentityEvidence;
+  evidence: IdentityEvidence | null;
   expectedStableIds: string[];
   html: string;
   imdbId: string | null;
@@ -156,6 +154,23 @@ type RtAliasIdentityInput = {
 
 type AliasProof = "conflict" | "matched" | "unavailable";
 
+const matchesRtImdbIdentity = (
+  expectedStableIds: string[],
+  pageIds: string[]
+): boolean | null => {
+  const stableIds = [
+    ...new Set(expectedStableIds.map((id) => id.toLowerCase())),
+  ];
+  if (stableIds.length === 0 || pageIds.length === 0) {
+    return null;
+  }
+  return (
+    pageIds.length === 1 &&
+    stableIds.length === 1 &&
+    pageIds[0] === stableIds[0]
+  );
+};
+
 const stableIdentityMatch = (
   input: RtAliasIdentityInput,
   page: PageIdentity | null
@@ -163,21 +178,41 @@ const stableIdentityMatch = (
   if (!page) {
     return "unavailable";
   }
-  const stableIds = [
-    ...new Set(
-      [...input.expectedStableIds, ...(input.imdbId ? [input.imdbId] : [])].map(
-        (id) => id.toLowerCase()
-      )
-    ),
-  ];
-  if (stableIds.length > 0 && page.imdbIds.length > 0) {
-    return page.imdbIds.length === 1 &&
-      stableIds.length === 1 &&
-      page.imdbIds[0] === stableIds[0]
-      ? "matched"
-      : "conflict";
+  const match = matchesRtImdbIdentity(
+    [...input.expectedStableIds, ...(input.imdbId ? [input.imdbId] : [])],
+    page.imdbIds
+  );
+  if (match === null) {
+    return null;
   }
-  return null;
+  return match ? "matched" : "conflict";
+};
+
+const hasRtImdbConflict = (input: RtAliasIdentityInput): boolean =>
+  stableIdentityMatch(input, readPageIdentity(input.html, input.kind)) ===
+  "conflict";
+
+const hasSeasonImdbConflict = (
+  page: ReturnType<typeof readStructuredPage>,
+  seasonIds: string[],
+  parentIds: string[]
+): boolean => {
+  const season = page.jsonLd.find((entry) =>
+    structuredTypes(entry).includes("TVSeason")
+  );
+  if (!season) {
+    return false;
+  }
+  const parent = season.partOfSeries;
+  return (
+    matchesRtImdbIdentity(seasonIds, readWorkImdbIds(season)) === false ||
+    (typeof parent === "object" &&
+      parent !== null &&
+      matchesRtImdbIdentity(
+        parentIds,
+        readWorkImdbIds(parent as Record<string, unknown>)
+      ) === false)
+  );
 };
 
 const provesRtAlias = (
@@ -193,7 +228,7 @@ const provesRtAlias = (
   }
   const actualNames = input.kind === "movie" ? page.directors : page.creators;
   if (
-    !input.evidence.originalTitle ||
+    !input.evidence?.originalTitle ||
     !input.evidence.releaseYear ||
     !page.title ||
     !page.releaseYear ||
@@ -251,4 +286,9 @@ const contextIdentityEvidence = (
     : null;
 };
 
-export { contextIdentityEvidence, verifiesRtAlias };
+export {
+  contextIdentityEvidence,
+  hasRtImdbConflict,
+  hasSeasonImdbConflict,
+  verifiesRtAlias,
+};

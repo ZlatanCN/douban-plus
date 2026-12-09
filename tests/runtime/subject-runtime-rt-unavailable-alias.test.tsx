@@ -30,15 +30,19 @@ describe("subject runtime RT alias verification failure", () => {
     localStorage.setItem(
       "dp:rotten-snapshots:v2",
       JSON.stringify({
-        [snapshotKey]: makeRtSnapshot(
-          {
-            audienceScore: 40,
-            criticsScore: 50,
-            object: { kind: "movie", rtId, subjectId },
-            sourceUrl: "https://www.rottentomatoes.com/m/the_godfather_part_ii",
-          },
-          now - 10 * 24 * 60 * 60 * 1000
-        ),
+        [snapshotKey]: {
+          ...makeRtSnapshot(
+            {
+              audienceScore: 40,
+              criticsScore: 50,
+              object: { kind: "movie", rtId, subjectId },
+              sourceUrl:
+                "https://www.rottentomatoes.com/m/the_godfather_part_ii",
+            },
+            now - 10 * 24 * 60 * 60 * 1000
+          ),
+          contextImdbId: "tt0071562",
+        },
       })
     );
     localStorage.setItem(

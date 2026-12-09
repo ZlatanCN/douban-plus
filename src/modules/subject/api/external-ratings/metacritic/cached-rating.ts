@@ -36,13 +36,6 @@ const refreshCachedTarget = async (
     return prior;
   }
   if (!freshTarget) {
-    report(
-      onOutcome,
-      "mapping-missing",
-      "mapping",
-      cachedTarget.metacriticId,
-      "mc-target-missing"
-    );
     onUpdate?.(null);
     return null;
   }

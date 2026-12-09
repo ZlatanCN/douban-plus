@@ -63,8 +63,8 @@ const fallbackSnapshot = (
   const rating =
     prior ??
     (object === null
-      ? readUniqueSnapshot(context.subjectId, context.kind)
-      : readSnapshot(object));
+      ? readUniqueSnapshot(context)
+      : readSnapshot(context, object));
   if (!rating) {
     return ratingFailure("error");
   }

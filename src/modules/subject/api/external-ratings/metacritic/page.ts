@@ -3,7 +3,7 @@ import type { WorkIdentityEvidence } from "@/modules/subject/resolve/types";
 
 import { readStructuredPage, structuredTypes } from "../shared/structured-page";
 import type { StructuredPage } from "../shared/structured-page";
-import { hasExactIdentityEvidence } from "./page-identity";
+import { hasExactIdentityEvidence, stableWorkIdentity } from "./page-identity";
 import type { AliasEvidenceResult } from "./page-identity";
 import { readPageRating } from "./page-rating";
 import { pagePath } from "./page-url";
@@ -14,7 +14,7 @@ type PageData = StructuredPage;
 const targetEntry = (
   page: PageData,
   target: MetacriticTarget,
-  expectedSeriesUrl: string | null | undefined = target.seriesMetacriticId
+  expectedSeriesUrl: string | null
 ): Record<string, unknown> | null => {
   const expectedSeriesPath = expectedSeriesUrl
     ? pagePath(expectedSeriesUrl)
@@ -73,6 +73,9 @@ type ReadMcPageOptions = {
   identityEvidence?: WorkIdentityEvidence;
   identityNames?: string[];
   identityNamesComplete?: boolean;
+  imdbId?: string | null;
+  requiredIdentity?: "stable" | "work";
+  requireExactSeason?: boolean;
 };
 type McPageReadResult =
   | {
@@ -114,6 +117,43 @@ type McPageReadResult =
 const aliasFailureReason = (result: AliasEvidenceResult) =>
   result === "conflict" ? "identity-conflict" : "invalid-page";
 
+const verifyPageIdentity = (
+  entry: Record<string, unknown>,
+  target: MetacriticTarget,
+  canonicalPath: string | null,
+  options: ReadMcPageOptions
+): AliasEvidenceResult => {
+  const stableIdentity = stableWorkIdentity(entry, options.imdbId);
+  const verifiedSeasonAlias =
+    target.kind === "season" && options.allowVerifiedSeasonAlias === true;
+  if (
+    options.requiredIdentity ||
+    (canonicalPath !== `/${target.metacriticId}` && !verifiedSeasonAlias)
+  ) {
+    const evidenceResult =
+      stableIdentity !== "insufficient" || options.requiredIdentity === "stable"
+        ? stableIdentity
+        : hasExactIdentityEvidence(
+            entry,
+            target,
+            options.identityEvidence,
+            options.identityNames,
+            options.identityNamesComplete
+          );
+    return evidenceResult;
+  }
+  return stableIdentity === "conflict" ? "conflict" : "matched";
+};
+
+const structuredSeriesUrl = (entry: Record<string, unknown>): string | null => {
+  const series = entry.partOfSeries;
+  if (!series || typeof series !== "object") {
+    return null;
+  }
+  const url = Reflect.get(series, "url");
+  return typeof url === "string" ? url : null;
+};
+
 const readMcPage = (
   html: string,
   target: MetacriticTarget,
@@ -127,7 +167,20 @@ const readMcPage = (
   ) {
     return { matchesTarget: false, rating: null, reason: "invalid-page" };
   }
-  const entry = targetEntry(page, target, options.expectedSeriesUrl);
+  const canonicalPath = pagePath(page.canonicalUrl);
+  if (
+    options.requireExactSeason &&
+    target.kind === "season" &&
+    canonicalPath?.match(/^\/tv\/[^/]+\/season-(?<season>\d+)$/u)?.groups
+      ?.season !== String(target.season)
+  ) {
+    return { matchesTarget: false, rating: null, reason: "identity-conflict" };
+  }
+  const expectedSeriesUrl =
+    options.expectedSeriesUrl === undefined
+      ? target.seriesMetacriticId
+      : options.expectedSeriesUrl;
+  const entry = targetEntry(page, target, expectedSeriesUrl);
   if (!entry) {
     const hasTypedEntry = page.jsonLd.some(
       (candidate) => structuredTypes(candidate).length > 0
@@ -138,35 +191,24 @@ const readMcPage = (
       reason: hasTypedEntry ? "identity-conflict" : "invalid-page",
     };
   }
-  if (pagePath(page.canonicalUrl) !== `/${target.metacriticId}`) {
-    const verifiedSeasonAlias =
-      target.kind === "season" && options.allowVerifiedSeasonAlias === true;
-    if (!verifiedSeasonAlias) {
-      const evidenceResult = hasExactIdentityEvidence(
-        entry,
-        target,
-        options.identityEvidence,
-        options.identityNames,
-        options.identityNamesComplete
-      );
-      if (evidenceResult !== "matched") {
-        return {
-          matchesTarget: false,
-          rating: null,
-          reason: aliasFailureReason(evidenceResult),
-        };
-      }
-    }
+  const identity = verifyPageIdentity(entry, target, canonicalPath, options);
+  if (identity !== "matched") {
+    return {
+      matchesTarget: false,
+      rating: null,
+      reason: aliasFailureReason(identity),
+    };
   }
-  const partOfSeries = Reflect.get(entry, "partOfSeries");
-  const seriesUrl =
-    partOfSeries && typeof partOfSeries === "object"
-      ? Reflect.get(partOfSeries, "url")
-      : null;
-  const parsedRating = readPageRating(html, page, target, entry);
+  const parsedRating = readPageRating(
+    html,
+    page,
+    target,
+    entry,
+    expectedSeriesUrl
+  );
   const canonicalUrl = new URL(page.canonicalUrl, "https://www.metacritic.com")
     .href;
-  const pageSeriesUrl = typeof seriesUrl === "string" ? seriesUrl : null;
+  const pageSeriesUrl = structuredSeriesUrl(entry);
   if (parsedRating.status === "matched") {
     return {
       canonicalUrl,

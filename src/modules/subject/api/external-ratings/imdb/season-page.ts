@@ -66,7 +66,7 @@ type SeasonPageParseResult =
       status: "unavailable";
     };
 type SeasonPageResult =
-  | { result: ParsedSeasonRating; status: "matched" }
+  | { result: ParsedSeasonRating; seriesId: string; status: "matched" }
   | {
       reason:
         | "cancelled"
@@ -79,7 +79,11 @@ type SeasonPageResult =
 type EpisodeParentResult =
   | { parentId: string; status: "matched" }
   | {
-      reason: "identity-conflict" | "parse-error";
+      reason:
+        | "cancelled"
+        | "identity-conflict"
+        | "parse-error"
+        | "request-error";
       status: "unavailable";
     };
 
@@ -143,6 +147,7 @@ const parentSeriesIdForEpisode = (episode: EpisodeTitleData): string | null => {
   if (
     typeof series?.id !== "string" ||
     !/^tt\d+$/u.test(series.id) ||
+    series.id === episode.id ||
     !isSeriesType(series.titleType?.id)
   ) {
     return null;
@@ -188,7 +193,6 @@ const validateSeasonPage = (
 const hasValidEpisodeIdentity = (
   episode: SeasonPageEpisode,
   seasonText: string,
-  maximumEpisodeNumber: number,
   episodeIds: Set<string>,
   episodeNumbers: Set<number>
 ): boolean => {
@@ -211,7 +215,6 @@ const hasValidEpisodeIdentity = (
     !Number.isSafeInteger(episodeNumber) ||
     episodeNumber < 0 ||
     (episodeNumber === 0 && !isUnairedPilot) ||
-    episodeNumber > maximumEpisodeNumber ||
     episodeNumbers.has(episodeNumber)
   ) {
     return false;
@@ -267,13 +270,7 @@ const parseSeasonPageRating = (
 
   for (const episode of items) {
     if (
-      !hasValidEpisodeIdentity(
-        episode,
-        seasonText,
-        items.length,
-        episodeIds,
-        episodeNumbers
-      )
+      !hasValidEpisodeIdentity(episode, seasonText, episodeIds, episodeNumbers)
     ) {
       return { reason: "parse-error", status: "unavailable" };
     }
@@ -329,10 +326,26 @@ const seriesIdFromEpisodePage = (
     : { reason: "identity-conflict", status: "unavailable" };
 };
 
+const fetchEpisodeParent = async (
+  episodeId: string,
+  signal: AbortSignal
+): Promise<EpisodeParentResult> => {
+  const page = await fetchImdbHtml(
+    `${IMDB_ORIGIN}/title/${encodeURIComponent(episodeId)}/`,
+    signal
+  );
+  return page.status === "loaded"
+    ? seriesIdFromEpisodePage(page.html, episodeId)
+    : page;
+};
+
+type GetEpisodeParent = () => Promise<EpisodeParentResult>;
+
 const fetchSeasonPageRating = async (
   seriesId: string,
   season: number,
-  signal: AbortSignal
+  signal: AbortSignal,
+  getEpisodeParent?: GetEpisodeParent
 ): Promise<SeasonPageResult> => {
   const seasonPage = await fetchImdbHtml(
     episodeListUrl(seriesId, season),
@@ -341,7 +354,7 @@ const fetchSeasonPageRating = async (
   if (seasonPage.status === "loaded") {
     const result = parseSeasonPageRating(seasonPage.html, seriesId, season);
     if (result.status === "matched") {
-      return result;
+      return { ...result, seriesId };
     }
     if (result.reason === "source-no-rating") {
       return result;
@@ -350,23 +363,11 @@ const fetchSeasonPageRating = async (
     return seasonPage;
   }
 
-  // Douban sometimes links an IMDb episode tconst instead of the parent series.
+  // Douban sometimes links an IMDb episode instead of the parent series.
   // IMDb returns 404 for an episode's own episodes list, so resolve its verified
   // parent from that episode page before requesting the selected season.
-  const episodePage = await fetchImdbHtml(
-    `${IMDB_ORIGIN}/title/${encodeURIComponent(seriesId)}/`,
-    signal
-  );
-  if (episodePage.status !== "loaded") {
-    if (episodePage.reason === "cancelled") {
-      return episodePage;
-    }
-    if (seasonPage.status === "unavailable") {
-      return seasonPage;
-    }
-    return { reason: "parse-error", status: "unavailable" };
-  }
-  const parentResult = seriesIdFromEpisodePage(episodePage.html, seriesId);
+  const parentResult = await (getEpisodeParent?.() ??
+    fetchEpisodeParent(seriesId, signal));
   if (parentResult.status !== "matched") {
     return parentResult;
   }
@@ -384,8 +385,15 @@ const fetchSeasonPageRating = async (
     parentSeriesId,
     season
   );
-  return parentRating;
+  return parentRating.status === "matched"
+    ? { ...parentRating, seriesId: parentSeriesId }
+    : parentRating;
 };
 
-export { episodeListUrl, fetchSeasonPageRating, parseSeasonPageRating };
-export type { SeasonPageResult };
+export {
+  episodeListUrl,
+  fetchEpisodeParent,
+  fetchSeasonPageRating,
+  parseSeasonPageRating,
+};
+export type { GetEpisodeParent, SeasonPageResult };

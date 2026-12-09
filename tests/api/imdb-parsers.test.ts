@@ -216,6 +216,25 @@ describe(parseSeasonRating, () => {
     });
   });
 
+  it.each([
+    { episodes: [{ aggregateRating: 0, voteCount: 10 }], count: 10, score: 0 },
+    {
+      episodes: [
+        { aggregateRating: 0, voteCount: 10 },
+        { aggregateRating: 8, voteCount: 10 },
+      ],
+      count: 20,
+      score: 4,
+    },
+  ])(
+    "includes zero-score records with votes in a season score of $score",
+    ({ episodes, count, score }) => {
+      expect(parseSeasonRating(makeSeasonJson(episodes))).toStrictEqual({
+        rating: { count, score },
+      });
+    }
+  );
+
   it("returns a single episode rating unchanged", () => {
     const json = makeSeasonJson([{ aggregateRating: 9.5, voteCount: 50 }]);
     expect(parseSeasonRating(json)).toStrictEqual({

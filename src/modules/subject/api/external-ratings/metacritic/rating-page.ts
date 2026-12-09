@@ -83,10 +83,11 @@ const fetchRatingForTarget = async (
   context: ResolutionContext,
   target: MetacriticTarget,
   signal: AbortSignal,
-  onOutcome?: OnMcOutcome
+  onOutcome?: OnMcOutcome,
+  requireIndependentIdentity = false
 ): Promise<McRating | null> => {
   const object = targetObject(context, target);
-  const prior = readSnapshot(object);
+  const prior = requireIndependentIdentity ? null : readSnapshot(object);
   if (prior && !prior.stale) {
     cacheMetacriticTarget(context, target);
     onOutcome?.(
@@ -100,10 +101,16 @@ const fetchRatingForTarget = async (
     target,
     signal,
     generation,
-    onOutcome
+    onOutcome,
+    requireIndependentIdentity
   );
-  if (!loadedPage) {
-    return signal.aborted ? readSnapshot(object) : prior;
+  if (generationOf(context) !== generation) {
+    return readSnapshot(object);
+  }
+  if (!loadedPage || signal.aborted) {
+    return signal.aborted && !requireIndependentIdentity
+      ? readSnapshot(object)
+      : prior;
   }
   const { identityNames, page } = loadedPage;
   if (page.matchesTarget === false) {

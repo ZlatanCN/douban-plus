@@ -482,7 +482,7 @@ describe("property & formal invariants — pure domains", () => {
               (r): r is { aggregateRating: number; voteCount: number } =>
                 typeof r.aggregateRating === "number" &&
                 Number.isFinite(r.aggregateRating) &&
-                r.aggregateRating > 0 &&
+                r.aggregateRating >= 0 &&
                 r.aggregateRating <= 10 &&
                 typeof r.voteCount === "number" &&
                 Number.isSafeInteger(r.voteCount) &&

@@ -132,6 +132,9 @@ describe("subject runtime episode season link", () => {
     );
     expect(episodePageAttempts).toBe(2);
     expect(requests).toContain(seasonUrl);
+    expect(
+      root.querySelector<HTMLAnchorElement>(".atv-imdb-source")?.href
+    ).toBe(seasonUrl);
     render(null, root);
   });
 

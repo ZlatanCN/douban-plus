@@ -1,5 +1,10 @@
-import { fetchImdbRating } from "@/modules/subject/api/external-ratings/imdb";
+import {
+  fetchImdbRating,
+  resolveSeasonSeries,
+} from "@/modules/subject/api/external-ratings/imdb";
 import type { FetchImdbResult } from "@/modules/subject/api/external-ratings/imdb";
+import { fetchTitleInfo } from "@/modules/subject/api/external-ratings/imdb/query";
+import { fetchEpisodeParent } from "@/modules/subject/api/external-ratings/imdb/season-page";
 import { fetchMcRating } from "@/modules/subject/api/external-ratings/metacritic";
 import type { ExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import { fetchRtRating } from "@/modules/subject/api/external-ratings/rotten-tomatoes";
@@ -46,6 +51,52 @@ const resolveAll = (
   signal: AbortSignal,
   onUpdate: OnRatingUpdate
 ): void => {
+  const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
+  // A season page can link to an episode. Share the title lookup with IMDb
+  // while keeping each provider's direct mapping and season validation.
+  let seasonTitleInfo: ReturnType<typeof fetchTitleInfo> | undefined;
+  const getSeasonTitleInfo =
+    imdbId &&
+    kind === "season" &&
+    season !== null &&
+    !seasonConflict &&
+    !unsupportedEpisode
+      ? () => (seasonTitleInfo ??= fetchTitleInfo(imdbId, signal, true))
+      : undefined;
+  const findEpisodeParent = async (
+    id: string,
+    readTitle: NonNullable<typeof getSeasonTitleInfo>
+  ): ReturnType<typeof fetchEpisodeParent> => {
+    const info = await readTitle();
+    if (signal.aborted) {
+      return { reason: "cancelled", status: "unavailable" };
+    }
+    if ("errorCode" in info && info.errorCode === "imdb-id-mismatch") {
+      return { reason: "identity-conflict", status: "unavailable" };
+    }
+    if ("response" in info && info.response.titleTypeId !== null) {
+      if (info.response.titleTypeId !== "tvEpisode") {
+        return { reason: "parse-error", status: "unavailable" };
+      }
+      const target = resolveSeasonSeries(id, info.response);
+      if (target) {
+        return { parentId: target.seriesId, status: "matched" };
+      }
+    }
+    return fetchEpisodeParent(id, signal);
+  };
+  let episodeParent: ReturnType<typeof fetchEpisodeParent> | undefined;
+  const getEpisodeParent =
+    imdbId && getSeasonTitleInfo
+      ? () => (episodeParent ??= findEpisodeParent(imdbId, getSeasonTitleInfo))
+      : undefined;
+  const getParentContext = async (): Promise<ResolutionContext | null> => {
+    const parent = await getEpisodeParent?.();
+    return !signal.aborted && parent?.status === "matched"
+      ? { ...context, imdbId: parent.parentId }
+      : null;
+  };
+
   if (
     context.subjectId &&
     !context.seasonConflict &&
@@ -63,7 +114,9 @@ const resolveAll = (
         signal,
         (diagnostic) => {
           imdbOutcome = diagnostic;
-        }
+        },
+        getSeasonTitleInfo,
+        getEpisodeParent
       ),
       signal,
       (rating) =>
@@ -91,9 +144,10 @@ const resolveAll = (
 
   if (context.imdbId || context.subjectId) {
     let mcOutcome: ExternalRatingDiagnostic | null = null;
-    void settle(
+    let mcContext = context;
+    const loadMetacritic = (target: ResolutionContext) =>
       fetchMcRating(
-        context,
+        target,
         signal,
         (rating) => {
           if (!signal.aborted) {
@@ -101,9 +155,9 @@ const resolveAll = (
               result: sourceResult(
                 rating,
                 addDiagnosticEvidence(
-                  mcOutcome ?? metacriticDiagnostic(rating, context),
+                  mcOutcome ?? metacriticDiagnostic(rating, target),
                   "mc",
-                  context
+                  target
                 )
               ),
               source: "mc",
@@ -113,20 +167,31 @@ const resolveAll = (
         (diagnostic) => {
           mcOutcome = diagnostic;
         }
-      ),
-      signal,
-      (rating) =>
-        onUpdate({
-          result: sourceResult(
-            rating,
-            addDiagnosticEvidence(
-              mcOutcome ?? metacriticDiagnostic(rating, context),
-              "mc",
-              context
-            )
-          ),
-          source: "mc",
-        })
+      );
+    const resolveMetacritic = async (): Promise<McRating | null> => {
+      const rating = await loadMetacritic(context);
+      if (rating || mcOutcome?.reason !== "mapping-missing") {
+        return rating;
+      }
+      const parentContext = await getParentContext();
+      if (!parentContext) {
+        return null;
+      }
+      mcContext = parentContext;
+      return loadMetacritic(parentContext);
+    };
+    void settle(resolveMetacritic(), signal, (rating) =>
+      onUpdate({
+        result: sourceResult(
+          rating,
+          addDiagnosticEvidence(
+            mcOutcome ?? metacriticDiagnostic(rating, mcContext),
+            "mc",
+            mcContext
+          )
+        ),
+        source: "mc",
+      })
     );
   } else {
     onUpdate({
@@ -144,19 +209,29 @@ const resolveAll = (
 
   const resolveRottenTomatoes = async (): Promise<void> => {
     let result: Awaited<ReturnType<typeof fetchRtRating>>;
+    let rtContext = context;
     try {
-      result = await fetchRtRating(context, signal, (partial) => {
-        if (!signal.aborted) {
-          onUpdate({
-            result: sourceResult(
-              partial.rating,
-              addDiagnosticEvidence(rtDiagnostic(partial), "rt", context),
-              partial.status === "stale" ? "pending" : "resolved"
-            ),
-            source: "rt",
-          });
+      const loadRottenTomatoes = (target: ResolutionContext) =>
+        fetchRtRating(target, signal, (partial) => {
+          if (!signal.aborted) {
+            onUpdate({
+              result: sourceResult(
+                partial.rating,
+                addDiagnosticEvidence(rtDiagnostic(partial), "rt", target),
+                partial.status === "stale" ? "pending" : "resolved"
+              ),
+              source: "rt",
+            });
+          }
+        });
+      result = await loadRottenTomatoes(context);
+      if (result.status === "missing-mapping" && !result.rating) {
+        const parentContext = await getParentContext();
+        if (parentContext) {
+          rtContext = parentContext;
+          result = await loadRottenTomatoes(parentContext);
         }
-      });
+      }
     } catch {
       result = { rating: null, status: "error" };
     }
@@ -164,7 +239,7 @@ const resolveAll = (
       onUpdate({
         result: sourceResult(
           result.rating,
-          addDiagnosticEvidence(rtDiagnostic(result), "rt", context)
+          addDiagnosticEvidence(rtDiagnostic(result), "rt", rtContext)
         ),
         source: "rt",
       });

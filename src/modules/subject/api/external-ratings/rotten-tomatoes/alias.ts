@@ -5,7 +5,12 @@ import {
   readStructuredPage,
   structuredPageTypes,
 } from "../shared/structured-page";
-import { contextIdentityEvidence, verifiesRtAlias } from "./identity";
+import {
+  contextIdentityEvidence,
+  hasRtImdbConflict,
+  hasSeasonImdbConflict,
+  verifiesRtAlias,
+} from "./identity";
 import { isRtSeriesPage, requestRtPage } from "./page";
 import { findSeasonPath, readSeriesRtId, readSeasonNumber } from "./parser";
 import type { ResolvedRtTarget } from "./target";
@@ -20,28 +25,31 @@ type SeasonPageIdentity =
   | { seriesRtId: string; status: "matched" }
   | { status: "identity-conflict" | "identity-unavailable" };
 
-const verifyWorkAlias = async (
+const verifyWorkPage = async (
   context: ResolutionContext,
   target: ResolvedRtTarget,
+  mappedRtId: string,
   page: RtPage,
   kind: "movie" | "series",
   signal: AbortSignal
 ): Promise<AliasValidation> => {
-  const evidence = contextIdentityEvidence(context);
-  if (!evidence) {
-    return { status: "identity-conflict" };
+  const identity = {
+    evidence: contextIdentityEvidence(context),
+    expectedStableIds: target.identityImdbIds,
+    html: page.html,
+    // Season contexts may carry an episode IMDb ID. Parent IDs come from the mapped series.
+    imdbId: context.kind === "season" ? null : context.imdbId,
+    kind,
+  };
+  if (page.rtId === mappedRtId) {
+    return hasRtImdbConflict(identity)
+      ? { status: "identity-conflict" }
+      : { seriesRtId: null, status: "matched" };
   }
   let proof: Awaited<ReturnType<typeof verifiesRtAlias>>;
   try {
     proof = await verifiesRtAlias(
-      {
-        evidence,
-        expectedStableIds: target.identityImdbIds,
-        html: page.html,
-        imdbId: context.imdbId,
-        kind,
-        personIds: target.identityPersonIds,
-      },
+      { ...identity, personIds: target.identityPersonIds },
       signal
     );
   } catch {
@@ -76,7 +84,12 @@ const seasonPageIdentity = (
     finalPath?.kind !== "season" ||
     requestedPath.season !== context.season ||
     finalPath.season !== context.season ||
-    pageSeason !== context.season
+    pageSeason !== context.season ||
+    hasSeasonImdbConflict(
+      structuredPage,
+      target.seasonImdbIds ?? [],
+      target.identityImdbIds
+    )
   ) {
     return { status: "identity-conflict" };
   }
@@ -120,8 +133,19 @@ const verifySeasonParent = async (
   if (parentPage.rtId !== expectedSeriesRtId) {
     return { status: "identity-conflict" };
   }
+  const work = await verifyWorkPage(
+    context,
+    target,
+    target.seriesRtId,
+    parentPage,
+    "series",
+    signal
+  );
+  if (work.status !== "matched") {
+    return work;
+  }
   if (parentPage.rtId !== target.seriesRtId) {
-    return verifyWorkAlias(context, target, parentPage, "series", signal);
+    return { seriesRtId: parentPage.rtId, status: "matched" };
   }
   const linkedSeason = findSeasonPath(
     parentPage.html,
@@ -174,16 +198,14 @@ const validateRtPage = (
   if (input.context.kind === "season") {
     return verifySeasonAlias(input.context, input.target, input.page, signal);
   }
-  if (input.target.rtId === input.page.rtId) {
-    return Promise.resolve({ seriesRtId: null, status: "matched" });
-  }
-  return verifyWorkAlias(
+  return verifyWorkPage(
     input.context,
     input.target,
+    input.target.rtId,
     input.page,
     input.context.kind,
     signal
   );
 };
 
-export { validateRtPage, type AliasValidation };
+export { validateRtPage, verifyWorkPage, type AliasValidation };

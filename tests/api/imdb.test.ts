@@ -79,7 +79,7 @@ const makeSeasonEpisodes = (
   JSON.stringify({
     data: {
       title: {
-        id: "tt-series",
+        id: "tt31510819",
         titleType: { id: "tvSeries" },
         episodes: {
           episodes: {
@@ -322,9 +322,9 @@ describe("fetchImdbRating", () => {
           8.2,
           200,
           "Episode 1",
-          { id: "tt-series", titleText: "Example Series" },
+          { id: "tt31510819", titleText: "Example Series" },
           "tvEpisode",
-          "tt-episode"
+          "tt37427409"
         )
       )
       .mockResolvedValueOnce(
@@ -334,16 +334,16 @@ describe("fetchImdbRating", () => {
           "Example Series",
           undefined,
           "tvSeries",
-          "tt-series"
+          "tt31510819"
         )
       );
 
     const result = await fetchImdbRating(
-      imdbContext("tt-episode", null, "series")
+      imdbContext("tt37427409", null, "series")
     );
 
     expect(result.rating).toStrictEqual({ count: 12_000, score: 8.7 });
-    expect(result.sourceUrl).toBe("https://www.imdb.com/title/tt-series/");
+    expect(result.sourceUrl).toBe("https://www.imdb.com/title/tt31510819/");
     expect(result.title).toBe("Example Series");
     expect(mockGmPost).toHaveBeenCalledTimes(2);
   });
@@ -399,11 +399,11 @@ describe("fetchImdbRating", () => {
           400,
           "Episode 1",
           {
-            id: "tt-series",
+            id: "tt31510819",
             titleText: "Example Series",
           },
           undefined,
-          "tt-episode"
+          "tt37427409"
         )
       )
       .mockResolvedValueOnce(
@@ -413,11 +413,11 @@ describe("fetchImdbRating", () => {
         ])
       );
 
-    const result = await fetchImdbRating(imdbContext("tt-episode", 2));
+    const result = await fetchImdbRating(imdbContext("tt37427409", 2));
 
     expect(result).toStrictEqual({
       rating: { count: 300, score: 8.3 },
-      sourceUrl: "https://www.imdb.com/title/tt-series/episodes/?season=2",
+      sourceUrl: "https://www.imdb.com/title/tt31510819/episodes/?season=2",
       title: "Example Series",
     });
     expect(mockGmPost).toHaveBeenCalledTimes(2);
@@ -427,7 +427,7 @@ describe("fetchImdbRating", () => {
     expect(parsedSeasonRequest.query).toContain("$after: ID");
     expect(parsedSeasonRequest.variables).toStrictEqual({
       after: null,
-      id: "tt-series",
+      id: "tt31510819",
       season: "2",
     });
   });
@@ -441,7 +441,7 @@ describe("fetchImdbRating", () => {
           "Episode 1",
           undefined,
           "movie",
-          "tt-episode"
+          "tt37427409"
         )
       )
       .mockResolvedValueOnce(
@@ -450,21 +450,21 @@ describe("fetchImdbRating", () => {
           400,
           "Episode 1",
           {
-            id: "tt-series",
+            id: "tt31510819",
             titleText: "Example Series",
           },
           undefined,
-          "tt-episode"
+          "tt37427409"
         )
       )
       .mockResolvedValueOnce(makeSeasonEpisodes([{ count: 500, score: 8.1 }]));
 
-    await fetchImdbRating(imdbContext("tt-episode"));
-    const seasonResult = await fetchImdbRating(imdbContext("tt-episode", 2));
+    await fetchImdbRating(imdbContext("tt37427409"));
+    const seasonResult = await fetchImdbRating(imdbContext("tt37427409", 2));
 
     expect(seasonResult).toStrictEqual({
       rating: { count: 500, score: 8.1 },
-      sourceUrl: "https://www.imdb.com/title/tt-series/episodes/?season=2",
+      sourceUrl: "https://www.imdb.com/title/tt31510819/episodes/?season=2",
       title: "Example Series",
     });
     expect(mockGmPost).toHaveBeenCalledTimes(3);
@@ -478,20 +478,20 @@ describe("fetchImdbRating", () => {
           400,
           "Episode 1",
           {
-            id: "tt-series",
+            id: "tt31510819",
             titleText: "Example Series",
           },
           undefined,
-          "tt-episode"
+          "tt37427409"
         )
       )
       .mockResolvedValueOnce(makeSeasonEpisodes([]));
 
-    const result = await fetchImdbRating(imdbContext("tt-episode", 2));
+    const result = await fetchImdbRating(imdbContext("tt37427409", 2));
 
     expect(result).toStrictEqual({
       rating: null,
-      sourceUrl: "https://www.imdb.com/title/tt-series/episodes/?season=2",
+      sourceUrl: "https://www.imdb.com/title/tt31510819/episodes/?season=2",
       title: "Example Series",
     });
     expect(mockGmPost).toHaveBeenCalledTimes(2);
@@ -505,20 +505,20 @@ describe("fetchImdbRating", () => {
           400,
           "Episode 1",
           {
-            id: "tt-series",
+            id: "tt31510819",
             titleText: "Example Series",
           },
           undefined,
-          "tt-episode"
+          "tt37427409"
         )
       )
       .mockRejectedValueOnce(new Error("Network failure"));
 
-    const result = await fetchImdbRating(imdbContext("tt-episode", 2));
+    const result = await fetchImdbRating(imdbContext("tt37427409", 2));
 
     expect(result).toStrictEqual({
       rating: null,
-      sourceUrl: "https://www.imdb.com/title/tt-series/episodes/?season=2",
+      sourceUrl: "https://www.imdb.com/title/tt31510819/episodes/?season=2",
       title: "Example Series",
     });
     expect(mockGmPost).toHaveBeenCalledTimes(2);
@@ -532,11 +532,11 @@ describe("fetchImdbRating", () => {
         "Episode 1",
         undefined,
         "tvEpisode",
-        "tt-episode"
+        "tt37427409"
       )
     );
 
-    const result = await fetchImdbRating(imdbContext("tt-episode", 2));
+    const result = await fetchImdbRating(imdbContext("tt37427409", 2));
 
     expect(result).toStrictEqual({
       rating: null,
@@ -551,13 +551,13 @@ describe("fetchImdbRating", () => {
       "dp:imdb-cache-v2",
       JSON.stringify([
         [
-          "tt-episode-s02",
+          "tt37427409-s02",
           {
             expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
             value: {
               rating: { count: 500, score: 8.1 },
               sourceUrl:
-                "https://www.imdb.com/title/tt-episode/episodes/?season=2",
+                "https://www.imdb.com/title/tt37427409/episodes/?season=2",
               title: "Episode 1",
             },
           },
@@ -571,11 +571,11 @@ describe("fetchImdbRating", () => {
         "Episode 1",
         undefined,
         "tvEpisode",
-        "tt-episode"
+        "tt37427409"
       )
     );
 
-    const result = await fetchImdbRating(imdbContext("tt-episode", 2));
+    const result = await fetchImdbRating(imdbContext("tt37427409", 2));
 
     expect(result).toStrictEqual({
       rating: null,
@@ -593,11 +593,11 @@ describe("fetchImdbRating", () => {
           200,
           "Episode 1",
           {
-            id: "tt-series",
+            id: "tt31510819",
             titleText: "Example Series",
           },
           undefined,
-          "tt-episode"
+          "tt37427409"
         )
       )
       .mockResolvedValueOnce(makeSeasonEpisodes([{ count: 500, score: 8.1 }]))
@@ -608,16 +608,16 @@ describe("fetchImdbRating", () => {
           "Episode 1",
           undefined,
           "movie",
-          "tt-episode"
+          "tt37427409"
         )
       );
 
-    await fetchImdbRating(imdbContext("tt-episode", 2));
-    const directResult = await fetchImdbRating(imdbContext("tt-episode"));
+    await fetchImdbRating(imdbContext("tt37427409", 2));
+    const directResult = await fetchImdbRating(imdbContext("tt37427409"));
 
     expect(directResult).toStrictEqual({
       rating: { count: 200, score: 8.2 },
-      sourceUrl: "https://www.imdb.com/title/tt-episode/",
+      sourceUrl: "https://www.imdb.com/title/tt37427409/",
       title: "Episode 1",
     });
     expect(mockGmPost).toHaveBeenCalledTimes(3);

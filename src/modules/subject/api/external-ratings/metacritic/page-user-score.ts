@@ -22,20 +22,15 @@ const countFromUserLink = (link: HTMLAnchorElement): number | null => {
 const isUserRatingsLink = (
   link: HTMLAnchorElement,
   target: MetacriticTarget,
-  canonicalUrl: string
+  canonicalUrl: string,
+  seriesUrl: string | null
 ): boolean => {
   try {
     const url = new URL(link.getAttribute("href") ?? "", canonicalUrl);
-    const canonicalPath = pagePath(canonicalUrl);
-    let expectedPath: string | null = null;
-    if (target.kind === "season" && target.seriesMetacriticId) {
-      const seriesPath = pagePath(target.seriesMetacriticId);
-      if (seriesPath) {
-        expectedPath = `${seriesPath}/user-reviews`;
-      }
-    } else if (canonicalPath) {
-      expectedPath = `${canonicalPath}/user-reviews`;
-    }
+    const ratingPath = pagePath(
+      target.kind === "season" ? (seriesUrl ?? "") : canonicalUrl
+    );
+    const expectedPath = ratingPath ? `${ratingPath}/user-reviews` : null;
     const seasonValues = url.searchParams.getAll("season");
     const seasonMatches =
       target.kind === "season"
@@ -110,7 +105,8 @@ const readVisibleUserScore = (
 const readUserScoreCard = (
   card: HTMLElement,
   target: MetacriticTarget,
-  canonicalUrl: string
+  canonicalUrl: string,
+  seriesUrl: string | null
 ): RatingSide => {
   const value = readVisibleUserScore(
     card.querySelector<HTMLElement>(
@@ -128,7 +124,7 @@ const readUserScoreCard = (
     if (
       link &&
       (!link.getAttribute("href") ||
-        !isUserRatingsLink(link, target, canonicalUrl))
+        !isUserRatingsLink(link, target, canonicalUrl, seriesUrl))
     ) {
       return { reason: "user-score-identity", status: "invalid" };
     }
@@ -136,7 +132,7 @@ const readUserScoreCard = (
   }
   if (
     !link?.getAttribute("href") ||
-    !isUserRatingsLink(link, target, canonicalUrl)
+    !isUserRatingsLink(link, target, canonicalUrl, seriesUrl)
   ) {
     return { reason: "user-score-identity", status: "invalid" };
   }
@@ -153,7 +149,8 @@ const readUserScoreCard = (
 const readUserScore = (
   html: string,
   target: MetacriticTarget,
-  canonicalUrl: string
+  canonicalUrl: string,
+  seriesUrl: string | null
 ): RatingSide => {
   const page = new DOMParser().parseFromString(html, "text/html");
   const cards = [
@@ -170,7 +167,7 @@ const readUserScore = (
     return { reason: "missing-user-score", status: "invalid" };
   }
   const results = cards.map((card) =>
-    readUserScoreCard(card, target, canonicalUrl)
+    readUserScoreCard(card, target, canonicalUrl, seriesUrl)
   );
   if (results.some((result) => result.status === "invalid")) {
     const invalid = results.find((result) => result.status === "invalid");

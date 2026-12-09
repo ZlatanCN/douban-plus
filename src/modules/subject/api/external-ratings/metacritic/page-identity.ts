@@ -32,6 +32,46 @@ const namesIn = (value: unknown): string[] => {
 
 type AliasEvidenceResult = "conflict" | "insufficient" | "matched";
 
+const readImdbId = (identifier: unknown): string | undefined => {
+  if (typeof identifier === "string") {
+    return identifier
+      .trim()
+      .match(
+        /^(?:https:\/\/(?:www\.)?imdb\.com\/title\/)?(?<id>tt\d{7,})\/?$/iu
+      )
+      ?.groups?.id?.toLowerCase();
+  }
+  if (identifier && typeof identifier === "object") {
+    const property = Reflect.get(identifier, "propertyID");
+    const value = Reflect.get(identifier, "value");
+    if (
+      typeof value === "string" &&
+      (typeof property !== "string" || /^imdb(?: id)?$/iu.test(property))
+    ) {
+      return readImdbId(value);
+    }
+  }
+  return undefined;
+};
+
+const stableWorkIdentity = (
+  entry: Record<string, unknown>,
+  imdbId: string | null | undefined
+): AliasEvidenceResult => {
+  if (!imdbId) {
+    return "insufficient";
+  }
+  const ids = new Set(
+    [entry.sameAs, entry.identifier].flat().map(readImdbId).filter(Boolean)
+  );
+  if (ids.size === 0) {
+    return "insufficient";
+  }
+  return ids.size === 1 && ids.has(imdbId.toLowerCase())
+    ? "matched"
+    : "conflict";
+};
+
 const hasMatchingPersonName = (
   identity: Record<string, unknown>,
   target: MetacriticTarget,
@@ -146,5 +186,6 @@ const findSeasonPageLink = (
 export {
   findSeasonPageLink,
   hasExactIdentityEvidence,
+  stableWorkIdentity,
   type AliasEvidenceResult,
 };

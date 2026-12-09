@@ -149,11 +149,12 @@ const parsedResponseFailure = (
 
 const fetchTitleInfo = async (
   imdbId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  identityOnly = false
 ): Promise<TitleInfoResult> => {
   try {
     const json = await postGraphQL(GRAPHQL_QUERY, { id: imdbId }, signal);
-    const parsed = parseResponse(json);
+    const parsed = parseResponse(json, identityOnly);
     if ("error" in parsed) {
       return parsedResponseFailure(json);
     }

@@ -58,14 +58,15 @@ const readPageRating = (
   html: string,
   page: StructuredPage,
   target: MetacriticTarget,
-  entry: Record<string, unknown>
+  entry: Record<string, unknown>,
+  seriesUrl: string | null
 ): PageRating => {
   if (!page.canonicalUrl) {
     return { reason: "missing-canonical", status: "invalid-page" };
   }
   let audience: RatingSide;
   try {
-    audience = readUserScore(html, target, page.canonicalUrl);
+    audience = readUserScore(html, target, page.canonicalUrl, seriesUrl);
   } catch {
     audience = { reason: "user-score-parser", status: "invalid" };
   }

@@ -6421,7 +6421,7 @@
 			signal?.addEventListener("abort", abort, { once: true });
 			try {
 				const headers = { ...config.extraHeaders };
-				if (!(config.data instanceof FormData || config.responseType === "blob")) headers["Content-Type"] = "application/x-www-form-urlencoded";
+				if (!(config.data instanceof FormData || config.responseType === "blob") && !Object.keys(headers).some((name) => name.toLowerCase() === "content-type")) headers["Content-Type"] = "application/x-www-form-urlencoded";
 				if (config.referer) headers.Referer = config.referer;
 				request = getXhr()({
 					...config.data === void 0 ? {} : { data: config.data },
@@ -48445,10 +48445,10 @@ ${props.srcSet ?? ""}`);
 			titleText: series.titleText?.text ?? title?.titleText?.text ?? ""
 		};
 	};
-	var extractTitleFields = (parsed) => {
+	var extractTitleFields = (parsed, identityOnly = false) => {
 		if (parsed.errors) return null;
 		const title = parsed.data?.title;
-		if (!hasValidRatingsSummary(title)) return null;
+		if (!title?.id || !identityOnly && !hasValidRatingsSummary(title)) return null;
 		const ratingsSummary = title?.ratingsSummary;
 		return {
 			aggregateRating: typeof ratingsSummary?.aggregateRating === "number" ? ratingsSummary.aggregateRating : void 0,
@@ -48459,9 +48459,9 @@ ${props.srcSet ?? ""}`);
 			voteCount: typeof ratingsSummary?.voteCount === "number" ? ratingsSummary.voteCount : void 0
 		};
 	};
-	var parseResponse = (json) => {
+	var parseResponse = (json, identityOnly = false) => {
 		try {
-			return extractTitleFields(JSON.parse(json)) ?? { error: true };
+			return extractTitleFields(JSON.parse(json), identityOnly) ?? { error: true };
 		} catch {
 			return { error: true };
 		}
@@ -48477,7 +48477,7 @@ ${props.srcSet ?? ""}`);
 			if (!ratingsSummary || typeof ratingsSummary !== "object") continue;
 			const aggregateRating = Reflect.get(ratingsSummary, "aggregateRating");
 			const voteCount = Reflect.get(ratingsSummary, "voteCount");
-			if (typeof aggregateRating === "number" && Number.isFinite(aggregateRating) && aggregateRating > 0 && aggregateRating <= 10 && typeof voteCount === "number" && Number.isSafeInteger(voteCount) && voteCount > 0) {
+			if (typeof aggregateRating === "number" && Number.isFinite(aggregateRating) && aggregateRating >= 0 && aggregateRating <= 10 && typeof voteCount === "number" && Number.isSafeInteger(voteCount) && voteCount > 0) {
 				totalWeighted += aggregateRating * voteCount;
 				totalVotes += voteCount;
 			}
@@ -48563,10 +48563,10 @@ ${props.srcSet ?? ""}`);
 			};
 		}
 	};
-	var fetchTitleInfo = async (imdbId, signal) => {
+	var fetchTitleInfo = async (imdbId, signal, identityOnly = false) => {
 		try {
 			const json = await postGraphQL(GRAPHQL_QUERY, { id: imdbId }, signal);
-			const parsed = parseResponse(json);
+			const parsed = parseResponse(json, identityOnly);
 			if ("error" in parsed) return parsedResponseFailure(json);
 			if (parsed.titleId !== imdbId) return {
 				errorCode: "imdb-id-mismatch",
@@ -48765,7 +48765,7 @@ ${props.srcSet ?? ""}`);
 	};
 	var parentSeriesIdForEpisode = (episode) => {
 		const series = episode.series?.series;
-		if (typeof series?.id !== "string" || !/^tt\d+$/u.test(series.id) || !isSeriesType(series.titleType?.id)) return null;
+		if (typeof series?.id !== "string" || !/^tt\d+$/u.test(series.id) || series.id === episode.id || !isSeriesType(series.titleType?.id)) return null;
 		return series.id;
 	};
 	var completeSeasonPage = (page) => {
@@ -48794,10 +48794,10 @@ ${props.srcSet ?? ""}`);
 			status: "valid"
 		};
 	};
-	var hasValidEpisodeIdentity = (episode, seasonText, maximumEpisodeNumber, episodeIds, episodeNumbers) => {
+	var hasValidEpisodeIdentity = (episode, seasonText, episodeIds, episodeNumbers) => {
 		const episodeNumber = Number(episode.episode);
 		const isUnairedPilot = episodeNumber === 0 && typeof episode.titleText === "string" && /\bunaired(?:\s+original)?\s+pilot\b/iu.test(episode.titleText) && (episode.aggregateRating === null || episode.aggregateRating === void 0) && (episode.voteCount === 0 || episode.voteCount === null || episode.voteCount === void 0);
-		if (episode.type !== "tvEpisode" || episode.season !== seasonText || typeof episode.id !== "string" || !/^tt\d+$/u.test(episode.id) || episodeIds.has(episode.id) || !Number.isSafeInteger(episodeNumber) || episodeNumber < 0 || episodeNumber === 0 && !isUnairedPilot || episodeNumber > maximumEpisodeNumber || episodeNumbers.has(episodeNumber)) return false;
+		if (episode.type !== "tvEpisode" || episode.season !== seasonText || typeof episode.id !== "string" || !/^tt\d+$/u.test(episode.id) || episodeIds.has(episode.id) || !Number.isSafeInteger(episodeNumber) || episodeNumber < 0 || episodeNumber === 0 && !isUnairedPilot || episodeNumbers.has(episodeNumber)) return false;
 		episodeIds.add(episode.id);
 		episodeNumbers.add(episodeNumber);
 		return true;
@@ -48839,7 +48839,7 @@ ${props.srcSet ?? ""}`);
 		let totalVotes = 0;
 		let totalWeightedRating = 0;
 		for (const episode of items) {
-			if (!hasValidEpisodeIdentity(episode, seasonText, items.length, episodeIds, episodeNumbers)) return {
+			if (!hasValidEpisodeIdentity(episode, seasonText, episodeIds, episodeNumbers)) return {
 				reason: "parse-error",
 				status: "unavailable"
 			};
@@ -48899,28 +48899,30 @@ ${props.srcSet ?? ""}`);
 			status: "unavailable"
 		};
 	};
-	var fetchSeasonPageRating = async (seriesId, season, signal) => {
+	var fetchEpisodeParent = async (episodeId, signal) => {
+		const page = await fetchImdbHtml(`${IMDB_ORIGIN$1}/title/${encodeURIComponent(episodeId)}/`, signal);
+		return page.status === "loaded" ? seriesIdFromEpisodePage(page.html, episodeId) : page;
+	};
+	var fetchSeasonPageRating = async (seriesId, season, signal, getEpisodeParent) => {
 		const seasonPage = await fetchImdbHtml(episodeListUrl(seriesId, season), signal);
 		if (seasonPage.status === "loaded") {
 			const result = parseSeasonPageRating(seasonPage.html, seriesId, season);
-			if (result.status === "matched") return result;
+			if (result.status === "matched") return {
+				...result,
+				seriesId
+			};
 			if (result.reason === "source-no-rating") return result;
 		} else if (seasonPage.reason === "cancelled") return seasonPage;
-		const episodePage = await fetchImdbHtml(`${IMDB_ORIGIN$1}/title/${encodeURIComponent(seriesId)}/`, signal);
-		if (episodePage.status !== "loaded") {
-			if (episodePage.reason === "cancelled") return episodePage;
-			if (seasonPage.status === "unavailable") return seasonPage;
-			return {
-				reason: "parse-error",
-				status: "unavailable"
-			};
-		}
-		const parentResult = seriesIdFromEpisodePage(episodePage.html, seriesId);
+		const parentResult = await (getEpisodeParent?.() ?? fetchEpisodeParent(seriesId, signal));
 		if (parentResult.status !== "matched") return parentResult;
 		const parentSeriesId = parentResult.parentId;
 		const parentSeasonPage = await fetchImdbHtml(episodeListUrl(parentSeriesId, season), signal);
 		if (parentSeasonPage.status !== "loaded") return parentSeasonPage;
-		return parseSeasonPageRating(parentSeasonPage.html, parentSeriesId, season);
+		const parentRating = parseSeasonPageRating(parentSeasonPage.html, parentSeriesId, season);
+		return parentRating.status === "matched" ? {
+			...parentRating,
+			seriesId: parentSeriesId
+		} : parentRating;
 	};
 	var IMDB_ORIGIN = "https://www.imdb.com";
 	var SERIES_TYPES = new Set(["tvSeries", "tvMiniSeries"]);
@@ -49577,7 +49579,7 @@ ${props.srcSet ?? ""}`);
 	});
 	var cacheKeyFor = (context) => {
 		const titleId = context.imdbId ?? `douban-${context.subjectId}`;
-		return context.season === null ? titleId : `${titleId}-s${String(context.season).padStart(2, "0")}`;
+		return context.season === null ? titleId : `${titleId}-season-${String(context.season).padStart(2, "0")}`;
 	};
 	var imdbTitleUrl = (titleId) => `https://www.imdb.com/title/${encodeURIComponent(titleId)}/`;
 	var imdbSeasonUrl = (seriesId, season) => `${imdbTitleUrl(seriesId)}episodes/?season=${season}`;
@@ -49601,24 +49603,24 @@ ${props.srcSet ?? ""}`);
 			onOutcome?.(makeDiagnostic$3("mapping-missing", "mapping", imdbId, null, "season-type-mismatch"));
 			return null;
 		}
-		const seriesId = seriesInfo?.id ?? (titleTypeId && SERIES_TITLE_TYPES.has(titleTypeId) ? imdbId : null);
-		if (!seriesId) {
+		const seriesId = titleTypeId && SERIES_TITLE_TYPES.has(titleTypeId) ? imdbId : seriesInfo?.id;
+		if (!seriesId || !/^tt\d+$/u.test(seriesId) || titleTypeId === EPISODE_TITLE_TYPE && seriesId === imdbId) {
 			onOutcome?.(makeDiagnostic$3("mapping-missing", "mapping", imdbId, null, "season-parent-missing"));
 			return null;
 		}
 		return {
 			seriesId,
-			title: seriesInfo?.titleText ?? titleText
+			title: seriesId === imdbId ? titleText : seriesInfo?.titleText ?? titleText
 		};
 	};
-	var fetchSeasonTitleRating = async (context, cacheKey, signal, onOutcome) => {
+	var fetchSeasonTitleRating = async (context, cacheKey, signal, onOutcome, getSeasonTitleInfo) => {
 		const { imdbId, season } = context;
 		if (!imdbId || season === null) return {
 			rating: null,
 			sourceUrl: null,
 			title: null
 		};
-		const titleInfoResult = await fetchTitleInfo(imdbId, signal);
+		const titleInfoResult = await (getSeasonTitleInfo?.() ?? fetchTitleInfo(imdbId, signal, true));
 		if ("errorCode" in titleInfoResult) {
 			publishTitleFailure(imdbId, titleInfoResult, onOutcome);
 			return {
@@ -49755,7 +49757,7 @@ ${props.srcSet ?? ""}`);
 			title
 		};
 	};
-	var fetchPrimaryRating = async (context, cacheKey, signal, onOutcome) => {
+	var fetchPrimaryRating = async (context, cacheKey, signal, onOutcome, getSeasonTitleInfo) => {
 		let outcome = null;
 		const captureOutcome = (diagnostic) => {
 			outcome = diagnostic;
@@ -49770,7 +49772,7 @@ ${props.srcSet ?? ""}`);
 			outcome,
 			result: emptyResult
 		};
-		const result = context.season === null ? await fetchDirectTitleRating(context, cacheKey, signal, captureOutcome) : await fetchSeasonTitleRating(context, cacheKey, signal, captureOutcome);
+		const result = context.season === null ? await fetchDirectTitleRating(context, cacheKey, signal, captureOutcome) : await fetchSeasonTitleRating(context, cacheKey, signal, captureOutcome, getSeasonTitleInfo);
 		return {
 			outcome,
 			result
@@ -49798,7 +49800,7 @@ ${props.srcSet ?? ""}`);
 		onOutcome?.(makeDiagnostic$3(reason, stage, target, null, `imdb-${source}-${reason}`));
 		return true;
 	};
-	var resolveImdbPageRating = async (context, cacheKey, signal, onOutcome) => {
+	var resolveImdbPageRating = async (context, cacheKey, signal, onOutcome, getEpisodeParent) => {
 		const { imdbId, season } = context;
 		if (!imdbId) return { status: "continue" };
 		const emptyResult = {
@@ -49807,18 +49809,17 @@ ${props.srcSet ?? ""}`);
 			title: null
 		};
 		if (context.kind === "season" && season !== null) {
-			const seriesId = imdbId;
-			const page = await fetchSeasonPageRating(seriesId, season, signal);
+			const page = await fetchSeasonPageRating(imdbId, season, signal, getEpisodeParent);
 			if (page.status === "matched") {
-				const sourceUrl = episodeListUrl(seriesId, season);
+				const sourceUrl = episodeListUrl(page.seriesId, season);
 				const result = cachePageRating(cacheKey, page.result.rating, sourceUrl, page.result.title);
-				onOutcome?.(makeDiagnostic$3("rating", "rating", `${seriesId}-s${season}`, 0, "imdb-season-page-rating"));
+				onOutcome?.(makeDiagnostic$3("rating", "rating", `${page.seriesId}-s${season}`, 0, "imdb-season-page-rating"));
 				return {
 					result,
 					status: "matched"
 				};
 			}
-			return stopAfterPageFailure(page.reason, `${seriesId}-s${season}`, "season-page", onOutcome) ? {
+			return stopAfterPageFailure(page.reason, `${imdbId}-s${season}`, "season-page", onOutcome) ? {
 				result: emptyResult,
 				status: "stop"
 			} : { status: "continue" };
@@ -49920,7 +49921,7 @@ ${props.srcSet ?? ""}`);
 		reportWikidataFailure(fallback, primary.outcome, target, onOutcome);
 		return primary.result;
 	};
-	var fetchImdbRating = async (context, signal, onOutcome) => {
+	var fetchImdbRating = async (context, signal, onOutcome, getSeasonTitleInfo, getEpisodeParent) => {
 		const target = context.imdbId ?? context.subjectId;
 		const cacheKey = cacheKeyFor(context);
 		const cached = cachedRating(target, imdbCache.get(cacheKey), onOutcome);
@@ -49933,13 +49934,13 @@ ${props.srcSet ?? ""}`);
 				title: null
 			};
 		}
-		const primary = await fetchPrimaryRating(context, cacheKey, signal, onOutcome);
+		const primary = await fetchPrimaryRating(context, cacheKey, signal, onOutcome, getSeasonTitleInfo);
 		if (primary.result.rating || primary.outcome?.reason === "cancelled") return primary.result;
 		if (signal?.aborted) {
 			onOutcome?.(makeDiagnostic$3("cancelled", "request", target, null, "aborted"));
 			return primary.result;
 		}
-		const pageRating = await resolveImdbPageRating(context, cacheKey, signal ?? new AbortController().signal, onOutcome);
+		const pageRating = await resolveImdbPageRating(context, cacheKey, signal ?? new AbortController().signal, onOutcome, getEpisodeParent);
 		if (pageRating.status !== "continue") return pageRating.result;
 		if (primary.outcome?.reason === "source-no-rating") return primary.result;
 		return resolveWikidataFallback(context, cacheKey, primary, signal ?? new AbortController().signal, onOutcome);
@@ -50019,6 +50020,20 @@ ${props.srcSet ?? ""}`);
 			return typeof name === "string" ? [name] : [];
 		});
 	};
+	var readImdbId$1 = (identifier) => {
+		if (typeof identifier === "string") return identifier.trim().match(/^(?:https:\/\/(?:www\.)?imdb\.com\/title\/)?(?<id>tt\d{7,})\/?$/iu)?.groups?.id?.toLowerCase();
+		if (identifier && typeof identifier === "object") {
+			const property = Reflect.get(identifier, "propertyID");
+			const value = Reflect.get(identifier, "value");
+			if (typeof value === "string" && (typeof property !== "string" || /^imdb(?: id)?$/iu.test(property))) return readImdbId$1(value);
+		}
+	};
+	var stableWorkIdentity = (entry, imdbId) => {
+		if (!imdbId) return "insufficient";
+		const ids = new Set([entry.sameAs, entry.identifier].flat().map(readImdbId$1).filter(Boolean));
+		if (ids.size === 0) return "insufficient";
+		return ids.size === 1 && ids.has(imdbId.toLowerCase()) ? "matched" : "conflict";
+	};
 	var hasMatchingPersonName = (identity, target, evidence, identityNames, identityNamesComplete) => {
 		const contextNames = target.kind === "movie" ? evidence.directors : evidence.creators;
 		const expectedNames = [...new Set([...identityNames ?? [], ...contextNames])];
@@ -50063,15 +50078,11 @@ ${props.srcSet ?? ""}`);
 		const count = Number(countText.replaceAll(",", ""));
 		return Number.isSafeInteger(count) && count >= 0 ? count : null;
 	};
-	var isUserRatingsLink = (link, target, canonicalUrl) => {
+	var isUserRatingsLink = (link, target, canonicalUrl, seriesUrl) => {
 		try {
 			const url = new URL(link.getAttribute("href") ?? "", canonicalUrl);
-			const canonicalPath = pagePath(canonicalUrl);
-			let expectedPath = null;
-			if (target.kind === "season" && target.seriesMetacriticId) {
-				const seriesPath = pagePath(target.seriesMetacriticId);
-				if (seriesPath) expectedPath = `${seriesPath}/user-reviews`;
-			} else if (canonicalPath) expectedPath = `${canonicalPath}/user-reviews`;
+			const ratingPath = pagePath(target.kind === "season" ? seriesUrl ?? "" : canonicalUrl);
+			const expectedPath = ratingPath ? `${ratingPath}/user-reviews` : null;
 			const seasonValues = url.searchParams.getAll("season");
 			const seasonMatches = target.kind === "season" ? seasonValues.length === 1 && seasonValues[0] === `season-${target.season}` : seasonValues.length === 0;
 			return Boolean(url.protocol === "https:" && (url.hostname === "www.metacritic.com" || url.hostname === "metacritic.com") && !url.port && !url.username && !url.password && !url.hash && url.pathname.replaceAll(/\/+$/gu, "") === expectedPath && seasonMatches);
@@ -50111,18 +50122,18 @@ ${props.srcSet ?? ""}`);
 			status: "matched"
 		};
 	};
-	var readUserScoreCard = (card, target, canonicalUrl) => {
+	var readUserScoreCard = (card, target, canonicalUrl, seriesUrl) => {
 		const value = readVisibleUserScore(card.querySelector("[data-testid=\"global-score-value-wrapper\"]"));
 		if (value.status === "invalid") return value;
 		const link = card.querySelector("a[data-testid=\"global-score-review-count-link\"]");
 		if (value.status === "no-rating") {
-			if (link && (!link.getAttribute("href") || !isUserRatingsLink(link, target, canonicalUrl))) return {
+			if (link && (!link.getAttribute("href") || !isUserRatingsLink(link, target, canonicalUrl, seriesUrl))) return {
 				reason: "user-score-identity",
 				status: "invalid"
 			};
 			return value;
 		}
-		if (!link?.getAttribute("href") || !isUserRatingsLink(link, target, canonicalUrl)) return {
+		if (!link?.getAttribute("href") || !isUserRatingsLink(link, target, canonicalUrl, seriesUrl)) return {
 			reason: "user-score-identity",
 			status: "invalid"
 		};
@@ -50135,13 +50146,13 @@ ${props.srcSet ?? ""}`);
 			status: "matched"
 		};
 	};
-	var readUserScore = (html, target, canonicalUrl) => {
+	var readUserScore = (html, target, canonicalUrl, seriesUrl) => {
 		const cards = [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-testid=\"global-score-wrapper\"]")].filter((card) => card.querySelector("[data-testid=\"global-score-header\"]")?.textContent?.trim() === "User score");
 		if (cards.length === 0) return {
 			reason: "missing-user-score",
 			status: "invalid"
 		};
-		const results = cards.map((card) => readUserScoreCard(card, target, canonicalUrl));
+		const results = cards.map((card) => readUserScoreCard(card, target, canonicalUrl, seriesUrl));
 		if (results.some((result) => result.status === "invalid")) return results.find((result) => result.status === "invalid") ?? {
 			reason: "invalid-user-score",
 			status: "invalid"
@@ -50197,14 +50208,14 @@ ${props.srcSet ?? ""}`);
 			status: "matched"
 		};
 	};
-	var readPageRating = (html, page, target, entry) => {
+	var readPageRating = (html, page, target, entry, seriesUrl) => {
 		if (!page.canonicalUrl) return {
 			reason: "missing-canonical",
 			status: "invalid-page"
 		};
 		let audience;
 		try {
-			audience = readUserScore(html, target, page.canonicalUrl);
+			audience = readUserScore(html, target, page.canonicalUrl, seriesUrl);
 		} catch {
 			audience = {
 				reason: "user-score-parser",
@@ -50237,7 +50248,7 @@ ${props.srcSet ?? ""}`);
 			status: "matched"
 		};
 	};
-	var targetEntry = (page, target, expectedSeriesUrl = target.seriesMetacriticId) => {
+	var targetEntry = (page, target, expectedSeriesUrl) => {
 		const expectedSeriesPath = expectedSeriesUrl ? pagePath(expectedSeriesUrl) : null;
 		const targetPath = pagePath(`/${target.metacriticId}`);
 		const canonicalPath = page.canonicalUrl ? pagePath(page.canonicalUrl) : null;
@@ -50261,6 +50272,18 @@ ${props.srcSet ?? ""}`);
 		return typedEntries.length === 1 ? typedEntries[0] ?? null : null;
 	};
 	var aliasFailureReason = (result) => result === "conflict" ? "identity-conflict" : "invalid-page";
+	var verifyPageIdentity = (entry, target, canonicalPath, options) => {
+		const stableIdentity = stableWorkIdentity(entry, options.imdbId);
+		const verifiedSeasonAlias = target.kind === "season" && options.allowVerifiedSeasonAlias === true;
+		if (options.requiredIdentity || canonicalPath !== `/${target.metacriticId}` && !verifiedSeasonAlias) return stableIdentity !== "insufficient" || options.requiredIdentity === "stable" ? stableIdentity : hasExactIdentityEvidence(entry, target, options.identityEvidence, options.identityNames, options.identityNamesComplete);
+		return stableIdentity === "conflict" ? "conflict" : "matched";
+	};
+	var structuredSeriesUrl = (entry) => {
+		const series = entry.partOfSeries;
+		if (!series || typeof series !== "object") return null;
+		const url = Reflect.get(series, "url");
+		return typeof url === "string" ? url : null;
+	};
 	var readMcPage = (html, target, options = {}) => {
 		const page = readStructuredPage(html);
 		if (!page.canonicalUrl || options.finalUrl && pagePath(page.canonicalUrl) !== pagePath(options.finalUrl)) return {
@@ -50268,27 +50291,28 @@ ${props.srcSet ?? ""}`);
 			rating: null,
 			reason: "invalid-page"
 		};
-		const entry = targetEntry(page, target, options.expectedSeriesUrl);
+		const canonicalPath = pagePath(page.canonicalUrl);
+		if (options.requireExactSeason && target.kind === "season" && canonicalPath?.match(/^\/tv\/[^/]+\/season-(?<season>\d+)$/u)?.groups?.season !== String(target.season)) return {
+			matchesTarget: false,
+			rating: null,
+			reason: "identity-conflict"
+		};
+		const expectedSeriesUrl = options.expectedSeriesUrl === void 0 ? target.seriesMetacriticId : options.expectedSeriesUrl;
+		const entry = targetEntry(page, target, expectedSeriesUrl);
 		if (!entry) return {
 			matchesTarget: false,
 			rating: null,
 			reason: page.jsonLd.some((candidate) => structuredTypes(candidate).length > 0) ? "identity-conflict" : "invalid-page"
 		};
-		if (pagePath(page.canonicalUrl) !== `/${target.metacriticId}`) {
-			if (!(target.kind === "season" && options.allowVerifiedSeasonAlias === true)) {
-				const evidenceResult = hasExactIdentityEvidence(entry, target, options.identityEvidence, options.identityNames, options.identityNamesComplete);
-				if (evidenceResult !== "matched") return {
-					matchesTarget: false,
-					rating: null,
-					reason: aliasFailureReason(evidenceResult)
-				};
-			}
-		}
-		const partOfSeries = Reflect.get(entry, "partOfSeries");
-		const seriesUrl = partOfSeries && typeof partOfSeries === "object" ? Reflect.get(partOfSeries, "url") : null;
-		const parsedRating = readPageRating(html, page, target, entry);
+		const identity = verifyPageIdentity(entry, target, canonicalPath, options);
+		if (identity !== "matched") return {
+			matchesTarget: false,
+			rating: null,
+			reason: aliasFailureReason(identity)
+		};
+		const parsedRating = readPageRating(html, page, target, entry, expectedSeriesUrl);
 		const canonicalUrl = new URL(page.canonicalUrl, "https://www.metacritic.com").href;
-		const pageSeriesUrl = typeof seriesUrl === "string" ? seriesUrl : null;
+		const pageSeriesUrl = structuredSeriesUrl(entry);
 		if (parsedRating.status === "matched") return {
 			canonicalUrl,
 			matchesTarget: true,
@@ -50360,13 +50384,19 @@ ${props.srcSet ?? ""}`);
 			};
 		}
 	};
-	var readVerifiedSeasonPage = async (context, response, target, identityNameResolution, signal) => {
+	var readVerifiedSeasonPage = async (context, response, target, identityNameResolution, signal, requireIndependentIdentity) => {
+		const independentIdentityOptions = requireIndependentIdentity ? {
+			imdbId: context.imdbId,
+			requireExactSeason: true
+		} : {};
 		const directPage = readMcPage(response.responseText, target, {
 			expectedSeriesUrl: target.seriesMetacriticId,
 			finalUrl: response.finalUrl,
 			identityNames: identityNameResolution.names,
 			identityNamesComplete: identityNameResolution.complete,
-			identityEvidence: context.identityEvidence
+			identityEvidence: context.identityEvidence,
+			...independentIdentityOptions,
+			...requireIndependentIdentity ? { requiredIdentity: "stable" } : {}
 		});
 		if (directPage.matchesTarget || target.kind !== "season") return directPage;
 		if (!target.seriesMetacriticId) return directPage;
@@ -50374,7 +50404,7 @@ ${props.srcSet ?? ""}`);
 			allowVerifiedSeasonAlias: true,
 			expectedSeriesUrl: null,
 			finalUrl: response.finalUrl,
-			identityEvidence: context.identityEvidence
+			...independentIdentityOptions
 		});
 		if (!candidatePage.matchesTarget || !candidatePage.seriesUrl) return candidatePage;
 		const candidateSeriesPath = pagePath(candidatePage.seriesUrl);
@@ -50384,7 +50414,7 @@ ${props.srcSet ?? ""}`);
 			rating: null,
 			reason: "invalid-page"
 		};
-		if (candidateSeriesPath === mappedSeriesPath) return readMcPage(response.responseText, target, {
+		if (!requireIndependentIdentity && candidateSeriesPath === mappedSeriesPath) return readMcPage(response.responseText, target, {
 			allowVerifiedSeasonAlias: true,
 			expectedSeriesUrl: candidatePage.seriesUrl,
 			finalUrl: response.finalUrl,
@@ -50411,12 +50441,19 @@ ${props.srcSet ?? ""}`);
 				reason: "request-error"
 			};
 		}
-		const seriesNames = await identityNamesForAlias(seriesResponse.responseText, seriesTarget, signal);
+		const seriesNames = requireIndependentIdentity ? {
+			complete: true,
+			names: []
+		} : await identityNamesForAlias(seriesResponse.responseText, seriesTarget, signal);
 		const seriesPage = readMcPage(seriesResponse.responseText, seriesTarget, {
 			finalUrl: seriesResponse.finalUrl,
 			identityNames: seriesNames.names,
 			identityNamesComplete: seriesNames.complete,
-			identityEvidence: context.identityEvidence
+			identityEvidence: context.identityEvidence,
+			...requireIndependentIdentity ? {
+				imdbId: context.imdbId,
+				requiredIdentity: "work"
+			} : {}
 		});
 		if (!seriesPage.matchesTarget || !seriesPage.canonicalUrl) return seriesPage.matchesTarget ? {
 			matchesTarget: false,
@@ -50434,7 +50471,8 @@ ${props.srcSet ?? ""}`);
 			finalUrl: response.finalUrl,
 			identityNames: identityNameResolution.names,
 			identityNamesComplete: identityNameResolution.complete,
-			identityEvidence: context.identityEvidence
+			identityEvidence: context.identityEvidence,
+			...independentIdentityOptions
 		});
 	};
 	var FRESH_AGE = 6048e5;
@@ -50462,18 +50500,18 @@ ${props.srcSet ?? ""}`);
 			try {
 				const serialized = JSON.stringify(store);
 				localStorage.setItem(storageKey, serialized);
-				cachedRaw = serialized;
-				cachedStore = store;
+				cachedRaw = void 0;
+				cachedStore = null;
 			} catch {}
 		};
 		const withoutKey = (store, key) => Object.fromEntries(Object.entries(store).filter(([entryKey]) => entryKey !== key));
 		const usableSnapshot = (rating, now) => {
 			const age = now - rating.fetchedAt;
 			if (age < 0 || age > MAX_AGE) return null;
-			return {
+			return structuredClone({
 				...rating,
 				stale: age >= FRESH_AGE
-			};
+			});
 		};
 		return {
 			readSnapshot(object, now = Date.now()) {
@@ -50972,7 +51010,7 @@ ${props.srcSet ?? ""}`);
 		subjectId: context.subjectId
 	});
 	var sameTarget = (left, right) => left.kind === right.kind && left.metacriticId === right.metacriticId && left.season === right.season && left.seriesId === right.seriesId && left.seriesMetacriticId === right.seriesMetacriticId && JSON.stringify(left.identityReferences) === JSON.stringify(right.identityReferences);
-	var loadPageForTarget = async (context, target, signal, generation, onOutcome) => {
+	var loadPageForTarget = async (context, target, signal, generation, onOutcome, requireIndependentIdentity) => {
 		let response;
 		try {
 			response = await requestMcPage(`${METACRITIC_ORIGIN}/${target.metacriticId}/`, signal);
@@ -50987,7 +51025,10 @@ ${props.srcSet ?? ""}`);
 			onOutcome?.(makeDiagnostic$2(reason, stage, target.metacriticId, null, errorCode));
 			return null;
 		}
-		const identityNames = await identityNamesForAlias(response.responseText, target, signal);
+		const identityNames = requireIndependentIdentity ? {
+			complete: true,
+			names: []
+		} : await identityNamesForAlias(response.responseText, target, signal);
 		if (signal.aborted || generationOf(context) !== generation) {
 			const reason = signal.aborted ? "cancelled" : "identity-conflict";
 			const stage = signal.aborted ? "request" : "identity";
@@ -50997,12 +51038,16 @@ ${props.srcSet ?? ""}`);
 		}
 		return {
 			identityNames,
-			page: target.kind === "season" ? await readVerifiedSeasonPage(context, response, target, identityNames, signal) : readMcPage(response.responseText, target, {
+			page: target.kind === "season" ? await readVerifiedSeasonPage(context, response, target, identityNames, signal, requireIndependentIdentity) : readMcPage(response.responseText, target, {
 				...target.seriesMetacriticId ? { expectedSeriesUrl: target.seriesMetacriticId } : {},
 				finalUrl: response.finalUrl,
 				identityNames: identityNames.names,
 				identityNamesComplete: identityNames.complete,
-				identityEvidence: context.identityEvidence
+				identityEvidence: context.identityEvidence,
+				...requireIndependentIdentity ? {
+					imdbId: context.imdbId,
+					requiredIdentity: "stable"
+				} : {}
 			})
 		};
 	};
@@ -51063,17 +51108,18 @@ ${props.srcSet ?? ""}`);
 		onOutcome?.(makeDiagnostic$2("rating", "rating", target.metacriticId, Date.now()));
 		return rating;
 	};
-	var fetchRatingForTarget = async (context, target, signal, onOutcome) => {
+	var fetchRatingForTarget = async (context, target, signal, onOutcome, requireIndependentIdentity = false) => {
 		const object = targetObject(context, target);
-		const prior = readSnapshot$1(object);
+		const prior = requireIndependentIdentity ? null : readSnapshot$1(object);
 		if (prior && !prior.stale) {
 			cacheMetacriticTarget(context, target);
 			onOutcome?.(makeDiagnostic$2("rating", "cache", target.metacriticId, prior.fetchedAt));
 			return prior;
 		}
 		const generation = generationOf(context);
-		const loadedPage = await loadPageForTarget(context, target, signal, generation, onOutcome);
-		if (!loadedPage) return signal.aborted ? readSnapshot$1(object) : prior;
+		const loadedPage = await loadPageForTarget(context, target, signal, generation, onOutcome, requireIndependentIdentity);
+		if (generationOf(context) !== generation) return readSnapshot$1(object);
+		if (!loadedPage || signal.aborted) return signal.aborted && !requireIndependentIdentity ? readSnapshot$1(object) : prior;
 		const { identityNames, page } = loadedPage;
 		if (page.matchesTarget === false) return handlePageMismatch(context, target, object, prior, page.reason, identityNames.failure, onOutcome);
 		cacheMetacriticTarget(context, target);
@@ -51219,7 +51265,6 @@ ${props.srcSet ?? ""}`);
 			return prior;
 		}
 		if (!freshTarget) {
-			report(onOutcome, "mapping-missing", "mapping", cachedTarget.metacriticId, "mc-target-missing");
 			onUpdate?.(null);
 			return null;
 		}
@@ -51262,6 +51307,7 @@ ${props.srcSet ?? ""}`);
 			report(reportOutcome, "cancelled", "mapping", null, "aborted");
 			return null;
 		}
+		if (!resolution.complete && resolution.status === "matched") return fetchRatingForTarget(context, resolution.target, signal, reportOutcome, true);
 		if (!resolution.complete || resolution.status === "error") {
 			report(reportOutcome, resolution.failure ?? "request-error", "mapping", null, resolution.failure ?? "mc-target-resolution");
 			return fallbackSnapshot$1(context, onUpdate);
@@ -51342,14 +51388,14 @@ ${props.srcSet ?? ""}`);
 		return null;
 	};
 	var readImdbIds = (value) => (Array.isArray(value) ? value : [value]).map(readImdbId).filter((id) => id !== null);
+	var readWorkImdbIds = (work) => [...new Set([...readImdbIds(work.sameAs), ...readImdbIds(work.identifier)])];
 	var readSemanticMap = (html) => {
 		const doc = parseHtml$1(html);
 		const terms = new Map();
 		for (const candidate of doc.querySelectorAll("dt")) {
 			const label = candidate.textContent?.trim();
 			if (!label || terms.has(label)) continue;
-			const value = candidate.nextElementSibling?.textContent?.trim();
-			if (value) terms.set(label, value);
+			terms.set(label, candidate.nextElementSibling?.textContent?.trim() ?? "");
 		}
 		return terms;
 	};
@@ -51366,16 +51412,14 @@ ${props.srcSet ?? ""}`);
 		const releaseYear = readYear(semanticDate) ?? readYear(schemaDate);
 		const creatorDetails = semantics.get("Creator") ?? null;
 		const directors = [...readPeople(work.director), ...readPeople(semantics.get("Director") ?? null)];
-		const creators = [
-			...readPeople(work.creator),
-			...readPeople(work.author),
-			...creatorDetails?.split(/\s*,\s*/u).filter(Boolean) ?? []
-		];
-		const imdbIds = [...readImdbIds(work.sameAs), ...readImdbIds(work.identifier)];
 		return {
-			creators,
+			creators: [
+				...readPeople(work.creator),
+				...readPeople(work.author),
+				...creatorDetails?.split(/\s*,\s*/u).filter(Boolean) ?? []
+			],
 			directors,
-			imdbIds: [...new Set(imdbIds)],
+			imdbIds: readWorkImdbIds(work),
 			releaseYear,
 			title
 		};
@@ -51384,18 +51428,30 @@ ${props.srcSet ?? ""}`);
 		const normalizedExpected = normalizeIdentityText(expectedName);
 		return normalizedExpected.length > 0 && actual.some((actualName) => normalizeIdentityText(actualName) === normalizedExpected);
 	});
+	var matchesRtImdbIdentity = (expectedStableIds, pageIds) => {
+		const stableIds = [...new Set(expectedStableIds.map((id) => id.toLowerCase()))];
+		if (stableIds.length === 0 || pageIds.length === 0) return null;
+		return pageIds.length === 1 && stableIds.length === 1 && pageIds[0] === stableIds[0];
+	};
 	var stableIdentityMatch = (input, page) => {
 		if (!page) return "unavailable";
-		const stableIds = [...new Set([...input.expectedStableIds, ...input.imdbId ? [input.imdbId] : []].map((id) => id.toLowerCase()))];
-		if (stableIds.length > 0 && page.imdbIds.length > 0) return page.imdbIds.length === 1 && stableIds.length === 1 && page.imdbIds[0] === stableIds[0] ? "matched" : "conflict";
-		return null;
+		const match = matchesRtImdbIdentity([...input.expectedStableIds, ...input.imdbId ? [input.imdbId] : []], page.imdbIds);
+		if (match === null) return null;
+		return match ? "matched" : "conflict";
+	};
+	var hasRtImdbConflict = (input) => stableIdentityMatch(input, readPageIdentity(input.html, input.kind)) === "conflict";
+	var hasSeasonImdbConflict = (page, seasonIds, parentIds) => {
+		const season = page.jsonLd.find((entry) => structuredTypes(entry).includes("TVSeason"));
+		if (!season) return false;
+		const parent = season.partOfSeries;
+		return matchesRtImdbIdentity(seasonIds, readWorkImdbIds(season)) === false || typeof parent === "object" && parent !== null && matchesRtImdbIdentity(parentIds, readWorkImdbIds(parent)) === false;
 	};
 	var provesRtAlias = (input, page) => {
 		const stableMatch = stableIdentityMatch(input, page);
 		if (stableMatch !== null) return stableMatch;
 		if (!page) return "unavailable";
 		const actualNames = input.kind === "movie" ? page.directors : page.creators;
-		if (!input.evidence.originalTitle || !input.evidence.releaseYear || !page.title || !page.releaseYear || input.verifiedNames.length === 0 || actualNames.length === 0) return "unavailable";
+		if (!input.evidence?.originalTitle || !input.evidence.releaseYear || !page.title || !page.releaseYear || input.verifiedNames.length === 0 || actualNames.length === 0) return "unavailable";
 		if (page.releaseYear !== input.evidence.releaseYear || normalizeIdentityText(page.title) !== normalizeIdentityText(input.evidence.originalTitle)) return "conflict";
 		return hasMatchingName(input.verifiedNames, actualNames) ? "matched" : "conflict";
 	};
@@ -51539,17 +51595,22 @@ ${props.srcSet ?? ""}`);
 		}
 		return null;
 	};
-	var verifyWorkAlias = async (context, target, page, kind, signal) => {
-		const evidence = contextIdentityEvidence(context);
-		if (!evidence) return { status: "identity-conflict" };
+	var verifyWorkPage = async (context, target, mappedRtId, page, kind, signal) => {
+		const identity = {
+			evidence: contextIdentityEvidence(context),
+			expectedStableIds: target.identityImdbIds,
+			html: page.html,
+			imdbId: context.kind === "season" ? null : context.imdbId,
+			kind
+		};
+		if (page.rtId === mappedRtId) return hasRtImdbConflict(identity) ? { status: "identity-conflict" } : {
+			seriesRtId: null,
+			status: "matched"
+		};
 		let proof;
 		try {
 			proof = await verifiesRtAlias({
-				evidence,
-				expectedStableIds: target.identityImdbIds,
-				html: page.html,
-				imdbId: context.imdbId,
-				kind,
+				...identity,
 				personIds: target.identityPersonIds
 			}, signal);
 		} catch {
@@ -51568,7 +51629,7 @@ ${props.srcSet ?? ""}`);
 		const structuredPage = readStructuredPage(page.html);
 		const pageSeason = readSeasonNumber(structuredPage, page.html, page.rtId);
 		const pageSeries = readSeriesRtId(structuredPage);
-		if (requestedPath?.kind !== "season" || finalPath?.kind !== "season" || requestedPath.season !== context.season || finalPath.season !== context.season || pageSeason !== context.season) return { status: "identity-conflict" };
+		if (requestedPath?.kind !== "season" || finalPath?.kind !== "season" || requestedPath.season !== context.season || finalPath.season !== context.season || pageSeason !== context.season || hasSeasonImdbConflict(structuredPage, target.seasonImdbIds ?? [], target.identityImdbIds)) return { status: "identity-conflict" };
 		if (pageSeries === null || target.seriesRtId === null) return { status: "identity-unavailable" };
 		return {
 			seriesRtId: pageSeries,
@@ -51589,7 +51650,12 @@ ${props.srcSet ?? ""}`);
 		if (!structuredPageTypes(structuredPage).has("TVSeries")) return { status: "identity-conflict" };
 		if (!isRtSeriesPage(parentPage.html, parentPage.url)) return { status: "identity-unavailable" };
 		if (parentPage.rtId !== expectedSeriesRtId) return { status: "identity-conflict" };
-		if (parentPage.rtId !== target.seriesRtId) return verifyWorkAlias(context, target, parentPage, "series", signal);
+		const work = await verifyWorkPage(context, target, target.seriesRtId, parentPage, "series", signal);
+		if (work.status !== "matched") return work;
+		if (parentPage.rtId !== target.seriesRtId) return {
+			seriesRtId: parentPage.rtId,
+			status: "matched"
+		};
 		const linkedSeason = findSeasonPath(parentPage.html, parentPage.rtId, context.season ?? 0);
 		if (linkedSeason === null) return { status: "identity-unavailable" };
 		return linkedSeason === page.rtId ? {
@@ -51609,11 +51675,15 @@ ${props.srcSet ?? ""}`);
 	var validateRtPage = (input, signal) => {
 		if (signal.aborted) return Promise.resolve({ status: "aborted" });
 		if (input.context.kind === "season") return verifySeasonAlias(input.context, input.target, input.page, signal);
-		if (input.target.rtId === input.page.rtId) return Promise.resolve({
-			seriesRtId: null,
-			status: "matched"
-		});
-		return verifyWorkAlias(input.context, input.target, input.page, input.context.kind, signal);
+		return verifyWorkPage(input.context, input.target, input.target.rtId, input.page, input.context.kind, signal);
+	};
+	var matchesIdentity = (rating, context) => {
+		if (context.imdbId && rating.contextImdbId !== context.imdbId.toLowerCase()) return false;
+		if (context.kind === "season" && context.season !== void 0) {
+			const path = parseRottenTomatoesPath(rating.object.rtId);
+			return path?.kind === "season" && path.season === context.season;
+		}
+		return true;
 	};
 	var isRating = (value) => {
 		if (!value || typeof value !== "object") return false;
@@ -51627,16 +51697,19 @@ ${props.srcSet ?? ""}`);
 			object.rtId
 		]),
 		isRating,
-		matchesContext: (rating, { kind, subjectId }) => rating.object.subjectId === subjectId && rating.object.kind === kind,
+		matchesContext: (rating, context) => rating.object.subjectId === context.subjectId && rating.object.kind === context.kind && matchesIdentity(rating, context),
 		storageKey: "dp:rotten-snapshots:v2"
 	});
-	var readSnapshot = (object, now = Date.now()) => store.readSnapshot(object, now);
-	var readUniqueSnapshot = (subjectId, kind, now = Date.now()) => store.readUniqueSnapshot({
-		kind,
-		subjectId
-	}, now);
-	var writeSnapshot = (rating) => {
-		store.writeSnapshot(rating);
+	var readSnapshot = (context, object) => {
+		const rating = store.readSnapshot(object);
+		return rating && matchesIdentity(rating, context) ? rating : null;
+	};
+	var readUniqueSnapshot = (context) => store.readUniqueSnapshot(context);
+	var writeSnapshot = (context, rating) => {
+		store.writeSnapshot({
+			...rating,
+			contextImdbId: context.imdbId?.toLowerCase() ?? null
+		});
 	};
 	var removeSnapshot = (object) => {
 		store.removeSnapshot(object);
@@ -51662,7 +51735,7 @@ ${props.srcSet ?? ""}`);
 		subjectId: context.subjectId
 	});
 	var fallbackSnapshot = (context, object, prior, onResult) => {
-		const rating = prior ?? (object === null ? readUniqueSnapshot(context.subjectId, context.kind) : readSnapshot(object));
+		const rating = prior ?? (object === null ? readUniqueSnapshot(context) : readSnapshot(context, object));
 		if (!rating) return ratingFailure("error");
 		const result = {
 			rating,
@@ -52036,8 +52109,8 @@ ${props.srcSet ?? ""}`);
 	};
 	var matchSeason = (seasons, series, season) => {
 		const targets = seasons.map(({ rtId }) => seasonPath(rtId, season));
-		if (targets.some((target) => target === null)) return unavailable("season");
-		if (seasons.some(({ seasonOrdinal, seasonOrdinalConflict }) => seasonOrdinalConflict || seasonOrdinal !== null && seasonOrdinal !== season)) return unavailable("season");
+		if (targets.some((target) => target === null)) return unavailable("conflict");
+		if (seasons.some(({ seasonOrdinal, seasonOrdinalConflict }) => seasonOrdinalConflict || seasonOrdinal !== null && seasonOrdinal !== season)) return unavailable("conflict");
 		const uniqueTargets = [...new Set(targets)];
 		if (uniqueTargets.length > 1) return unavailable("conflict");
 		const [seasonTarget] = uniqueTargets;
@@ -52086,6 +52159,7 @@ ${props.srcSet ?? ""}`);
 		return matchSeason(seasons, series, context.season);
 	};
 	var peopleFor = (mappings, kind, rtId) => mappings.filter((mapping) => mapping.kind === kind && mapping.rtId === rtId);
+	var imdbIdsFor = (mappings) => [...new Set(mappings.flatMap((work) => nonDeprecatedClaimValues(work.entity.claims?.P345)).map(String).filter((id) => /^tt\d{7,}$/u.test(id)))].toSorted();
 	var identityFor = (mappings, context, mapping) => {
 		const property = context.kind === "movie" ? "P57" : "P170";
 		let workMappings;
@@ -52094,8 +52168,9 @@ ${props.srcSet ?? ""}`);
 		else workMappings = peopleFor(mappings, "series", mapping.seriesRtId ?? mapping.rtId);
 		const identityPersonIds = [...new Set(workMappings.flatMap((work) => nonDeprecatedClaimValues(work.entity.claims?.[property]).map(entityReference).filter((id) => id !== null && /^Q\d+$/u.test(id))))].toSorted();
 		return {
-			identityImdbIds: [...new Set(workMappings.flatMap((work) => nonDeprecatedClaimValues(work.entity.claims?.P345)).map(String).filter((id) => /^tt\d{7,}$/u.test(id)))].toSorted(),
-			identityPersonIds
+			identityImdbIds: imdbIdsFor(workMappings),
+			identityPersonIds,
+			seasonImdbIds: imdbIdsFor(peopleFor(mappings, "season", mapping.rtId))
 		};
 	};
 	var fromSettledLookup = (result) => result.status === "fulfilled" ? result.value : {
@@ -52154,6 +52229,7 @@ ${props.srcSet ?? ""}`);
 		identityImdbIds: mapping.identityImdbIds ?? [],
 		identityPersonIds: mapping.identityPersonIds ?? [],
 		rtId: mapping.rtId,
+		seasonImdbIds: mapping.seasonImdbIds ?? [],
 		seriesRtId: mapping.seriesRtId
 	});
 	var validateMappedSeriesPage = async (context, mapping, seriesPage, signal) => {
@@ -52161,25 +52237,8 @@ ${props.srcSet ?? ""}`);
 		if (!page.canonicalUrl || page.jsonLd.length === 0) return "identity-unavailable";
 		if (!structuredPageTypes(page).has("TVSeries")) return "identity-conflict";
 		if (!isRtSeriesPage(seriesPage.html, seriesPage.url)) return "identity-unavailable";
-		if (seriesPage.rtId === mapping.rtId) return null;
-		const evidence = contextIdentityEvidence(context);
-		if (!evidence) return "identity-conflict";
-		let identityProof;
-		try {
-			identityProof = await verifiesRtAlias({
-				evidence,
-				expectedStableIds: mapping.identityImdbIds ?? [],
-				html: seriesPage.html,
-				imdbId: context.imdbId,
-				kind: "series",
-				personIds: mapping.identityPersonIds ?? []
-			}, signal);
-		} catch {
-			return signal.aborted ? "aborted" : "identity-unavailable";
-		}
-		if (signal.aborted) return "aborted";
-		if (identityProof === "matched") return null;
-		return identityProof === "unavailable" ? "identity-unavailable" : "identity-conflict";
+		const identity = await verifyWorkPage(context, mappedTarget(mapping), mapping.rtId, seriesPage, "series", signal);
+		return identity.status === "matched" ? null : identity.status;
 	};
 	var resolveSeasonLink = async (context, mapping, signal) => {
 		let seriesPage;
@@ -52201,7 +52260,8 @@ ${props.srcSet ?? ""}`);
 	};
 	var resolveRtTarget = async (context, signal, refresh = false) => {
 		if (!context.subjectId) return { failure: "missing-mapping" };
-		if (context.seasonConflict || context.unsupportedEpisode) return { failure: "season-unmatched" };
+		if (context.seasonConflict) return { failure: "identity-conflict" };
+		if (context.unsupportedEpisode || context.kind === "season" && context.season === null) return { failure: "season-unmatched" };
 		if (!refresh) {
 			const cached = getCachedRtTarget(context);
 			if (cached?.status === "resolved") return cached.target;
@@ -52296,7 +52356,7 @@ ${props.srcSet ?? ""}`);
 			return ratingFailure("no-rating", null, makeDiagnostic$1("source-no-rating", "parse", target.rtId));
 		}
 		if (!isCurrent(context, revision)) return ratingFailure("identity-conflict");
-		writeSnapshot(parsed.rating);
+		writeSnapshot(context, parsed.rating);
 		return {
 			rating: parsed.rating,
 			status: "refreshed"
@@ -52378,7 +52438,7 @@ ${props.srcSet ?? ""}`);
 				stage: failure === "parse-error" ? "parse" : "mapping",
 				target: priorObject.rtId
 			};
-			const prior = readSnapshot(priorObject);
+			const prior = readSnapshot(context, priorObject);
 			onResult?.(prior ? {
 				diagnostic,
 				rating: prior,
@@ -52387,7 +52447,7 @@ ${props.srcSet ?? ""}`);
 			return;
 		}
 		if (failure === "identity-unavailable") {
-			const prior = readSnapshot(priorObject);
+			const prior = readSnapshot(context, priorObject);
 			onResult?.(prior ? {
 				diagnostic: {
 					acceptedEvidence: [],
@@ -52428,7 +52488,7 @@ ${props.srcSet ?? ""}`);
 		removeSnapshot(priorObject);
 		onResult?.(ratingFailure("identity-conflict"));
 		const object = getSnapshotObject(context, target.rtId);
-		const prior = readSnapshot(object);
+		const prior = readSnapshot(context, object);
 		let result;
 		try {
 			result = await loadRating(context, target, object, prior, signal, revision, onResult);
@@ -52451,7 +52511,7 @@ ${props.srcSet ?? ""}`);
 			handleTargetFailure(context, priorObject, freshTarget.failure, onResult);
 			return;
 		}
-		if (freshTarget.rtId === priorTarget.rtId && freshTarget.seriesRtId === priorTarget.seriesRtId && JSON.stringify(freshTarget.identityPersonIds) === JSON.stringify(priorTarget.identityPersonIds) && JSON.stringify(freshTarget.identityImdbIds) === JSON.stringify(priorTarget.identityImdbIds)) {
+		if (freshTarget.rtId === priorTarget.rtId && freshTarget.seriesRtId === priorTarget.seriesRtId && JSON.stringify(freshTarget.identityPersonIds) === JSON.stringify(priorTarget.identityPersonIds) && JSON.stringify(freshTarget.identityImdbIds) === JSON.stringify(priorTarget.identityImdbIds) && JSON.stringify(freshTarget.seasonImdbIds ?? []) === JSON.stringify(priorTarget.seasonImdbIds ?? [])) {
 			if (isCurrent(context, revision)) cacheRtTarget(context, freshTarget);
 			return;
 		}
@@ -52519,7 +52579,7 @@ ${props.srcSet ?? ""}`);
 			if (signal.aborted || !isCurrent(context, revision)) return ratingFailure(signal.aborted ? "aborted" : "identity-conflict");
 			if ("failure" in target) return targetFailureResult(context, target, onResult);
 			object = getSnapshotObject(context, target.rtId);
-			prior = readSnapshot(object);
+			prior = readSnapshot(context, object);
 			if (cacheEntry?.status === "resolved" && Date.now() - cacheEntry.verifiedAt >= 864e5) refreshCachedTarget(context, cacheEntry.target, signal, revision, onResult);
 			const result = await loadRating(context, target, object, prior, signal, revision, onResult);
 			if (isCurrent(context, revision) && cacheEntry?.status !== "resolved" && isConfirmedRatingStatus(result.status)) cacheRtTarget(context, target);
@@ -52620,6 +52680,41 @@ ${props.srcSet ?? ""}`);
 		if (!signal.aborted) publish(rating);
 	};
 	var resolveAll = (context, signal, onUpdate) => {
+		const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
+		let seasonTitleInfo;
+		const getSeasonTitleInfo = imdbId && kind === "season" && season !== null && !seasonConflict && !unsupportedEpisode ? () => seasonTitleInfo ??= fetchTitleInfo(imdbId, signal, true) : void 0;
+		const findEpisodeParent = async (id, readTitle) => {
+			const info = await readTitle();
+			if (signal.aborted) return {
+				reason: "cancelled",
+				status: "unavailable"
+			};
+			if ("errorCode" in info && info.errorCode === "imdb-id-mismatch") return {
+				reason: "identity-conflict",
+				status: "unavailable"
+			};
+			if ("response" in info && info.response.titleTypeId !== null) {
+				if (info.response.titleTypeId !== "tvEpisode") return {
+					reason: "parse-error",
+					status: "unavailable"
+				};
+				const target = resolveSeasonSeries(id, info.response);
+				if (target) return {
+					parentId: target.seriesId,
+					status: "matched"
+				};
+			}
+			return fetchEpisodeParent(id, signal);
+		};
+		let episodeParent;
+		const getEpisodeParent = imdbId && getSeasonTitleInfo ? () => episodeParent ??= findEpisodeParent(imdbId, getSeasonTitleInfo) : void 0;
+		const getParentContext = async () => {
+			const parent = await getEpisodeParent?.();
+			return !signal.aborted && parent?.status === "matched" ? {
+				...context,
+				imdbId: parent.parentId
+			} : null;
+		};
 		if (context.subjectId && !context.seasonConflict && !context.unsupportedEpisode) {
 			let imdbOutcome = null;
 			settle(fetchImdbRating({
@@ -52629,7 +52724,7 @@ ${props.srcSet ?? ""}`);
 				subjectId: context.subjectId
 			}, signal, (diagnostic) => {
 				imdbOutcome = diagnostic;
-			}), signal, (rating) => onUpdate({
+			}, getSeasonTitleInfo, getEpisodeParent), signal, (rating) => onUpdate({
 				result: sourceResult(rating, addDiagnosticEvidence(imdbOutcome ?? imdbDiagnostic(rating, context), "imdb", context)),
 				source: "imdb"
 			}));
@@ -52639,15 +52734,25 @@ ${props.srcSet ?? ""}`);
 		});
 		if (context.imdbId || context.subjectId) {
 			let mcOutcome = null;
-			settle(fetchMcRating(context, signal, (rating) => {
+			let mcContext = context;
+			const loadMetacritic = (target) => fetchMcRating(target, signal, (rating) => {
 				if (!signal.aborted) onUpdate({
-					result: sourceResult(rating, addDiagnosticEvidence(mcOutcome ?? metacriticDiagnostic(rating, context), "mc", context)),
+					result: sourceResult(rating, addDiagnosticEvidence(mcOutcome ?? metacriticDiagnostic(rating, target), "mc", target)),
 					source: "mc"
 				});
 			}, (diagnostic) => {
 				mcOutcome = diagnostic;
-			}), signal, (rating) => onUpdate({
-				result: sourceResult(rating, addDiagnosticEvidence(mcOutcome ?? metacriticDiagnostic(rating, context), "mc", context)),
+			});
+			const resolveMetacritic = async () => {
+				const rating = await loadMetacritic(context);
+				if (rating || mcOutcome?.reason !== "mapping-missing") return rating;
+				const parentContext = await getParentContext();
+				if (!parentContext) return null;
+				mcContext = parentContext;
+				return loadMetacritic(parentContext);
+			};
+			settle(resolveMetacritic(), signal, (rating) => onUpdate({
+				result: sourceResult(rating, addDiagnosticEvidence(mcOutcome ?? metacriticDiagnostic(rating, mcContext), "mc", mcContext)),
 				source: "mc"
 			}));
 		} else onUpdate({
@@ -52656,13 +52761,22 @@ ${props.srcSet ?? ""}`);
 		});
 		const resolveRottenTomatoes = async () => {
 			let result;
+			let rtContext = context;
 			try {
-				result = await fetchRtRating(context, signal, (partial) => {
+				const loadRottenTomatoes = (target) => fetchRtRating(target, signal, (partial) => {
 					if (!signal.aborted) onUpdate({
-						result: sourceResult(partial.rating, addDiagnosticEvidence(rtDiagnostic(partial), "rt", context), partial.status === "stale" ? "pending" : "resolved"),
+						result: sourceResult(partial.rating, addDiagnosticEvidence(rtDiagnostic(partial), "rt", target), partial.status === "stale" ? "pending" : "resolved"),
 						source: "rt"
 					});
 				});
+				result = await loadRottenTomatoes(context);
+				if (result.status === "missing-mapping" && !result.rating) {
+					const parentContext = await getParentContext();
+					if (parentContext) {
+						rtContext = parentContext;
+						result = await loadRottenTomatoes(parentContext);
+					}
+				}
 			} catch {
 				result = {
 					rating: null,
@@ -52670,7 +52784,7 @@ ${props.srcSet ?? ""}`);
 				};
 			}
 			if (!signal.aborted) onUpdate({
-				result: sourceResult(result.rating, addDiagnosticEvidence(rtDiagnostic(result), "rt", context)),
+				result: sourceResult(result.rating, addDiagnosticEvidence(rtDiagnostic(result), "rt", rtContext)),
 				source: "rt"
 			});
 		};

@@ -1,14 +1,29 @@
-import type { RtObjectKind, RtRating } from "@/modules/subject/domain";
+import type { RtRating } from "@/modules/subject/domain";
+import type { ResolutionContext } from "@/modules/subject/resolve/types";
 
 import { createRatingSnapshotStore } from "../shared/snapshot-store";
+import { parseRottenTomatoesPath } from "../shared/wikidata-identity";
 
-type RtContext = { kind: RtObjectKind; subjectId: string };
+type RtSnapshot = RtRating & { contextImdbId?: string | null };
+type RtContext = Pick<ResolutionContext, "kind" | "subjectId"> &
+  Partial<Pick<ResolutionContext, "imdbId" | "season">>;
 
-const isRating = (value: unknown): value is RtRating => {
+const matchesIdentity = (rating: RtSnapshot, context: RtContext): boolean => {
+  if (context.imdbId && rating.contextImdbId !== context.imdbId.toLowerCase()) {
+    return false;
+  }
+  if (context.kind === "season" && context.season !== undefined) {
+    const path = parseRottenTomatoesPath(rating.object.rtId);
+    return path?.kind === "season" && path.season === context.season;
+  }
+  return true;
+};
+
+const isRating = (value: unknown): value is RtSnapshot => {
   if (!value || typeof value !== "object") {
     return false;
   }
-  const rating = value as Partial<RtRating>;
+  const rating = value as Partial<RtSnapshot>;
   return Boolean(
     rating.object &&
     typeof rating.object.subjectId === "string" &&
@@ -22,30 +37,35 @@ const isRating = (value: unknown): value is RtRating => {
 
 const store = createRatingSnapshotStore<
   RtRating["object"],
-  RtRating,
+  RtSnapshot,
   RtContext
 >({
   identityKey: (object) =>
     JSON.stringify([object.subjectId, object.kind, object.rtId]),
   isRating,
-  matchesContext: (rating, { kind, subjectId }) =>
-    rating.object.subjectId === subjectId && rating.object.kind === kind,
+  matchesContext: (rating, context) =>
+    rating.object.subjectId === context.subjectId &&
+    rating.object.kind === context.kind &&
+    matchesIdentity(rating, context),
   storageKey: "dp:rotten-snapshots:v2",
 });
 
 const readSnapshot = (
-  object: RtRating["object"],
-  now: number = Date.now()
-): RtRating | null => store.readSnapshot(object, now);
+  context: ResolutionContext,
+  object: RtRating["object"]
+): RtRating | null => {
+  const rating = store.readSnapshot(object);
+  return rating && matchesIdentity(rating, context) ? rating : null;
+};
 
-const readUniqueSnapshot = (
-  subjectId: string,
-  kind: RtObjectKind,
-  now: number = Date.now()
-): RtRating | null => store.readUniqueSnapshot({ kind, subjectId }, now);
+const readUniqueSnapshot = (context: ResolutionContext): RtRating | null =>
+  store.readUniqueSnapshot(context);
 
-const writeSnapshot = (rating: RtRating): void => {
-  store.writeSnapshot(rating);
+const writeSnapshot = (context: ResolutionContext, rating: RtRating): void => {
+  store.writeSnapshot({
+    ...rating,
+    contextImdbId: context.imdbId?.toLowerCase() ?? null,
+  });
 };
 
 const removeSnapshot = (object: RtRating["object"]): void => {
@@ -54,7 +74,7 @@ const removeSnapshot = (object: RtRating["object"]): void => {
 
 const removeSnapshotsForContext = (
   subjectId: string,
-  kind: RtObjectKind
+  kind: RtContext["kind"]
 ): void => {
   store.removeSnapshotsForContext({ kind, subjectId });
 };

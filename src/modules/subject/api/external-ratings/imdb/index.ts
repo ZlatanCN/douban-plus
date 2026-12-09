@@ -10,6 +10,7 @@ import type { ParsedResponse } from "./parsers";
 import { fetchSeasonRating, fetchTitleInfo } from "./query";
 import type { TitleInfoResult } from "./query";
 import { episodeListUrl, fetchSeasonPageRating } from "./season-page";
+import type { GetEpisodeParent } from "./season-page";
 import { fetchTitlePageRating } from "./title-page";
 import { fetchWikidataImdbFallback } from "./wikidata-fallback";
 import type {
@@ -43,6 +44,7 @@ type FetchImdbResult = {
   title: string | null;
 };
 type OnImdbOutcome = (diagnostic: ExternalRatingDiagnostic) => void;
+type GetSeasonTitleInfo = () => Promise<TitleInfoResult>;
 type ImdbRatingContext = ImdbFallbackContext;
 type WikidataFallbackReason = Extract<
   ImdbFallbackResult,
@@ -62,7 +64,7 @@ const cacheKeyFor = (context: ImdbRatingContext): string => {
   const titleId = context.imdbId ?? `douban-${context.subjectId}`;
   return context.season === null
     ? titleId
-    : `${titleId}-s${String(context.season).padStart(2, "0")}`;
+    : `${titleId}-season-${String(context.season).padStart(2, "0")}`;
 };
 
 const imdbTitleUrl = (titleId: string): string =>
@@ -142,9 +144,14 @@ const resolveSeasonSeries = (
     return null;
   }
   const seriesId =
-    seriesInfo?.id ??
-    (titleTypeId && SERIES_TITLE_TYPES.has(titleTypeId) ? imdbId : null);
-  if (!seriesId) {
+    titleTypeId && SERIES_TITLE_TYPES.has(titleTypeId)
+      ? imdbId
+      : seriesInfo?.id;
+  if (
+    !seriesId ||
+    !/^tt\d+$/u.test(seriesId) ||
+    (titleTypeId === EPISODE_TITLE_TYPE && seriesId === imdbId)
+  ) {
     onOutcome?.(
       makeDiagnostic(
         "mapping-missing",
@@ -156,20 +163,26 @@ const resolveSeasonSeries = (
     );
     return null;
   }
-  return { seriesId, title: seriesInfo?.titleText ?? titleText };
+  return {
+    seriesId,
+    title:
+      seriesId === imdbId ? titleText : (seriesInfo?.titleText ?? titleText),
+  };
 };
 
 const fetchSeasonTitleRating = async (
   context: ImdbRatingContext,
   cacheKey: string,
   signal: AbortSignal | undefined,
-  onOutcome?: OnImdbOutcome
+  onOutcome?: OnImdbOutcome,
+  getSeasonTitleInfo?: GetSeasonTitleInfo
 ): Promise<FetchImdbResult> => {
   const { imdbId, season } = context;
   if (!imdbId || season === null) {
     return { rating: null, sourceUrl: null, title: null };
   }
-  const titleInfoResult = await fetchTitleInfo(imdbId, signal);
+  const titleInfoResult = await (getSeasonTitleInfo?.() ??
+    fetchTitleInfo(imdbId, signal, true));
   if ("errorCode" in titleInfoResult) {
     publishTitleFailure(imdbId, titleInfoResult, onOutcome);
     return { rating: null, sourceUrl: null, title: null };
@@ -353,7 +366,8 @@ const fetchPrimaryRating = async (
   context: ImdbRatingContext,
   cacheKey: string,
   signal: AbortSignal | undefined,
-  onOutcome?: OnImdbOutcome
+  onOutcome?: OnImdbOutcome,
+  getSeasonTitleInfo?: GetSeasonTitleInfo
 ): Promise<PrimaryRatingResolution> => {
   let outcome: ExternalRatingDiagnostic | null = null;
   const captureOutcome = (diagnostic: ExternalRatingDiagnostic): void => {
@@ -371,7 +385,13 @@ const fetchPrimaryRating = async (
   const result =
     context.season === null
       ? await fetchDirectTitleRating(context, cacheKey, signal, captureOutcome)
-      : await fetchSeasonTitleRating(context, cacheKey, signal, captureOutcome);
+      : await fetchSeasonTitleRating(
+          context,
+          cacheKey,
+          signal,
+          captureOutcome,
+          getSeasonTitleInfo
+        );
   return { outcome, result };
 };
 
@@ -427,7 +447,8 @@ const resolveImdbPageRating = async (
   context: ImdbRatingContext,
   cacheKey: string,
   signal: AbortSignal,
-  onOutcome?: OnImdbOutcome
+  onOutcome?: OnImdbOutcome,
+  getEpisodeParent?: GetEpisodeParent
 ): Promise<PageRatingAttempt> => {
   const { imdbId, season } = context;
   if (!imdbId) {
@@ -440,10 +461,14 @@ const resolveImdbPageRating = async (
   };
 
   if (context.kind === "season" && season !== null) {
-    const seriesId = imdbId;
-    const page = await fetchSeasonPageRating(seriesId, season, signal);
+    const page = await fetchSeasonPageRating(
+      imdbId,
+      season,
+      signal,
+      getEpisodeParent
+    );
     if (page.status === "matched") {
-      const sourceUrl = episodeListUrl(seriesId, season);
+      const sourceUrl = episodeListUrl(page.seriesId, season);
       const result = cachePageRating(
         cacheKey,
         page.result.rating,
@@ -454,7 +479,7 @@ const resolveImdbPageRating = async (
         makeDiagnostic(
           "rating",
           "rating",
-          `${seriesId}-s${season}`,
+          `${page.seriesId}-s${season}`,
           0,
           "imdb-season-page-rating"
         )
@@ -463,7 +488,7 @@ const resolveImdbPageRating = async (
     }
     return stopAfterPageFailure(
       page.reason,
-      `${seriesId}-s${season}`,
+      `${imdbId}-s${season}`,
       "season-page",
       onOutcome
     )
@@ -633,7 +658,9 @@ const resolveWikidataFallback = async (
 const fetchImdbRating = async (
   context: ImdbRatingContext,
   signal?: AbortSignal,
-  onOutcome?: OnImdbOutcome
+  onOutcome?: OnImdbOutcome,
+  getSeasonTitleInfo?: GetSeasonTitleInfo,
+  getEpisodeParent?: GetEpisodeParent
 ): Promise<FetchImdbResult> => {
   const target = context.imdbId ?? context.subjectId;
   const cacheKey = cacheKeyFor(context);
@@ -652,7 +679,8 @@ const fetchImdbRating = async (
     context,
     cacheKey,
     signal,
-    onOutcome
+    onOutcome,
+    getSeasonTitleInfo
   );
   if (primary.result.rating || primary.outcome?.reason === "cancelled") {
     return primary.result;
@@ -668,7 +696,8 @@ const fetchImdbRating = async (
     context,
     cacheKey,
     signal ?? new AbortController().signal,
-    onOutcome
+    onOutcome,
+    getEpisodeParent
   );
   if (pageRating.status !== "continue") {
     return pageRating.result;
@@ -686,7 +715,7 @@ const fetchImdbRating = async (
   );
 };
 
-export { fetchImdbRating };
+export { fetchImdbRating, resolveSeasonSeries };
 export type {
   FetchImdbResult,
   ImdbFallbackInfo,

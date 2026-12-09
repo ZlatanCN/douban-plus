@@ -163,7 +163,7 @@ const loadRating = async (
   if (!isCurrent(context, revision)) {
     return ratingFailure("identity-conflict");
   }
-  writeSnapshot(parsed.rating);
+  writeSnapshot(context, parsed.rating);
   return { rating: parsed.rating, status: "refreshed" };
 };
 

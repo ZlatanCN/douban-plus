@@ -6,7 +6,7 @@ import {
   structuredPageTypes,
 } from "../shared/structured-page";
 import { createVerifiedTargetCache } from "../shared/verified-target-cache";
-import { contextIdentityEvidence, verifiesRtAlias } from "./identity";
+import { verifyWorkPage } from "./alias";
 import { isRtSeriesPage, requestRtPage } from "./page";
 import { findSeasonPath } from "./parser";
 import type { RottenMapping } from "./wikidata/claims";
@@ -16,6 +16,7 @@ type ResolvedRtTarget = {
   identityImdbIds: string[];
   identityPersonIds: string[];
   rtId: string;
+  seasonImdbIds?: string[];
   seriesRtId: string | null;
 };
 type TargetFailure =
@@ -69,6 +70,7 @@ const mappedTarget = (
   identityImdbIds: mapping.identityImdbIds ?? [],
   identityPersonIds: mapping.identityPersonIds ?? [],
   rtId: mapping.rtId,
+  seasonImdbIds: mapping.seasonImdbIds ?? [],
   seriesRtId: mapping.seriesRtId,
 });
 
@@ -88,38 +90,15 @@ const validateMappedSeriesPage = async (
   if (!isRtSeriesPage(seriesPage.html, seriesPage.url)) {
     return "identity-unavailable";
   }
-  if (seriesPage.rtId === mapping.rtId) {
-    return null;
-  }
-  const evidence = contextIdentityEvidence(context);
-  if (!evidence) {
-    return "identity-conflict";
-  }
-  let identityProof: Awaited<ReturnType<typeof verifiesRtAlias>>;
-  try {
-    identityProof = await verifiesRtAlias(
-      {
-        evidence,
-        expectedStableIds: mapping.identityImdbIds ?? [],
-        html: seriesPage.html,
-        imdbId: context.imdbId,
-        kind: "series",
-        personIds: mapping.identityPersonIds ?? [],
-      },
-      signal
-    );
-  } catch {
-    return signal.aborted ? "aborted" : "identity-unavailable";
-  }
-  if (signal.aborted) {
-    return "aborted";
-  }
-  if (identityProof === "matched") {
-    return null;
-  }
-  return identityProof === "unavailable"
-    ? "identity-unavailable"
-    : "identity-conflict";
+  const identity = await verifyWorkPage(
+    context,
+    mappedTarget(mapping),
+    mapping.rtId,
+    seriesPage,
+    "series",
+    signal
+  );
+  return identity.status === "matched" ? null : identity.status;
 };
 
 const resolveSeasonLink = async (
@@ -172,7 +151,13 @@ const resolveRtTarget = async (
   if (!context.subjectId) {
     return { failure: "missing-mapping" };
   }
-  if (context.seasonConflict || context.unsupportedEpisode) {
+  if (context.seasonConflict) {
+    return { failure: "identity-conflict" };
+  }
+  if (
+    context.unsupportedEpisode ||
+    (context.kind === "season" && context.season === null)
+  ) {
     return { failure: "season-unmatched" };
   }
   if (!refresh) {

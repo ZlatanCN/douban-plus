@@ -62,12 +62,15 @@ const readSeriesInfo = (
   };
 };
 
-const extractTitleFields = (parsed: ParsedRaw): ParsedResponse | null => {
+const extractTitleFields = (
+  parsed: ParsedRaw,
+  identityOnly = false
+): ParsedResponse | null => {
   if (parsed.errors) {
     return null;
   }
   const title = parsed.data?.title;
-  if (!hasValidRatingsSummary(title)) {
+  if (!title?.id || (!identityOnly && !hasValidRatingsSummary(title))) {
     return null;
   }
   const ratingsSummary = title?.ratingsSummary;
@@ -87,10 +90,13 @@ const extractTitleFields = (parsed: ParsedRaw): ParsedResponse | null => {
   };
 };
 
-const parseResponse = (json: string): ParsedResponse | { error: true } => {
+const parseResponse = (
+  json: string,
+  identityOnly = false
+): ParsedResponse | { error: true } => {
   try {
     const parsed = JSON.parse(json) as ParsedRaw;
-    const result = extractTitleFields(parsed);
+    const result = extractTitleFields(parsed, identityOnly);
     return result ?? { error: true as const };
   } catch {
     return { error: true as const };
@@ -120,7 +126,7 @@ const parseSeasonEpisodes = (
     if (
       typeof aggregateRating === "number" &&
       Number.isFinite(aggregateRating) &&
-      aggregateRating > 0 &&
+      aggregateRating >= 0 &&
       aggregateRating <= 10 &&
       typeof voteCount === "number" &&
       Number.isSafeInteger(voteCount) &&
