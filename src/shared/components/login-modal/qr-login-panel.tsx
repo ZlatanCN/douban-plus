@@ -1,10 +1,9 @@
-import { useMemo } from "preact/hooks";
-
+import { IconAlertCircle } from "@/shared/components/common/icons";
+import { QrCodeSvg } from "@/shared/components/common/qr-code-svg";
 import { SafeImage } from "@/shared/components/common/safe-image";
 
-import { IconAlertCircle, IconPhoneCheck, IconRefresh } from "./login-icons";
+import { IconPhoneCheck, IconRefresh } from "./login-icons";
 import type { QrLoginSession, QrPollState } from "./passport-api";
-import { encodeQrMatrix, matrixToSvgPath } from "./qr-matrix";
 
 type QrLoginPanelProps = {
   diagnosticsVisible: boolean;
@@ -30,21 +29,6 @@ const QrLoginPanel = ({
   pollState,
   session,
 }: QrLoginPanelProps) => {
-  const qrVectors = useMemo(() => {
-    if (!session?.loginUrl) {
-      return null;
-    }
-    try {
-      const matrix = encodeQrMatrix(session.loginUrl);
-      return {
-        path: matrixToSvgPath(matrix),
-        size: matrix.length,
-      };
-    } catch {
-      return null;
-    }
-  }, [session?.loginUrl]);
-
   if (loading && !session) {
     return (
       <div class="atv-login-skel-qr-wrap">
@@ -133,27 +117,20 @@ const QrLoginPanel = ({
     <div class="atv-login-qr-panel">
       <div class={`atv-login-qr-housing${expired ? " is-expired" : ""}`}>
         <div class="atv-login-qr-plate">
-          {qrVectors ? (
-            <svg
-              aria-label="豆瓣登录二维码"
-              class="atv-login-qr-svg"
-              shape-rendering="crispEdges"
-              viewBox={`0 0 ${qrVectors.size} ${qrVectors.size}`}
-            >
-              <rect
-                fill="#fafafa"
-                height={qrVectors.size}
-                width={qrVectors.size}
+          <QrCodeSvg
+            ariaLabel="豆瓣登录二维码"
+            backgroundColor="#fafafa"
+            className="atv-login-qr-svg"
+            fallback={
+              <SafeImage
+                alt="豆瓣登录二维码"
+                className="atv-login-qr-svg"
+                src={session?.imageUrl ?? ""}
               />
-              <path d={qrVectors.path} fill="#121214" />
-            </svg>
-          ) : (
-            <SafeImage
-              alt="豆瓣登录二维码"
-              className="atv-login-qr-svg"
-              src={session?.imageUrl ?? ""}
-            />
-          )}
+            }
+            foregroundColor="#121214"
+            value={session?.loginUrl ?? ""}
+          />
           {expired ? (
             <div class="atv-login-qr-expired-veil">
               <button

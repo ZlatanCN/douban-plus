@@ -2,10 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import {
-  encodeQrMatrix,
-  matrixToSvgPath,
-} from "@/shared/components/login-modal/qr-matrix";
+import { encodeQrMatrix, matrixToSvgPath } from "@/shared/utils/qr-matrix";
 
 const FINDER = [
   [1, 1, 1, 1, 1, 1, 1],

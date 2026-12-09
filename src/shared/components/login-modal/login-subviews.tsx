@@ -5,11 +5,15 @@ import {
   canRenderCaptcha,
   TencentCaptchaFrame,
 } from "@/shared/components/captcha/tencent-captcha-frame";
-import { IconCheck } from "@/shared/components/common/icons";
+import { IconAlertCircle, IconCheck } from "@/shared/components/common/icons";
 import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
+import {
+  IconQq,
+  IconWeChat,
+  IconWeibo,
+} from "@/shared/components/common/social-icons";
 
 import { AreaCodePicker } from "./area-code-picker";
-import { IconAlertCircle, IconQq, IconWeChat, IconWeibo } from "./login-icons";
 import { LoginSubmitButton } from "./login-submit-button";
 import type {
   AgreementEntry,

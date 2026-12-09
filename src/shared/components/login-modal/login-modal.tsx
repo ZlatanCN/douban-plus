@@ -2,11 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 import type { CaptchaProof } from "@/shared/components/captcha/tencent-captcha-frame";
 import { IconCheck, LogoDouban } from "@/shared/components/common/icons";
+import {
+  IconQq,
+  IconWeChat,
+  IconWeibo,
+} from "@/shared/components/common/social-icons";
 import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
 import { DEFAULT_AREA_CODE } from "./area-codes";
-import { IconBack, IconQq, IconWeChat, IconWeibo } from "./login-icons";
+import { IconBack } from "./login-icons";
 import { watchLoginSession } from "./login-session";
 import type { LegalTab, RecoveryState } from "./login-subviews";
 import {
