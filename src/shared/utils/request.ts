@@ -97,7 +97,10 @@ const gmTransport = <T>(
     try {
       const headers: Record<string, string> = { ...config.extraHeaders };
       if (
-        !(config.data instanceof FormData || config.responseType === "blob")
+        !(config.data instanceof FormData || config.responseType === "blob") &&
+        !Object.keys(headers).some(
+          (name) => name.toLowerCase() === "content-type"
+        )
       ) {
         headers["Content-Type"] = "application/x-www-form-urlencoded";
       }

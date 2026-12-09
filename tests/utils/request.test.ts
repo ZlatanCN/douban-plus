@@ -135,6 +135,23 @@ describe(gmPost, () => {
     );
   });
 
+  it.each(["Content-Type", "content-type"])(
+    "preserves the caller's JSON %s header",
+    async (headerName) => {
+      const body = JSON.stringify({ query: "query { title { id } }" });
+      await gmPost("https://graphql.imdb.com/", body, undefined, {
+        [headerName]: "application/json",
+      });
+
+      expect(mockGmXhr.mock.calls[0]?.[0]).toMatchObject({
+        data: body,
+      });
+      expect(mockGmXhr.mock.calls[0]?.[0]?.headers).toStrictEqual({
+        [headerName]: "application/json",
+      });
+    }
+  );
+
   it("includes Referer header when referer argument is provided", async () => {
     await gmPost(
       "https://example.com/api",
