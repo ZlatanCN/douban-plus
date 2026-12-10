@@ -55,11 +55,15 @@ const discussionListHref = (
   view: DiscussionView,
   selection?: { tab: string; episode: string }
 ): string => {
-  if (source.kind === "forum") {
-    return `${source.href}?sort_by=${view === "vote" ? "vote" : "time"}`;
-  }
   const params = new URLSearchParams();
   const { tab = "", episode = "" } = selection ?? {};
+  if (source.kind === "forum") {
+    params.set("sort_by", view === "vote" ? "vote" : "time");
+    if (isNativeFilterId(episode)) {
+      params.set("ep_num", episode);
+    }
+    return `${source.href}?${params}`;
+  }
   if (isNativeFilterId(tab)) {
     params.set("tab", tab);
   }

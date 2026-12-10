@@ -184,6 +184,7 @@ type DiscussionData = {
   topics: DiscussionTopic[];
   startDiscussionHref?: string;
   allDiscussions?: DiscussionCollectionLink;
+  forumEpisodes?: { label: string; value: string }[];
 };
 
 /** Return type of extractComments() */

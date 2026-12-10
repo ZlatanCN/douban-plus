@@ -32,8 +32,11 @@ const listPosition = (
   if (source.kind === "forum") {
     const values = url.searchParams.getAll("sort_by");
     const view = values[0] || "time";
-    return values.length <= 1 && (view === "time" || view === "vote")
-      ? { episode: "", start, tab: "", view }
+    const episode = readNumericParam(url, "ep_num");
+    return values.length <= 1 &&
+      (view === "time" || view === "vote") &&
+      episode !== null
+      ? { episode, start, tab: "", view }
       : null;
   }
   const values = url.searchParams.getAll("type");

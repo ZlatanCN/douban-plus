@@ -83,9 +83,10 @@ const extractForumInfo = (
 > => {
   const summary =
     doc.querySelector<HTMLElement>(".lnk-douban-sharing")?.dataset.desc ?? "";
-  const total =
-    readCount(safeText(doc.querySelector(".paginator .count"))) ??
-    readCount(summary.match(/\d[\d,]*\s*个话题/u)?.[0] ?? "");
+  const total = url.searchParams.get("ep_num")
+    ? undefined
+    : (readCount(safeText(doc.querySelector(".paginator .count"))) ??
+      readCount(summary.match(/\d[\d,]*\s*个话题/u)?.[0] ?? ""));
   const participantCount = readCount(
     summary.match(/\d[\d,]*\s*人参与/u)?.[0] ?? ""
   );

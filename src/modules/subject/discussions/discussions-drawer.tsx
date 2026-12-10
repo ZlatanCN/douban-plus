@@ -78,6 +78,9 @@ type DiscussionsDrawerProps = {
     }
   | {
       mode: "forum";
+      episode: string;
+      episodes?: readonly { label: string; value: string }[] | undefined;
+      onEpisodeChange: (episode: string) => void;
       sort: ForumSort;
       onSortChange: (sort: ForumSort) => void;
     }
@@ -363,11 +366,54 @@ const GroupToolbar = (
   </>
 );
 
+const ForumToolbar = ({
+  episode,
+  episodes,
+  onEpisodeChange,
+  onSortChange,
+  participants,
+  sort,
+}: Extract<DiscussionsDrawerProps, { mode: "forum" }>) => (
+  <>
+    <DrawerOptions
+      className="atv-comments-drawer-chips"
+      label="讨论排序"
+      onChange={onSortChange}
+      options={forumSorts}
+      value={sort}
+    />
+    {episodes?.length || participants !== undefined ? (
+      <div class="atv-discussions-forum-controls">
+        {episodes?.length ? (
+          <DrawerSelect
+            active={Boolean(episode)}
+            label="选集"
+            onChange={onEpisodeChange}
+            value={episode}
+          >
+            <option value="">全部集数</option>
+            {episodes.map(({ label, value }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </DrawerSelect>
+        ) : null}
+        {participants === undefined ? null : (
+          <span class="atv-comments-drawer-total">
+            {numberFormatter.format(participants)} 人参与
+          </span>
+        )}
+      </div>
+    ) : null}
+  </>
+);
+
 const DrawerHeader = ({
   titleId,
   ...props
 }: DiscussionsDrawerProps & { titleId: string }) => {
-  const { group, mode, notice, onLogin, participants, total } = props;
+  const { group, mode, notice, onLogin, total } = props;
   const close = useModalClose();
   const [infoOpen, setInfoOpen] = useState(false);
   const infoId = useId();
@@ -436,19 +482,8 @@ const DrawerHeader = ({
         {props.mode === "group" ? (
           <GroupToolbar {...props} />
         ) : (
-          <DrawerOptions
-            className="atv-comments-drawer-chips"
-            label="讨论排序"
-            onChange={props.onSortChange}
-            options={forumSorts}
-            value={props.sort}
-          />
+          <ForumToolbar {...props} />
         )}
-        {mode === "forum" && participants !== undefined ? (
-          <span class="atv-comments-drawer-total atv-discussions-participants">
-            {numberFormatter.format(participants)} 人参与
-          </span>
-        ) : null}
       </div>
     </header>
   );

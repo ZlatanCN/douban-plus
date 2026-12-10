@@ -10,6 +10,7 @@ import type {
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
+import type { DiscussionData } from "../domain";
 import { useDrawerIntro } from "../navigation/use-drawer-intro";
 import { DiscussionModal } from "./discussion-modal";
 import { DiscussionsDrawer } from "./discussions-drawer";
@@ -31,6 +32,7 @@ type DiscussionHeader = {
 type SubjectDiscussionsDrawerProps = {
   authRevision: number;
   doc: Document;
+  forumEpisodes?: DiscussionData["forumEpisodes"];
   intro: boolean;
   loggedIn: boolean;
   loginModal: ComponentChildren;
@@ -186,6 +188,7 @@ const useDiscussionHeader = (feed: DiscussionsPage | undefined) => {
 const SubjectDiscussionsDrawer = ({
   authRevision,
   doc,
+  forumEpisodes,
   intro,
   loggedIn,
   loginModal,
@@ -307,7 +310,10 @@ const SubjectDiscussionsDrawer = ({
   ) : (
     <DiscussionsDrawer
       {...common}
+      episode={selection.episode}
+      episodes={forumEpisodes}
       mode="forum"
+      onEpisodeChange={(episode) => setSelection({ tab: "", episode })}
       onSortChange={setSort}
       participants={header.participantCount}
       sort={sort}

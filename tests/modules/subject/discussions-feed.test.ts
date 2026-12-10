@@ -270,6 +270,36 @@ describe("discussion list", () => {
     });
   });
 
+  it("keeps the selected forum episode in pagination and rejects episode-changing redirects", async () => {
+    const forum = classifyDiscussions(
+      "https://movie.douban.com/subject/3807886/discussion/"
+    );
+    if (!forum) {
+      throw new Error("Missing forum source");
+    }
+    const href = discussionListHref(forum, "vote", { episode: "13", tab: "" });
+    expect(href).toBe(`${forum.href}?sort_by=vote&ep_num=13`);
+    respondWith(
+      `
+      <table class="olt"></table>
+      <div class="paginator">
+        <span class="count">21 条</span>
+        <a rel="next" href="?start=20&amp;sort_by=vote">全部</a>
+        <a rel="next" href="?start=20&amp;sort_by=vote&amp;ep_num=1">另一集</a>
+        <a rel="next" href="?start=20&amp;sort_by=vote&amp;ep_num=13">下一页</a>
+      </div>
+    `,
+      href
+    );
+    const page = await fetchDiscussionsPage(href, new AbortController().signal);
+    expect(page.next).toBe(`${forum.href}?start=20&sort_by=vote&ep_num=13`);
+    expect(page.total).toBeUndefined();
+    respondWith('<table class="olt"></table>', `${forum.href}?sort_by=vote`);
+    await expect(
+      fetchDiscussionsPage(href, new AbortController().signal)
+    ).rejects.toThrow("豆瓣将讨论列表转到了其他页面");
+  });
+
   it("reads both forum topic routes and keeps the native sort in the next link", async () => {
     const href =
       "https://www.douban.com/subject/1292052/discussion/?sort_by=vote";

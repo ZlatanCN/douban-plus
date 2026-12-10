@@ -8,7 +8,11 @@
   gap: 2px 9px;
 }
 
-.atv-discussions-participants {
+.atv-discussions-forum-controls {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
   margin-inline-start: auto;
 }
 

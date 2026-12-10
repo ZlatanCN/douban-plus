@@ -441,7 +441,9 @@ describe(extractDiscussions, () => {
     expect(extractDiscussions(doc)).toStrictEqual({
       allDiscussions: {
         href: "https://www.douban.com/subject/2149047/discussion/",
+        total: 220,
       },
+      forumEpisodes: [{ label: "1集", value: "1" }],
       startDiscussionHref:
         "https://www.douban.com/subject/2149047/discussion/create",
       topics: [
@@ -527,6 +529,45 @@ describe(extractDiscussions, () => {
           href: "https://www.douban.com/subject/2149047/discussion/637915615/",
           replies: 0,
           title: "话题",
+        },
+      ],
+    });
+  });
+
+  it("uses the forum when the other discussion section only links to episode short comments", () => {
+    const doc = buildDoc(`<div class="mod">
+      <div class="hd-ops"><a class="comment_btn" href="https://www.douban.com/topic/create?subject_id=3807886">发起新的讨论</a></div>
+      <h2><span class="pl"><a href="https://movie.douban.com/subject/3807886/discussion/">全部</a></span></h2>
+      <div class="bd"><div class="mv-discussion-nav">
+        <a href="/subject/3807886/discussion/">最新</a>
+        <a href="/subject/3807886/discussion/?ep_num=1">1集</a>
+        <a class="more-item" href="/subject/3807886/discussion/?ep_num=13">13集</a>
+        <a href="/subject/3807886/discussion/?ep_num=14&amp;ep_num=15">无效</a>
+        <a href="/subject/123/discussion/?ep_num=2">另一作品</a>
+      </div><div class="mv-discussion-list">
+        <table><tbody><tr><td><a href="https://www.douban.com/topic/505238596/">一直觉得唐和琼很般配...</a></td></tr></tbody></table>
+        <a href="https://movie.douban.com/subject/3807886/discussion/">&gt; 全部讨论139条</a>
+      </div></div>
+    </div>
+    <div class="section-discussion"><p class="discussion_link">
+      <a href="https://movie.douban.com/subject/3807886/tv_discuss">查看分集短评（全部537条）</a>
+    </p></div>`);
+
+    expect(extractDiscussions(doc)).toStrictEqual({
+      allDiscussions: {
+        href: "https://movie.douban.com/subject/3807886/discussion/",
+        total: 139,
+      },
+      forumEpisodes: [
+        { label: "1集", value: "1" },
+        { label: "13集", value: "13" },
+      ],
+      startDiscussionHref:
+        "https://www.douban.com/topic/create?subject_id=3807886",
+      topics: [
+        {
+          href: "https://www.douban.com/topic/505238596/",
+          title: "一直觉得唐和琼很般配...",
         },
       ],
     });

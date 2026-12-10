@@ -518,6 +518,7 @@ const SubjectPage = ({
         loggedIn: interest.loggedIn,
         loginModal,
         onLoginRequired: requestLogin,
+        forumEpisodes: data.discussions.forumEpisodes,
         startDiscussionHref: data.discussions.startDiscussionHref,
         total: data.discussions.allDiscussions?.total,
       })}
