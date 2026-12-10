@@ -196,6 +196,12 @@ describe("share-card-data", () => {
         },
         status: "resolved",
       },
+      serializd: { diagnostic: null, rating: null, status: "resolved" },
+      letterboxd: {
+        diagnostic: null,
+        rating: null,
+        status: "resolved",
+      },
       mc: {
         diagnostic: null,
         rating: {

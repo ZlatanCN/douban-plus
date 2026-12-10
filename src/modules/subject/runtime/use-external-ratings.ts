@@ -46,6 +46,12 @@ const useExternalRatings = (
               ratings: { ...current.ratings, imdb: update.result },
             };
           }
+          case "letterboxd": {
+            return {
+              ...current,
+              ratings: { ...current.ratings, letterboxd: update.result },
+            };
+          }
           case "mc": {
             return {
               ...current,
@@ -56,6 +62,12 @@ const useExternalRatings = (
             return {
               ...current,
               ratings: { ...current.ratings, rt: update.result },
+            };
+          }
+          case "serializd": {
+            return {
+              ...current,
+              ratings: { ...current.ratings, serializd: update.result },
             };
           }
           default: {

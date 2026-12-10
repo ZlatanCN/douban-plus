@@ -1,9 +1,11 @@
 import type { FetchImdbResult } from "@/modules/subject/api/external-ratings/imdb";
 import type { ExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import type {
+  LetterboxdRating,
   McRating,
   RtObjectKind,
   RtRating,
+  SerializdRating,
 } from "@/modules/subject/domain";
 
 type WorkIdentityEvidence = {
@@ -32,14 +34,18 @@ type SourceResult<T> = {
 
 type RatingResultMap = {
   imdb: SourceResult<FetchImdbResult>;
+  letterboxd: SourceResult<LetterboxdRating>;
   mc: SourceResult<McRating>;
   rt: SourceResult<RtRating>;
+  serializd: SourceResult<SerializdRating>;
 };
 
 const emptyRatingResults = (): RatingResultMap => ({
   imdb: { diagnostic: null, rating: null, status: "pending" },
+  letterboxd: { diagnostic: null, rating: null, status: "pending" },
   mc: { diagnostic: null, rating: null, status: "pending" },
   rt: { diagnostic: null, rating: null, status: "pending" },
+  serializd: { diagnostic: null, rating: null, status: "pending" },
 });
 
 export type {

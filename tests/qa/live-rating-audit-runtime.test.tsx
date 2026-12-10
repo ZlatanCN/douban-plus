@@ -74,9 +74,8 @@ describe.skipIf(!liveAuditEnabled)("opt-in live rating audit", () => {
         await vi.waitFor(
           () => {
             if (
-              outcomes.size !== 3 ||
-              [...outcomes.values()].some(
-                ({ result }) => result.status !== "resolved"
+              (["imdb", "mc", "rt"] as const).some(
+                (source) => outcomes.get(source)?.result.status !== "resolved"
               )
             ) {
               throw new Error("Not all rating outcomes have resolved");
@@ -99,7 +98,10 @@ describe.skipIf(!liveAuditEnabled)("opt-in live rating audit", () => {
 
       const records: DiagnosticRecord[] = [...outcomes.values()].flatMap(
         ({ result, source }) =>
-          result.diagnostic ? [{ ...result.diagnostic, source }] : []
+          result.diagnostic &&
+          (source === "imdb" || source === "mc" || source === "rt")
+            ? [{ ...result.diagnostic, source }]
+            : []
       );
       rows.push(
         ...rowsFromDiagnostics(sample, checkedAt, records, observations, {

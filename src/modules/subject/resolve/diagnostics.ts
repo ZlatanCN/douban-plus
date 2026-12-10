@@ -1,4 +1,5 @@
 import type { FetchImdbResult } from "@/modules/subject/api/external-ratings/imdb";
+import type { LetterboxdResolution } from "@/modules/subject/api/external-ratings/letterboxd";
 import { createExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import type { ExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import type { McRating, RtRating } from "@/modules/subject/domain";
@@ -169,7 +170,76 @@ const rtDiagnostic = (result: RtResolutionLike): ExternalRatingDiagnostic => {
   }
 };
 
-type DiagnosticSource = "imdb" | "mc" | "rt";
+const letterboxdDiagnostic = (
+  result: LetterboxdResolution
+): ExternalRatingDiagnostic => {
+  if (result.diagnostic) {
+    return result.diagnostic;
+  }
+  if (result.rating) {
+    return makeDiagnostic(
+      "rating",
+      result.status === "cached" || result.status === "stale"
+        ? "cache"
+        : "rating",
+      result.rating.object.letterboxdId,
+      result.rating.fetchedAt
+    );
+  }
+  switch (result.status) {
+    case "aborted": {
+      return makeDiagnostic("cancelled", "request", null, null, "aborted");
+    }
+    case "identity-conflict": {
+      return makeDiagnostic(
+        "identity-conflict",
+        "identity",
+        null,
+        null,
+        "letterboxd-conflict"
+      );
+    }
+    case "missing-mapping": {
+      return makeDiagnostic(
+        "mapping-missing",
+        "mapping",
+        null,
+        null,
+        "missing-mapping"
+      );
+    }
+    case "no-rating": {
+      return makeDiagnostic(
+        "source-no-rating",
+        "parse",
+        null,
+        null,
+        "no-rating"
+      );
+    }
+    case "error":
+    case "identity-unavailable": {
+      return makeDiagnostic(
+        "request-error",
+        "request",
+        null,
+        null,
+        result.status
+      );
+    }
+    default: {
+      return makeDiagnostic(
+        "request-error",
+        "request",
+        null,
+        null,
+        "letterboxd-unresolved"
+      );
+    }
+  }
+};
+
+type DiagnosticSource = "imdb" | "letterboxd" | "mc" | "rt";
 type RtResolutionLike = {
   diagnostic?: ExternalRatingDiagnostic;
   rating: RtRating | null;
@@ -239,6 +309,7 @@ const addDiagnosticEvidence = (
 export {
   addDiagnosticEvidence,
   imdbDiagnostic,
+  letterboxdDiagnostic,
   makeDiagnostic,
   metacriticDiagnostic,
   rtDiagnostic,

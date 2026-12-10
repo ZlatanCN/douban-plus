@@ -2,6 +2,7 @@
 /* Replacements for dangerouslySetInnerHTML-based icon rendering */
 
 import type { SVGAttributes } from "preact";
+import { useId } from "preact/hooks";
 
 // HtmlContent (the controlled-HTML render seam) now lives in
 // @/shared/components/common/html-content so the project's only
@@ -319,6 +320,81 @@ const LogoImdb = (props: IconProps) => (
   </svg>
 );
 
+const LogoLetterboxd = (props: IconProps) => {
+  const cutouts = useId();
+  return (
+    <svg
+      viewBox="0 0 378 142"
+      width="34"
+      height="13"
+      aria-label="Letterboxd"
+      {...props}
+    >
+      <mask
+        id={cutouts}
+        maskUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width="378"
+        height="142"
+      >
+        <rect width="378" height="142" fill="white" />
+        <path
+          d="M129.539326 107.022244C122.810493 96.2781677 118.921348 83.5792213 118.921348 69.9732824S122.810493 43.6683972 129.539326 32.9243209C136.268159 43.6683972 140.157303 56.3673435 140.157303 69.9732824S136.268159 96.2781677 129.539326 107.022244ZM248.460674 32.9243209C255.189507 43.6683972 259.078652 56.3673435 259.078652 69.9732824S255.189507 96.2781677 248.460674 107.022244C241.731841 96.2781677 237.842697 83.5792213 237.842697 69.9732824S241.731841 43.6683972 248.460674 32.9243209Z"
+          fill="black"
+        />
+      </mask>
+      <g transform="translate(0 1)" mask={`url(#${cutouts})`}>
+        <ellipse
+          cx="70.0786517"
+          cy="69.9732824"
+          rx="70.0786517"
+          ry="69.9732824"
+          fill="#FF8000"
+        />
+        <ellipse
+          cx="189"
+          cy="69.9732824"
+          rx="70.0786517"
+          ry="69.9732824"
+          fill="#00E054"
+        />
+        <ellipse
+          cx="307.9213486"
+          cy="69.9732824"
+          rx="70.0786517"
+          ry="69.9732824"
+          fill="#40BCF4"
+        />
+      </g>
+    </svg>
+  );
+};
+
+const LogoSerializd = (props: IconProps) => (
+  <svg
+    viewBox="238.2 3.7 39 39"
+    width="24"
+    height="24"
+    aria-label="Serializd"
+    {...props}
+  >
+    <circle cx="257.7" cy="23.2" r="19.5" fill="#44BBA4" />
+    <path
+      fill="#157764"
+      d="M251.4 37.3c1.6.7 3.5 0 4.3-1.6l9.8-22c.7-1.6 0-3.5-1.6-4.3-.4-.2-.8-.3-1.2-.3 2-.4 4 .9 4.4 2.9.2.8.1 1.6-.2 2.3l-9.8 22c-.8 1.9-3 2.7-4.9 1.9l-.6-.3c-.4-.3-.8-.7-1.1-1.2.2.2.5.5.9.6z"
+    />
+    <path
+      fill="#9FF"
+      d="M250.2 33.3l9.8-22c.5-1.1 1.5-1.9 2.6-2.1.4 0 .8.1 1.2.3 1.6.7 2.4 2.6 1.6 4.3l-9.8 22c-.7 1.6-2.6 2.4-4.3 1.6-.4-.2-.7-.4-1-.7-.5-1.1-.6-2.4-.1-3.4z"
+    />
+    <path
+      fill="#FFF"
+      d="M260.1 14.1l-8 18c-.4.9.9 1.6 1.3.8l8-18c.4-1-.9-1.7-1.3-.8z"
+    />
+  </svg>
+);
+
 const LogoMetacritic = (props: IconProps) => (
   <svg
     viewBox="0 0 24 24"
@@ -524,6 +600,8 @@ export {
   IconVoteTriangle,
   LogoDouban,
   LogoImdb,
+  LogoLetterboxd,
   LogoMetacritic,
   LogoRT,
+  LogoSerializd,
 };

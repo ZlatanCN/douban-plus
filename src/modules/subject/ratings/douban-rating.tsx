@@ -2,6 +2,7 @@ import type { RatingInfo } from "@/modules/subject/domain";
 import { Stars } from "@/shared/components/common/stars";
 
 import { RatingLogo } from "./rating-logo";
+import { RatingReading } from "./rating-reading";
 
 type DoubanRatingProps = {
   rating: RatingInfo | null;
@@ -12,7 +13,7 @@ const DoubanRating = ({ rating }: DoubanRatingProps) => (
     <RatingLogo name="douban" />
     {rating ? (
       <>
-        <div class="atv-rating-panel-score">{rating.score.toFixed(1)}</div>
+        <RatingReading scale="/10" score={rating.score} />
         <Stars score={rating.score} />
         <div class="atv-rating-panel-count">
           {rating.count ? rating.count.toLocaleString("en-US") : ""}

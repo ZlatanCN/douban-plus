@@ -117,11 +117,39 @@ const imdbHtmlReply = (url: string, episodeId: string) => {
   return null;
 };
 
+type SeasonApiMode = "valid" | "wrong-season" | "unavailable";
+
+const seasonApiReply = (url: string, mode: SeasonApiMode | undefined) => {
+  const prefix = "https://backend.metacritic.com/reviews/metacritic/";
+  if (!mode || !url.startsWith(prefix)) {
+    return { body: "", status: 404 };
+  }
+  const [side] = url.slice(prefix.length).split("/");
+  const critic = side === "critic";
+  if (!critic && mode === "unavailable") {
+    return { body: "", status: 403 };
+  }
+  const season = !critic && mode === "wrong-season" ? 2 : 1;
+  return {
+    body: JSON.stringify({
+      data: {
+        item: {
+          max: critic ? 100 : 10,
+          reviewCount: critic ? 30 : 500,
+          score: critic ? 90 : 8.9,
+          url: `/tv/chernobyl/${side}-reviews/?season=season-${season}`,
+        },
+      },
+    }),
+  };
+};
+
 const mockChernobylNetwork = (
   page: string,
   requests: string[],
   episodeId?: string,
-  htmlOnly = false
+  htmlOnly = false,
+  seasonApi?: SeasonApiMode
 ): void => {
   let titleRead = false;
   mockNetwork((url) => {
@@ -217,7 +245,7 @@ const mockChernobylNetwork = (
     if (url === seasonUrl) {
       return { body: page };
     }
-    return { body: "", status: 404 };
+    return seasonApiReply(url, seasonApi);
   });
 };
 
@@ -226,6 +254,49 @@ const latestMetaUpdate = (updates: RatingUpdate[]) =>
 
 describe("SubjectPageRuntime Metacritic season User score", () => {
   setupSubjectRuntimeHooks();
+
+  it.each(["valid", "wrong-season", "unavailable"] as const)(
+    "uses season-specific API scores or falls back to the exact season page (%s)",
+    async (mode) => {
+      const requests: string[] = [];
+      const updates: RatingUpdate[] = [];
+      mockChernobylNetwork(chernobyl, requests, undefined, false, mode);
+      renderIntoRoot(
+        <SubjectPageRuntime
+          data={chernobylData()}
+          doc={document}
+          onRatingUpdate={(update) => updates.push(update)}
+        />
+      );
+
+      const fromApi = mode === "valid";
+      await vi.waitFor(() =>
+        expect(latestMetaUpdate(updates)?.result).toMatchObject({
+          rating: {
+            audience: {
+              reviewCount: fromApi ? 500 : 409,
+              score: fromApi ? 8.9 : 9.2,
+            },
+            critics: {
+              reviewCount: fromApi ? 30 : 27,
+              score: fromApi ? 90 : 82,
+            },
+            object: { kind: "season", season: 1 },
+            sourceUrl: seasonUrl,
+          },
+        })
+      );
+      const apiRequests = requests
+        .filter((url) => url.startsWith("https://backend.metacritic.com/"))
+        .map((url) => new URL(url).pathname);
+      expect(apiRequests).toStrictEqual([
+        "/reviews/metacritic/critic/seasons/chernobyl/season/season-1/stats/web",
+        "/reviews/metacritic/user/seasons/chernobyl/season/season-1/stats/web",
+      ]);
+      const seasonPageRequests = requests.filter((url) => url === seasonUrl);
+      expect(seasonPageRequests).toHaveLength(fromApi ? 1 : 2);
+    }
+  );
 
   it("binds both scores and counts to the current season response", async () => {
     const requests: string[] = [];

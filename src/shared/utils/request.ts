@@ -23,6 +23,8 @@ type GmResponse = {
 
 type GmRequestOptions = {
   acceptErrorStatus?: boolean;
+  anonymous?: boolean;
+  headers?: Record<string, string>;
   signal?: AbortSignal;
   timeoutMs?: number;
 };
@@ -108,6 +110,7 @@ const gmTransport = <T>(
         headers.Referer = config.referer;
       }
       request = getXhr()({
+        ...(config.options?.anonymous ? { anonymous: true } : {}),
         ...(config.data === undefined ? {} : { data: config.data }),
         headers,
         method,
@@ -227,7 +230,7 @@ const gmGetResponse = (
   referer?: string,
   options?: GmRequestOptions
 ): Promise<GmResponse> =>
-  gmRequest("GET", url, referer, undefined, undefined, options);
+  gmRequest("GET", url, referer, options?.headers, undefined, options);
 
 const getCk = (): string =>
   (document.cookie.match(/\bck=(?<ck>[^;]+)/u) || [])[1] || "";

@@ -27,6 +27,12 @@ const makeExternalRatings = (overrides?: {
     },
     status: "resolved",
   },
+  serializd: { diagnostic: null, rating: null, status: "resolved" },
+  letterboxd: {
+    diagnostic: null,
+    rating: null,
+    status: "resolved",
+  },
   mc: {
     diagnostic: null,
     rating: overrides?.metacritic ?? makeMcRating(),
@@ -48,6 +54,7 @@ const renderRatings = (
       douban={{ count, score: 8.5 }}
       externalRatings={externalRatings}
       imdbId="tt0111161"
+      isTV={false}
     />
   );
 
@@ -60,6 +67,13 @@ describe("rating panel counts", () => {
   it("renders only formatted counts across Douban, IMDb, Meta and RT", () => {
     const panel = renderRatings(12_345, makeExternalRatings());
 
+    expect(
+      [
+        ...panel.querySelectorAll(
+          ".atv-rating-panel-douban .atv-rating-score-scale, .atv-rating-panel-imdb .atv-rating-score-scale"
+        ),
+      ].map((node) => node.textContent)
+    ).toStrictEqual(["/10", "/10"]);
     expect(countTexts(panel)).toStrictEqual([
       "12,345",
       "1,200,000",
@@ -112,6 +126,7 @@ describe("rating panel counts", () => {
         douban={null}
         externalRatings={externalRatings}
         imdbId={null}
+        isTV={false}
       />
     );
 

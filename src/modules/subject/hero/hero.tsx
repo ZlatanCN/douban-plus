@@ -68,6 +68,7 @@ const Hero = ({
             douban={data.rating}
             externalRatings={externalRatings}
             imdbId={data.imdbId}
+            isTV={data.isTV}
           />
           <HeroActions
             callbacks={callbacks}

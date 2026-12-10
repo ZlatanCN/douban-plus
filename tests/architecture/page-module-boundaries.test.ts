@@ -43,7 +43,7 @@ describe("page module boundaries", () => {
       ["isMovieHome", "mountMovieHome", "movieHomePage"],
       ["isPeopleHomepage", "mountPeople", "peoplePage"],
       ["mountPersonage", "personagePage"],
-      ["mountSubject", "subjectPage"],
+      ["mountSubject", "publishSerializdSeasonRating", "subjectPage"],
       [
         "isSubjectCelebritiesPage",
         "mountSubjectCelebrities",

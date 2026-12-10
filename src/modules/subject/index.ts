@@ -11,5 +11,6 @@ const subjectPage: PageMount = {
   mount: mountSubjectPage,
 };
 
+export { publishSerializdSeasonRating } from "./api/external-ratings/serializd/season-frame";
 export { mountSubject } from "./runtime/mount";
 export { subjectPage };

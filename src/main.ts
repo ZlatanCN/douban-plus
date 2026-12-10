@@ -1,7 +1,7 @@
 import { movieHomePage } from "@/modules/movie-home";
 import { peoplePage } from "@/modules/people";
 import { personagePage } from "@/modules/personage";
-import { subjectPage } from "@/modules/subject";
+import { publishSerializdSeasonRating, subjectPage } from "@/modules/subject";
 import { subjectAllPhotosPage } from "@/modules/subject-all-photos";
 import { subjectCelebritiesPage } from "@/modules/subject-celebrities";
 import { subjectCommentsPage } from "@/modules/subject-comments";
@@ -39,4 +39,6 @@ const mountPageWhenReady = async (): Promise<void> => {
 
 if (window.self === window.top) {
   mountPageWhenReady();
+} else if (import.meta.env.PROD) {
+  publishSerializdSeasonRating();
 }

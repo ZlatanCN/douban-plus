@@ -20,7 +20,10 @@ const godfatherData = () =>
     year: "1974",
   });
 
-const mockGodfatherNetwork = (page: string = godfather): string[] => {
+const mockGodfatherNetwork = (
+  page: string = godfather,
+  movieApi?: (url: URL) => { body: string; status?: number }
+): string[] => {
   const requests: string[] = [];
   mockNetwork((url) => {
     requests.push(url);
@@ -46,6 +49,9 @@ const mockGodfatherNetwork = (page: string = godfather): string[] => {
           },
         }),
       };
+    }
+    if (url.startsWith("https://backend.metacritic.com/") && movieApi) {
+      return movieApi(new URL(url));
     }
     if (url === godfatherUrl) {
       return { body: page };

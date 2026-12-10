@@ -85,6 +85,39 @@ type RtRating = {
   stale: boolean;
 };
 
+type LetterboxdObject = {
+  kind: "movie";
+  letterboxdId: string;
+  subjectId: string;
+};
+
+type SerializdObject = {
+  imdbId: string | null;
+  kind: "season" | "series";
+  season: number | null;
+  seriesId: string;
+  subjectId: string;
+};
+
+type SerializdRating = {
+  count: number | null;
+  displayCount: string | null;
+  fetchedAt: number;
+  object: SerializdObject;
+  score: number;
+  sourceUrl: string;
+  stale: boolean;
+};
+
+type LetterboxdRating = {
+  count: number | null;
+  fetchedAt: number;
+  object: LetterboxdObject;
+  score: number;
+  sourceUrl: string;
+  stale: boolean;
+};
+
 type RatingInfo = {
   score: number;
   count: number;
@@ -368,6 +401,10 @@ export type {
   ImdbRating,
   InfoBlock,
   InterestOpenOptions,
+  LetterboxdObject,
+  LetterboxdRating,
+  SerializdObject,
+  SerializdRating,
   McRating,
   McObject,
   McScore,

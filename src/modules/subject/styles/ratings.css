@@ -1,6 +1,6 @@
 /* ── Ratings Panel ──────────────────────────────── */
 
-/* Unified card for Douban, IMDb, Metacritic and Rotten Tomatoes */
+/* Unified card for Douban and external ratings */
 
 .atv-rating-panel {
   --atv-rating-logo-row-height: 28px;
@@ -19,10 +19,7 @@
   gap: 0;
 }
 
-.atv-rating-panel-douban,
-.atv-rating-panel-imdb,
-.atv-rating-panel-rt,
-.atv-rating-panel-mc {
+.atv-rating-panel > div {
   display: grid;
   min-width: 0;
   flex: 1 1 0;
@@ -38,10 +35,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-rating-panel-douban:hover,
-  .atv-rating-panel-imdb:hover,
-  .atv-rating-panel-rt:hover,
-  .atv-rating-panel-mc:hover {
+  .atv-rating-panel > div:hover {
     background: var(--atv-bg-hover);
   }
 
@@ -54,16 +48,10 @@
   }
 }
 
-.atv-rating-panel-douban {
-  border-right: 1px solid var(--atv-border-subtle);
-}
-
-.atv-rating-panel-imdb {
-  border-right: 1px solid var(--atv-border-subtle);
-}
-
-.atv-rating-panel-mc {
-  border-right: 1px solid var(--atv-border-subtle);
+@container (width > 640px) {
+  .atv-rating-panel > div:not(:last-child) {
+    border-inline-end: 1px solid var(--atv-border-subtle);
+  }
 }
 
 .atv-rating-panel-rt > .atv-rating-dual-grid,
@@ -116,7 +104,7 @@
   text-align: center;
 }
 
-.atv-rating-dual-reading {
+.atv-rating-score-reading {
   display: flex;
   min-width: 0;
   align-items: baseline;
@@ -146,6 +134,7 @@
   white-space: nowrap;
 }
 
+.atv-rating-score-scale,
 .atv-mc-score-scale,
 .atv-rt-score-scale {
   color: var(--atv-text-secondary);
@@ -160,8 +149,15 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-medium);
   letter-spacing: 0.02em;
+}
+
+.atv-mc-rating-count {
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+.atv-rt-count-value {
+  white-space: nowrap;
 }
 
 .atv-rating-stars {
@@ -187,7 +183,7 @@
   color: rgb(255 167 38 / 85%);
 }
 
-/* ── Shared count text (Douban / IMDb) ──────────── */
+/* ── Shared count text ─────────────────────────── */
 
 .atv-rating-panel-count {
   color: var(--atv-text-tertiary);
@@ -214,11 +210,8 @@
 }
 
 @media (width <= 768px) {
-  .atv-rating-panel-douban,
-  .atv-rating-panel-imdb,
-  .atv-rating-panel-rt,
-  .atv-rating-panel-mc {
-    padding: 12px 14px 10px;
+  .atv-rating-panel > div {
+    padding: 12px 11px 10px;
   }
 
   .atv-rating-dual-side {
@@ -236,16 +229,16 @@
 }
 
 @container (width <= 640px) {
-  .atv-rating-panel-douban,
-  .atv-rating-panel-imdb {
-    flex-basis: 50%;
+  .atv-rating-panel > div + :not(.atv-rating-panel-mc, .atv-rating-panel-rt) {
+    border-inline-start: 1px solid var(--atv-border-subtle);
   }
 
-  .atv-rating-panel-mc,
-  .atv-rating-panel-rt {
+  .atv-rating-panel > :is(.atv-rating-panel-mc, .atv-rating-panel-rt) {
     flex-basis: 100%;
+  }
+
+  .atv-rating-panel > div + :is(.atv-rating-panel-mc, .atv-rating-panel-rt) {
     border-top: 1px solid var(--atv-border-subtle);
-    border-right: 0;
   }
 }
 
@@ -259,7 +252,7 @@
 /* ── Skeleton (loading) ─────────────────────────── */
 
 .atv-rating-panel-skeleton {
-  width: 120px;
+  width: min(120px, 100%);
   height: 22px;
   border-radius: 4px;
   background: var(--atv-bg-elevated);

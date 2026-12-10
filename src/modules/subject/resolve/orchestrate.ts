@@ -5,14 +5,22 @@ import {
 import type { FetchImdbResult } from "@/modules/subject/api/external-ratings/imdb";
 import { fetchTitleInfo } from "@/modules/subject/api/external-ratings/imdb/query";
 import { fetchEpisodeParent } from "@/modules/subject/api/external-ratings/imdb/season-page";
+import { fetchLetterboxdRating } from "@/modules/subject/api/external-ratings/letterboxd";
 import { fetchMcRating } from "@/modules/subject/api/external-ratings/metacritic";
 import type { ExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import { fetchRtRating } from "@/modules/subject/api/external-ratings/rotten-tomatoes";
-import type { McRating, RtRating } from "@/modules/subject/domain";
+import { fetchSerializdRating } from "@/modules/subject/api/external-ratings/serializd";
+import type {
+  LetterboxdRating,
+  McRating,
+  RtRating,
+  SerializdRating,
+} from "@/modules/subject/domain";
 
 import {
   addDiagnosticEvidence,
   imdbDiagnostic,
+  letterboxdDiagnostic,
   metacriticDiagnostic,
   rtDiagnostic,
 } from "./diagnostics";
@@ -20,8 +28,10 @@ import type { ResolutionContext, SourceResult } from "./types";
 
 type RatingUpdate =
   | { result: SourceResult<FetchImdbResult>; source: "imdb" }
+  | { result: SourceResult<LetterboxdRating>; source: "letterboxd" }
   | { result: SourceResult<McRating>; source: "mc" }
-  | { result: SourceResult<RtRating>; source: "rt" };
+  | { result: SourceResult<RtRating>; source: "rt" }
+  | { result: SourceResult<SerializdRating>; source: "serializd" };
 type OnRatingUpdate = (update: RatingUpdate) => void;
 
 const sourceResult = <TRating>(
@@ -246,6 +256,59 @@ const resolveAll = (
     }
   };
   void resolveRottenTomatoes();
+
+  const resolveLetterboxd = async (): Promise<void> => {
+    let result: Awaited<ReturnType<typeof fetchLetterboxdRating>>;
+    try {
+      result = await fetchLetterboxdRating(context, signal, (partial) => {
+        if (!signal.aborted) {
+          onUpdate({
+            result: sourceResult(
+              partial.rating,
+              addDiagnosticEvidence(
+                letterboxdDiagnostic(partial),
+                "letterboxd",
+                context
+              ),
+              partial.status === "stale" ? "pending" : "resolved"
+            ),
+            source: "letterboxd",
+          });
+        }
+      });
+    } catch {
+      result = { rating: null, status: "error" };
+    }
+    if (!signal.aborted) {
+      onUpdate({
+        result: sourceResult(
+          result.rating,
+          addDiagnosticEvidence(
+            letterboxdDiagnostic(result),
+            "letterboxd",
+            context
+          )
+        ),
+        source: "letterboxd",
+      });
+    }
+  };
+  void resolveLetterboxd();
+
+  const resolveSerializd = async (): Promise<void> => {
+    const { diagnostic, rating } = await fetchSerializdRating(
+      context,
+      signal,
+      getParentContext
+    );
+    if (!signal.aborted) {
+      onUpdate({
+        result: sourceResult(rating, diagnostic),
+        source: "serializd",
+      });
+    }
+  };
+  void resolveSerializd();
 };
 
 export { resolveAll };

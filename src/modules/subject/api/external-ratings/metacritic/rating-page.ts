@@ -1,10 +1,11 @@
-import type { McRating } from "@/modules/subject/domain";
+import type { McRating, McScore } from "@/modules/subject/domain";
 import type { ResolutionContext } from "@/modules/subject/resolve/types";
 
 import { makeDiagnostic } from "./diagnostics";
 import type { OnMcOutcome } from "./diagnostics";
 import type { readMcPage } from "./page";
 import { handlePageMismatch, loadPageForTarget } from "./page-validation";
+import { requestMcApiRating } from "./rating-api";
 import {
   generationOf,
   removeRatingSnapshot,
@@ -13,6 +14,30 @@ import {
 import { readSnapshot, writeSnapshot } from "./snapshot";
 import type { MetacriticTarget } from "./wikidata/claims";
 import { cacheMetacriticTarget } from "./wikidata/resolve";
+
+const saveRating = (
+  context: ResolutionContext,
+  target: MetacriticTarget,
+  object: McRating["object"],
+  score: McScore,
+  generation: number,
+  onOutcome?: OnMcOutcome
+): McRating | null => {
+  if (generationOf(context) !== generation) {
+    return readSnapshot(object);
+  }
+  const rating: McRating = {
+    ...score,
+    fetchedAt: Date.now(),
+    object,
+    stale: false,
+  };
+  writeSnapshot(rating);
+  onOutcome?.(
+    makeDiagnostic("rating", "rating", target.metacriticId, rating.fetchedAt)
+  );
+  return rating;
+};
 
 const finishParsedPage = (
   context: ResolutionContext,
@@ -63,20 +88,14 @@ const finishParsedPage = (
     );
     return null;
   }
-  const rating: McRating = {
-    ...page.rating,
-    fetchedAt: Date.now(),
+  return saveRating(
+    context,
+    target,
     object,
-    stale: false,
-  };
-  if (generationOf(context) !== generation) {
-    return readSnapshot(object);
-  }
-  writeSnapshot(rating);
-  onOutcome?.(
-    makeDiagnostic("rating", "rating", target.metacriticId, Date.now())
+    page.rating,
+    generation,
+    onOutcome
   );
-  return rating;
 };
 
 const fetchRatingForTarget = async (
@@ -96,6 +115,16 @@ const fetchRatingForTarget = async (
     return prior;
   }
   const generation = generationOf(context);
+  if (target.kind !== "series" && !requireIndependentIdentity) {
+    const score = await requestMcApiRating(target, signal);
+    if (signal.aborted || generationOf(context) !== generation) {
+      return readSnapshot(object);
+    }
+    if (score) {
+      cacheMetacriticTarget(context, target);
+      return saveRating(context, target, object, score, generation, onOutcome);
+    }
+  }
   const loadedPage = await loadPageForTarget(
     context,
     target,

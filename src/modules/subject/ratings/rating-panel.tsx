@@ -8,6 +8,7 @@ type RatingPanelProps = {
   douban: RatingInfo | null;
   externalRatings: RatingResultMap | null;
   imdbId: string | null;
+  isTV: boolean;
 };
 
 const sourceUrlOf = (
@@ -43,13 +44,29 @@ const renderIdentifiedImdb = (
 
 const renderIdentifiedRatings = (
   externalRatings: RatingResultMap | null,
-  imdbId: string | null
+  imdbId: string | null,
+  isTV: boolean
 ) => {
   const imdb = externalRatings?.imdb;
   const metacritic = externalRatings?.mc;
+  const letterboxd = externalRatings?.letterboxd;
+  const serializd = externalRatings?.serializd;
   return (
     <>
       {renderIdentifiedImdb(imdb, imdbId)}
+      {isTV ? (
+        <ExternalRating
+          rating={serializd?.rating ?? null}
+          resolved={serializd?.status === "resolved"}
+          source="serializd"
+        />
+      ) : (
+        <ExternalRating
+          rating={letterboxd?.rating ?? null}
+          resolved={letterboxd?.status === "resolved"}
+          source="letterboxd"
+        />
+      )}
       <ExternalRating
         rating={metacritic?.rating ?? null}
         resolved={metacritic?.status === "resolved"}
@@ -60,17 +77,24 @@ const renderIdentifiedRatings = (
   );
 };
 
-const RatingPanel = ({ douban, externalRatings, imdbId }: RatingPanelProps) => {
+const RatingPanel = ({
+  douban,
+  externalRatings,
+  imdbId,
+  isTV,
+}: RatingPanelProps) => {
   const rt = externalRatings?.rt;
   const metacritic = externalRatings?.mc;
+  const additionalRating = isTV
+    ? externalRatings?.serializd
+    : externalRatings?.letterboxd;
   if (
     !douban &&
     !imdbId &&
     !externalRatings?.imdb?.rating?.fallback &&
-    rt?.status === "resolved" &&
-    !rt.rating &&
-    metacritic?.status === "resolved" &&
-    !metacritic.rating
+    [rt, metacritic, additionalRating].every(
+      (result) => result?.status === "resolved" && !result.rating
+    )
   ) {
     return null;
   }
@@ -78,7 +102,7 @@ const RatingPanel = ({ douban, externalRatings, imdbId }: RatingPanelProps) => {
   return (
     <div class="atv-rating-panel">
       <DoubanRating rating={douban} />
-      {renderIdentifiedRatings(externalRatings, imdbId)}
+      {renderIdentifiedRatings(externalRatings, imdbId, isTV)}
       <ExternalRating
         rating={rt?.rating ?? null}
         resolved={rt?.status === "resolved"}
