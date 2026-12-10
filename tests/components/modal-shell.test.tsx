@@ -67,7 +67,6 @@ vi.mock(import("@/shared/utils/springs"), () => ({
     ratingEntrance: { bounce: 0, duration: 0.3, type: "spring" },
     reviewBodyEntrance: { bounce: 0, duration: 0.35, type: "spring" },
     stickyNav: { bounce: 0, duration: 0.3, type: "spring" },
-    summaryEntrance: { bounce: 0, duration: 0.3, type: "spring" },
   } as const,
 }));
 

@@ -11,72 +11,62 @@ import {
 import { TIMEOUT_MODAL_MS } from "./constants";
 import type { AssertCtx } from "./types";
 
-const assertExpandInline = async (ctx: AssertCtx): Promise<void> => {
+const assertInfoPopover = async (
+  ctx: AssertCtx,
+  container: string,
+  label: string,
+  required: boolean
+): Promise<void> => {
   const { page } = ctx;
-  // Let HeroSummary's rAF overflow measurement hide `.atv-hero-more` on short summaries.
-  await page.evaluate(
-    `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))`
-  );
-  const moreBtn = await page.$(`${ROOT_SEL} .atv-hero-more`);
-  const isVisible = moreBtn
-    ? await moreBtn.isVisible().catch(() => false)
-    : false;
-  if (!isVisible) {
-    if (ctx.mode === "fixture" && ctx.scenario.kind === "movie") {
-      fail(ctx, "inline expand button visible on long movie summary");
+  const section = page.locator(`${ROOT_SEL} ${container}`);
+  const trigger = section.locator(".atv-info-popover-trigger");
+  if (!(await trigger.isVisible())) {
+    if (ctx.mode === "fixture" && required) {
+      fail(ctx, `${label} popover trigger is visible`);
     } else {
-      warn(
-        ctx,
-        "data-missing",
-        "inline expand btn hidden — summary fits without clamping"
-      );
+      warn(ctx, "data-missing", `${label} popover trigger is hidden`);
     }
     return;
   }
 
-  const beforeExpand = await page.evaluate(() => {
-    const teaser = document.querySelector("#atv-douban-root .atv-hero-teaser");
-    return {
-      clamped: teaser?.classList.contains("is-clamped"),
-      scrollY: window.scrollY,
-    };
-  });
-  const clicked = await page
-    .click(`${ROOT_SEL} .atv-hero-more`, {
-      force: true,
-      timeout: TIMEOUT_MODAL_MS,
-    })
+  await trigger.scrollIntoViewIfNeeded();
+  const before = await section.boundingBox();
+  await trigger.click();
+  const popover = section.locator(".atv-info-popover");
+  const opened = await popover
+    .waitFor({ state: "visible", timeout: TIMEOUT_MODAL_MS })
     .then(() => true)
     .catch(() => false);
-  if (!clicked) {
-    fail(ctx, "inline expand button clickable");
-    return;
-  }
-  const expanded = await page
-    .waitForFunction(
-      () =>
-        document
-          .querySelector("#atv-douban-root .atv-hero-teaser")
-          ?.classList.contains("is-clamped") === false,
-      { timeout: TIMEOUT_MODAL_MS }
-    )
-    .then(() => true)
-    .catch(() => false);
-  const afterExpand = await page.evaluate(() => {
-    const teaser = document.querySelector("#atv-douban-root .atv-hero-teaser");
-    return {
-      clamped: teaser?.classList.contains("is-clamped"),
-      scrollY: window.scrollY,
-    };
-  });
+  const after = await section.boundingBox();
   record(
     ctx,
-    `展开 expands inline (clamped ${beforeExpand.clamped}→${afterExpand.clamped}, no scroll jump)`,
-    expanded &&
-      beforeExpand.clamped === true &&
-      afterExpand.clamped === false &&
-      Math.abs(afterExpand.scrollY - beforeExpand.scrollY) < 50
+    `${label} opens a popover without shifting the page`,
+    opened && JSON.stringify(before) === JSON.stringify(after)
   );
+  if (opened) {
+    await page.keyboard.press("Escape");
+    record(
+      ctx,
+      `Escape closes ${label} and restores focus`,
+      (await popover.isHidden()) &&
+        (await trigger.evaluate(
+          (element) => element === document.activeElement
+        ))
+    );
+  }
+};
+
+const assertSummaryPopover = (ctx: AssertCtx): Promise<void> =>
+  assertInfoPopover(
+    ctx,
+    ".atv-hero-summary",
+    "简介",
+    ctx.scenario.kind === "movie"
+  );
+
+const assertPersonagePopovers = async (ctx: AssertCtx): Promise<void> => {
+  await assertInfoPopover(ctx, ".atv-personage-biography", "人物简介", true);
+  await assertInfoPopover(ctx, ".atv-personage-information", "更多资料", true);
 };
 
 const assertCommentOverlay = async (ctx: AssertCtx): Promise<void> => {
@@ -294,7 +284,8 @@ const assertSubjectDrawers = async (ctx: AssertCtx): Promise<void> => {
 
 export {
   assertCommentOverlay,
-  assertExpandInline,
+  assertPersonagePopovers,
+  assertSummaryPopover,
   assertInterestOrLoginModal,
   assertSubjectDrawers,
 };

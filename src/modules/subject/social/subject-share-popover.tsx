@@ -108,12 +108,16 @@ const SubjectSharePopover = ({
   };
 
   return (
-    <section aria-label="分享作品" class="atv-share-popover" ref={popoverRef}>
+    <section
+      aria-label="分享作品"
+      class="atv-popover-surface atv-share-popover"
+      ref={popoverRef}
+    >
       <div class="atv-share-head">
         <span class="atv-share-title">分享这部{kindLabel}</span>
         <button
           aria-label="关闭分享面板"
-          class="atv-share-close"
+          class="atv-popover-close"
           onClick={() => {
             onClose();
             triggerElement?.focus({ preventScroll: true });

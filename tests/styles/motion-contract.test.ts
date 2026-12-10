@@ -14,6 +14,7 @@ const subjectStyle = (name: string) =>
 const motionCss = subjectStyle("motion.css");
 const posterHoverCss = readStyle("src/shared/styles/poster-hover.css");
 const heroActionsCss = subjectStyle("hero-actions.css");
+const popoverCss = readStyle("src/shared/styles/popover.css");
 const heroCss = subjectStyle("hero.css");
 const detailsCss = subjectStyle("details.css");
 const discussionsCss = subjectStyle("discussions.css");
@@ -67,12 +68,15 @@ describe("motion style contract", () => {
     expect(posterHoverCss).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
-  it("uses shared fast movement values for review read-more and the hero chevron", () => {
+  it("uses shared motion tokens for review read-more and the synopsis popover", () => {
     expect(reviewsCss).toContain(
       "opacity var(--atv-duration-hover) var(--atv-ease-out)"
     );
-    expect(heroActionsCss).toContain(
-      "transition: transform var(--atv-duration-hover) var(--atv-ease-in-out)"
+    expect(popoverCss).toContain(
+      "animation: atv-info-popover-in var(--atv-duration-feedback)"
+    );
+    expect(popoverCss).toContain(
+      "@media (prefers-reduced-motion: no-preference)"
     );
   });
 

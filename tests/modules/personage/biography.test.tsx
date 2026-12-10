@@ -68,9 +68,9 @@ describe(mountPersonage, () => {
     expect(biography?.previousElementSibling?.textContent).toBe("简介");
     const information = details?.querySelector(".atv-personage-information");
     expect(information?.firstElementChild?.textContent).toContain("出生日期");
-    expect(information?.querySelector("summary")?.textContent).toContain(
-      "更多资料"
-    );
+    expect(
+      information?.querySelector(".atv-info-popover-trigger")?.textContent
+    ).toContain("更多资料");
 
     cleanup();
   });

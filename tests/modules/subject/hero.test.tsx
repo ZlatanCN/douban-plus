@@ -405,26 +405,38 @@ describe(Hero, () => {
 });
 
 describe(HeroSummary, () => {
-  it("removes the clamp when the visual summary expands", async () => {
-    const el = renderSingle(<HeroSummary text="截断的简介" />);
+  it("omits the popover trigger when the synopsis fits", () => {
+    const el = renderSingle(<HeroSummary text="简短的简介" />);
 
-    el.querySelector<HTMLButtonElement>(".atv-hero-more")?.click();
-    await Promise.resolve();
-    expect(el.querySelector(".atv-hero-teaser")?.classList).not.toContain(
-      "is-clamped"
+    expect(el.querySelector(".atv-hero-teaser")?.textContent).toBe(
+      "简短的简介"
     );
+    expect(el.querySelector(".atv-info-popover-trigger")).toBeNull();
   });
 
-  it("keeps the teaser content mounted across reversible expand and collapse", async () => {
-    const el = renderSingle(<HeroSummary text="截断的简介" />);
-    const content = el.querySelector(".atv-hero-teaser-content");
+  it("links the trigger to the full synopsis while keeping the preview clamped", () => {
+    const scrollHeight = vi.spyOn(Element.prototype, "scrollHeight", "get");
+    scrollHeight.mockReturnValue(120);
+    try {
+      const text = "这是一段较长的简介。".repeat(20);
+      const el = document.createElement("div");
+      act(() => render(<HeroSummary text={text} />, el));
+      const popover = el.querySelector('[popover="auto"]');
+      assert(popover);
 
-    el.querySelector<HTMLButtonElement>(".atv-hero-more")?.click();
-    await Promise.resolve();
-    expect(el.querySelector(".atv-hero-teaser-content")).toBe(content);
-
-    el.querySelector<HTMLButtonElement>(".atv-hero-more")?.click();
-    await Promise.resolve();
-    expect(el.querySelector(".atv-hero-teaser-content")).toBe(content);
+      expect(el.querySelector(".atv-hero-teaser")?.classList).toContain(
+        "is-clamped"
+      );
+      expect(
+        el
+          .querySelector(".atv-info-popover-trigger")
+          ?.getAttribute("popovertarget")
+      ).toBe(popover?.id);
+      expect(
+        popover?.querySelector(".atv-info-popover-body")?.textContent
+      ).toBe(text);
+    } finally {
+      scrollHeight.mockRestore();
+    }
   });
 });

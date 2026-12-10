@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
-import { IconChevron } from "@/shared/components/common/icons";
-import { playEntrance, springConfigs } from "@/shared/utils/springs";
+import { InfoPopover } from "@/shared/components/common/info-popover";
 
 type HeroSummaryProps = {
   text: string;
@@ -9,68 +8,36 @@ type HeroSummaryProps = {
 
 const HeroSummary = ({ text }: HeroSummaryProps) => {
   const teaserRef = useRef<HTMLParagraphElement>(null);
-  const contentRef = useRef<HTMLSpanElement>(null);
-  const previousTextRef = useRef(text);
-  const [expanded, setExpanded] = useState(false);
-  const [summary, setSummary] = useState(text);
-  const [showToggle, setShowToggle] = useState(true);
-  const [summaryTransitionKey, setSummaryTransitionKey] = useState(0);
+  const [hasOverflow, setHasOverflow] = useState(false);
 
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      const teaser = teaserRef.current;
-      if (teaser) {
-        setShowToggle(teaser.scrollHeight - teaser.clientHeight > 4);
-      }
-    });
-  }, [text]);
-
-  useEffect(() => {
-    if (previousTextRef.current !== text) {
-      previousTextRef.current = text;
-      setExpanded(false);
-      setSummary(text);
-      setSummaryTransitionKey((key) => key + 1);
-    }
-  }, [text]);
-
-  useEffect(() => {
-    if (contentRef.current) {
-      playEntrance(contentRef.current, springConfigs.summaryEntrance);
-    }
-  }, [summaryTransitionKey]);
-
-  const toggle = (): void => {
-    if (expanded) {
-      setExpanded(false);
+  useLayoutEffect(() => {
+    const teaser = teaserRef.current;
+    if (!teaser) {
       return;
     }
-    setExpanded(true);
-  };
+    const measure = () => {
+      setHasOverflow(teaser.scrollHeight - teaser.clientHeight > 4);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(teaser);
+    return () => observer.disconnect();
+  }, [text]);
 
   return (
     <div class="atv-hero-summary">
-      <p
-        class={`atv-hero-teaser${expanded ? "" : " is-clamped"}`}
-        ref={teaserRef}
-      >
-        <span
-          class="atv-hero-teaser-content"
-          key={summaryTransitionKey}
-          ref={contentRef}
-        >
-          {summary}
-        </span>
+      <p class="atv-hero-teaser is-clamped" ref={teaserRef}>
+        {text}
       </p>
-      <button
-        class={`atv-hero-more${expanded ? " is-open" : ""}`}
-        onClick={toggle}
-        style={{ display: showToggle ? undefined : "none" }}
-        type="button"
-      >
-        <span>{expanded ? "收起" : "展开"}</span>
-        <IconChevron />
-      </button>
+      {hasOverflow ? (
+        <InfoPopover
+          title="简介"
+          triggerLabel="展开完整简介"
+          triggerText="展开"
+        >
+          <p>{text}</p>
+        </InfoPopover>
+      ) : null}
     </div>
   );
 };

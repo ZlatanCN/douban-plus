@@ -136,16 +136,9 @@
   top: calc(100% + 10px);
   left: 0;
   width: 296px;
-  padding: 14px;
-  border: 1px solid var(--atv-border-medium);
-  border-radius: var(--atv-radius-lg);
   margin: 0;
   animation: atv-share-pop-in var(--atv-duration-feedback) var(--atv-ease-out)
     both;
-  backdrop-filter: blur(28px) saturate(1.2);
-  background: var(--atv-bg-card);
-  box-shadow: var(--atv-shadow-popover);
-  color: var(--atv-text-primary);
   inset-inline-end: auto;
   transform-origin: top left;
 }
@@ -173,33 +166,6 @@
   color: var(--atv-text-emphasis);
   font-size: var(--atv-type-caption);
   font-weight: var(--atv-font-weight-semibold);
-}
-
-.atv-share-close {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 50%;
-  appearance: none;
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-secondary);
-  cursor: pointer;
-  place-items: center;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform var(--atv-duration-press) var(--atv-ease-out),
-    background var(--atv-duration-hover) var(--atv-ease-out),
-    color var(--atv-duration-hover) var(--atv-ease-out);
-}
-
-.atv-share-close:active {
-  transform: scale(0.94);
-}
-
-.atv-share-close:focus-visible {
-  outline: 2px solid var(--atv-accent-outline);
-  outline-offset: 2px;
 }
 
 .atv-share-copy-row {
@@ -315,7 +281,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-share-close:hover,
   .atv-share-copy-row:hover,
   .atv-share-channel-btn:hover {
     border-color: var(--atv-border-medium);

@@ -62,7 +62,6 @@ describe("springConfigs", () => {
     "contentEntrance",
     "ratingEntrance",
     "reviewBodyEntrance",
-    "summaryEntrance",
   ] as const;
 
   it("exports all expected configs", () => {
@@ -114,14 +113,6 @@ describe("springConfigs", () => {
 
   it("ratingEntrance → bounce 0 / duration 0.3", () => {
     expect(springConfigs.ratingEntrance).toStrictEqual({
-      bounce: 0,
-      duration: 0.3,
-      type: "spring",
-    });
-  });
-
-  it("summaryEntrance → bounce 0 / duration 0.3", () => {
-    expect(springConfigs.summaryEntrance).toStrictEqual({
       bounce: 0,
       duration: 0.3,
       type: "spring",

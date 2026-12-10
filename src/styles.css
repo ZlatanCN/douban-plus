@@ -6,6 +6,7 @@
 
 @import "./shared/styles/tokens.css";
 @import "./shared/styles/base.css";
+@import "./shared/styles/popover.css";
 @import "./shared/styles/loading.css";
 @import "./shared/styles/timeline-rail.css";
 @import "./shared/styles/sticky-nav.css";

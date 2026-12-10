@@ -13,7 +13,6 @@ const springConfigs = {
   ratingEntrance: { bounce: 0, duration: 0.3, type: "spring" as const },
   reviewBodyEntrance: { bounce: 0, duration: 0.3, type: "spring" as const },
   stickyNav: { bounce: 0, duration: 0.3, type: "spring" as const },
-  summaryEntrance: { bounce: 0, duration: 0.3, type: "spring" as const },
 };
 
 type SpringConfig = (typeof springConfigs)[keyof typeof springConfigs];

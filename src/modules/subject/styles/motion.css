@@ -48,10 +48,6 @@
   }
 }
 
-.atv-hero-teaser-content {
-  display: block;
-}
-
 /* Shared affordance for every control that opens the image-preview modal. */
 .atv-image-preview-trigger {
   box-shadow: 0 16px 40px rgb(0 0 0 / 46%);
@@ -122,8 +118,7 @@
   .atv-series-card:hover,
   .atv-cast-card:hover,
   .atv-trailer-tile:hover,
-  .atv-rec-card:active,
-  .atv-hero-more.is-open svg {
+  .atv-rec-card:active {
     transform: none;
   }
 }

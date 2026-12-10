@@ -40,7 +40,7 @@ describe(mountPersonage, () => {
       doc.querySelectorAll(
         '.atv-personage-biography > .atv-personage-biography-content:not([aria-hidden="true"]) p'
       )
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     expect(doc.title).toBe("彼特·丁拉基 Peter Dinklage");
 
     cleanup();

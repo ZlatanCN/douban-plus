@@ -64,10 +64,6 @@
     border-color: var(--atv-accent-bright);
     background: var(--atv-bg-hover-strong);
   }
-
-  .atv-hero-more:hover {
-    color: var(--atv-accent);
-  }
 }
 
 .atv-hero-summary {
@@ -89,28 +85,4 @@
 
 .atv-hero-teaser.is-clamped {
   -webkit-line-clamp: 3;
-}
-
-.atv-hero-more {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: none;
-  appearance: none;
-  background: none;
-  color: var(--atv-accent-bright);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-semibold);
-  gap: 6px;
-  letter-spacing: 0.02em;
-}
-
-.atv-hero-more svg {
-  transition: transform var(--atv-duration-hover) var(--atv-ease-in-out);
-}
-
-.atv-hero-more.is-open svg {
-  transform: rotate(180deg);
 }

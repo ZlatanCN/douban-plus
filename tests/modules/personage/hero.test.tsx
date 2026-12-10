@@ -28,7 +28,7 @@ describe("personage Hero biography disclosure", () => {
     document.body.innerHTML = "";
   });
 
-  it("expands the biography inside the Hero", async () => {
+  it("links the clamped biography preview to its complete paragraphs", async () => {
     const { cleanup, doc } = createTestDoc(
       personageFixture,
       "/personage/27224733/"
@@ -41,22 +41,18 @@ describe("personage Hero biography disclosure", () => {
         doc.querySelector(".atv-personage-biography button")
       ).not.toBeNull()
     );
-    const button = doc.querySelector<HTMLButtonElement>(
-      ".atv-personage-biography button"
+    const biography = doc.querySelector(".atv-personage-biography");
+    const trigger = biography?.querySelector(".atv-info-popover-trigger");
+    const popover = biography?.querySelector('[popover="auto"]');
+
+    expect(trigger?.getAttribute("popovertarget")).toBe(popover?.id);
+    const preview = biography?.querySelector(
+      ".atv-personage-biography-content"
     );
-
-    button?.click();
-    await Promise.resolve();
-
-    expect(
-      doc
-        .querySelector<HTMLButtonElement>(".atv-personage-biography button")
-        ?.getAttribute("aria-expanded")
-    ).toBe("true");
-    expect(
-      doc.querySelector<HTMLButtonElement>(".atv-personage-biography button")
-        ?.textContent
-    ).toBe("收起");
+    expect(preview?.classList).toContain("is-clamped");
+    expect(popover?.querySelector(".atv-info-popover-body")?.textContent).toBe(
+      preview?.textContent
+    );
 
     cleanup();
   });
@@ -73,7 +69,7 @@ describe("personage Hero biography disclosure", () => {
     expect(doc.querySelector(".atv-personage-biography button")).toBeNull();
     expect(
       doc.querySelector(".atv-personage-biography-content")?.classList
-    ).toContain("is-expanded");
+    ).not.toContain("is-clamped");
 
     cleanup();
   });

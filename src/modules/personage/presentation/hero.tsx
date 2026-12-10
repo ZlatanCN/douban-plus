@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
-import { IconChevron } from "@/shared/components/common/icons";
+import { InfoPopover } from "@/shared/components/common/info-popover";
 import { SafeImage } from "@/shared/components/common/safe-image";
 import { useLineClampDisclosure } from "@/shared/hooks/use-line-clamp-disclosure";
 
@@ -85,51 +85,42 @@ const PersonageHeroPortrait = ({
   );
 };
 
-type PersonageBiographyProps = {
-  biography: string[];
-  canExpand: boolean;
-  isExpanded: boolean;
-  measurementRef: { current: HTMLDivElement | null };
-  setIsExpanded: (value: boolean | ((prev: boolean) => boolean)) => void;
-};
+const PersonageBiography = ({ biography }: { biography: string[] }) => {
+  const { canExpand, measurementRef } = useLineClampDisclosure(
+    biography.join("\n"),
+    biographyPreviewLineCount
+  );
+  const paragraphs = () =>
+    biography.map((paragraph, index) => (
+      <p key={`${index}-${paragraph}`}>{paragraph}</p>
+    ));
 
-const PersonageBiography = ({
-  biography,
-  canExpand,
-  isExpanded,
-  measurementRef,
-  setIsExpanded,
-}: PersonageBiographyProps) => (
-  <div class="atv-personage-biography">
-    <div
-      class={`atv-personage-biography-content ${
-        canExpand && !isExpanded ? "is-clamped" : "is-expanded"
-      }`}
-    >
-      {biography.map((paragraph, index) => (
-        <p key={`${index}-${paragraph}`}>{paragraph}</p>
-      ))}
-    </div>
-    <div
-      aria-hidden="true"
-      class="atv-personage-biography-content atv-personage-biography-measurement"
-      ref={measurementRef}
-    >
-      {biography.map((paragraph, index) => (
-        <p key={`${index}-${paragraph}`}>{paragraph}</p>
-      ))}
-    </div>
-    {canExpand ? (
-      <button
-        aria-expanded={isExpanded}
-        onClick={() => setIsExpanded((expanded) => !expanded)}
-        type="button"
+  return (
+    <div class="atv-personage-biography">
+      <div
+        class={`atv-personage-biography-content${canExpand ? " is-clamped" : ""}`}
       >
-        {isExpanded ? "收起" : "展开"}
-      </button>
-    ) : null}
-  </div>
-);
+        {paragraphs()}
+      </div>
+      <div
+        aria-hidden="true"
+        class="atv-personage-biography-content atv-personage-biography-measurement"
+        ref={measurementRef}
+      >
+        {paragraphs()}
+      </div>
+      {canExpand ? (
+        <InfoPopover
+          title="简介"
+          triggerLabel="展开完整简介"
+          triggerText="展开"
+        >
+          <div class="atv-personage-biography-paragraphs">{paragraphs()}</div>
+        </InfoPopover>
+      ) : null}
+    </div>
+  );
+};
 
 const factLabel = ({ label }: PersonageFact) => label.replace(/[:：]\s*$/u, "");
 const keyFacts = new Set(["出生日期", "出生地", "生卒日期", "逝世日期"]);
@@ -150,11 +141,6 @@ const PersonageHero = ({
   profile,
   onOpenPortrait,
 }: PersonageHeroProps) => {
-  const { canExpand, isExpanded, measurementRef, setIsExpanded } =
-    useLineClampDisclosure(
-      profile.biography?.join("\n") ?? "",
-      biographyPreviewLineCount
-    );
   const { originalName, primaryName } = splitPersonageName(profile.name);
 
   const [isRevealed, setIsRevealed] = useState(false);
@@ -212,13 +198,7 @@ const PersonageHero = ({
             {profile.biography?.length ? (
               <div class="atv-personage-overview">
                 <h2>简介</h2>
-                <PersonageBiography
-                  biography={profile.biography}
-                  canExpand={canExpand}
-                  isExpanded={isExpanded}
-                  measurementRef={measurementRef}
-                  setIsExpanded={setIsExpanded}
-                />
+                <PersonageBiography biography={profile.biography} />
               </div>
             ) : null}
             {identityFacts.length || otherFacts.length ? (
@@ -227,12 +207,9 @@ const PersonageHero = ({
                   <PersonageFacts facts={identityFacts} />
                 ) : null}
                 {otherFacts.length ? (
-                  <details class="atv-personage-more-facts">
-                    <summary>
-                      更多资料 <IconChevron width="14" height="14" />
-                    </summary>
+                  <InfoPopover title="更多资料" triggerText="更多资料">
                     <PersonageFacts facts={otherFacts} />
-                  </details>
+                  </InfoPopover>
                 ) : null}
               </div>
             ) : null}

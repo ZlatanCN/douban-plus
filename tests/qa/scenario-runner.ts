@@ -7,7 +7,7 @@ import {
   assertCast,
   assertCommentOverlay,
   assertComments,
-  assertExpandInline,
+  assertSummaryPopover,
   assertHero,
   assertIMDb,
   assertInfoGrid,
@@ -16,6 +16,7 @@ import {
   assertNoScriptErrors,
   assertPeoplePage,
   assertPersonagePage,
+  assertPersonagePopovers,
   assertPhotos,
   assertPosterModal,
   assertRating,
@@ -140,7 +141,7 @@ const runSubjectAssertions = async (ctx: AssertCtx): Promise<void> => {
   await assertComments(ctx);
   await assertStreaming(ctx);
 
-  await assertExpandInline(ctx);
+  await assertSummaryPopover(ctx);
   await assertCommentOverlay(ctx);
   await assertInterestOrLoginModal(ctx);
   await assertSubjectDrawers(ctx);
@@ -172,6 +173,7 @@ const runAssertionPhases = async (ctx: AssertCtx): Promise<void> => {
     case "personage": {
       await assertRoot(ctx);
       await assertPersonagePage(ctx);
+      await assertPersonagePopovers(ctx);
       assertNoScriptErrors(ctx);
       await captureScreenshots(ctx);
       return;
