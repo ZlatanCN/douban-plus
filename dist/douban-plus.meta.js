@@ -15,6 +15,7 @@
 // @match        *://movie.douban.com/*
 // @match        *://www.douban.com/people/*
 // @match        *://www.douban.com/personage/*
+// @match        https://www.serializd.com/show/*/season/*/*
 // @exclude      *://movie.douban.com/subject/*/photos*
 // @exclude      *://movie.douban.com/subject/*/photos[?]*
 // @tag          douban
@@ -46,6 +47,10 @@
 // @connect      www.wikidata.org
 // @connect      www.rottentomatoes.com
 // @connect      www.metacritic.com
+// @connect      backend.metacritic.com
+// @connect      letterboxd.com
+// @connect      www.serializd.com
+// @connect      serializddesktop.onrender.com
 // @grant        GM.getValue
 // @grant        GM.registerMenuCommand
 // @grant        GM.setClipboard

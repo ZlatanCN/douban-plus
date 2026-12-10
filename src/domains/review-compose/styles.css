@@ -846,6 +846,11 @@ dialog.atv-rc-overlay:not([open]) {
   pointer-events: none;
 }
 
+.atv-rc-text-block :is(strong, b),
+.atv-rc-preview-content :is(strong, b) {
+  font-weight: var(--atv-font-weight-bold);
+}
+
 .atv-rc-text-block a {
   color: var(--atv-accent-bright);
   text-decoration: underline;
