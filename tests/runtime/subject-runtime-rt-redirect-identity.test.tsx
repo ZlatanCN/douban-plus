@@ -152,7 +152,7 @@ describe("subject runtime RT redirect identity", () => {
           const requestUrl = new URL(url);
           return (
             requestUrl.searchParams.get("props") === "labels|aliases" &&
-            requestUrl.searchParams.get("ids") === "Q56094"
+            requestUrl.searchParams.get("ids") === "Q56094|Q184768"
           );
         })
       ).toBeTruthy();

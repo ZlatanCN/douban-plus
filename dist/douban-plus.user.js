@@ -52378,7 +52378,8 @@ ${props.srcSet ?? ""}`);
 					imdbId: context.imdbId,
 					requiredIdentity: "stable"
 				} : {}
-			})
+			}),
+			unresolvedRedirect: [301, 308].includes(response.status)
 		};
 	};
 	var handlePageMismatch = (context, target, object, prior, reason, identityFailure, onOutcome) => {
@@ -52407,6 +52408,31 @@ ${props.srcSet ?? ""}`);
 		return prior;
 	};
 	var API_ORIGIN$1 = "https://backend.metacritic.com";
+	var findMcMoviePath = async (title, imdbId, signal) => {
+		const url = new URL(`/finder/metacritic/search/${encodeURIComponent(title)}/web`, API_ORIGIN$1).href;
+		try {
+			const response = await gmGetResponse(url, void 0, {
+				anonymous: true,
+				headers: { Accept: "application/json" },
+				signal,
+				timeoutMs: 4e3
+			});
+			if (signal.aborted || response.status !== 200 || response.finalUrl !== url) return null;
+			const items = JSON.parse(response.responseText)?.data?.items;
+			if (!Array.isArray(items)) return null;
+			const paths = new Set(items.flatMap((item) => {
+				if (item?.type !== "movie" || typeof item.slug !== "string" || !/^[a-z0-9][a-z0-9-]*$/u.test(item.slug)) return [];
+				const ids = new Set(Array.isArray(item.images) ? item.images.flatMap((image) => {
+					const id = image?.provider === "5" && typeof image.id === "string" ? /^5-(?<imdbId>tt\d{7,})$/u.exec(image.id)?.groups?.imdbId : void 0;
+					return id ? [id] : [];
+				}) : []);
+				return ids.size === 1 && ids.has(imdbId) ? [`movie/${item.slug}`] : [];
+			}));
+			return paths.size === 1 ? [...paths][0] ?? null : null;
+		} catch {
+			return null;
+		}
+	};
 	var ratingRoute = (target) => {
 		const workPath = `/${target.metacriticId}/`;
 		const movie = target.metacriticId.match(/^movie\/(?<slug>[\w-]+)$/u)?.groups;
@@ -52495,7 +52521,7 @@ ${props.srcSet ?? ""}`);
 		}
 		return saveRating(context, target, object, page.rating, generation, onOutcome);
 	};
-	var fetchRatingForTarget = async (context, target, signal, onOutcome, requireIndependentIdentity = false) => {
+	var fetchRatingForTarget = async (context, target, signal, onOutcome, requireIndependentIdentity = false, recoverMovieSlug = true) => {
 		const object = targetObject(context, target);
 		const prior = requireIndependentIdentity ? null : readSnapshot$1(object);
 		if (prior && !prior.stale) {
@@ -52516,9 +52542,32 @@ ${props.srcSet ?? ""}`);
 		if (generationOf(context) !== generation) return readSnapshot$1(object);
 		if (!loadedPage || signal.aborted) return signal.aborted && !requireIndependentIdentity ? readSnapshot$1(object) : prior;
 		const { identityNames, page } = loadedPage;
-		if (page.matchesTarget === false) return handlePageMismatch(context, target, object, prior, page.reason, identityNames.failure, onOutcome);
+		if (page.matchesTarget === false) {
+			const recovered = await recoverRedirectedMovie({
+				context,
+				generation,
+				mayRecover: recoverMovieSlug && !requireIndependentIdentity,
+				onOutcome,
+				signal,
+				target,
+				unresolvedRedirect: loadedPage.unresolvedRedirect
+			});
+			if (recovered !== void 0) return recovered;
+			return handlePageMismatch(context, target, object, prior, page.reason, identityNames.failure, onOutcome);
+		}
 		cacheMetacriticTarget(context, target);
 		return finishParsedPage(context, target, object, prior, page, generation, onOutcome);
+	};
+	var recoverRedirectedMovie = async ({ context, generation, mayRecover, onOutcome, signal, target, unresolvedRedirect }) => {
+		const { imdbId, identityEvidence } = context;
+		if (!mayRecover || !unresolvedRedirect || target.kind !== "movie" || !imdbId || !identityEvidence.originalTitle) return;
+		const path = await findMcMoviePath(identityEvidence.originalTitle, imdbId, signal);
+		if (signal.aborted || generationOf(context) !== generation) return readSnapshot$1(targetObject(context, target));
+		if (!path || path === target.metacriticId) return;
+		return fetchRatingForTarget(context, {
+			...target,
+			metacriticId: path
+		}, signal, onOutcome, false, false);
 	};
 	var finishSeasonLinkResolution = async (context, resolution, signal) => {
 		if (resolution.status !== "season-link-needed" || !resolution.complete) return resolution;
@@ -52801,10 +52850,12 @@ ${props.srcSet ?? ""}`);
 		const work = page.jsonLd.find((entry) => structuredTypes(entry).includes(expectedType));
 		if (!work) return null;
 		const semantics = readSemanticMap(html);
-		const title = typeof work.name === "string" ? work.name : null;
+		const structuredTitle = typeof work.name === "string" ? work.name : null;
+		const movieTitle = kind === "movie" ? structuredTitle?.match(/^(?<title>.+?)\s+\((?<year>(?:19|20)\d{2})\)$/u)?.groups : void 0;
+		const title = movieTitle?.title ?? structuredTitle;
 		const semanticDate = semantics.get(kind === "movie" ? "Release Date (Theaters)" : "Release Date") ?? null;
 		const schemaDate = kind === "series" && typeof work.startDate === "string" ? work.startDate : void 0;
-		const releaseYear = readYear(semanticDate) ?? readYear(schemaDate);
+		const releaseYear = movieTitle?.year ?? readYear(semanticDate) ?? readYear(schemaDate);
 		const creatorDetails = semantics.get("Creator") ?? null;
 		const directors = [...readPeople(work.director), ...readPeople(semantics.get("Director") ?? null)];
 		return {
@@ -52847,24 +52898,20 @@ ${props.srcSet ?? ""}`);
 		if (!page) return "unavailable";
 		const actualNames = input.kind === "movie" ? page.directors : page.creators;
 		if (!input.evidence?.originalTitle || !input.evidence.releaseYear || !page.title || !page.releaseYear || input.verifiedNames.length === 0 || actualNames.length === 0) return "unavailable";
-		if (page.releaseYear !== input.evidence.releaseYear || normalizeIdentityText(page.title) !== normalizeIdentityText(input.evidence.originalTitle)) return "conflict";
+		if (page.releaseYear !== input.evidence.releaseYear || !hasMatchingName([input.evidence.originalTitle, ...input.verifiedTitles], [page.title])) return "conflict";
 		return hasMatchingName(input.verifiedNames, actualNames) ? "matched" : "conflict";
-	};
-	var identityNamesFor = async (personIds, signal) => {
-		const ids = [...new Set(personIds)];
-		if (ids.length === 0) return [];
-		const namesById = await fetchEntityNames(ids, signal);
-		return [...new Set(ids.flatMap((id) => namesById[id] ?? []))];
 	};
 	var verifiesRtAlias = async (input, signal) => {
 		const page = readPageIdentity(input.html, input.kind);
 		const stableMatch = stableIdentityMatch(input, page);
 		if (stableMatch !== null) return stableMatch;
 		if (input.personIds.length === 0) return "unavailable";
-		const verifiedNames = await identityNamesFor(input.personIds, signal);
+		const { personIds, workId } = input;
+		const namesById = await fetchEntityNames(workId ? [...personIds, workId] : personIds, signal);
 		return provesRtAlias({
 			...input,
-			verifiedNames
+			verifiedNames: personIds.flatMap((id) => namesById[id] ?? []),
+			verifiedTitles: workId ? namesById[workId] ?? [] : []
 		}, page);
 	};
 	var contextIdentityEvidence = (context) => {
@@ -53006,7 +53053,8 @@ ${props.srcSet ?? ""}`);
 		try {
 			proof = await verifiesRtAlias({
 				...identity,
-				personIds: target.identityPersonIds
+				personIds: target.identityPersonIds,
+				workId: target.identityWorkId
 			}, signal);
 		} catch {
 			return signal.aborted ? { status: "aborted" } : { status: "identity-unavailable" };
@@ -53562,7 +53610,9 @@ ${props.srcSet ?? ""}`);
 		else if (context.kind === "series") workMappings = peopleFor(mappings, "series", mapping.rtId);
 		else workMappings = peopleFor(mappings, "series", mapping.seriesRtId ?? mapping.rtId);
 		const identityPersonIds = [...new Set(workMappings.flatMap((work) => nonDeprecatedClaimValues(work.entity.claims?.[property]).map(entityReference).filter((id) => id !== null && /^Q\d+$/u.test(id))))].toSorted();
+		const [workId, ...otherWorkIds] = new Set(workMappings.map(({ entity }) => entity.id));
 		return {
+			...context.kind === "movie" && workId && otherWorkIds.length === 0 ? { identityWorkId: workId } : {},
 			identityImdbIds: imdbIdsFor(workMappings),
 			identityPersonIds,
 			seasonImdbIds: imdbIdsFor(peopleFor(mappings, "season", mapping.rtId))
@@ -53623,6 +53673,7 @@ ${props.srcSet ?? ""}`);
 	var mappedTarget = (mapping) => ({
 		identityImdbIds: mapping.identityImdbIds ?? [],
 		identityPersonIds: mapping.identityPersonIds ?? [],
+		...mapping.identityWorkId ? { identityWorkId: mapping.identityWorkId } : {},
 		rtId: mapping.rtId,
 		seasonImdbIds: mapping.seasonImdbIds ?? [],
 		seriesRtId: mapping.seriesRtId

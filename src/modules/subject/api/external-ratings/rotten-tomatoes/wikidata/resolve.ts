@@ -30,6 +30,7 @@ const identityFor = (
 ): {
   identityImdbIds: string[];
   identityPersonIds: string[];
+  identityWorkId?: string;
   seasonImdbIds: string[];
 } => {
   const property = context.kind === "movie" ? "P57" : "P170";
@@ -54,7 +55,13 @@ const identityFor = (
       )
     ),
   ].toSorted();
+  const [workId, ...otherWorkIds] = new Set(
+    workMappings.map(({ entity }) => entity.id)
+  );
   return {
+    ...(context.kind === "movie" && workId && otherWorkIds.length === 0
+      ? { identityWorkId: workId }
+      : {}),
     identityImdbIds: imdbIdsFor(workMappings),
     identityPersonIds,
     seasonImdbIds: imdbIdsFor(peopleFor(mappings, "season", mapping.rtId)),

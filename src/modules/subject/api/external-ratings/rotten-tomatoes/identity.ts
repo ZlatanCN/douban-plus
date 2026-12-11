@@ -103,7 +103,13 @@ const readPageIdentity = (
     return null;
   }
   const semantics = readSemanticMap(html);
-  const title = typeof work.name === "string" ? work.name : null;
+  const structuredTitle = typeof work.name === "string" ? work.name : null;
+  const movieTitle =
+    kind === "movie"
+      ? structuredTitle?.match(/^(?<title>.+?)\s+\((?<year>(?:19|20)\d{2})\)$/u)
+          ?.groups
+      : undefined;
+  const title = movieTitle?.title ?? structuredTitle;
   const semanticDate =
     semantics.get(
       kind === "movie" ? "Release Date (Theaters)" : "Release Date"
@@ -112,7 +118,8 @@ const readPageIdentity = (
     kind === "series" && typeof work.startDate === "string"
       ? work.startDate
       : undefined;
-  const releaseYear = readYear(semanticDate) ?? readYear(schemaDate);
+  const releaseYear =
+    movieTitle?.year ?? readYear(semanticDate) ?? readYear(schemaDate);
   const creatorDetails = semantics.get("Creator") ?? null;
   const directors = [
     ...readPeople(work.director),
@@ -216,7 +223,10 @@ const hasSeasonImdbConflict = (
 };
 
 const provesRtAlias = (
-  input: RtAliasIdentityInput & { verifiedNames: string[] },
+  input: RtAliasIdentityInput & {
+    verifiedNames: string[];
+    verifiedTitles: string[];
+  },
   page: PageIdentity | null
 ): AliasProof => {
   const stableMatch = stableIdentityMatch(input, page);
@@ -239,8 +249,10 @@ const provesRtAlias = (
   }
   if (
     page.releaseYear !== input.evidence.releaseYear ||
-    normalizeIdentityText(page.title) !==
-      normalizeIdentityText(input.evidence.originalTitle)
+    !hasMatchingName(
+      [input.evidence.originalTitle, ...input.verifiedTitles],
+      [page.title]
+    )
   ) {
     return "conflict";
   }
@@ -249,20 +261,11 @@ const provesRtAlias = (
     : "conflict";
 };
 
-const identityNamesFor = async (
-  personIds: string[],
-  signal: AbortSignal
-): Promise<string[]> => {
-  const ids = [...new Set(personIds)];
-  if (ids.length === 0) {
-    return [];
-  }
-  const namesById = await fetchEntityNames(ids, signal);
-  return [...new Set(ids.flatMap((id) => namesById[id] ?? []))];
-};
-
 const verifiesRtAlias = async (
-  input: RtAliasIdentityInput & { personIds: string[] },
+  input: RtAliasIdentityInput & {
+    personIds: string[];
+    workId?: string | undefined;
+  },
   signal: AbortSignal
 ): Promise<AliasProof> => {
   const page = readPageIdentity(input.html, input.kind);
@@ -273,8 +276,19 @@ const verifiesRtAlias = async (
   if (input.personIds.length === 0) {
     return "unavailable";
   }
-  const verifiedNames = await identityNamesFor(input.personIds, signal);
-  return provesRtAlias({ ...input, verifiedNames }, page);
+  const { personIds, workId } = input;
+  const namesById = await fetchEntityNames(
+    workId ? [...personIds, workId] : personIds,
+    signal
+  );
+  return provesRtAlias(
+    {
+      ...input,
+      verifiedNames: personIds.flatMap((id) => namesById[id] ?? []),
+      verifiedTitles: workId ? (namesById[workId] ?? []) : [],
+    },
+    page
+  );
 };
 
 const contextIdentityEvidence = (

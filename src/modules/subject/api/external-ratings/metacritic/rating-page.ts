@@ -5,7 +5,7 @@ import { makeDiagnostic } from "./diagnostics";
 import type { OnMcOutcome } from "./diagnostics";
 import type { readMcPage } from "./page";
 import { handlePageMismatch, loadPageForTarget } from "./page-validation";
-import { requestMcApiRating } from "./rating-api";
+import { findMcMoviePath, requestMcApiRating } from "./rating-api";
 import {
   generationOf,
   removeRatingSnapshot,
@@ -103,7 +103,8 @@ const fetchRatingForTarget = async (
   target: MetacriticTarget,
   signal: AbortSignal,
   onOutcome?: OnMcOutcome,
-  requireIndependentIdentity = false
+  requireIndependentIdentity = false,
+  recoverMovieSlug = true
 ): Promise<McRating | null> => {
   const object = targetObject(context, target);
   const prior = requireIndependentIdentity ? null : readSnapshot(object);
@@ -143,6 +144,18 @@ const fetchRatingForTarget = async (
   }
   const { identityNames, page } = loadedPage;
   if (page.matchesTarget === false) {
+    const recovered = await recoverRedirectedMovie({
+      context,
+      generation,
+      mayRecover: recoverMovieSlug && !requireIndependentIdentity,
+      onOutcome,
+      signal,
+      target,
+      unresolvedRedirect: loadedPage.unresolvedRedirect,
+    });
+    if (recovered !== undefined) {
+      return recovered;
+    }
     return handlePageMismatch(
       context,
       target,
@@ -162,6 +175,54 @@ const fetchRatingForTarget = async (
     page,
     generation,
     onOutcome
+  );
+};
+
+const recoverRedirectedMovie = async ({
+  context,
+  generation,
+  mayRecover,
+  onOutcome,
+  signal,
+  target,
+  unresolvedRedirect,
+}: {
+  context: ResolutionContext;
+  generation: number;
+  mayRecover: boolean;
+  onOutcome: OnMcOutcome | undefined;
+  signal: AbortSignal;
+  target: MetacriticTarget;
+  unresolvedRedirect: boolean;
+}): Promise<McRating | null | undefined> => {
+  const { imdbId, identityEvidence } = context;
+  if (
+    !mayRecover ||
+    !unresolvedRedirect ||
+    target.kind !== "movie" ||
+    !imdbId ||
+    !identityEvidence.originalTitle
+  ) {
+    return undefined;
+  }
+  const path = await findMcMoviePath(
+    identityEvidence.originalTitle,
+    imdbId,
+    signal
+  );
+  if (signal.aborted || generationOf(context) !== generation) {
+    return readSnapshot(targetObject(context, target));
+  }
+  if (!path || path === target.metacriticId) {
+    return undefined;
+  }
+  return fetchRatingForTarget(
+    context,
+    { ...target, metacriticId: path },
+    signal,
+    onOutcome,
+    false,
+    false
   );
 };
 

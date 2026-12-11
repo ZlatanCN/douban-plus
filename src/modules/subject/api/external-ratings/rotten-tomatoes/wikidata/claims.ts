@@ -64,6 +64,7 @@ type RottenMapping = (
   | {
       identityImdbIds?: string[];
       identityPersonIds?: string[];
+      identityWorkId?: string;
       needsSeasonLink: boolean;
       rtId: string;
       seasonImdbIds?: string[];

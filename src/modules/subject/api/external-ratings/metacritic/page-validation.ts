@@ -29,6 +29,7 @@ const loadPageForTarget = async (
 ): Promise<{
   identityNames: IdentityNameResolution;
   page: McPageReadResult;
+  unresolvedRedirect: boolean;
 } | null> => {
   let response;
   try {
@@ -90,7 +91,11 @@ const loadPageForTarget = async (
             ? { imdbId: context.imdbId, requiredIdentity: "stable" }
             : {}),
         });
-  return { identityNames, page };
+  return {
+    identityNames,
+    page,
+    unresolvedRedirect: [301, 308].includes(response.status),
+  };
 };
 
 const handlePageMismatch = (

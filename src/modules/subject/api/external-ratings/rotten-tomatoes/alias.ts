@@ -49,7 +49,11 @@ const verifyWorkPage = async (
   let proof: Awaited<ReturnType<typeof verifiesRtAlias>>;
   try {
     proof = await verifiesRtAlias(
-      { ...identity, personIds: target.identityPersonIds },
+      {
+        ...identity,
+        personIds: target.identityPersonIds,
+        workId: target.identityWorkId,
+      },
       signal
     );
   } catch {

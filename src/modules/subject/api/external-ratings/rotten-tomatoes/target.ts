@@ -15,6 +15,7 @@ import { resolveRottenMapping } from "./wikidata/resolve";
 type ResolvedRtTarget = {
   identityImdbIds: string[];
   identityPersonIds: string[];
+  identityWorkId?: string;
   rtId: string;
   seasonImdbIds?: string[];
   seriesRtId: string | null;
@@ -69,6 +70,7 @@ const mappedTarget = (
 ): ResolvedRtTarget => ({
   identityImdbIds: mapping.identityImdbIds ?? [],
   identityPersonIds: mapping.identityPersonIds ?? [],
+  ...(mapping.identityWorkId ? { identityWorkId: mapping.identityWorkId } : {}),
   rtId: mapping.rtId,
   seasonImdbIds: mapping.seasonImdbIds ?? [],
   seriesRtId: mapping.seriesRtId,

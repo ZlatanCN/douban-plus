@@ -6,6 +6,71 @@ import type { MetacriticTarget } from "./wikidata/claims";
 
 const API_ORIGIN = "https://backend.metacritic.com";
 
+type MovieSearchItem = {
+  type?: unknown;
+  slug?: unknown;
+  images?: { id?: unknown; provider?: unknown }[];
+};
+
+const findMcMoviePath = async (
+  title: string,
+  imdbId: string,
+  signal: AbortSignal
+): Promise<string | null> => {
+  const url = new URL(
+    `/finder/metacritic/search/${encodeURIComponent(title)}/web`,
+    API_ORIGIN
+  ).href;
+  try {
+    const response = await gmGetResponse(url, undefined, {
+      anonymous: true,
+      headers: { Accept: "application/json" },
+      signal,
+      timeoutMs: 4000,
+    });
+    if (
+      signal.aborted ||
+      response.status !== 200 ||
+      response.finalUrl !== url
+    ) {
+      return null;
+    }
+    const payload = JSON.parse(response.responseText) as {
+      data?: { items?: MovieSearchItem[] };
+    } | null;
+    const items = payload?.data?.items;
+    if (!Array.isArray(items)) {
+      return null;
+    }
+    const paths = new Set(
+      items.flatMap((item) => {
+        if (
+          item?.type !== "movie" ||
+          typeof item.slug !== "string" ||
+          !/^[a-z0-9][a-z0-9-]*$/u.test(item.slug)
+        ) {
+          return [];
+        }
+        const ids = new Set(
+          Array.isArray(item.images)
+            ? item.images.flatMap((image) => {
+                const id =
+                  image?.provider === "5" && typeof image.id === "string"
+                    ? /^5-(?<imdbId>tt\d{7,})$/u.exec(image.id)?.groups?.imdbId
+                    : undefined;
+                return id ? [id] : [];
+              })
+            : []
+        );
+        return ids.size === 1 && ids.has(imdbId) ? [`movie/${item.slug}`] : [];
+      })
+    );
+    return paths.size === 1 ? ([...paths][0] ?? null) : null;
+  } catch {
+    return null;
+  }
+};
+
 type RatingRoute = {
   apiPath: string;
   query: string;
@@ -110,4 +175,4 @@ const requestMcApiRating = async (
   }
 };
 
-export { requestMcApiRating };
+export { findMcMoviePath, requestMcApiRating };
