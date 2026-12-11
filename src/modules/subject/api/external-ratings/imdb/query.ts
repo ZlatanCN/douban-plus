@@ -1,8 +1,13 @@
 import type { ImdbRating } from "@/modules/subject/domain";
 import { gmPost, GmResponseUnavailableError } from "@/shared/utils/request";
 
-import { parseResponse, parseSeasonEpisodes } from "./parsers";
+import {
+  parseResponse,
+  parseSeasonEpisodes,
+  readEpisodeRating,
+} from "./parsers";
 import type { ParsedResponse } from "./parsers";
+import { titleUrl } from "./title-page";
 
 const GRAPHQL_QUERY = `query GetRating($id: ID!) {
   title(id: $id) {
@@ -19,6 +24,19 @@ const GRAPHQL_QUERY = `query GetRating($id: ID!) {
   }
 }`;
 
+const DISPLAYABLE_SEASONS_QUERY = `query GetDisplayableSeasons($id: ID!) {
+  title(id: $id) {
+    id
+    titleType { id }
+    episodes {
+      displayableSeasons(first: 2) {
+        pageInfo { hasNextPage }
+        edges { node { season } }
+      }
+    }
+  }
+}`;
+
 const SEASON_EPISODES_QUERY = `query GetSeasonEpisodes($id: ID!, $season: String!, $after: ID) {
   title(id: $id) {
     id
@@ -30,6 +48,12 @@ const SEASON_EPISODES_QUERY = `query GetSeasonEpisodes($id: ID!, $season: String
         edges {
           node {
             id
+            titleText { text }
+            primaryImage { url }
+            series {
+              series { id }
+              episodeNumber { seasonNumber episodeNumber }
+            }
             ratingsSummary { aggregateRating voteCount }
           }
         }
@@ -44,13 +68,24 @@ type TitleInfoResult =
       errorCode: string;
       reason: "cancelled" | "parse-error" | "request-error";
     };
+type SeasonFailure = {
+  errorCode: string;
+  status: "cancelled" | "parse-error" | "request-error";
+};
 type SeasonRatingResult =
   | { rating: NonNullable<ImdbRating>; status: "rating" }
-  | {
-      errorCode: string;
-      status: "cancelled" | "parse-error" | "request-error";
-    }
+  | SeasonFailure
   | { status: "source-no-rating" };
+type SeasonEdgesResult =
+  | { edges: unknown[]; status: "complete" }
+  | SeasonFailure;
+type ImdbSeasonEpisode = {
+  episodeNumber: number;
+  rating: ImdbRating | null;
+  sourceUrl: string;
+  stillUrl: string | null;
+  title: string | null;
+};
 type SeasonPageResponse =
   | {
       edges: unknown[];
@@ -71,7 +106,13 @@ type RawSeasonConnection = {
 type RawSeasonResponse = {
   data?: {
     title?: {
-      episodes?: { episodes?: RawSeasonConnection };
+      episodes?: {
+        displayableSeasons?: {
+          edges?: unknown;
+          pageInfo?: { hasNextPage?: unknown };
+        };
+        episodes?: RawSeasonConnection;
+      };
       id?: unknown;
       titleType?: { id?: unknown };
     };
@@ -222,10 +263,10 @@ const parseSeasonPageResponse = (
     return raw;
   }
   const { response } = raw;
-  if (response.errors !== undefined) {
+  if (response?.errors !== undefined) {
     return { errorCode: "imdb-api-error", status: "request-error" };
   }
-  const title = response.data?.title;
+  const title = response?.data?.title;
   if (!isExpectedSeriesTitle(title, seriesId)) {
     return { errorCode: "imdb-season-title-mismatch", status: "parse-error" };
   }
@@ -275,11 +316,11 @@ const appendUniqueEpisodeIds = (
   return true;
 };
 
-const fetchSeasonRating = async (
+const requestSeasonEdges = async (
   seriesId: string,
   season: number,
   signal?: AbortSignal
-): Promise<SeasonRatingResult> => {
+): Promise<SeasonEdgesResult> => {
   let after: string | null = null;
   let total: number | null = null;
   const seenCursors = new Set<string>();
@@ -331,10 +372,7 @@ const fetchSeasonRating = async (
           status: "parse-error",
         };
       }
-      const result = parseSeasonEpisodes(edges);
-      return result
-        ? { rating: result.rating, status: "rating" }
-        : { status: "source-no-rating" };
+      return { edges, status: "complete" };
     }
 
     const cursor = response.endCursor;
@@ -347,5 +385,188 @@ const fetchSeasonRating = async (
   return { errorCode: "season-page-limit", status: "parse-error" };
 };
 
-export { fetchSeasonRating, fetchTitleInfo };
+// A subject resolution shares its signal between the aggregate and episode list.
+const seasonRequests = new WeakMap<
+  AbortSignal,
+  Map<string, Promise<SeasonEdgesResult>>
+>();
+
+const fetchSeasonEdges = (
+  seriesId: string,
+  season: number,
+  signal?: AbortSignal
+): Promise<SeasonEdgesResult> => {
+  if (!signal || signal.aborted) {
+    return requestSeasonEdges(seriesId, season, signal);
+  }
+  const requests =
+    seasonRequests.get(signal) ?? new Map<string, Promise<SeasonEdgesResult>>();
+  seasonRequests.set(signal, requests);
+  const key = `${seriesId}/${season}`;
+  const existing = requests.get(key);
+  if (existing) {
+    return existing;
+  }
+  const request = requestSeasonEdges(seriesId, season, signal).then(
+    (result) => {
+      if (result.status !== "complete") {
+        requests.delete(key);
+      }
+      return result;
+    }
+  );
+  requests.set(key, request);
+  return request;
+};
+
+const fetchSeasonRating = async (
+  seriesId: string,
+  season: number,
+  signal?: AbortSignal
+): Promise<SeasonRatingResult> => {
+  const result = await fetchSeasonEdges(seriesId, season, signal);
+  if (signal?.aborted) {
+    return { errorCode: "aborted", status: "cancelled" };
+  }
+  if (result.status !== "complete") {
+    return result;
+  }
+  const aggregate = parseSeasonEpisodes(result.edges);
+  return aggregate
+    ? { rating: aggregate.rating, status: "rating" }
+    : { status: "source-no-rating" };
+};
+
+type EpisodeEdge = {
+  node: {
+    id: string;
+    primaryImage?: { url?: unknown };
+    series?: {
+      episodeNumber?: { episodeNumber?: unknown; seasonNumber?: unknown };
+      series?: { id?: unknown };
+    };
+    titleText?: { text?: unknown };
+  };
+};
+
+const readStillUrl = (value: unknown): string | null => {
+  const url = typeof value === "string" ? URL.parse(value) : null;
+  return url?.origin === "https://m.media-amazon.com" &&
+    !url.username &&
+    !url.password &&
+    url.pathname.startsWith("/images/")
+    ? url.href
+    : null;
+};
+
+const readSeasonEpisode = (
+  node: EpisodeEdge["node"],
+  seriesId: string,
+  season: number
+): ImdbSeasonEpisode | null => {
+  const episode = node.series?.episodeNumber;
+  const episodeNumber = episode?.episodeNumber;
+  if (
+    node.series?.series?.id !== seriesId ||
+    episode?.seasonNumber !== season ||
+    typeof episodeNumber !== "number" ||
+    !Number.isSafeInteger(episodeNumber) ||
+    episodeNumber < 1
+  ) {
+    return null;
+  }
+  const rating = readEpisodeRating(node);
+  const title = node.titleText?.text;
+  return {
+    episodeNumber,
+    rating,
+    sourceUrl: titleUrl(node.id),
+    stillUrl: readStillUrl(node.primaryImage?.url),
+    title: typeof title === "string" ? title.trim() || null : null,
+  };
+};
+
+const fetchImdbSeasonEpisodes = async (
+  seriesId: string,
+  season: number,
+  signal?: AbortSignal
+): Promise<ImdbSeasonEpisode[]> => {
+  if (
+    !/^tt\d+$/u.test(seriesId) ||
+    !Number.isSafeInteger(season) ||
+    season < 1
+  ) {
+    return [];
+  }
+  const result = await fetchSeasonEdges(seriesId, season, signal);
+  if (signal?.aborted || result.status !== "complete") {
+    return [];
+  }
+  const episodes = new Map<number, ImdbSeasonEpisode>();
+  // Pagination has already verified that every edge has a unique IMDb ID.
+  for (const { node } of result.edges as EpisodeEdge[]) {
+    const episode = readSeasonEpisode(node, seriesId, season);
+    if (!episode || episodes.has(episode.episodeNumber)) {
+      return [];
+    }
+    episodes.set(episode.episodeNumber, episode);
+  }
+  return [...episodes.values()].toSorted(
+    (a, b) => a.episodeNumber - b.episodeNumber
+  );
+};
+
+const parseSingleDisplayableSeason = (
+  json: string,
+  imdbId: string
+): number | null => {
+  const raw = parseRawSeasonResponse(json);
+  if (raw.status !== "parsed" || raw.response?.errors !== undefined) {
+    return null;
+  }
+  const title = raw.response?.data?.title;
+  if (!isExpectedSeriesTitle(title, imdbId)) {
+    return null;
+  }
+  const connection = title.episodes?.displayableSeasons;
+  const edges = connection?.edges;
+  if (
+    connection?.pageInfo?.hasNextPage !== false ||
+    !Array.isArray(edges) ||
+    edges.length !== 1
+  ) {
+    return null;
+  }
+  const season: unknown = edges[0]?.node?.season;
+  return typeof season === "string" && /^[1-9]\d*$/u.test(season)
+    ? Number(season)
+    : null;
+};
+
+const fetchImdbSingleSeasonEpisodes = async (
+  imdbId: string,
+  signal: AbortSignal
+): Promise<ImdbSeasonEpisode[]> => {
+  if (!/^tt\d+$/u.test(imdbId) || signal.aborted) {
+    return [];
+  }
+
+  let json: string;
+  try {
+    json = await postGraphQL(DISPLAYABLE_SEASONS_QUERY, { id: imdbId }, signal);
+  } catch {
+    return [];
+  }
+  const season = parseSingleDisplayableSeason(json, imdbId);
+  return season === null || signal.aborted
+    ? []
+    : fetchImdbSeasonEpisodes(imdbId, season, signal);
+};
+
+export {
+  fetchImdbSeasonEpisodes,
+  fetchImdbSingleSeasonEpisodes,
+  fetchSeasonRating,
+  fetchTitleInfo,
+};
 export type { SeasonRatingResult, TitleInfoResult };

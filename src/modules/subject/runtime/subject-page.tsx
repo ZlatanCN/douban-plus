@@ -35,6 +35,7 @@ import { useDiscussionDrawerSession } from "../discussions/subject-discussions-d
 import { formatHeroRuntime, Hero } from "../hero";
 import {
   CastSection,
+  EpisodesSection,
   PhotosSection,
   RecommendationsSection,
   SeriesSection,
@@ -60,7 +61,7 @@ type SubjectPageProps = {
 
 type ActiveMediaModal =
   | { href: string; trigger: HTMLAnchorElement; type: "cast" }
-  | { image: ImageModalSource; type: "poster" }
+  | { image: ImageModalSource; trigger?: HTMLButtonElement; type: "poster" }
   | { category?: string; photo: PhotoViewerSource; type: "photo" }
   | {
       origin?: HTMLElement;
@@ -107,7 +108,14 @@ const SubjectMediaModal = ({
       return (
         <PosterModal
           alt={modal.image.alt}
-          onClose={onClose}
+          onClose={() => {
+            onClose();
+            if (modal.trigger) {
+              requestAnimationFrame(() =>
+                modal.trigger?.focus({ preventScroll: true })
+              );
+            }
+          }}
           {...(modal.image.previewSrc
             ? { previewSrc: modal.image.previewSrc }
             : {})}
@@ -412,6 +420,12 @@ const SubjectPage = ({
         social={heroSocial}
       />
       <StreamingSection streaming={data.streaming} />
+      <EpisodesSection
+        episodes={runtime.episodes}
+        onOpenImage={(image, trigger) =>
+          activeMediaModal.handleOpen({ image, trigger, type: "poster" })
+        }
+      />
       <SeriesSection items={runtime.series} />
       <CastSection
         celebrities={data.celebrities}

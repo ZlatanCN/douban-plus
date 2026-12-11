@@ -1,24 +1,27 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
-import type { DoubanData } from "@/modules/subject/domain";
+import type { OnEpisodesUpdate } from "@/modules/subject/episodes/types";
 import { emptyRatingResults } from "@/modules/subject/resolve/types";
-import type { RatingResultMap } from "@/modules/subject/resolve/types";
+import type {
+  RatingResultMap,
+  ResolutionContext,
+} from "@/modules/subject/resolve/types";
 
-import { buildContext } from "../resolve/context";
 import { resolveAll } from "../resolve/orchestrate";
 import type { OnRatingUpdate } from "../resolve/orchestrate";
 
 type ExternalRatingsState = {
-  data: DoubanData;
+  context: ResolutionContext;
   ratings: RatingResultMap;
 };
 
 const useExternalRatings = (
-  data: DoubanData,
-  onRatingUpdate?: OnRatingUpdate
+  context: ResolutionContext,
+  onRatingUpdate?: OnRatingUpdate,
+  onEpisodesUpdate?: OnEpisodesUpdate
 ): RatingResultMap => {
   const [state, setState] = useState<ExternalRatingsState>(() => ({
-    data,
+    context,
     ratings: emptyRatingResults(),
   }));
   const onRatingUpdateRef = useRef(onRatingUpdate);
@@ -29,59 +32,65 @@ const useExternalRatings = (
 
   useEffect(() => {
     const controller = new AbortController();
-    const context = buildContext(data);
     setState((current) =>
-      current.data === data ? current : { data, ratings: emptyRatingResults() }
+      current.context === context
+        ? current
+        : { context, ratings: emptyRatingResults() }
     );
 
-    void resolveAll(context, controller.signal, (update) => {
-      setState((current) => {
-        if (current.data !== data) {
-          return current;
-        }
-        switch (update.source) {
-          case "imdb": {
-            return {
-              ...current,
-              ratings: { ...current.ratings, imdb: update.result },
-            };
-          }
-          case "letterboxd": {
-            return {
-              ...current,
-              ratings: { ...current.ratings, letterboxd: update.result },
-            };
-          }
-          case "mc": {
-            return {
-              ...current,
-              ratings: { ...current.ratings, mc: update.result },
-            };
-          }
-          case "rt": {
-            return {
-              ...current,
-              ratings: { ...current.ratings, rt: update.result },
-            };
-          }
-          case "serializd": {
-            return {
-              ...current,
-              ratings: { ...current.ratings, serializd: update.result },
-            };
-          }
-          default: {
+    void resolveAll(
+      context,
+      controller.signal,
+      (update) => {
+        setState((current) => {
+          if (current.context !== context) {
             return current;
           }
-        }
-      });
-      onRatingUpdateRef.current?.(update);
-    });
+          switch (update.source) {
+            case "imdb": {
+              return {
+                ...current,
+                ratings: { ...current.ratings, imdb: update.result },
+              };
+            }
+            case "letterboxd": {
+              return {
+                ...current,
+                ratings: { ...current.ratings, letterboxd: update.result },
+              };
+            }
+            case "mc": {
+              return {
+                ...current,
+                ratings: { ...current.ratings, mc: update.result },
+              };
+            }
+            case "rt": {
+              return {
+                ...current,
+                ratings: { ...current.ratings, rt: update.result },
+              };
+            }
+            case "serializd": {
+              return {
+                ...current,
+                ratings: { ...current.ratings, serializd: update.result },
+              };
+            }
+            default: {
+              return current;
+            }
+          }
+        });
+        onRatingUpdateRef.current?.(update);
+      },
+      onEpisodesUpdate
+    );
 
     return () => controller.abort();
-  }, [data]);
+  }, [context, onEpisodesUpdate]);
 
-  return state.data === data ? state.ratings : emptyRatingResults();
+  return state.context === context ? state.ratings : emptyRatingResults();
 };
 
 export { useExternalRatings };

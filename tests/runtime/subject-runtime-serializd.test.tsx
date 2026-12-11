@@ -1,7 +1,12 @@
 import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  fetchSerializdRating,
+  fetchSerializdSeasonEpisodes,
+} from "@/modules/subject/api/external-ratings/serializd";
 import { readSeasonRating } from "@/modules/subject/api/external-ratings/serializd/season-frame";
+import { buildContext } from "@/modules/subject/resolve/context";
 import { extractDoubanData } from "@/modules/subject/runtime/extract-data";
 import { SubjectPageRuntime } from "@/modules/subject/runtime/page-runtime";
 
@@ -26,6 +31,11 @@ vi.hoisted(() => {
 const showUrl = "https://www.serializd.com/show/Breaking-Bad-1396";
 const numericUrl = "https://www.serializd.com/show/1396";
 const seasonUrl = `${showUrl}/season/3572/1`;
+const numericSeasonUrl = `${numericUrl}/season/3572/1`;
+const seriesRatingApiUrl =
+  "https://serializddesktop.onrender.com/mobile/page/show_v2_part_1/1396";
+const seriesDetailsApiUrl =
+  "https://serializddesktop.onrender.com/api/show/1396";
 const seasonRatingApiUrl =
   "https://serializddesktop.onrender.com/mobile/page/show/1396/season_v2_part_2/1?season_id=3572";
 const seasonStatsApiUrl =
@@ -48,13 +58,29 @@ const makeSubject = (name: string, info: string, imdb = imdbLink) => ({
 const routeShow = (
   tmdbLink: string,
   seasonHref = seasonUrl,
-  apiStatsReply?: { body: string; status?: number }
+  apiStatsReply?: { body: string; status?: number },
+  api?: {
+    series?: unknown;
+    details?: unknown;
+    episodeRows?: unknown;
+    episodeRatings?: unknown;
+    pageStatus?: number;
+  }
 ) => {
   const requests: string[] = [];
+  const apiBodies = new Map<string, unknown>([
+    [seriesRatingApiUrl, api?.series],
+    [seriesDetailsApiUrl, api?.details],
+    [seasonRatingApiUrl.replace("part_2", "part_1"), api?.episodeRows],
+    [seasonRatingApiUrl.replace("part_2", "part_3"), api?.episodeRatings],
+  ]);
   mockNetwork((url) => {
     const request = new URL(url);
     if (request.hostname === "www.serializd.com") {
       requests.push(url);
+      if (api?.pageStatus) {
+        return { body: "", status: api.pageStatus };
+      }
       return {
         body: `<link rel="canonical" href="${showUrl}">
           <script type="application/ld+json">${JSON.stringify({
@@ -68,6 +94,10 @@ const routeShow = (
             url: showUrl,
           })}</script><a href="${seasonHref}">Season 1</a>`,
       };
+    }
+    const apiBody = apiBodies.get(url);
+    if (apiBody !== undefined) {
+      return { body: JSON.stringify(apiBody) };
     }
     if (url === seasonRatingApiUrl) {
       return { body: JSON.stringify({ averageRating: 8.33 }) };
@@ -202,21 +232,63 @@ describe("SubjectPageRuntime Serializd", () => {
     render(null, root);
   });
 
-  it("reads a verified season through the anonymous API without opening a frame", async () => {
-    routeShow("https://www.themoviedb.org/tv/1396", seasonUrl, {
-      body: JSON.stringify({ reviewCount: 23_682, watchedCount: 449_529 }),
-    });
-    const { outcomes, root } = mountSubject(
-      "绝命毒师 第一季 Breaking Bad Season 1",
-      tvInfo
+  it("reads a whole-show score and histogram count without relying on the blocked page", async () => {
+    const requests = routeShow(
+      "https://www.themoviedb.org/tv/1396",
+      seasonUrl,
+      undefined,
+      {
+        pageStatus: 403,
+        series: {
+          averageRating: 9.23,
+          ratings: [
+            { rating: 9, ratingCount: 60_000 },
+            { rating: 10, ratingCount: 101_265 },
+          ],
+          showDetails: { id: 1396 },
+        },
+      }
     );
+    const { outcomes, root } = mountSubject("绝命毒师 Breaking Bad", tvInfo);
     const update = await waitForRatingOutcome(outcomes, "serializd", "rating");
     expect(update.result.rating).toMatchObject({
+      count: 161_265,
+      score: 4.62,
+      sourceUrl: numericUrl,
+    });
+    expect(requests).toStrictEqual([]);
+    render(null, root);
+  });
+
+  it("reads a verified season through the anonymous API without opening a frame or reading the show page", async () => {
+    const requests = routeShow(
+      "https://www.themoviedb.org/tv/1396",
+      seasonUrl,
+      {
+        body: JSON.stringify({ reviewCount: 23_682, watchedCount: 449_529 }),
+      },
+      {
+        details: {
+          id: 1396,
+          seasons: [{ id: 3572, seasonId: 3572, seasonNumber: 1 }],
+        },
+        pageStatus: 403,
+      }
+    );
+    const result = await fetchSerializdRating(
+      buildContext(
+        makeSubject("绝命毒师 第一季 Breaking Bad Season 1", tvInfo)
+      ),
+      new AbortController().signal,
+      () => Promise.resolve(null)
+    );
+    expect(result.rating).toMatchObject({
       count: 23_682,
       displayCount: null,
       score: 4.17,
-      sourceUrl: seasonUrl,
+      sourceUrl: numericSeasonUrl,
     });
+    expect(requests).toStrictEqual([]);
     expect(globalThis.GM_xmlhttpRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         anonymous: true,
@@ -230,7 +302,73 @@ describe("SubjectPageRuntime Serializd", () => {
     expect(
       document.querySelector('iframe[src$="#douban-plus-season-rating"]')
     ).toBeNull();
-    render(null, root);
+  });
+
+  it("loads individual episode scores for a verified single-season series with no public pages", async () => {
+    const requests = routeShow(
+      "https://www.themoviedb.org/tv/1396",
+      seasonUrl,
+      undefined,
+      {
+        details: {
+          id: 1396,
+          numSeasons: 1,
+          seasons: [{ id: 3572, seasonId: 3572, seasonNumber: 1 }],
+        },
+        episodeRows: {
+          seasonDetails: {
+            id: 3572,
+            seasonId: 3572,
+            seasonNumber: 1,
+            episodes: [
+              {
+                episodeId: 101,
+                episodeNumber: 1,
+                seasonNumber: 1,
+                name: "Pilot",
+              },
+              {
+                episodeId: 102,
+                episodeNumber: 2,
+                seasonNumber: 1,
+                name: "Cat's in the Bag...",
+              },
+            ],
+          },
+        },
+        episodeRatings: {
+          averageRatingsForEpisodes: [
+            { episodeNumber: 1, averageRating: 8.6 },
+            { episodeNumber: 2, averageRating: 8.8 },
+          ],
+        },
+        pageStatus: 403,
+      }
+    );
+    const context = buildContext(
+      makeSubject(
+        "绝命毒师 Breaking Bad",
+        '<span class="pl">首播:</span> 2008-01-20<br><span class="pl">集数:</span> 2<br>'
+      )
+    );
+    const episodes = await fetchSerializdSeasonEpisodes(
+      context,
+      new AbortController().signal,
+      () => Promise.resolve(null)
+    );
+    expect(episodes).toMatchObject([
+      {
+        episodeNumber: 1,
+        rating: { score: 4.3 },
+        sourceUrl: `${numericSeasonUrl}/episode/1`,
+      },
+      {
+        episodeNumber: 2,
+        rating: { score: 4.4 },
+        sourceUrl: `${numericSeasonUrl}/episode/2`,
+      },
+    ]);
+    expect(requests).toStrictEqual([]);
   });
 
   it("falls back to the linked season frame, rejects a foreign message, and isolates its snapshot", async () => {
@@ -347,7 +485,9 @@ describe("SubjectPageRuntime Serializd", () => {
       "rating"
     );
     expect(wholeShow.result.rating).toMatchObject({ score: 4.62 });
-    expect(requests).toStrictEqual([numericUrl, numericUrl]);
+    expect(requests.toSorted()).toStrictEqual(
+      [numericUrl, numericSeasonUrl, numericSeasonUrl, numericUrl].toSorted()
+    );
     render(null, series.root);
   });
 

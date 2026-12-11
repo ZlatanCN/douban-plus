@@ -15,11 +15,17 @@ import type { ResolutionContext } from "@/modules/subject/resolve/types";
 import { gmGetResponse } from "@/shared/utils/request";
 
 import { createRatingSnapshotStore } from "../shared/snapshot-store";
+import {
+  requestApiSeasonUrl,
+  requestSeasonApiRating,
+  requestSeriesApiRating,
+} from "./api";
 import { resolveSeriesId } from "./mapping";
 import { parseShow, readShowUrl } from "./page";
-import { requestSeasonApiRating } from "./season-api";
+import { requestVerifiedSeasonEpisodes } from "./season-episodes";
+import type { SerializdSeasonEpisode } from "./season-episodes";
 import { isDisplayCount, requestRenderedSeasonRating } from "./season-frame";
-import { readSeasonUrl, SERIALIZD_ORIGIN } from "./urls";
+import { readSeasonUrl, sameSeason, SERIALIZD_ORIGIN } from "./urls";
 
 type SerializdOutcome = ExternalRatingOutcome<SerializdRating>;
 
@@ -81,16 +87,18 @@ const snapshots = createRatingSnapshotStore<
 
 const verifiedRating = (
   rating: SerializdRating,
-  fromCache = false
+  fromCache = false,
+  fromApi = false
 ): SerializdOutcome => ({
   diagnostic: createExternalRatingDiagnostic({
     acceptedEvidence: [
       "exact-id",
-      "canonical",
+      ...(fromApi ? [] : (["canonical"] as const)),
       "type",
       "aggregate-rating",
-      ...(rating.object.kind === "season"
-        ? (["season-link", "season-number"] as const)
+      ...(rating.object.kind === "season" ? (["season-number"] as const) : []),
+      ...(rating.object.kind === "season" && !fromApi
+        ? (["season-link"] as const)
         : []),
     ],
     cacheAgeMs: Math.max(0, Date.now() - rating.fetchedAt),
@@ -112,11 +120,11 @@ const failure = (
   rating: null,
 });
 
-const loadRating = async (
+const loadVerifiedPage = async (
   object: SerializdObject,
   signal: AbortSignal,
   cached: SerializdRating | null
-): Promise<SerializdOutcome> => {
+) => {
   const { seriesId, season } = object;
   const target = `${SERIALIZD_ORIGIN}/show/${seriesId}`;
   const response = await gmGetResponse(target, undefined, {
@@ -146,17 +154,110 @@ const loadRating = async (
   if (!("url" in page)) {
     return failure("parse-error", "parse", target);
   }
-  const sourceUrl = page.url;
-  if (cached && cached.sourceUrl !== sourceUrl) {
-    return failure("identity-conflict", "identity", sourceUrl);
+  if (
+    cached &&
+    cached.sourceUrl !== page.url &&
+    !(page.status === "season" && sameSeason(cached.sourceUrl, page.url)) &&
+    !(
+      page.status === "series" &&
+      (cached.sourceUrl === target || page.rating === "invalid")
+    )
+  ) {
+    return failure("identity-conflict", "identity", page.url);
   }
+  return { object, page };
+};
+
+const refreshApiRating = async (
+  object: SerializdObject,
+  signal: AbortSignal,
+  cached: SerializdRating | null
+) => {
+  const { kind, season, seriesId } = object;
+  const sourceUrl =
+    season === null
+      ? (cached?.sourceUrl ?? `${SERIALIZD_ORIGIN}/show/${seriesId}`)
+      : await requestApiSeasonUrl(seriesId, season, signal);
+  if (
+    !sourceUrl ||
+    signal.aborted ||
+    (kind === "season" && cached && !sameSeason(cached.sourceUrl, sourceUrl))
+  ) {
+    return null;
+  }
+  const aggregate =
+    kind === "series"
+      ? await requestSeriesApiRating(seriesId, signal)
+      : await requestSeasonApiRating(sourceUrl, signal);
+  const rating =
+    aggregate && !signal.aborted
+      ? verifiedRating(
+          {
+            ...aggregate,
+            fetchedAt: Date.now(),
+            object,
+            sourceUrl,
+            stale: false,
+          },
+          false,
+          true
+        )
+      : null;
+  return { rating, sourceUrl };
+};
+
+const refreshRating = async (
+  context: ResolutionContext,
+  kind: SerializdObject["kind"],
+  signal: AbortSignal,
+  getParentContext: () => Promise<ResolutionContext | null>,
+  cached: SerializdRating | null
+): Promise<SerializdOutcome> => {
+  const resolved = await getContextObject(
+    context,
+    kind,
+    signal,
+    getParentContext,
+    cached
+  );
+  if ("diagnostic" in resolved) {
+    return resolved;
+  }
+  const api = await refreshApiRating(resolved, signal, cached);
+  if (api?.rating) {
+    return api.rating;
+  }
+  if (signal.aborted) {
+    return failure("cancelled", "request");
+  }
+  const result = await resolveVerifiedPage(
+    context,
+    kind,
+    signal,
+    getParentContext,
+    cached
+  );
+  if ("diagnostic" in result) {
+    return result;
+  }
+  const { object, page } = result;
+  const sourceUrl = page.url;
   const aggregate =
     page.status === "series"
       ? page.rating
-      : ((await requestSeasonApiRating(sourceUrl, signal)) ??
+      : ((sameSeason(api?.sourceUrl, sourceUrl)
+          ? null
+          : await requestSeasonApiRating(sourceUrl, signal)) ??
         (await requestRenderedSeasonRating(sourceUrl, signal)));
   if (signal.aborted) {
     return failure("cancelled", "request");
+  }
+  if (aggregate === "invalid") {
+    return failure(
+      "parse-error",
+      "parse",
+      `${SERIALIZD_ORIGIN}/show/${object.seriesId}`
+    );
   }
   if (!aggregate) {
     return failure("source-no-rating", "rating", sourceUrl);
@@ -177,13 +278,13 @@ const loadRating = async (
     : failure("request-error", "request", sourceUrl);
 };
 
-const refreshRating = async (
+const resolveContextObject = async (
   context: ResolutionContext,
   kind: SerializdObject["kind"],
   signal: AbortSignal,
   getParentContext: () => Promise<ResolutionContext | null>,
   cached: SerializdRating | null
-): Promise<SerializdOutcome> => {
+) => {
   let mapping = await resolveSeriesId(context, signal);
   if (!signal.aborted && kind === "season" && mapping.status === "missing") {
     const parent = await getParentContext();
@@ -204,11 +305,90 @@ const refreshRating = async (
     return failure("identity-conflict", "identity");
   }
   const { imdbId, season, subjectId } = context;
-  return loadRating(
-    { imdbId, kind, season, seriesId: mapping.id, subjectId },
+  return { imdbId, kind, season, seriesId: mapping.id, subjectId };
+};
+
+const contextObjects = new WeakMap<
+  AbortSignal,
+  WeakMap<ResolutionContext, ReturnType<typeof resolveContextObject>>
+>();
+
+const getContextObject = (
+  context: ResolutionContext,
+  kind: SerializdObject["kind"],
+  signal: AbortSignal,
+  getParentContext: () => Promise<ResolutionContext | null>,
+  cached: SerializdRating | null
+) => {
+  let objects = contextObjects.get(signal);
+  if (!objects) {
+    objects = new WeakMap();
+    contextObjects.set(signal, objects);
+  }
+  const existing = objects.get(context);
+  if (existing) {
+    return existing;
+  }
+  const pending = resolveContextObject(
+    context,
+    kind,
     signal,
+    getParentContext,
     cached
   );
+  objects.set(context, pending);
+  return pending;
+};
+
+const loadContextPage = async (
+  context: ResolutionContext,
+  kind: SerializdObject["kind"],
+  signal: AbortSignal,
+  getParentContext: () => Promise<ResolutionContext | null>,
+  cached: SerializdRating | null
+) => {
+  const object = await getContextObject(
+    context,
+    kind,
+    signal,
+    getParentContext,
+    cached
+  );
+  return "diagnostic" in object
+    ? object
+    : loadVerifiedPage(object, signal, cached);
+};
+
+const contextPages = new WeakMap<
+  AbortSignal,
+  WeakMap<ResolutionContext, ReturnType<typeof loadContextPage>>
+>();
+
+const resolveVerifiedPage = (
+  context: ResolutionContext,
+  kind: SerializdObject["kind"],
+  signal: AbortSignal,
+  getParentContext: () => Promise<ResolutionContext | null>,
+  cached: SerializdRating | null
+) => {
+  let pages = contextPages.get(signal);
+  if (!pages) {
+    pages = new WeakMap();
+    contextPages.set(signal, pages);
+  }
+  const existing = pages.get(context);
+  if (existing) {
+    return existing;
+  }
+  const request = loadContextPage(
+    context,
+    kind,
+    signal,
+    getParentContext,
+    cached
+  );
+  pages.set(context, request);
+  return request;
 };
 
 const isFreshRating = (rating: SerializdRating): boolean =>
@@ -280,4 +460,83 @@ const fetchSerializdRating = async (
   return result;
 };
 
-export { fetchSerializdRating };
+const fetchSerializdSeasonEpisodes = (
+  context: ResolutionContext,
+  signal: AbortSignal,
+  getParentContext: () => Promise<ResolutionContext | null>
+): Promise<SerializdSeasonEpisode[]> => {
+  const { kind, season } = context;
+  if (
+    signal.aborted ||
+    context.seasonConflict ||
+    context.unsupportedEpisode ||
+    !context.subjectId ||
+    (kind !== "season" && kind !== "series") ||
+    (kind === "series"
+      ? season !== null
+      : season === null || !Number.isSafeInteger(season) || season < 1)
+  ) {
+    return Promise.resolve([]);
+  }
+  return loadSerializdSeasonEpisodes(
+    context,
+    kind,
+    signal,
+    getParentContext
+  ).catch(() => []);
+};
+
+const loadSerializdSeasonEpisodes = async (
+  context: ResolutionContext,
+  kind: SerializdObject["kind"],
+  signal: AbortSignal,
+  getParentContext: () => Promise<ResolutionContext | null>
+): Promise<SerializdSeasonEpisode[]> => {
+  const cached = snapshots.readUniqueSnapshot(context);
+  if (kind === "season" && cached && !cached.stale) {
+    return requestVerifiedSeasonEpisodes(cached.sourceUrl, signal);
+  }
+  const object = await getContextObject(
+    context,
+    kind,
+    signal,
+    getParentContext,
+    cached
+  );
+  if ("diagnostic" in object || signal.aborted) {
+    return [];
+  }
+  const apiUrl = await requestApiSeasonUrl(
+    object.seriesId,
+    object.season,
+    signal
+  );
+  if (
+    apiUrl &&
+    (kind === "series" || !cached || sameSeason(cached.sourceUrl, apiUrl))
+  ) {
+    const episodes = await requestVerifiedSeasonEpisodes(apiUrl, signal).catch(
+      () => []
+    );
+    if (episodes.length > 0 || signal.aborted) {
+      return episodes;
+    }
+  }
+  const verified = await resolveVerifiedPage(
+    context,
+    kind,
+    signal,
+    getParentContext,
+    cached
+  );
+  if (!("page" in verified) || signal.aborted) {
+    return [];
+  }
+  const { page } = verified;
+  const seasonUrl = page.status === "season" ? page.url : page.seasonUrl;
+  return seasonUrl && !sameSeason(apiUrl, seasonUrl)
+    ? requestVerifiedSeasonEpisodes(seasonUrl, signal)
+    : [];
+};
+
+export { fetchSerializdRating, fetchSerializdSeasonEpisodes };

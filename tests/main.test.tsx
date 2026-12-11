@@ -147,6 +147,7 @@ const makeRuntime = (
     },
     externalRatings: null,
     firstBroadcastPlatform: null,
+    episodes: [],
     navigationSections: computeNavSections(data),
     resolvedComments: data.comments,
     series: [],

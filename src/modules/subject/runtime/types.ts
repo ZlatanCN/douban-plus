@@ -5,6 +5,7 @@ import type {
   ReviewVoteCallback,
   SeriesItem,
 } from "@/modules/subject/domain";
+import type { SeasonEpisode } from "@/modules/subject/episodes/types";
 import type { RatingResultMap } from "@/modules/subject/resolve/types";
 import type { StickyNavigationSection } from "@/shared/components/layout";
 import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
@@ -30,6 +31,7 @@ type SubjectPageRuntime = {
     handleCommentVote: CommentVoteCallback;
     handleReviewVote: ReviewVoteCallback;
   };
+  episodes: readonly SeasonEpisode[];
   externalRatings: RatingResultMap | null;
   firstBroadcastPlatform: string | null;
   navigationSections: readonly StickyNavigationSection[];

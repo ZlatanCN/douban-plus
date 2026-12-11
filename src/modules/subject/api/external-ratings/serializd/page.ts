@@ -4,10 +4,28 @@ import { readStructuredPage, structuredTypes } from "../shared/structured-page";
 import { readSeasonUrl, readSerializdUrl, SERIALIZD_ORIGIN } from "./urls";
 
 type PageRating = { count: number | null; displayCount: null; score: number };
-type ShowPage =
-  | { rating: PageRating | null; status: "series"; url: string }
+type SeasonLink =
   | { status: "season"; url: string }
-  | { status: "conflict" | "invalid" | "season-missing" };
+  | { status: "conflict" | "season-missing" };
+type ShowPage =
+  | {
+      rating: PageRating | null | "invalid";
+      seasonUrl: string | null;
+      status: "series";
+      url: string;
+    }
+  | SeasonLink
+  | { status: "invalid" };
+type RawSeason = { id?: number; seasonId?: number; seasonNumber: number };
+type RawShowPage = {
+  props?: {
+    pageProps?: {
+      data?: {
+        showDetails?: { id?: unknown; numSeasons?: unknown; seasons?: unknown };
+      };
+    };
+  };
+};
 
 const readShowUrl = (value: unknown) => {
   const url = readSerializdUrl(value);
@@ -25,12 +43,12 @@ const readNumber = (value: unknown): number => {
     : Number.NaN;
 };
 
-const parseAggregate = (aggregate: unknown, url: string): ShowPage => {
+const parseAggregate = (aggregate: unknown): PageRating | null | "invalid" => {
   if (aggregate === undefined) {
-    return { rating: null, status: "series", url };
+    return null;
   }
   if (!aggregate || typeof aggregate !== "object") {
-    return { status: "invalid" };
+    return "invalid";
   }
   const score = readNumber(Reflect.get(aggregate, "ratingValue"));
   const bestRating: unknown = Reflect.get(aggregate, "bestRating");
@@ -41,32 +59,24 @@ const parseAggregate = (aggregate: unknown, url: string): ShowPage => {
     score > 5 ||
     (bestRating !== undefined && readNumber(bestRating) !== 5)
   ) {
-    return { status: "invalid" };
+    return "invalid";
   }
   if (count === 0) {
-    return score === 0
-      ? { rating: null, status: "series", url }
-      : { status: "invalid" };
+    return score === 0 ? null : "invalid";
   }
   return {
-    rating: {
-      count: Number.isSafeInteger(count) && count > 0 ? count : null,
-      displayCount: null,
-      score,
-    },
-    status: "series",
-    url,
+    count: Number.isSafeInteger(count) && count > 0 ? count : null,
+    displayCount: null,
+    score,
   };
 };
 
 const findSeasonLink = (
-  html: string,
+  doc: Document,
   seriesId: string,
-  season: number
-): ShowPage => {
-  const links = parseHtml(html).querySelectorAll<HTMLAnchorElement>(
-    'a[href*="/season/"]'
-  );
+  season: number | null
+): SeasonLink => {
+  const links = doc.querySelectorAll<HTMLAnchorElement>('a[href*="/season/"]');
   const matches = new Set<string>();
   for (const link of links) {
     const href = link.getAttribute("href");
@@ -74,7 +84,10 @@ const findSeasonLink = (
       continue;
     }
     const parsed = readSeasonUrl(URL.parse(href, SERIALIZD_ORIGIN)?.href);
-    if (parsed?.seriesId === seriesId && parsed.season === season) {
+    if (
+      parsed?.seriesId === seriesId &&
+      (season === null || parsed.season === season)
+    ) {
       matches.add(parsed.url);
     }
   }
@@ -83,6 +96,57 @@ const findSeasonLink = (
     return { status: "conflict" };
   }
   return url ? { status: "season", url } : { status: "season-missing" };
+};
+
+const readShowDetails = (doc: Document) => {
+  const scripts = doc.querySelectorAll('script[id="__NEXT_DATA__"]');
+  const json = scripts.length === 1 ? scripts[0]?.textContent : null;
+  if (!json) {
+    return null;
+  }
+  try {
+    const raw = JSON.parse(json) as RawShowPage | null;
+    return raw?.props?.pageProps?.data?.showDetails ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const findSingleSeasonUrl = (
+  doc: Document,
+  seriesId: string
+): string | null => {
+  const details = readShowDetails(doc);
+  if (
+    details?.numSeasons !== 1 ||
+    (details.id !== undefined &&
+      details.id !== seriesId &&
+      details.id !== Number(seriesId)) ||
+    !Array.isArray(details.seasons)
+  ) {
+    return null;
+  }
+  const regularSeasons = (details.seasons as (RawSeason | null)[]).filter(
+    (row) => row?.seasonNumber !== 0
+  );
+  const [season] = regularSeasons;
+  if (
+    regularSeasons.length !== 1 ||
+    !season ||
+    !Number.isSafeInteger(season.seasonNumber) ||
+    season.seasonNumber < 1 ||
+    !Number.isSafeInteger(season.id) ||
+    season.id !== season.seasonId
+  ) {
+    return null;
+  }
+  const link = findSeasonLink(doc, seriesId, null);
+  const url = link.status === "season" ? readSeasonUrl(link.url) : null;
+  return url &&
+    url.season === season.seasonNumber &&
+    url.seasonId === String(season.id)
+    ? url.url
+    : null;
 };
 
 const parseShow = (
@@ -111,9 +175,15 @@ const parseShow = (
   ) {
     return { status: "conflict" };
   }
+  const doc = parseHtml(html);
   return season === null
-    ? parseAggregate(show.aggregateRating, canonical.url)
-    : findSeasonLink(html, id, season);
+    ? {
+        rating: parseAggregate(show.aggregateRating),
+        seasonUrl: findSingleSeasonUrl(doc, id),
+        status: "series",
+        url: canonical.url,
+      }
+    : findSeasonLink(doc, id, season);
 };
 
 export { parseShow, readShowUrl };

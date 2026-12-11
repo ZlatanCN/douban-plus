@@ -103,6 +103,23 @@ const parseResponse = (
   }
 };
 
+const readEpisodeRating = (node: object): NonNullable<ImdbRating> | null => {
+  const ratingsSummary = Reflect.get(node, "ratingsSummary");
+  if (!ratingsSummary || typeof ratingsSummary !== "object") {
+    return null;
+  }
+  const score: unknown = Reflect.get(ratingsSummary, "aggregateRating");
+  const count: unknown = Reflect.get(ratingsSummary, "voteCount");
+  return typeof score === "number" &&
+    score >= 0 &&
+    score <= 10 &&
+    typeof count === "number" &&
+    Number.isSafeInteger(count) &&
+    count > 0
+    ? { count, score }
+    : null;
+};
+
 /** Compute a vote-weighted average from a complete list of season episodes. */
 const parseSeasonEpisodes = (
   edges: unknown[]
@@ -117,23 +134,10 @@ const parseSeasonEpisodes = (
     if (!node || typeof node !== "object") {
       continue;
     }
-    const ratingsSummary = Reflect.get(node, "ratingsSummary");
-    if (!ratingsSummary || typeof ratingsSummary !== "object") {
-      continue;
-    }
-    const aggregateRating = Reflect.get(ratingsSummary, "aggregateRating");
-    const voteCount = Reflect.get(ratingsSummary, "voteCount");
-    if (
-      typeof aggregateRating === "number" &&
-      Number.isFinite(aggregateRating) &&
-      aggregateRating >= 0 &&
-      aggregateRating <= 10 &&
-      typeof voteCount === "number" &&
-      Number.isSafeInteger(voteCount) &&
-      voteCount > 0
-    ) {
-      totalWeighted += aggregateRating * voteCount;
-      totalVotes += voteCount;
+    const rating = readEpisodeRating(node);
+    if (rating) {
+      totalWeighted += rating.score * rating.count;
+      totalVotes += rating.count;
     }
   }
 
@@ -172,5 +176,6 @@ export {
   parseResponse,
   parseSeasonEpisodes,
   parseSeasonRating,
+  readEpisodeRating,
 };
 export type { ParsedRaw, ParsedResponse };

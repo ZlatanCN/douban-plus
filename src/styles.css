@@ -56,6 +56,7 @@
 @import "./modules/subject/styles/social-actions.css";
 @import "./shared/styles/layout.css";
 @import "./modules/subject/styles/media.css";
+@import "./modules/subject/styles/episodes.css";
 @import "./modules/subject/styles/details.css";
 @import "./modules/subject/styles/streaming.css";
 @import "./modules/subject/styles/comments.css";

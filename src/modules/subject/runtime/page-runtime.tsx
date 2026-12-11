@@ -2,7 +2,9 @@ import { useCallback, useMemo, useState } from "preact/hooks";
 
 import { postReviewVote } from "@/domains/review-reader";
 import type { DoubanData } from "@/modules/subject/domain";
+import { useSeasonEpisodes } from "@/modules/subject/episodes/use-season-episodes";
 import { computeNavSections } from "@/modules/subject/navigation/sections";
+import { buildContext } from "@/modules/subject/resolve/context";
 import type { OnRatingUpdate } from "@/modules/subject/resolve/orchestrate";
 import type { SubjectPageRuntime as SubjectPageRuntimeState } from "@/modules/subject/runtime/types";
 import { doubanInterestActions } from "@/shared/components/interest-form/douban-interest";
@@ -44,14 +46,30 @@ const SubjectPageRuntime = ({
   const summary = useNativeSummary(data.summary, doc);
   const resolvedComments = useResolvedComments(data.comments, doc);
   const photoResolution = useResolvedPhotoGeometry(data.photos, doc);
-  const externalRatings = useExternalRatings(data, onRatingUpdate);
+  const context = useMemo(() => buildContext(data), [data]);
+  const canLoadEpisodes =
+    data.isTV &&
+    !context.seasonConflict &&
+    !context.unsupportedEpisode &&
+    (context.kind === "season" || !(Number(data.info.seasons) > 1));
+  const { episodes, publishEpisodes } = useSeasonEpisodes(
+    data,
+    doc,
+    canLoadEpisodes
+  );
+  const externalRatings = useExternalRatings(
+    context,
+    onRatingUpdate,
+    canLoadEpisodes ? publishEpisodes : undefined
+  );
   const firstBroadcastPlatform = useFirstBroadcastPlatform(
     data.subjectId,
     data.interest.loggedIn
   );
   const navigationSections = useMemo(
-    () => computeNavSections({ ...data, series }),
-    [data, series]
+    () =>
+      computeNavSections({ ...data, hasEpisodes: episodes.length > 0, series }),
+    [data, episodes.length, series]
   );
 
   const runtime: SubjectPageRuntimeState = {
@@ -61,6 +79,7 @@ const SubjectPageRuntime = ({
         postReviewVote(data.subjectId, rid, type),
       interestMarking: doubanInterestActions,
     },
+    episodes,
     externalRatings,
     firstBroadcastPlatform,
     navigationSections,

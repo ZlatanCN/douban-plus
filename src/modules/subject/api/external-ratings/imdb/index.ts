@@ -716,6 +716,10 @@ const fetchImdbRating = async (
 };
 
 export { fetchImdbRating, resolveSeasonSeries };
+export {
+  fetchImdbSeasonEpisodes,
+  fetchImdbSingleSeasonEpisodes,
+} from "./query";
 export type {
   FetchImdbResult,
   ImdbFallbackInfo,

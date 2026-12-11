@@ -16,6 +16,7 @@ import type {
   RtRating,
   SerializdRating,
 } from "@/modules/subject/domain";
+import type { OnEpisodesUpdate } from "@/modules/subject/episodes/types";
 
 import {
   addDiagnosticEvidence,
@@ -24,6 +25,7 @@ import {
   metacriticDiagnostic,
   rtDiagnostic,
 } from "./diagnostics";
+import { resolveEpisodes } from "./episodes";
 import type { ResolutionContext, SourceResult } from "./types";
 
 type RatingUpdate =
@@ -59,7 +61,8 @@ const settle = async <TRating>(
 const resolveAll = (
   context: ResolutionContext,
   signal: AbortSignal,
-  onUpdate: OnRatingUpdate
+  onUpdate: OnRatingUpdate,
+  onEpisodesUpdate?: OnEpisodesUpdate
 ): void => {
   const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
   // A season page can link to an episode. Share the title lookup with IMDb
@@ -106,6 +109,14 @@ const resolveAll = (
       ? { ...context, imdbId: parent.parentId }
       : null;
   };
+
+  resolveEpisodes(
+    context,
+    signal,
+    onEpisodesUpdate,
+    getSeasonTitleInfo,
+    getParentContext
+  );
 
   if (
     context.subjectId &&

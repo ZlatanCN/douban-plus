@@ -584,6 +584,7 @@ describe("subject social modals and share popover", () => {
           remove: () => Promise.resolve({ ok: false }),
         },
       },
+      episodes: [],
       externalRatings: null,
       firstBroadcastPlatform: null,
       navigationSections: [],

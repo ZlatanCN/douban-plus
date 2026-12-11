@@ -35,9 +35,22 @@ const readSeasonUrl = (value: unknown) => {
     : null;
 };
 
+const sameSeason = (left: unknown, right: unknown): boolean => {
+  const a = readSeasonUrl(left);
+  const b = readSeasonUrl(right);
+  return Boolean(
+    a &&
+    b &&
+    a.seriesId === b.seriesId &&
+    a.seasonId === b.seasonId &&
+    a.season === b.season
+  );
+};
+
 export {
   readSeasonUrl,
   readSerializdUrl,
+  sameSeason,
   SEASON_RATING_HASH,
   SERIALIZD_ORIGIN,
 };
