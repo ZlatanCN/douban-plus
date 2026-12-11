@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "samples": [
+    {
+      "id": "shawshank-movie",
+      "doubanSubjectId": "1292052",
+      "granularity": "movie",
+      "season": null,
+      "sources": {
+        "imdb": { "url": "https://www.imdb.com/title/tt0111161/" },
+        "letterboxd": {
+          "url": "https://letterboxd.com/film/the-shawshank-redemption/"
+        },
+        "mc": {
+          "url": "https://www.metacritic.com/movie/the-shawshank-redemption/",
+          "historicalExpected": "rating"
+        },
+        "rt": {
+          "url": "https://www.rottentomatoes.com/m/shawshank_redemption",
+          "historicalExpected": "rating"
+        },
+        "serializd": { "url": null, "unverifiedReason": "unsupported-subject" }
+      }
+    },
+    {
+      "id": "breaking-bad-season-1",
+      "doubanSubjectId": "2373195",
+      "granularity": "season",
+      "season": 1,
+      "sources": {
+        "imdb": {
+          "url": "https://www.imdb.com/title/tt0903747/",
+          "unverifiedReason": "series-id-for-season"
+        },
+        "letterboxd": {
+          "url": null,
+          "unverifiedReason": "unsupported-subject"
+        },
+        "mc": { "url": "https://www.metacritic.com/tv/breaking-bad/season-1/" },
+        "rt": { "url": "https://www.rottentomatoes.com/tv/breaking_bad/s01" },
+        "serializd": {
+          "url": "https://www.serializd.com/show/Breaking-Bad-1396/season/3572/1"
+        }
+      }
+    }
+  ]
+}

@@ -1,78 +1,111 @@
-import { mockGmXmlHttpRequest } from "../runtime/subject-runtime-test-utils";
 import { responseIsRestricted } from "./live-rating-audit-classification";
 import type { NetworkObservation } from "./live-rating-audit-types";
 
-const installFetchBackedGmTransport = (
-  observations: NetworkObservation[]
-): void => {
-  observations.length = 0;
-  mockGmXmlHttpRequest.mockImplementation(((request: {
-    data?: string;
-    headers?: Record<string, string>;
-    method?: string;
-    onabort?: () => void;
-    onerror?: () => void;
-    onload: (response: {
-      finalUrl: string;
-      responseText: string;
-      status: number;
-    }) => void;
-    ontimeout?: () => void;
-    timeout?: number;
-    url: string;
-  }) => {
+type GmRequest = {
+  data?: string;
+  headers?: Record<string, string>;
+  method?: string;
+  onabort?: () => void;
+  onerror?: () => void;
+  onload: (response: {
+    finalUrl: string;
+    responseText: string;
+    status: number;
+  }) => void;
+  ontimeout?: () => void;
+  timeout?: number;
+  url: string;
+};
+
+const createSampleTransport = () => {
+  const observations: NetworkObservation[] = [];
+  const pending = new Set<() => void>();
+  let closed = false;
+
+  const request = (options: GmRequest) => {
+    if (closed) {
+      queueMicrotask(() => options.onerror?.());
+      return;
+    }
+
     const controller = new AbortController();
-    let timedOut = false;
+    const finish = (): boolean => {
+      clearTimeout(timer);
+      return pending.delete(abort);
+    };
+    const abort = () => {
+      if (finish()) {
+        controller.abort();
+        options.onabort?.();
+      }
+    };
+    const recordFailure = () => {
+      observations.push({
+        finalUrl: options.url,
+        requestUrl: options.url,
+        restricted: true,
+        status: null,
+      });
+    };
     const timer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, request.timeout ?? 15_000);
+      if (finish()) {
+        controller.abort();
+        recordFailure();
+        options.ontimeout?.();
+      }
+    }, options.timeout ?? 15_000);
+    pending.add(abort);
+
     void (async () => {
+      let response: Response;
+      let responseText: string;
       try {
-        const response = await fetch(request.url, {
-          body: request.data,
+        response = await fetch(options.url, {
+          body: options.data,
           credentials: "omit",
-          headers: request.headers,
-          method: request.method ?? "GET",
+          headers: options.headers,
+          method: options.method ?? "GET",
           redirect: "follow",
           signal: controller.signal,
         });
-        const responseText = await response.text();
-        clearTimeout(timer);
-        observations.push({
-          finalUrl: response.url || request.url,
-          restricted: responseIsRestricted({
-            finalUrl: response.url || request.url,
-            requestUrl: request.url,
-            responseText,
-            status: response.status,
-          }),
-          requestUrl: request.url,
-          status: response.status,
-        });
-        request.onload({
-          finalUrl: response.url || request.url,
+        responseText = await response.text();
+      } catch {
+        if (finish()) {
+          recordFailure();
+          options.onerror?.();
+        }
+        return;
+      }
+      if (!finish()) {
+        return;
+      }
+      const finalUrl = response.url || options.url;
+      observations.push({
+        finalUrl,
+        requestUrl: options.url,
+        restricted: responseIsRestricted({
+          finalUrl,
+          requestUrl: options.url,
           responseText,
           status: response.status,
-        });
-      } catch {
-        clearTimeout(timer);
-        if (timedOut) {
-          request.ontimeout?.();
-        } else if (controller.signal.aborted) {
-          request.onabort?.();
-        } else {
-          request.onerror?.();
-        }
-      }
+        }),
+        status: response.status,
+      });
+      options.onload({ finalUrl, responseText, status: response.status });
     })();
-    return {
-      abort: () => {
-        controller.abort();
-        request.onabort?.();
-      },
-    };
-  }) as never);
+    return { abort };
+  };
+
+  return {
+    close: () => {
+      closed = true;
+      for (const abort of pending) {
+        abort();
+      }
+    },
+    observations,
+    request,
+  };
 };
 
-export { installFetchBackedGmTransport };
+export { createSampleTransport };

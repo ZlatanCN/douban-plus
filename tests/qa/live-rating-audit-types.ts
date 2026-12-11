@@ -1,12 +1,37 @@
-type Source = "imdb" | "mc" | "rt";
+import type { ExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
+import type { RatingUpdate } from "@/modules/subject/resolve/orchestrate";
+
+const auditSources = [
+  "imdb",
+  "letterboxd",
+  "mc",
+  "rt",
+  "serializd",
+] as const satisfies readonly RatingUpdate["source"][];
+
+type Source = (typeof auditSources)[number];
 type AuditStatus = "fail" | "pass" | "unverified";
-type DiagnosticRecord = {
-  cacheAgeMs: number | null;
-  errorCode: string | null;
-  reason: string;
+type AuditSample = {
+  id: string;
+  doubanSubjectId: string;
+  granularity: string;
+  season: number | null;
+  sources: Record<
+    Source,
+    {
+      historicalExpected?: string;
+      unverifiedReason?: string;
+      url: string | null;
+    }
+  >;
+};
+type DiagnosticRecord = Pick<
+  ExternalRatingDiagnostic,
+  "errorCode" | "reason" | "stage" | "target"
+> & {
   source: Source;
-  stage: string;
-  target: string | null;
+  ratingKind?: string;
+  ratingSeason?: number | null;
 };
 type AuditRow = {
   checkedAt: string;
@@ -16,7 +41,7 @@ type AuditRow = {
   reason: string;
   sampleId: string;
   source: Source;
-  sourceUrl: string;
+  sourceUrl: string | null;
   stage: string;
   status: AuditStatus;
   target: string | null;
@@ -25,13 +50,15 @@ type NetworkObservation = {
   finalUrl: string;
   restricted: boolean;
   requestUrl: string;
-  status: number;
+  status: number | null;
 };
 
-export {
-  type AuditRow,
-  type AuditStatus,
-  type DiagnosticRecord,
-  type NetworkObservation,
-  type Source,
+export { auditSources };
+export type {
+  AuditRow,
+  AuditSample,
+  AuditStatus,
+  DiagnosticRecord,
+  NetworkObservation,
+  Source,
 };
