@@ -41,6 +41,7 @@ type LetterboxdWikidataMapping = (
         | "deprecated"
         | "error"
         | "missing"
+        | "multiple-film-ids"
         | "type-conflict";
       status: "unavailable";
     }
@@ -65,6 +66,7 @@ type IdentityLookup = (
         | "deprecated"
         | "matched"
         | "missing"
+        | "multiple-film-ids"
         | "type-conflict";
     }
 ) &
@@ -136,7 +138,9 @@ const readLetterboxdId = (
   entity: WikidataEntity
 ):
   | { letterboxdId: string; status: "matched" }
-  | { status: "ambiguous" | "deprecated" | "missing" } => {
+  | {
+      status: "ambiguous" | "deprecated" | "missing" | "multiple-film-ids";
+    } => {
   const activeValues = activeClaimValues(entity.claims?.P6127);
   const slugs = activeValues
     .map(normalizeLetterboxdSlug)
@@ -146,7 +150,7 @@ const readLetterboxdId = (
   }
   const uniqueSlugs = new Set(slugs);
   if (uniqueSlugs.size > 1) {
-    return { status: "ambiguous" };
+    return { status: "multiple-film-ids" };
   }
   const [letterboxdId] = uniqueSlugs;
   if (letterboxdId) {
@@ -251,9 +255,9 @@ const lookupByIdentifier = async (
       acceptedEvidence: ["exact-id", "type"],
       candidateTargets,
       mappings: [],
-      ...(target.status === "deprecated" || target.status === "ambiguous"
-        ? { rejectedEvidence: ["exact-id"] }
-        : { missingEvidence: ["exact-id"] }),
+      ...(target.status === "missing"
+        ? { missingEvidence: ["exact-id"] }
+        : { rejectedEvidence: ["exact-id"] }),
       state: target.status,
       unverifiedEvidence: ["canonical", "aggregate-rating"],
     };
@@ -324,6 +328,16 @@ const extractIdentityHints = (
   return { identityImdbIds, identityPersonIds };
 };
 
+const hasSharedEntityWithMultipleFilmIds = (
+  imdb: IdentityLookup | null,
+  douban: IdentityLookup | null
+): boolean =>
+  imdb?.state === "multiple-film-ids" &&
+  douban?.state === "multiple-film-ids" &&
+  imdb.candidateTargets?.length === 1 &&
+  douban.candidateTargets?.length === 1 &&
+  imdb.candidateTargets[0] === douban.candidateTargets[0];
+
 const combineLookups = (
   imdb: IdentityLookup | null,
   douban: IdentityLookup | null
@@ -337,6 +351,14 @@ const combineLookups = (
   }
   if (states.has("deprecated")) {
     return { reason: "deprecated", status: "unavailable" };
+  }
+  if (states.has("multiple-film-ids")) {
+    return {
+      reason: hasSharedEntityWithMultipleFilmIds(imdb, douban)
+        ? "multiple-film-ids"
+        : "ambiguous",
+      status: "unavailable",
+    };
   }
   const mappings = [...(imdb?.mappings ?? []), ...(douban?.mappings ?? [])];
   if (mappings.length === 0) {

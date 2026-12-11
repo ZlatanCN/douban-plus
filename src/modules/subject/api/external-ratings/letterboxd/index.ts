@@ -124,7 +124,9 @@ const canFallbackToImdbLookup = (
 ): boolean =>
   Boolean(context.imdbId) &&
   context.kind === "movie" &&
-  (mapping.reason === "missing" || mapping.reason === "error");
+  (mapping.reason === "missing" ||
+    mapping.reason === "error" ||
+    mapping.reason === "multiple-film-ids");
 
 const confirmConflict = (
   context: ResolutionContext,
@@ -509,6 +511,29 @@ const revalidateCachedTarget = async (
   }
   const priorObject = makeObject(context, priorTarget.letterboxdId);
   if (freshMapping.status === "unavailable") {
+    if (
+      freshMapping.reason === "multiple-film-ids" &&
+      priorTarget.source === "wikidata"
+    ) {
+      const next = invalidateRequests(context);
+      invalidateLetterboxdTarget(context);
+      removeSnapshot(priorObject);
+      const result = await resolveViaImdbFallback(
+        context,
+        signal,
+        next,
+        freshMapping
+      ).catch(() =>
+        failureResult(
+          "error",
+          makeDiagnostic("request-error", "request", null, "letterboxd-fetch")
+        )
+      );
+      if (!signal.aborted && isCurrent(context, next)) {
+        onResult?.(result);
+      }
+      return;
+    }
     handleUnavailableRevalidation(
       context,
       priorTarget,

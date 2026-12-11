@@ -278,127 +278,138 @@ describe("SubjectPageRuntime Letterboxd resolution", () => {
     render(null, root);
   });
 
-  it("falls back to verified /imdb/<ttId>/ redirect when Wikidata lacks P6127, and rejects missing or mismatched IMDb links", async () => {
-    const { onRatingUpdate, outcomes } = createRatingOutcomeCapture();
-    const lbImdbUrl = "https://letterboxd.com/imdb/tt7605074/";
-    const lbFilmUrl = "https://letterboxd.com/film/the-wandering-earth/";
-    let pageImdbId: string | null = "tt7605074";
-    const wd = wikidataRouter(
-      { "P345=tt7605074": ["Q57966215"], "P4529=26266893": ["Q57966215"] },
-      {
-        Q57966215: {
-          claims: {
-            P31: [makeClaim({ id: "Q11424" })],
-            P345: [makeClaim("tt7605074")],
-            P4529: [makeClaim("26266893")],
+  it.each([false, true])(
+    "validates the IMDb redirect when the verified entity has missing or multiple film IDs (multiple: %s)",
+    async (multiple) => {
+      const { onRatingUpdate, outcomes } = createRatingOutcomeCapture();
+      const lbImdbUrl = "https://letterboxd.com/imdb/tt7605074/";
+      const lbFilmUrl = "https://letterboxd.com/film/the-wandering-earth/";
+      let pageImdbId: string | null = "tt7605074";
+      const wd = wikidataRouter(
+        { "P345=tt7605074": ["Q57966215"], "P4529=26266893": ["Q57966215"] },
+        {
+          Q57966215: {
+            claims: {
+              P31: [makeClaim({ id: "Q11424" })],
+              P345: [makeClaim("tt7605074")],
+              P4529: [makeClaim("26266893")],
+              ...(multiple
+                ? {
+                    P6127: [
+                      makeClaim("the-wandering-earth"),
+                      makeClaim("the-wandering-earth-1"),
+                    ],
+                  }
+                : {}),
+            },
+            id: "Q57966215",
           },
-          id: "Q57966215",
+        }
+      );
+      mockNetwork((url) => {
+        const wdReply = wd(url);
+        if (wdReply) {
+          return wdReply;
+        }
+        if (url === lbImdbUrl) {
+          return {
+            body: buildLetterboxdHtml({
+              dateCreated: "2019-02-05",
+              directors: ["Frant Gwo"],
+              imdbId: pageImdbId,
+              name: "The Wandering Earth",
+              ratingCount: 45_000,
+              ratingValue: 3.12,
+              slug: "the-wandering-earth",
+            }),
+            finalUrl: lbFilmUrl,
+          };
+        }
+        return { body: "", status: 404 };
+      });
+
+      const data = makeData({
+        info: { ...makeData().info, imdb: "tt7605074" },
+        subjectId: "26266893",
+        title: {
+          full: "流浪地球 The Wandering Earth",
+          original: "The Wandering Earth",
+          primary: "流浪地球",
+          seasonLabel: "",
         },
-      }
-    );
-    mockNetwork((url) => {
-      const wdReply = wd(url);
-      if (wdReply) {
-        return wdReply;
-      }
-      if (url === lbImdbUrl) {
-        return {
-          body: buildLetterboxdHtml({
-            dateCreated: "2019-02-05",
-            directors: ["Frant Gwo"],
-            imdbId: pageImdbId,
-            name: "The Wandering Earth",
-            ratingCount: 45_000,
-            ratingValue: 3.12,
-            slug: "the-wandering-earth",
-          }),
-          finalUrl: lbFilmUrl,
-        };
-      }
-      return { body: "", status: 404 };
-    });
+        year: "2019",
+      });
 
-    const data = makeData({
-      info: { ...makeData().info, imdb: "tt7605074" },
-      subjectId: "26266893",
-      title: {
-        full: "流浪地球 The Wandering Earth",
-        original: "The Wandering Earth",
-        primary: "流浪地球",
-        seasonLabel: "",
-      },
-      year: "2019",
-    });
-
-    const root1 = renderIntoRoot(
-      <SubjectPageRuntime
-        data={data}
-        doc={document}
-        onRatingUpdate={onRatingUpdate}
-      />
-    );
-    const ok = await waitForRatingOutcome(outcomes, "letterboxd", "rating");
-    expect(ok.result.rating).toMatchObject({
-      count: 45_000,
-      score: 3.12,
-      sourceUrl: lbFilmUrl,
-    });
-    await vi.waitFor(() => {
-      const cell = root1.querySelector(".atv-rating-panel-letterboxd");
-      expect(
-        cell?.querySelector(".atv-rating-score-reading")?.textContent
-      ).toBe("3.1/5");
-      expect(cell?.querySelector(".atv-rating-panel-count")?.textContent).toBe(
-        "45,000"
+      const root1 = renderIntoRoot(
+        <SubjectPageRuntime
+          data={data}
+          doc={document}
+          onRatingUpdate={onRatingUpdate}
+        />
       );
-      expect(cell?.querySelector("a:has(svg)")?.getAttribute("href")).toBe(
-        lbFilmUrl
+      const ok = await waitForRatingOutcome(outcomes, "letterboxd", "rating");
+      expect(ok.result.rating).toMatchObject({
+        count: 45_000,
+        score: 3.12,
+        sourceUrl: lbFilmUrl,
+      });
+      await vi.waitFor(() => {
+        const cell = root1.querySelector(".atv-rating-panel-letterboxd");
+        expect(
+          cell?.querySelector(".atv-rating-score-reading")?.textContent
+        ).toBe("3.1/5");
+        expect(
+          cell?.querySelector(".atv-rating-panel-count")?.textContent
+        ).toBe("45,000");
+        expect(cell?.querySelector("a:has(svg)")?.getAttribute("href")).toBe(
+          lbFilmUrl
+        );
+      });
+      expect(root1.querySelector(".atv-rating-panel-serializd")).toBeNull();
+      render(null, root1);
+
+      // Mismatched outbound IMDb link on redirected page -> identity-conflict
+      localStorage.clear();
+      outcomes.clear();
+      pageImdbId = "tt9999999";
+      const root2 = renderIntoRoot(
+        <SubjectPageRuntime
+          data={data}
+          doc={document}
+          onRatingUpdate={onRatingUpdate}
+        />
       );
-    });
-    expect(root1.querySelector(".atv-rating-panel-serializd")).toBeNull();
-    render(null, root1);
+      const conflict = await waitForRatingOutcome(
+        outcomes,
+        "letterboxd",
+        "identity-conflict"
+      );
+      expect(conflict.result.rating).toBeNull();
+      render(null, root2);
 
-    // Mismatched outbound IMDb link on redirected page -> identity-conflict
-    localStorage.clear();
-    outcomes.clear();
-    pageImdbId = "tt9999999";
-    const root2 = renderIntoRoot(
-      <SubjectPageRuntime
-        data={data}
-        doc={document}
-        onRatingUpdate={onRatingUpdate}
-      />
-    );
-    const conflict = await waitForRatingOutcome(
-      outcomes,
-      "letterboxd",
-      "identity-conflict"
-    );
-    expect(conflict.result.rating).toBeNull();
-    render(null, root2);
-
-    // Missing outbound IMDb link on /imdb/ redirect -> request-error (identity-unavailable)
-    localStorage.clear();
-    outcomes.clear();
-    pageImdbId = null;
-    const root3 = renderIntoRoot(
-      <SubjectPageRuntime
-        data={data}
-        doc={document}
-        onRatingUpdate={onRatingUpdate}
-      />
-    );
-    const unavailable = await waitForRatingOutcome(
-      outcomes,
-      "letterboxd",
-      "request-error"
-    );
-    expect(unavailable.result.rating).toBeNull();
-    expect(unavailable.result.diagnostic?.errorCode).toBe(
-      "identity-unavailable"
-    );
-    render(null, root3);
-  });
+      // Missing outbound IMDb link on /imdb/ redirect -> request-error (identity-unavailable)
+      localStorage.clear();
+      outcomes.clear();
+      pageImdbId = null;
+      const root3 = renderIntoRoot(
+        <SubjectPageRuntime
+          data={data}
+          doc={document}
+          onRatingUpdate={onRatingUpdate}
+        />
+      );
+      const unavailable = await waitForRatingOutcome(
+        outcomes,
+        "letterboxd",
+        "request-error"
+      );
+      expect(unavailable.result.rating).toBeNull();
+      expect(unavailable.result.diagnostic?.errorCode).toBe(
+        "identity-unavailable"
+      );
+      render(null, root3);
+    }
+  );
 
   it("treats Letterboxd /imdb/<ttId>/ HTTP 200 'IMDb ID Not found' as mapping-missing for a movie", async () => {
     const { onRatingUpdate, outcomes } = createRatingOutcomeCapture();

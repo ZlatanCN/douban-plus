@@ -50932,7 +50932,7 @@ ${props.srcSet ?? ""}`);
 		const slugs = activeValues.map(normalizeLetterboxdSlug).filter((slug) => slug !== null);
 		if (slugs.length !== activeValues.length) return { status: "ambiguous" };
 		const uniqueSlugs = new Set(slugs);
-		if (uniqueSlugs.size > 1) return { status: "ambiguous" };
+		if (uniqueSlugs.size > 1) return { status: "multiple-film-ids" };
 		const [letterboxdId] = uniqueSlugs;
 		if (letterboxdId) return {
 			letterboxdId,
@@ -51010,7 +51010,7 @@ ${props.srcSet ?? ""}`);
 			acceptedEvidence: ["exact-id", "type"],
 			candidateTargets,
 			mappings: [],
-			...target.status === "deprecated" || target.status === "ambiguous" ? { rejectedEvidence: ["exact-id"] } : { missingEvidence: ["exact-id"] },
+			...target.status === "missing" ? { missingEvidence: ["exact-id"] } : { rejectedEvidence: ["exact-id"] },
 			state: target.status,
 			unverifiedEvidence: ["canonical", "aggregate-rating"]
 		};
@@ -51045,6 +51045,7 @@ ${props.srcSet ?? ""}`);
 			identityPersonIds: [...new Set(mappings.flatMap((mapping) => activeClaimValues(mapping.entity.claims?.P57).map(entityReference).filter((id) => id !== null && /^Q\d+$/u.test(id))))].toSorted()
 		};
 	};
+	var hasSharedEntityWithMultipleFilmIds = (imdb, douban) => imdb?.state === "multiple-film-ids" && douban?.state === "multiple-film-ids" && imdb.candidateTargets?.length === 1 && douban.candidateTargets?.length === 1 && imdb.candidateTargets[0] === douban.candidateTargets[0];
 	var combineLookups$1 = (imdb, douban) => {
 		const states = new Set([imdb?.state, douban?.state]);
 		if (states.has("ambiguous")) return {
@@ -51057,6 +51058,10 @@ ${props.srcSet ?? ""}`);
 		};
 		if (states.has("deprecated")) return {
 			reason: "deprecated",
+			status: "unavailable"
+		};
+		if (states.has("multiple-film-ids")) return {
+			reason: hasSharedEntityWithMultipleFilmIds(imdb, douban) ? "multiple-film-ids" : "ambiguous",
 			status: "unavailable"
 		};
 		const mappings = [...imdb?.mappings ?? [], ...douban?.mappings ?? []];
@@ -51127,7 +51132,7 @@ ${props.srcSet ?? ""}`);
 	});
 	var isConfirmedTargetStatus = (status) => status === "cached" || status === "no-rating" || status === "refreshed";
 	var isSupportedContext = (context) => Boolean(context.subjectId) && context.kind === "movie" && !context.seasonConflict && !context.unsupportedEpisode;
-	var canFallbackToImdbLookup = (context, mapping) => Boolean(context.imdbId) && context.kind === "movie" && (mapping.reason === "missing" || mapping.reason === "error");
+	var canFallbackToImdbLookup = (context, mapping) => Boolean(context.imdbId) && context.kind === "movie" && (mapping.reason === "missing" || mapping.reason === "error" || mapping.reason === "multiple-film-ids");
 	var confirmConflict = (context, targetId, object, onResult, evidence, errorCode = "letterboxd-conflict") => {
 		invalidateRequests$1(context);
 		invalidateLetterboxdTarget(context);
@@ -51263,6 +51268,14 @@ ${props.srcSet ?? ""}`);
 		if (signal.aborted || !isCurrent$1(context, revision)) return;
 		const priorObject = makeObject(context, priorTarget.letterboxdId);
 		if (freshMapping.status === "unavailable") {
+			if (freshMapping.reason === "multiple-film-ids" && priorTarget.source === "wikidata") {
+				const next = invalidateRequests$1(context);
+				invalidateLetterboxdTarget(context);
+				removeSnapshot$2(priorObject);
+				const result = await resolveViaImdbFallback(context, signal, next, freshMapping).catch(() => failureResult("error", makeDiagnostic$3("request-error", "request", null, "letterboxd-fetch")));
+				if (!signal.aborted && isCurrent$1(context, next)) onResult?.(result);
+				return;
+			}
 			handleUnavailableRevalidation(context, priorTarget, priorObject, freshMapping, onResult);
 			return;
 		}
