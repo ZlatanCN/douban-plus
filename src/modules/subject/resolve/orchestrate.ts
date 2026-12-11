@@ -16,7 +16,6 @@ import type {
   RtRating,
   SerializdRating,
 } from "@/modules/subject/domain";
-import type { OnEpisodesUpdate } from "@/modules/subject/episodes/types";
 
 import {
   addDiagnosticEvidence,
@@ -25,6 +24,7 @@ import {
   metacriticDiagnostic,
   rtDiagnostic,
 } from "./diagnostics";
+import type { EpisodeResolution } from "./episodes";
 import { resolveEpisodes } from "./episodes";
 import { runRatingSource, SOURCE_TIMEOUT_MS } from "./run-rating-source";
 import type { ResolutionContext, SourceResult } from "./types";
@@ -58,7 +58,7 @@ const resolveAll = (
   context: ResolutionContext,
   signal: AbortSignal,
   onUpdate: OnRatingUpdate,
-  onEpisodesUpdate?: OnEpisodesUpdate
+  episodeResolution?: EpisodeResolution
 ): void => {
   const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
   const deadline = new AbortController();
@@ -112,7 +112,7 @@ const resolveAll = (
   const episodes = resolveEpisodes(
     context,
     ratingSignal,
-    onEpisodesUpdate,
+    episodeResolution,
     getSeasonTitleInfo,
     getParentContext
   );
@@ -124,7 +124,15 @@ const resolveAll = (
       const rating =
         context.subjectId && !seasonConflict && !unsupportedEpisode
           ? await fetchImdbRating(
-              { imdbId, kind, season, subjectId: context.subjectId },
+              {
+                imdbId,
+                kind,
+                season,
+                subjectId: context.subjectId,
+                ...(episodeResolution
+                  ? { episodeScope: episodeResolution.scope }
+                  : {}),
+              },
               requestSignal,
               (diagnostic) => {
                 outcome = diagnostic;

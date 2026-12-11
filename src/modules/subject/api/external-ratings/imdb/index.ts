@@ -4,6 +4,8 @@ import type {
 } from "@/modules/subject/api/external-ratings/outcome";
 import { createRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
 import type { ImdbRating } from "@/modules/subject/domain";
+import { readFreshImdbSeasonRating } from "@/modules/subject/episodes/snapshot";
+import type { EpisodeScope } from "@/modules/subject/episodes/snapshot";
 import { createCache } from "@/shared/utils/cache";
 
 import type { ParsedResponse } from "./parsers";
@@ -45,7 +47,7 @@ type FetchImdbResult = {
 };
 type OnImdbOutcome = (diagnostic: ExternalRatingDiagnostic) => void;
 type GetSeasonTitleInfo = () => Promise<TitleInfoResult>;
-type ImdbRatingContext = ImdbFallbackContext;
+type ImdbRatingContext = ImdbFallbackContext & { episodeScope?: EpisodeScope };
 type WikidataFallbackReason = Extract<
   ImdbFallbackResult,
   { status: "unavailable" }
@@ -203,8 +205,22 @@ const fetchSeasonTitleRating = async (
   }
 
   const { seriesId, title } = target;
-  const seasonResult = await fetchSeasonRating(seriesId, season, signal);
   const sourceUrl = imdbSeasonUrl(seriesId, season);
+  const snapshot =
+    context.episodeScope &&
+    readFreshImdbSeasonRating(context.episodeScope, seriesId, season);
+  if (snapshot && !signal?.aborted) {
+    onOutcome?.(
+      makeDiagnostic(
+        "rating",
+        "cache",
+        `${seriesId}-s${season}`,
+        Math.max(0, Date.now() - snapshot.checkedAt)
+      )
+    );
+    return { rating: snapshot.rating, sourceUrl, title };
+  }
+  const seasonResult = await fetchSeasonRating(seriesId, season, signal);
   if (seasonResult.status === "source-no-rating") {
     onOutcome?.(
       makeDiagnostic("source-no-rating", "rating", `${seriesId}-s${season}`)

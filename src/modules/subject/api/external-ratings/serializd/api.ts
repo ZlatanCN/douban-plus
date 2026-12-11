@@ -4,6 +4,105 @@ import { readSeasonUrl, SERIALIZD_ORIGIN } from "./urls";
 const API_ORIGIN = "https://serializddesktop.onrender.com";
 
 type Season = NonNullable<ReturnType<typeof readSeasonUrl>>;
+type SeasonAiring = "ongoing" | "complete";
+type ApiSeason = { url: string; airing?: SeasonAiring };
+type SeriesSeason = {
+  id?: unknown;
+  seasonId?: unknown;
+  seasonNumber?: unknown;
+  airDate?: unknown;
+  episodeCount?: unknown;
+};
+
+const isPositiveInteger = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+
+const readAirDate = (value: unknown): string | null => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) {
+    return null;
+  }
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value)
+    ? value
+    : null;
+};
+
+const readNextEpisodeAirDate = (next: object, seriesId: string) =>
+  Reflect.get(next, "show_id") === Number(seriesId) &&
+  isPositiveInteger(Reflect.get(next, "id")) &&
+  isPositiveInteger(Reflect.get(next, "episode_number"))
+    ? readAirDate(Reflect.get(next, "air_date"))
+    : null;
+
+const hasLaterAiredSeason = (
+  seasons: (SeriesSeason | null)[],
+  targetId: unknown,
+  targetNumber: number,
+  targetAirDate: string,
+  lastAirDate: string
+): boolean =>
+  seasons.some((row) => {
+    const airDate = readAirDate(row?.airDate);
+    return (
+      row &&
+      isPositiveInteger(row.id) &&
+      row.id === row.seasonId &&
+      row.id !== targetId &&
+      isPositiveInteger(row.seasonNumber) &&
+      row.seasonNumber > targetNumber &&
+      isPositiveInteger(row.episodeCount) &&
+      airDate !== null &&
+      airDate > targetAirDate &&
+      airDate <= lastAirDate &&
+      seasons.filter(
+        (candidate) => candidate?.seasonNumber === row.seasonNumber
+      ).length === 1 &&
+      seasons.filter((candidate) => candidate?.id === row.id).length === 1
+    );
+  });
+
+const readAiring = (
+  show: object,
+  seriesId: string,
+  season: SeriesSeason,
+  seasons: (SeriesSeason | null)[]
+): SeasonAiring | undefined => {
+  const today = new Date().toISOString().slice(0, 10);
+  const seasonAirDate = readAirDate(season.airDate);
+  const number = season.seasonNumber;
+  if (!seasonAirDate || seasonAirDate > today || !isPositiveInteger(number)) {
+    return undefined;
+  }
+
+  const status: unknown = Reflect.get(show, "status");
+  const lastAirDate = readAirDate(Reflect.get(show, "lastAirDate")) ?? "";
+  const lastAired = lastAirDate <= today ? lastAirDate : "";
+  const next: unknown = Reflect.get(show, "nextEpisodeToAir");
+  const laterSeasonAired =
+    lastAired >= seasonAirDate &&
+    hasLaterAiredSeason(seasons, season.id, number, seasonAirDate, lastAired);
+  if (
+    next &&
+    typeof next === "object" &&
+    Reflect.get(next, "season_number") === number
+  ) {
+    const airDate = readNextEpisodeAirDate(next, seriesId);
+    return status === "Running" &&
+      !laterSeasonAired &&
+      airDate !== null &&
+      airDate >= today &&
+      airDate > lastAirDate
+      ? "ongoing"
+      : undefined;
+  }
+  if (
+    laterSeasonAired ||
+    (status === "Ended" && next === null && lastAired >= seasonAirDate)
+  ) {
+    return "complete";
+  }
+  return undefined;
+};
 
 const seasonPageUrl = (season: Season, part: 1 | 2 | 3) => {
   const url = new URL(
@@ -92,11 +191,11 @@ const requestSeriesApiRating = async (
   }
 };
 
-const requestApiSeasonUrl = async (
+const requestApiSeason = async (
   seriesId: string,
   season: number | null,
   signal: AbortSignal
-): Promise<string | null> => {
+): Promise<ApiSeason | null> => {
   try {
     const show = await requestApiData(
       new URL(`/api/show/${seriesId}`, API_ORIGIN),
@@ -113,26 +212,25 @@ const requestApiSeasonUrl = async (
     if (season === null && Reflect.get(show, "numSeasons") !== 1) {
       return null;
     }
-    const matches = seasons.filter((row: unknown) => {
-      const number: unknown =
-        row && typeof row === "object"
-          ? Reflect.get(row, "seasonNumber")
-          : undefined;
-      return season === null ? number !== 0 : number === season;
-    });
+    const rows = seasons as (SeriesSeason | null)[];
+    const matches = rows.filter((row) =>
+      season === null ? row?.seasonNumber !== 0 : row?.seasonNumber === season
+    );
     const [match] = matches;
-    const id: unknown = match?.id;
-    const number: unknown = match?.seasonNumber;
-    return matches.length === 1 &&
-      typeof id === "number" &&
-      Number.isSafeInteger(id) &&
-      id > 0 &&
-      typeof number === "number" &&
-      Number.isSafeInteger(number) &&
-      number > 0 &&
-      match.seasonId === id
-      ? `${SERIALIZD_ORIGIN}/show/${seriesId}/season/${id}/${number}`
-      : null;
+    if (matches.length !== 1 || !match) {
+      return null;
+    }
+    const { id, seasonId, seasonNumber } = match;
+    if (
+      !isPositiveInteger(id) ||
+      seasonId !== id ||
+      !isPositiveInteger(seasonNumber)
+    ) {
+      return null;
+    }
+    const url = `${SERIALIZD_ORIGIN}/show/${seriesId}/season/${id}/${seasonNumber}`;
+    const airing = readAiring(show, seriesId, match, rows);
+    return airing ? { url, airing } : { url };
   } catch {
     return null;
   }
@@ -212,9 +310,10 @@ const requestSeasonEpisodeRatings = async (
 };
 
 export {
-  requestApiSeasonUrl,
+  requestApiSeason,
   requestSeasonApiRating,
   requestSeasonEpisodeRatings,
   requestSeasonEpisodeRows,
   requestSeriesApiRating,
 };
+export type { SeasonAiring };

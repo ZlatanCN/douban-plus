@@ -45,6 +45,8 @@ const imdbLink = `<a href="https://www.imdb.com/title/${imdbId}/">${imdbId}</a>`
 const tvInfo =
   '<span class="pl">首播:</span> 2008-01-20<br><span class="pl">季数:</span> 5<br>';
 
+const getParent = () => Promise.resolve(null);
+
 const makeSubject = (name: string, info: string, imdb = imdbLink) => ({
   ...extractDoubanData(
     buildDoc(`<!doctype html><html><body>
@@ -65,6 +67,8 @@ const routeShow = (
     detailsTransientFailure?: boolean;
     episodeRows?: unknown;
     episodeRatings?: unknown;
+    episodeSeasonUrl?: string;
+    episodePage?: string;
     pageStatus?: number;
     showAggregate?: {
       bestRating: string;
@@ -74,11 +78,23 @@ const routeShow = (
   }
 ) => {
   const requests: string[] = [];
+  const episodeApiUrl = api?.episodeSeasonUrl ?? numericSeasonUrl;
+  const episodeSeasonId = episodeApiUrl.split("/").at(-2);
   const apiBodies = new Map<string, unknown>([
     [seriesRatingApiUrl, api?.series],
     [seriesDetailsApiUrl, api?.details],
-    [seasonRatingApiUrl.replace("part_2", "part_1"), api?.episodeRows],
-    [seasonRatingApiUrl.replace("part_2", "part_3"), api?.episodeRatings],
+    [
+      seasonRatingApiUrl
+        .replace("3572", String(episodeSeasonId))
+        .replace("part_2", "part_1"),
+      api?.episodeRows,
+    ],
+    [
+      seasonRatingApiUrl
+        .replace("3572", String(episodeSeasonId))
+        .replace("part_2", "part_3"),
+      api?.episodeRatings,
+    ],
   ]);
   let detailsTransientFailure = api?.detailsTransientFailure;
   mockNetwork((url) => {
@@ -91,6 +107,9 @@ const routeShow = (
       requests.push(url);
       if (api?.pageStatus) {
         return { body: "", status: api.pageStatus };
+      }
+      if (url === episodeApiUrl && api?.episodePage) {
+        return { body: api.episodePage };
       }
       return {
         body: `<link rel="canonical" href="${showUrl}">
@@ -319,72 +338,330 @@ describe("SubjectPageRuntime Serializd", () => {
     ).toBeNull();
   });
 
-  it("loads individual episode scores for a verified single-season series with no public pages", async () => {
-    const requests = routeShow(
-      "https://www.themoviedb.org/tv/1396",
-      seasonUrl,
-      undefined,
-      {
-        details: {
-          id: 1396,
-          numSeasons: 1,
-          seasons: [{ id: 3572, seasonId: 3572, seasonNumber: 1 }],
+  it.each([
+    {
+      label: "an ended series",
+      status: "Ended",
+      next: null,
+      airing: "complete",
+    },
+    {
+      label: "a running series between seasons",
+      status: "Running",
+      next: null,
+      airing: undefined,
+    },
+    {
+      label: "a running season with a scheduled episode",
+      status: "Running",
+      next: {
+        id: 103,
+        show_id: 1396,
+        season_number: 1,
+        episode_number: 3,
+        air_date: "9999-01-01",
+      },
+      airing: "ongoing",
+    },
+    {
+      label: "a running season with a foreign scheduled episode",
+      status: "Running",
+      next: {
+        id: 103,
+        show_id: 1234,
+        season_number: 1,
+        episode_number: 3,
+        air_date: "9999-01-01",
+      },
+      airing: undefined,
+    },
+  ])(
+    "loads verified single-season episodes for $label with no public pages",
+    async ({ status, next, airing }) => {
+      const requests = routeShow(
+        "https://www.themoviedb.org/tv/1396",
+        seasonUrl,
+        undefined,
+        {
+          details: {
+            id: 1396,
+            numSeasons: 1,
+            status,
+            lastAirDate: "2008-01-27",
+            nextEpisodeToAir: next,
+            seasons: [
+              {
+                id: 3572,
+                seasonId: 3572,
+                seasonNumber: 1,
+                airDate: "2008-01-20",
+                episodeCount: 2,
+              },
+            ],
+          },
+          episodeRows: {
+            seasonDetails: {
+              id: 3572,
+              seasonId: 3572,
+              seasonNumber: 1,
+              episodes: [
+                {
+                  episodeId: 101,
+                  episodeNumber: 1,
+                  seasonNumber: 1,
+                  name: "Pilot",
+                },
+                {
+                  episodeId: 102,
+                  episodeNumber: 2,
+                  seasonNumber: 1,
+                  name: "Cat's in the Bag...",
+                },
+              ],
+            },
+          },
+          episodeRatings: {
+            averageRatingsForEpisodes: [
+              { episodeNumber: 1, averageRating: 8.6 },
+              { episodeNumber: 2, averageRating: 8.8 },
+            ],
+          },
+          pageStatus: 403,
+        }
+      );
+      const context = buildContext(
+        makeSubject(
+          "绝命毒师 Breaking Bad",
+          '<span class="pl">首播:</span> 2008-01-20<br><span class="pl">集数:</span> 2<br>'
+        )
+      );
+      const result = await fetchSerializdSeasonEpisodes(
+        context,
+        new AbortController().signal,
+        () => Promise.resolve(null)
+      );
+      expect(result?.identity).toStrictEqual({
+        seriesId: "1396",
+        season: 1,
+        seasonId: "3572",
+      });
+      expect(result?.airing).toBe(airing);
+      expect(Object.hasOwn(result ?? {}, "airing")).toBe(airing !== undefined);
+      expect(result?.episodes).toMatchObject([
+        {
+          episodeId: 101,
+          episodeNumber: 1,
+          rating: { score: 4.3 },
+          sourceUrl: `${numericSeasonUrl}/episode/1`,
         },
-        episodeRows: {
-          seasonDetails: {
-            id: 3572,
-            seasonId: 3572,
-            seasonNumber: 1,
+        {
+          episodeId: 102,
+          episodeNumber: 2,
+          rating: { score: 4.4 },
+          sourceUrl: `${numericSeasonUrl}/episode/2`,
+        },
+      ]);
+      expect(requests).toStrictEqual([]);
+    }
+  );
+
+  it.each([
+    ["2009-03-08", "complete"],
+    ["9999-01-01", undefined],
+    ["2009-02-30", undefined],
+  ])(
+    "refreshes a replaced season ID and checks later season air date %s",
+    async (airDate, airing) => {
+      const context = buildContext(
+        makeSubject("绝命毒师 第一季 Breaking Bad Season 1", tvInfo)
+      );
+      routeShow(
+        "https://www.themoviedb.org/tv/1396",
+        seasonUrl,
+        {
+          body: JSON.stringify({ reviewCount: 42 }),
+        },
+        {
+          details: {
+            id: 1396,
+            seasons: [{ id: 3572, seasonId: 3572, seasonNumber: 1 }],
+          },
+        }
+      );
+      const aggregate = await fetchSerializdRating(
+        context,
+        new AbortController().signal,
+        getParent
+      );
+      expect(aggregate.rating?.sourceUrl).toBe(numericSeasonUrl);
+
+      const newSeasonUrl = `${numericUrl}/season/5000/1`;
+      const requests = routeShow(
+        "https://www.themoviedb.org/tv/1396",
+        seasonUrl,
+        undefined,
+        {
+          details: {
+            id: 1396,
+            status: "Running",
+            lastAirDate: "2009-05-31",
+            nextEpisodeToAir: null,
+            seasons: [
+              {
+                id: 5000,
+                seasonId: 5000,
+                seasonNumber: 1,
+                airDate: "2008-01-20",
+                episodeCount: 1,
+              },
+              {
+                id: 3573,
+                seasonId: 3573,
+                seasonNumber: 2,
+                airDate,
+                episodeCount: 13,
+              },
+            ],
+          },
+          episodeSeasonUrl: newSeasonUrl,
+          episodeRows: {
+            seasonDetails: {
+              id: 5000,
+              seasonId: 5000,
+              seasonNumber: 1,
+              episodes: [{ episodeId: 201, episodeNumber: 1, seasonNumber: 1 }],
+            },
+          },
+          episodeRatings: {
+            averageRatingsForEpisodes: [
+              { episodeNumber: 1, averageRating: 8.6 },
+            ],
+          },
+        }
+      );
+      const result = await fetchSerializdSeasonEpisodes(
+        context,
+        new AbortController().signal,
+        getParent
+      );
+      expect(result).toMatchObject({
+        identity: { seriesId: "1396", season: 1, seasonId: "5000" },
+        episodes: [{ episodeId: 201, sourceUrl: `${newSeasonUrl}/episode/1` }],
+      });
+      expect(result?.airing).toBe(airing);
+      expect(Object.hasOwn(result ?? {}, "airing")).toBe(airing !== undefined);
+      expect(requests).toStrictEqual([]);
+    }
+  );
+
+  it.each([
+    {
+      label: "verified",
+      pageSeasonId: 3572,
+      episodes: [{ episodeId: 101, episodeNumber: 1, seasonNumber: 1 }],
+      apiSeasonId: 3572,
+      accepted: true,
+    },
+    {
+      label: "linked",
+      pageSeasonId: 3572,
+      episodes: [{ episodeId: 101, episodeNumber: 1, seasonNumber: 1 }],
+      apiSeasonId: 9999,
+      accepted: true,
+    },
+    {
+      label: "unverified",
+      pageSeasonId: 9999,
+      episodes: [{ episodeId: 101, episodeNumber: 1, seasonNumber: 1 }],
+      apiSeasonId: 3572,
+      accepted: false,
+    },
+    {
+      label: "empty",
+      pageSeasonId: 3572,
+      episodes: [],
+      apiSeasonId: 3572,
+      accepted: false,
+    },
+  ])(
+    "checks the $label public season when API episode rows are invalid",
+    async ({ pageSeasonId, episodes, apiSeasonId, accepted }) => {
+      const identity = {
+        showId: 1396,
+        seasonId: pageSeasonId,
+        seasonNumber: 1,
+      };
+      const episodePage = `<link rel="canonical" href="${seasonUrl}">
+      <script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
+        query: identity,
+        props: {
+          pageProps: {
+            ...identity,
+            showDetails: { id: 1396 },
+            data: {
+              seasonDetails: {
+                id: pageSeasonId,
+                seasonId: pageSeasonId,
+                seasonNumber: 1,
+                episodes,
+              },
+            },
+          },
+        },
+      })}</script>`;
+      const requests = routeShow(
+        "https://www.themoviedb.org/tv/1396",
+        seasonUrl,
+        undefined,
+        {
+          details: {
+            id: 1396,
+            seasons: [
+              { id: apiSeasonId, seasonId: apiSeasonId, seasonNumber: 1 },
+            ],
+          },
+          episodeRows: {
+            seasonDetails: {
+              id: 9999,
+              seasonId: 9999,
+              seasonNumber: 1,
+              episodes,
+            },
+          },
+          episodeRatings: {
+            averageRatingsForEpisodes: [
+              { episodeNumber: 1, averageRating: 8.6 },
+            ],
+          },
+          episodePage,
+        }
+      );
+      const result = await fetchSerializdSeasonEpisodes(
+        buildContext(
+          makeSubject("绝命毒师 第一季 Breaking Bad Season 1", tvInfo)
+        ),
+        new AbortController().signal,
+        () => Promise.resolve(null)
+      );
+      const expected = accepted
+        ? {
+            identity: { seriesId: "1396", season: 1, seasonId: "3572" },
             episodes: [
               {
                 episodeId: 101,
                 episodeNumber: 1,
-                seasonNumber: 1,
-                name: "Pilot",
-              },
-              {
-                episodeId: 102,
-                episodeNumber: 2,
-                seasonNumber: 1,
-                name: "Cat's in the Bag...",
+                rating: { score: 4.3 },
+                sourceUrl: `${seasonUrl}/episode/1`,
+                stillUrl: null,
+                title: null,
               },
             ],
-          },
-        },
-        episodeRatings: {
-          averageRatingsForEpisodes: [
-            { episodeNumber: 1, averageRating: 8.6 },
-            { episodeNumber: 2, averageRating: 8.8 },
-          ],
-        },
-        pageStatus: 403,
-      }
-    );
-    const context = buildContext(
-      makeSubject(
-        "绝命毒师 Breaking Bad",
-        '<span class="pl">首播:</span> 2008-01-20<br><span class="pl">集数:</span> 2<br>'
-      )
-    );
-    const episodes = await fetchSerializdSeasonEpisodes(
-      context,
-      new AbortController().signal,
-      () => Promise.resolve(null)
-    );
-    expect(episodes).toMatchObject([
-      {
-        episodeNumber: 1,
-        rating: { score: 4.3 },
-        sourceUrl: `${numericSeasonUrl}/episode/1`,
-      },
-      {
-        episodeNumber: 2,
-        rating: { score: 4.4 },
-        sourceUrl: `${numericSeasonUrl}/episode/2`,
-      },
-    ]);
-    expect(requests).toStrictEqual([]);
-  });
+          }
+        : null;
+      expect(result).toStrictEqual(expected);
+      expect(requests).toContain(numericSeasonUrl);
+    }
+  );
 
   it("falls back to the linked season frame, rejects a foreign message, and isolates its snapshot", async () => {
     const requests = routeShow("https://www.themoviedb.org/tv/1396");
@@ -478,6 +755,7 @@ describe("SubjectPageRuntime Serializd", () => {
     });
     render(null, season.root);
 
+    const requestsBeforeRemount = requests.length;
     const remount = mountSubject(
       "绝命毒师 第一季 Breaking Bad Season 1",
       tvInfo
@@ -491,6 +769,9 @@ describe("SubjectPageRuntime Serializd", () => {
       diagnostic: { stage: "cache" },
       rating: { displayCount: "23.6K" },
     });
+    await vi.waitFor(() => {
+      expect(requests.slice(requestsBeforeRemount)).toContain(numericUrl);
+    });
     render(null, remount.root);
 
     const series = mountSubject("绝命毒师 Breaking Bad", tvInfo);
@@ -500,9 +781,7 @@ describe("SubjectPageRuntime Serializd", () => {
       "rating"
     );
     expect(wholeShow.result.rating).toMatchObject({ score: 4.62 });
-    expect(requests.toSorted()).toStrictEqual(
-      [numericUrl, numericSeasonUrl, numericSeasonUrl, numericUrl].toSorted()
-    );
+    expect(requests.filter((url) => url === numericUrl)).toHaveLength(3);
     render(null, series.root);
   });
 

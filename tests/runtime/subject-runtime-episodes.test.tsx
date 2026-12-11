@@ -1,8 +1,15 @@
 import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchImdbSingleSeasonEpisodes } from "@/modules/subject/api/external-ratings/imdb";
+import {
+  fetchImdbRating,
+  fetchImdbSingleSeasonEpisodes,
+} from "@/modules/subject/api/external-ratings/imdb";
 import { fetchSerializdSeasonEpisodes } from "@/modules/subject/api/external-ratings/serializd";
+import {
+  episodeScope,
+  writeEpisodeSnapshot,
+} from "@/modules/subject/episodes/snapshot";
 import { buildContext } from "@/modules/subject/resolve/context";
 import { extractDoubanData } from "@/modules/subject/runtime/extract-data";
 import { SubjectPageRuntime } from "@/modules/subject/runtime/page-runtime";
@@ -76,6 +83,116 @@ describe("SubjectPageRuntime episode resolution", () => {
     render(null, root);
   });
 
+  it("uses a fresh verified episode batch for the IMDb season aggregate", async () => {
+    const { data } = makeSubject();
+    const context = {
+      ...buildContext(data),
+      kind: "season" as const,
+      season: 1,
+    };
+    const scope = episodeScope(context, [1]);
+    const rating = { score: 7.9, count: 10 };
+    const controller = new AbortController();
+    await writeEpisodeSnapshot(
+      scope,
+      "imdb",
+      {
+        identity: { seriesId: "tt9174558", season: 1 },
+        seasonRating: rating,
+        episodes: [
+          {
+            episodeId: "tt1000001",
+            episodeNumber: 1,
+            rating,
+            sourceUrl: "https://www.imdb.com/title/tt1000001/",
+            stillUrl: null,
+            title: "Original 1",
+          },
+        ],
+      },
+      Date.now(),
+      controller.signal
+    );
+    const requests = vi.fn<(url: string) => void>();
+    mockNetwork((url) => {
+      requests(url);
+      return { body: "", status: 404 };
+    });
+    const result = await fetchImdbRating(
+      { ...context, episodeScope: scope },
+      controller.signal,
+      undefined,
+      () =>
+        Promise.resolve({
+          response: {
+            titleId: "tt9174558",
+            titleText: "Dopesick",
+            titleTypeId: "tvMiniSeries",
+            aggregateRating: undefined,
+            voteCount: undefined,
+            seriesInfo: null,
+          },
+        })
+    );
+    expect(result).toMatchObject({
+      rating,
+      sourceUrl: "https://www.imdb.com/title/tt9174558/episodes/?season=1",
+    });
+    expect(requests).not.toHaveBeenCalled();
+  });
+
+  it("keeps a stale score on screen when only the other provider can refresh", async () => {
+    const { data, doc } = makeSubject();
+    const now = Date.now();
+    const imdbEpisode = {
+      episodeId: "tt1000001",
+      episodeNumber: 1,
+      rating: { count: 10, score: 7.9 },
+      sourceUrl: "https://www.imdb.com/title/tt1000001/",
+      stillUrl: null,
+      title: "Original 1",
+    };
+    await writeEpisodeSnapshot(
+      episodeScope(buildContext(data), [1]),
+      "imdb",
+      {
+        identity: { seriesId: "tt9174558", season: 1 },
+        episodes: [imdbEpisode],
+      },
+      now - 2 * 86_400_000,
+      new AbortController().signal
+    );
+    vi.mocked(fetchImdbSingleSeasonEpisodes).mockRejectedValue(
+      new Error("Request timed out")
+    );
+    vi.mocked(fetchSerializdSeasonEpisodes).mockResolvedValue({
+      identity: { seriesId: "110695", season: 1, seasonId: "164142" },
+      episodes: [
+        {
+          ...imdbEpisode,
+          episodeId: 1,
+          rating: { score: 3.88 },
+          sourceUrl:
+            "https://www.serializd.com/show/Dopesick-110695/season/164142/1/episode/1",
+        },
+      ],
+    });
+    const root = renderIntoRoot(<SubjectPageRuntime data={data} doc={doc} />);
+    const links = () =>
+      [...root.querySelectorAll<HTMLAnchorElement>("#atv-episodes li a")].map(
+        ({ href }) => href
+      );
+    expect(links()).toStrictEqual([imdbEpisode.sourceUrl]);
+    await vi.waitFor(() =>
+      expect(links()).toStrictEqual([
+        imdbEpisode.sourceUrl,
+        "https://www.serializd.com/show/Dopesick-110695/season/164142/1/episode/1",
+      ])
+    );
+    expect(fetchImdbSingleSeasonEpisodes).toHaveBeenCalledOnce();
+    render(null, root);
+  });
+
   it("fills an unnumbered series from verified providers and ignores generic Douban headings", async () => {
     const { data, doc } = makeSubject();
     expect(buildContext(data)).toMatchObject({ kind: "series", season: null });
@@ -84,36 +201,42 @@ describe("SubjectPageRuntime episode resolution", () => {
       stillUrl: null,
       title: `Original ${index + 1}`,
     }));
-    vi.mocked(fetchImdbSingleSeasonEpisodes).mockResolvedValue(
-      records.map((episode) => ({
+    vi.mocked(fetchImdbSingleSeasonEpisodes).mockResolvedValue({
+      identity: { seriesId: "tt9174558", season: 1 },
+      episodes: records.map((episode) => ({
         ...episode,
+        episodeId: `tt100000${episode.episodeNumber}`,
         rating: { count: 10, score: 7.9 },
         sourceUrl: `https://www.imdb.com/title/tt100000${episode.episodeNumber}/`,
         title:
           episode.episodeNumber <= 3
             ? `Episode #1.${episode.episodeNumber}`
             : episode.title,
-      }))
-    );
-    vi.mocked(fetchSerializdSeasonEpisodes).mockResolvedValue(
-      records.map((episode) => ({
+      })),
+    });
+    vi.mocked(fetchSerializdSeasonEpisodes).mockResolvedValue({
+      identity: { seriesId: "110695", season: 1, seasonId: "164142" },
+      episodes: records.map((episode) => ({
         ...episode,
         episodeId: episode.episodeNumber,
         rating: { score: 3.88 },
         sourceUrl: `https://www.serializd.com/show/Dopesick-110695/season/164142/1/episode/${episode.episodeNumber}`,
         title: episode.episodeNumber === 1 ? "Episode 1" : episode.title,
-      }))
-    );
+      })),
+    });
+    const titleRequests = vi.fn<(number: number) => void>();
     mockNetwork((url) => {
       const number = Number(
         new URL(url).pathname.match(/\/episode\/(?<episode>\d+)\//u)?.groups
           ?.episode
       );
-      return number
-        ? {
-            body: `<div id="content"><h1><span>第${number}集 ${episodeTitle(number)}</span></h1></div>`,
-          }
-        : { body: "", status: 404 };
+      if (!number) {
+        return { body: "", status: 404 };
+      }
+      titleRequests(number);
+      return {
+        body: `<div id="content"><h1><span>第${number}集 ${episodeTitle(number)}</span></h1></div>`,
+      };
     });
     const root = renderIntoRoot(<SubjectPageRuntime data={data} doc={doc} />);
     const getCards = () => [...root.querySelectorAll("#atv-episodes li")];
@@ -134,6 +257,32 @@ describe("SubjectPageRuntime episode resolution", () => {
     expect(
       getCards().map((card) => card.querySelectorAll("a").length)
     ).toStrictEqual(Array.from({ length: 8 }, () => 2));
+    render(null, root);
+
+    vi.mocked(fetchImdbSingleSeasonEpisodes).mockClear();
+    vi.mocked(fetchSerializdSeasonEpisodes).mockClear();
+    titleRequests.mockClear();
+    render(<SubjectPageRuntime data={data} doc={doc} />, root);
+    expect({
+      cards: getCards().length,
+      firstCardLinks: getCards()[0]?.querySelectorAll("a").length,
+      secondCardTitle: getCards()[1]?.querySelector("h3")?.textContent,
+    }).toStrictEqual({
+      cards: 8,
+      firstCardLinks: 2,
+      secondCardTitle: "突破性疼痛",
+    });
+    await vi.waitFor(() => expect(titleRequests).toHaveBeenCalledTimes(7));
+    expect({
+      imdbRequests: vi.mocked(fetchImdbSingleSeasonEpisodes).mock.calls.length,
+      serializdRequests: vi.mocked(fetchSerializdSeasonEpisodes).mock.calls
+        .length,
+      titles: titleRequests.mock.calls.flat().toSorted((a, b) => a - b),
+    }).toStrictEqual({
+      imdbRequests: 0,
+      serializdRequests: 0,
+      titles: [1, 3, 4, 5, 6, 7, 8],
+    });
     render(null, root);
   });
 });

@@ -2,6 +2,7 @@ import { requestRatingResponse } from "@/modules/subject/api/external-ratings/sh
 import { parseHtml } from "@/shared/utils/dom";
 
 import { requestSeasonEpisodeRatings, requestSeasonEpisodeRows } from "./api";
+import type { SeasonAiring } from "./api";
 import { loadEpisodePageScores } from "./episode-page";
 import { readSeasonUrl, sameSeason, SERIALIZD_ORIGIN } from "./urls";
 
@@ -13,6 +14,12 @@ type SerializdSeasonEpisode = {
   sourceUrl: string;
   stillUrl: string | null;
   title: string | null;
+};
+
+type SerializdSeasonEpisodesResult = {
+  identity: Pick<Season, "seriesId" | "season" | "seasonId">;
+  episodes: SerializdSeasonEpisode[];
+  airing?: SeasonAiring;
 };
 
 type RawEpisode = {
@@ -79,20 +86,27 @@ const readSeasonEpisodeRows = (
     : [];
 };
 
-const readEpisodeRows = (html: string, season: Season): unknown[] => {
+const readEpisodeRows = (html: string, season: Season) => {
   const doc = parseHtml(html);
-  const canonical = doc.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  const canonical = readSeasonUrl(
+    doc
+      .querySelector<HTMLLinkElement>('link[rel="canonical"]')
+      ?.getAttribute("href")
+  );
   const scripts = doc.querySelectorAll<HTMLScriptElement>(
     'script[id="__NEXT_DATA__"]'
   );
   const json = scripts.length === 1 ? scripts[0]?.textContent : null;
-  if (!json || !sameSeason(canonical?.getAttribute("href"), season.url)) {
-    return [];
+  if (!json || !canonical || !sameSeason(canonical.url, season.url)) {
+    return null;
   }
-  return readSeasonEpisodeRows(
-    JSON.parse(json) as RawSeasonPage | null,
-    season
-  );
+  return {
+    season: canonical,
+    rows: readSeasonEpisodeRows(
+      JSON.parse(json) as RawSeasonPage | null,
+      season
+    ),
+  };
 };
 
 const readStillUrl = (value: unknown): string | null =>
@@ -163,55 +177,75 @@ const readEpisodeScores = (
   return scores;
 };
 
+const numericSeasonUrl = ({ seriesId, seasonId, season }: Season): string =>
+  `${SERIALIZD_ORIGIN}/show/${seriesId}/season/${seasonId}/${season}`;
+
 const requestEpisodePageRows = async (season: Season, signal: AbortSignal) => {
-  const numericUrl = `${SERIALIZD_ORIGIN}/show/${season.seriesId}/season/${season.seasonId}/${season.season}`;
+  const numericUrl = numericSeasonUrl(season);
   const response = await requestRatingResponse(numericUrl, undefined, {
     signal,
     timeoutMs: 18_000,
   });
   return signal.aborted || !sameSeason(response.finalUrl, numericUrl)
-    ? []
+    ? null
     : readEpisodeRows(response.responseText, season);
 };
 
 const requestVerifiedSeasonEpisodes = async (
   sourceUrl: string,
-  signal: AbortSignal
-): Promise<SerializdSeasonEpisode[]> => {
+  signal: AbortSignal,
+  airing?: SeasonAiring
+): Promise<SerializdSeasonEpisodesResult | null> => {
   const season = readSeasonUrl(sourceUrl);
   if (!season || signal.aborted) {
-    return [];
+    return null;
   }
   const [apiRows, rows] = await Promise.all([
     requestSeasonEpisodeRows(season, signal),
     requestSeasonEpisodeRatings(season, signal),
   ]);
   if (signal.aborted) {
-    return [];
+    return null;
   }
   const apiEpisodes = readEpisodes(apiRows, season);
-  const episodes =
-    apiEpisodes.size > 0
-      ? apiEpisodes
-      : readEpisodes(await requestEpisodePageRows(season, signal), season);
+  const page =
+    apiEpisodes.size === 0
+      ? await requestEpisodePageRows(season, signal)
+      : null;
+  const verifiedSeason = page?.season ?? season;
+  const episodes = page ? readEpisodes(page.rows, verifiedSeason) : apiEpisodes;
   if (episodes.size === 0) {
-    return [];
+    return null;
   }
   const scores = readEpisodeScores(rows, episodes);
   const verifiedScores =
     scores.size > 0
       ? scores
-      : await loadEpisodePageScores(season, [...episodes.values()], signal);
+      : await loadEpisodePageScores(
+          verifiedSeason,
+          [...episodes.values()],
+          signal
+        );
   if (signal.aborted) {
-    return [];
+    return null;
   }
-  return [...episodes.values()]
+  const sortedEpisodes = [...episodes.values()]
     .map((episode): SerializdSeasonEpisode => {
       const score = verifiedScores.get(episode.episodeNumber);
-      return score === undefined ? episode : { ...episode, rating: { score } };
+      return {
+        ...episode,
+        rating: score === undefined ? null : { score },
+        sourceUrl: `${verifiedSeason.url}/episode/${episode.episodeNumber}`,
+      };
     })
     .toSorted((a, b) => a.episodeNumber - b.episodeNumber);
+  const { seriesId, seasonId, season: seasonNumber } = season;
+  return {
+    identity: { seriesId, seasonId, season: seasonNumber },
+    episodes: sortedEpisodes,
+    ...(airing ? { airing } : {}),
+  };
 };
 
 export { requestVerifiedSeasonEpisodes };
-export type { SerializdSeasonEpisode };
+export type { SerializdSeasonEpisode, SerializdSeasonEpisodesResult };

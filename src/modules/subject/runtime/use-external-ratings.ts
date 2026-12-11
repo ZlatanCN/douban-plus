@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
+import type { EpisodeScope } from "@/modules/subject/episodes/snapshot";
 import type { OnEpisodesUpdate } from "@/modules/subject/episodes/types";
 import { emptyRatingResults } from "@/modules/subject/resolve/types";
 import type {
@@ -18,6 +19,7 @@ type ExternalRatingsState = {
 const useExternalRatings = (
   context: ResolutionContext,
   onRatingUpdate?: OnRatingUpdate,
+  episodeScope?: EpisodeScope,
   onEpisodesUpdate?: OnEpisodesUpdate
 ): RatingResultMap => {
   const [state, setState] = useState<ExternalRatingsState>(() => ({
@@ -84,11 +86,13 @@ const useExternalRatings = (
         });
         onRatingUpdateRef.current?.(update);
       },
-      onEpisodesUpdate
+      episodeScope && onEpisodesUpdate
+        ? { scope: episodeScope, publish: onEpisodesUpdate }
+        : undefined
     );
 
     return () => controller.abort();
-  }, [context, onEpisodesUpdate]);
+  }, [context, episodeScope, onEpisodesUpdate]);
 
   return state.context === context ? state.ratings : emptyRatingResults();
 };

@@ -2,6 +2,8 @@ import { useCallback, useMemo, useState } from "preact/hooks";
 
 import { postReviewVote } from "@/domains/review-reader";
 import type { DoubanData } from "@/modules/subject/domain";
+import { readDoubanEpisodeNumbers } from "@/modules/subject/episodes/douban";
+import { episodeScope } from "@/modules/subject/episodes/snapshot";
 import { useSeasonEpisodes } from "@/modules/subject/episodes/use-season-episodes";
 import { computeNavSections } from "@/modules/subject/navigation/sections";
 import { buildContext } from "@/modules/subject/resolve/context";
@@ -52,15 +54,19 @@ const SubjectPageRuntime = ({
     !context.seasonConflict &&
     !context.unsupportedEpisode &&
     (context.kind === "season" || !(Number(data.info.seasons) > 1));
-  const { episodes, publishEpisodes } = useSeasonEpisodes(
-    data,
-    doc,
-    canLoadEpisodes
+  const scope = useMemo(
+    () =>
+      canLoadEpisodes
+        ? episodeScope(context, readDoubanEpisodeNumbers(doc, data.subjectId))
+        : undefined,
+    [canLoadEpisodes, context, data.subjectId, doc]
   );
+  const { episodes, publishEpisodes } = useSeasonEpisodes(data, scope);
   const externalRatings = useExternalRatings(
     context,
     onRatingUpdate,
-    canLoadEpisodes ? publishEpisodes : undefined
+    scope,
+    publishEpisodes
   );
   const firstBroadcastPlatform = useFirstBroadcastPlatform(
     data.subjectId,

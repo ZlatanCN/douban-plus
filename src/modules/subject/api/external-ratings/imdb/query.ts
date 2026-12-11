@@ -80,12 +80,19 @@ type SeasonEdgesResult =
   | { edges: unknown[]; status: "complete" }
   | SeasonFailure;
 type ImdbSeasonEpisode = {
+  episodeId: string;
   episodeNumber: number;
   rating: ImdbRating | null;
   sourceUrl: string;
   stillUrl: string | null;
   title: string | null;
 };
+type ImdbSeasonEpisodeBatch = {
+  identity: { seriesId: string; season: number };
+  episodes: ImdbSeasonEpisode[];
+  seasonRating?: ImdbRating;
+};
+
 type SeasonPageResponse =
   | {
       edges: unknown[];
@@ -478,6 +485,7 @@ const readSeasonEpisode = (
   const rating = readEpisodeRating(node);
   const title = node.titleText?.text;
   return {
+    episodeId: node.id,
     episodeNumber,
     rating,
     sourceUrl: titleUrl(node.id),
@@ -490,30 +498,39 @@ const fetchImdbSeasonEpisodes = async (
   seriesId: string,
   season: number,
   signal?: AbortSignal
-): Promise<ImdbSeasonEpisode[]> => {
+): Promise<ImdbSeasonEpisodeBatch | null> => {
   if (
     !/^tt\d+$/u.test(seriesId) ||
     !Number.isSafeInteger(season) ||
     season < 1
   ) {
-    return [];
+    return null;
   }
   const result = await fetchSeasonEdges(seriesId, season, signal);
-  if (signal?.aborted || result.status !== "complete") {
-    return [];
+  if (
+    signal?.aborted ||
+    result.status !== "complete" ||
+    result.edges.length === 0
+  ) {
+    return null;
   }
   const episodes = new Map<number, ImdbSeasonEpisode>();
   // Pagination has already verified that every edge has a unique IMDb ID.
   for (const { node } of result.edges as EpisodeEdge[]) {
     const episode = readSeasonEpisode(node, seriesId, season);
     if (!episode || episodes.has(episode.episodeNumber)) {
-      return [];
+      return null;
     }
     episodes.set(episode.episodeNumber, episode);
   }
-  return [...episodes.values()].toSorted(
-    (a, b) => a.episodeNumber - b.episodeNumber
-  );
+  const aggregate = parseSeasonEpisodes(result.edges);
+  return {
+    identity: { season, seriesId },
+    ...(aggregate ? { seasonRating: aggregate.rating } : {}),
+    episodes: [...episodes.values()].toSorted(
+      (a, b) => a.episodeNumber - b.episodeNumber
+    ),
+  };
 };
 
 const parseSingleDisplayableSeason = (
@@ -546,20 +563,20 @@ const parseSingleDisplayableSeason = (
 const fetchImdbSingleSeasonEpisodes = async (
   imdbId: string,
   signal: AbortSignal
-): Promise<ImdbSeasonEpisode[]> => {
+): Promise<ImdbSeasonEpisodeBatch | null> => {
   if (!/^tt\d+$/u.test(imdbId) || signal.aborted) {
-    return [];
+    return null;
   }
 
   let json: string;
   try {
     json = await postGraphQL(DISPLAYABLE_SEASONS_QUERY, { id: imdbId }, signal);
   } catch {
-    return [];
+    return null;
   }
   const season = parseSingleDisplayableSeason(json, imdbId);
   return season === null || signal.aborted
-    ? []
+    ? null
     : fetchImdbSeasonEpisodes(imdbId, season, signal);
 };
 

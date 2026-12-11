@@ -16,14 +16,14 @@ import type { ResolutionContext } from "@/modules/subject/resolve/types";
 
 import { createRatingSnapshotStore } from "../shared/snapshot-store";
 import {
-  requestApiSeasonUrl,
+  requestApiSeason,
   requestSeasonApiRating,
   requestSeriesApiRating,
 } from "./api";
 import { resolveSeriesId } from "./mapping";
 import { parseShow, readShowUrl } from "./page";
 import { requestVerifiedSeasonEpisodes } from "./season-episodes";
-import type { SerializdSeasonEpisode } from "./season-episodes";
+import type { SerializdSeasonEpisodesResult } from "./season-episodes";
 import { isDisplayCount, requestRenderedSeasonRating } from "./season-frame";
 import { readSeasonUrl, sameSeason, SERIALIZD_ORIGIN } from "./urls";
 
@@ -122,8 +122,7 @@ const failure = (
 
 const loadVerifiedPage = async (
   object: SerializdObject,
-  signal: AbortSignal,
-  cached: SerializdRating | null
+  signal: AbortSignal
 ) => {
   const { seriesId, season } = object;
   const target = `${SERIALIZD_ORIGIN}/show/${seriesId}`;
@@ -154,19 +153,19 @@ const loadVerifiedPage = async (
   if (!("url" in page)) {
     return failure("parse-error", "parse", target);
   }
-  if (
-    cached &&
-    cached.sourceUrl !== page.url &&
-    !(page.status === "season" && sameSeason(cached.sourceUrl, page.url)) &&
-    !(
-      page.status === "series" &&
-      (cached.sourceUrl === target || page.rating === "invalid")
-    )
-  ) {
-    return failure("identity-conflict", "identity", page.url);
-  }
-  return { object, page };
+  return page;
 };
+
+const matchesCachedPage = (
+  cached: SerializdRating,
+  object: SerializdObject,
+  page: Extract<ReturnType<typeof parseShow>, { url: string }>
+): boolean =>
+  cached.sourceUrl === page.url ||
+  (page.status === "season" && sameSeason(cached.sourceUrl, page.url)) ||
+  (page.status === "series" &&
+    (cached.sourceUrl === `${SERIALIZD_ORIGIN}/show/${object.seriesId}` ||
+      page.rating === "invalid"));
 
 const refreshApiRating = async (
   object: SerializdObject,
@@ -174,10 +173,12 @@ const refreshApiRating = async (
   cached: SerializdRating | null
 ) => {
   const { kind, season, seriesId } = object;
+  const seasonMatch =
+    season === null ? null : await requestApiSeason(seriesId, season, signal);
   const sourceUrl =
     season === null
       ? (cached?.sourceUrl ?? `${SERIALIZD_ORIGIN}/show/${seriesId}`)
-      : await requestApiSeasonUrl(seriesId, season, signal);
+      : seasonMatch?.url;
   if (
     !sourceUrl ||
     signal.aborted ||
@@ -217,11 +218,13 @@ const refreshRating = async (
     context,
     kind,
     signal,
-    getParentContext,
-    cached
+    getParentContext
   );
   if ("diagnostic" in resolved) {
     return resolved;
+  }
+  if (cached && cached.object.seriesId !== resolved.seriesId) {
+    return failure("identity-conflict", "identity");
   }
   const api = await refreshApiRating(resolved, signal, cached);
   if (api?.rating) {
@@ -230,18 +233,15 @@ const refreshRating = async (
   if (signal.aborted) {
     return failure("cancelled", "request");
   }
-  const result = await resolveVerifiedPage(
-    context,
-    kind,
-    signal,
-    getParentContext,
-    cached
-  );
-  if ("diagnostic" in result) {
-    return result;
+  const page = await resolveVerifiedPage(context, resolved, signal);
+  if ("diagnostic" in page) {
+    return page;
   }
-  const { object, page } = result;
+  const object = resolved;
   const sourceUrl = page.url;
+  if (cached && !matchesCachedPage(cached, object, page)) {
+    return failure("identity-conflict", "identity", sourceUrl);
+  }
   const aggregate =
     page.status === "series"
       ? page.rating
@@ -282,8 +282,7 @@ const resolveContextObject = async (
   context: ResolutionContext,
   kind: SerializdObject["kind"],
   signal: AbortSignal,
-  getParentContext: () => Promise<ResolutionContext | null>,
-  cached: SerializdRating | null
+  getParentContext: () => Promise<ResolutionContext | null>
 ) => {
   let mapping = await resolveSeriesId(context, signal);
   if (!signal.aborted && kind === "season" && mapping.status === "missing") {
@@ -301,9 +300,6 @@ const resolveContextObject = async (
   if (mapping.status !== "matched") {
     return failure("mapping-missing", "mapping");
   }
-  if (cached && cached.object.seriesId !== mapping.id) {
-    return failure("identity-conflict", "identity");
-  }
   const { imdbId, season, subjectId } = context;
   return { imdbId, kind, season, seriesId: mapping.id, subjectId };
 };
@@ -317,8 +313,7 @@ const getContextObject = (
   context: ResolutionContext,
   kind: SerializdObject["kind"],
   signal: AbortSignal,
-  getParentContext: () => Promise<ResolutionContext | null>,
-  cached: SerializdRating | null
+  getParentContext: () => Promise<ResolutionContext | null>
 ) => {
   let objects = contextObjects.get(signal);
   if (!objects) {
@@ -329,47 +324,20 @@ const getContextObject = (
   if (existing) {
     return existing;
   }
-  const pending = resolveContextObject(
-    context,
-    kind,
-    signal,
-    getParentContext,
-    cached
-  );
+  const pending = resolveContextObject(context, kind, signal, getParentContext);
   objects.set(context, pending);
   return pending;
 };
 
-const loadContextPage = async (
-  context: ResolutionContext,
-  kind: SerializdObject["kind"],
-  signal: AbortSignal,
-  getParentContext: () => Promise<ResolutionContext | null>,
-  cached: SerializdRating | null
-) => {
-  const object = await getContextObject(
-    context,
-    kind,
-    signal,
-    getParentContext,
-    cached
-  );
-  return "diagnostic" in object
-    ? object
-    : loadVerifiedPage(object, signal, cached);
-};
-
 const contextPages = new WeakMap<
   AbortSignal,
-  WeakMap<ResolutionContext, ReturnType<typeof loadContextPage>>
+  WeakMap<ResolutionContext, ReturnType<typeof loadVerifiedPage>>
 >();
 
 const resolveVerifiedPage = (
   context: ResolutionContext,
-  kind: SerializdObject["kind"],
-  signal: AbortSignal,
-  getParentContext: () => Promise<ResolutionContext | null>,
-  cached: SerializdRating | null
+  object: SerializdObject,
+  signal: AbortSignal
 ) => {
   let pages = contextPages.get(signal);
   if (!pages) {
@@ -380,13 +348,7 @@ const resolveVerifiedPage = (
   if (existing) {
     return existing;
   }
-  const request = loadContextPage(
-    context,
-    kind,
-    signal,
-    getParentContext,
-    cached
-  );
+  const request = loadVerifiedPage(object, signal);
   pages.set(context, request);
   return request;
 };
@@ -469,11 +431,14 @@ const fetchSerializdRating = async (
   return result;
 };
 
+type OnEpisodeIdentity = (identity: ReturnType<typeof readSeasonUrl>) => void;
+
 const fetchSerializdSeasonEpisodes = (
   context: ResolutionContext,
   signal: AbortSignal,
-  getParentContext: () => Promise<ResolutionContext | null>
-): Promise<SerializdSeasonEpisode[]> => {
+  getParentContext: () => Promise<ResolutionContext | null>,
+  onIdentity?: OnEpisodeIdentity
+): Promise<SerializdSeasonEpisodesResult | null> => {
   const { kind, season } = context;
   if (
     signal.aborted ||
@@ -485,67 +450,65 @@ const fetchSerializdSeasonEpisodes = (
       ? season !== null
       : season === null || !Number.isSafeInteger(season) || season < 1)
   ) {
-    return Promise.resolve([]);
+    return Promise.resolve(null);
   }
   return loadSerializdSeasonEpisodes(
     context,
     kind,
     signal,
-    getParentContext
-  ).catch(() => []);
+    getParentContext,
+    onIdentity
+  ).catch(() => null);
 };
 
 const loadSerializdSeasonEpisodes = async (
   context: ResolutionContext,
   kind: SerializdObject["kind"],
   signal: AbortSignal,
-  getParentContext: () => Promise<ResolutionContext | null>
-): Promise<SerializdSeasonEpisode[]> => {
-  const cached = snapshots.readUniqueSnapshot(context);
-  if (kind === "season" && cached && !cached.stale) {
-    return requestVerifiedSeasonEpisodes(cached.sourceUrl, signal);
-  }
+  getParentContext: () => Promise<ResolutionContext | null>,
+  onIdentity?: OnEpisodeIdentity
+): Promise<SerializdSeasonEpisodesResult | null> => {
   const object = await getContextObject(
     context,
     kind,
     signal,
-    getParentContext,
-    cached
+    getParentContext
   );
-  if ("diagnostic" in object || signal.aborted) {
-    return [];
+  if (signal.aborted) {
+    return null;
   }
-  const apiUrl = await requestApiSeasonUrl(
-    object.seriesId,
-    object.season,
-    signal
-  );
-  if (
-    apiUrl &&
-    (kind === "series" || !cached || sameSeason(cached.sourceUrl, apiUrl))
-  ) {
-    const episodes = await requestVerifiedSeasonEpisodes(apiUrl, signal).catch(
-      () => []
-    );
-    if (episodes.length > 0 || signal.aborted) {
-      return episodes;
+  if ("diagnostic" in object) {
+    if (object.diagnostic.reason === "identity-conflict") {
+      onIdentity?.(null);
+    }
+    return null;
+  }
+  const api = await requestApiSeason(object.seriesId, object.season, signal);
+  if (api && !signal.aborted) {
+    onIdentity?.(readSeasonUrl(api.url));
+    const result = await requestVerifiedSeasonEpisodes(
+      api.url,
+      signal,
+      api.airing
+    ).catch(() => null);
+    if (result) {
+      return result;
     }
   }
-  const verified = await resolveVerifiedPage(
-    context,
-    kind,
-    signal,
-    getParentContext,
-    cached
-  );
-  if (!("page" in verified) || signal.aborted) {
-    return [];
+  if (signal.aborted) {
+    return null;
   }
-  const { page } = verified;
+  const page = await resolveVerifiedPage(context, object, signal);
+  if ("diagnostic" in page || signal.aborted) {
+    return null;
+  }
   const seasonUrl = page.status === "season" ? page.url : page.seasonUrl;
-  return seasonUrl && !sameSeason(apiUrl, seasonUrl)
+  if (seasonUrl) {
+    onIdentity?.(readSeasonUrl(seasonUrl));
+  }
+  return seasonUrl && !sameSeason(api?.url, seasonUrl)
     ? requestVerifiedSeasonEpisodes(seasonUrl, signal)
-    : [];
+    : null;
 };
 
 export { fetchSerializdRating, fetchSerializdSeasonEpisodes };

@@ -99,9 +99,17 @@ describe("Serializd episode scores", () => {
         seasonUrl,
         new AbortController().signal
       );
-      expect(episodes).toMatchObject([
-        { episodeNumber, rating: { score: 4.35 }, sourceUrl: episodeUrl },
-      ]);
+      expect(episodes).toMatchObject({
+        identity: { seriesId: "42", season: 5, seasonId: "91" },
+        episodes: [
+          {
+            episodeId,
+            episodeNumber,
+            rating: { score: 4.35 },
+            sourceUrl: episodeUrl,
+          },
+        ],
+      });
       expect(requests).not.toContain(episodeUrl);
     }
   );
@@ -110,7 +118,7 @@ describe("Serializd episode scores", () => {
     mockSeason(200, episodeId, "https://www.serializd.com/show/42/season/92/6");
     await expect(
       requestVerifiedSeasonEpisodes(seasonUrl, new AbortController().signal)
-    ).resolves.toStrictEqual([]);
+    ).resolves.toBeNull();
   });
 
   it.each([
@@ -124,8 +132,8 @@ describe("Serializd episode scores", () => {
         seasonUrl,
         new AbortController().signal
       );
-      expect(episodes).toMatchObject([
-        { episodeNumber, rating: expected, sourceUrl: episodeUrl },
+      expect(episodes?.episodes).toMatchObject([
+        { episodeId, episodeNumber, rating: expected, sourceUrl: episodeUrl },
       ]);
       expect(requests).toContain(episodeUrl);
     }

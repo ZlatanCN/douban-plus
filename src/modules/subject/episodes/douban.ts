@@ -75,36 +75,57 @@ const fetchEpisodeTitle = async (
   }
 };
 
-const loadDoubanEpisodeTitles = async (
-  numbers: readonly number[],
+const createDoubanEpisodeTitleLoader = (
   subjectId: string,
   subjectTitle: TitleInfo,
   signal: AbortSignal,
-  publish: (number: number, title: string) => void
-): Promise<void> => {
-  let cursor = 0;
-  const load = async (): Promise<void> => {
-    while (!signal.aborted && cursor < numbers.length) {
-      const number = numbers[cursor];
-      cursor += 1;
-      if (number === undefined) {
-        return;
+  publish: (number: number, title: string, checkedAt: number) => void,
+  onIdle: () => void
+) => {
+  const requested = new Set<number>();
+  const queue: number[] = [];
+  let active = 0;
+
+  const work = async () => {
+    active += 1;
+    try {
+      while (!signal.aborted && queue.length > 0) {
+        const number = queue.shift();
+        if (number === undefined) {
+          return;
+        }
+        const checkedAt = Date.now();
+        // oxlint-disable-next-line eslint/no-await-in-loop -- Each worker holds one request slot.
+        const title = await fetchEpisodeTitle(
+          subjectId,
+          number,
+          subjectTitle,
+          signal
+        );
+        if (title && !signal.aborted) {
+          publish(number, title, checkedAt);
+        }
       }
-      // oxlint-disable-next-line eslint/no-await-in-loop -- Each worker holds one request slot.
-      const title = await fetchEpisodeTitle(
-        subjectId,
-        number,
-        subjectTitle,
-        signal
-      );
-      if (title && !signal.aborted) {
-        publish(number, title);
+    } finally {
+      active -= 1;
+      if (active === 0) {
+        onIdle();
       }
     }
   };
-  await Promise.all(
-    Array.from({ length: Math.min(TITLE_CONCURRENCY, numbers.length) }, load)
-  );
+
+  return (numbers: readonly number[]) => {
+    for (const number of numbers) {
+      if (!requested.has(number)) {
+        requested.add(number);
+        queue.push(number);
+      }
+    }
+    const workers = Math.min(TITLE_CONCURRENCY - active, queue.length);
+    for (let index = 0; index < workers; index += 1) {
+      void work();
+    }
+  };
 };
 
-export { loadDoubanEpisodeTitles, readDoubanEpisodeNumbers };
+export { createDoubanEpisodeTitleLoader, readDoubanEpisodeNumbers };

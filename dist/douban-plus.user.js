@@ -1178,7 +1178,7 @@
 	};
 	var MotionGlobalConfig = {};
 	var isNumericalString = (v) => /^-?(?:\d+(?:\.\d+)?|\.\d+)$/u.test(v);
-	var isObject = (value) => typeof value === "object" && value !== null;
+	var isObject$1 = (value) => typeof value === "object" && value !== null;
 	var isZeroValueString = (v) => /^0[^.\s]+$/u.test(v);
 	function memo(callback) {
 		let result;
@@ -4474,10 +4474,10 @@
 		return first === null ? void 0 : first;
 	}
 	function isHTMLElement(element) {
-		return isObject(element) && "offsetHeight" in element && !("ownerSVGElement" in element);
+		return isObject$1(element) && "offsetHeight" in element && !("ownerSVGElement" in element);
 	}
 	function isSVGElement(element) {
-		return isObject(element) && "ownerSVGElement" in element;
+		return isObject$1(element) && "ownerSVGElement" in element;
 	}
 	var activeScope = {};
 	function resolveElements(elementOrSelector, scope, selectorCache) {
@@ -4770,7 +4770,7 @@
 			subject[key] = value.get();
 		});
 	}, {
-		test: (subject) => isObject(subject),
+		test: (subject) => isObject$1(subject),
 		read: (subject, key) => {
 			const value = subject[key];
 			return typeof value === "string" || typeof value === "number" ? value : void 0;
@@ -29838,25 +29838,367 @@ ${props.srcSet ?? ""}`);
 			return null;
 		}
 	};
-	var loadDoubanEpisodeTitles = async (numbers, subjectId, subjectTitle, signal, publish) => {
-		let cursor = 0;
-		const load = async () => {
-			while (!signal.aborted && cursor < numbers.length) {
-				const number = numbers[cursor];
-				cursor += 1;
-				if (number === void 0) return;
-				const title = await fetchEpisodeTitle(subjectId, number, subjectTitle, signal);
-				if (title && !signal.aborted) publish(number, title);
+	var createDoubanEpisodeTitleLoader = (subjectId, subjectTitle, signal, publish, onIdle) => {
+		const requested = new Set();
+		const queue = [];
+		let active = 0;
+		const work = async () => {
+			active += 1;
+			try {
+				while (!signal.aborted && queue.length > 0) {
+					const number = queue.shift();
+					if (number === void 0) return;
+					const checkedAt = Date.now();
+					const title = await fetchEpisodeTitle(subjectId, number, subjectTitle, signal);
+					if (title && !signal.aborted) publish(number, title, checkedAt);
+				}
+			} finally {
+				active -= 1;
+				if (active === 0) onIdle();
 			}
 		};
-		await Promise.all(Array.from({ length: Math.min(TITLE_CONCURRENCY, numbers.length) }, load));
+		return (numbers) => {
+			for (const number of numbers) if (!requested.has(number)) {
+				requested.add(number);
+				queue.push(number);
+			}
+			const workers = Math.min(TITLE_CONCURRENCY - active, queue.length);
+			for (let index = 0; index < workers; index += 1) work();
+		};
 	};
-	var NO_TITLES = new Map();
-	var mergeEpisodes = (titles, imdb, serializd, subjectTitle) => {
+	var MAX_RETENTION_MS = 2592e6;
+	var sizeOf = (key, rawLength) => 2 * (key.length + rawLength);
+	var createSnapshotCache = ({ namespace, version, retentionMs, maxEntries, maxBytes, isValue }) => {
+		const prefix = `dp:snapshot:${JSON.stringify(namespace)}:`;
+		const retention = Math.min(retentionMs, MAX_RETENTION_MS);
+		let memory = new Map();
+		let storageDisabled = false;
+		const isRetained = (checkedAt, now) => typeof checkedAt === "number" && Number.isFinite(checkedAt) && checkedAt >= 0 && checkedAt <= now && now - checkedAt < retention;
+		const parse = (raw, now) => {
+			if (raw === null) return;
+			try {
+				const data = JSON.parse(raw);
+				if (data && typeof data === "object" && "version" in data && data.version === version && "checkedAt" in data && isRetained(data.checkedAt, now) && "writeOrder" in data && typeof data.writeOrder === "number" && Number.isSafeInteger(data.writeOrder) && data.writeOrder >= 0 && "value" in data && (!isValue || isValue(data.value))) return {
+					version,
+					checkedAt: data.checkedAt,
+					value: data.value,
+					raw,
+					writeOrder: data.writeOrder
+				};
+			} catch {
+				return;
+			}
+		};
+		const read = (key, raw, now) => {
+			const cached = memory.get(key);
+			if (cached?.fallbackFrom === raw) {
+				const fallback = parse(cached.raw, now);
+				if (fallback) {
+					fallback.fallbackFrom = raw;
+					return fallback;
+				}
+			}
+			return parse(raw, now);
+		};
+		const scan = (target) => {
+			if (storageDisabled) return;
+			try {
+				const stored = new Map();
+				const { length } = localStorage;
+				for (let index = 0; index < length; index += 1) {
+					const key = localStorage.key(index);
+					if (key?.startsWith(prefix) && key !== target) {
+						const raw = localStorage.getItem(key);
+						if (raw !== null) stored.set(key, raw);
+					}
+				}
+				const current = localStorage.getItem(target);
+				if (current !== null) stored.set(target, current);
+				return stored;
+			} catch {
+				return;
+			}
+		};
+		const prune = (entries, incomingBytes, stored) => {
+			let bytes = incomingBytes;
+			const entrySizes = new Map();
+			const oldestFirst = [...entries].toSorted((a, b) => a[1].writeOrder - b[1].writeOrder);
+			for (const [key, entry] of oldestFirst) {
+				const persisted = stored?.get(key);
+				const size = sizeOf(key, Math.max(entry.raw.length, persisted?.length ?? 0));
+				entrySizes.set(key, size);
+				bytes += size;
+			}
+			for (const [key, size] of entrySizes) {
+				if (entries.size + 1 <= maxEntries && bytes <= maxBytes) break;
+				entries.delete(key);
+				bytes -= size;
+			}
+		};
+		const persist = (key, entry, stored, retained) => {
+			const baseline = stored.get(key) ?? null;
+			try {
+				if (localStorage.getItem(key) !== baseline) return false;
+				for (const [candidate, raw] of stored) if (candidate !== key && !retained.has(candidate) && localStorage.getItem(candidate) === raw) {
+					localStorage.removeItem(candidate);
+					memory.delete(candidate);
+				}
+			} catch {
+				storageDisabled = true;
+				return true;
+			}
+			try {
+				if (localStorage.getItem(key) !== baseline) return false;
+				localStorage.setItem(key, entry.raw);
+			} catch {
+				entry.fallbackFrom = baseline;
+			}
+			return true;
+		};
+		return {
+			get(key) {
+				const storageKey = prefix + key;
+				const now = Date.now();
+				const cached = memory.get(storageKey);
+				let snapshot;
+				try {
+					snapshot = storageDisabled ? parse(cached?.raw ?? null, now) : read(storageKey, localStorage.getItem(storageKey), now);
+					if (cached && snapshot?.raw !== cached.raw) memory.delete(storageKey);
+				} catch {
+					snapshot = parse(cached?.raw ?? null, now);
+				}
+				return snapshot && {
+					version,
+					checkedAt: snapshot.checkedAt,
+					value: snapshot.value
+				};
+			},
+			delete(key) {
+				const storageKey = prefix + key;
+				memory.delete(storageKey);
+				try {
+					localStorage.removeItem(storageKey);
+				} catch {}
+			},
+			set(key, value, checkedAt) {
+				const now = Date.now();
+				if (!isRetained(checkedAt, now) || !(maxEntries >= 1) || !(maxBytes > 0)) return false;
+				const storageKey = prefix + key;
+				const stored = scan(storageKey);
+				const entries = new Map();
+				let writeOrder = now;
+				for (const candidate of new Set([...stored?.keys() ?? [], ...memory.keys()])) {
+					const entry = stored ? read(candidate, stored.get(candidate) ?? null, now) : memory.get(candidate);
+					if (entry && isRetained(entry.checkedAt, now)) {
+						entries.set(candidate, entry);
+						writeOrder = Math.max(writeOrder, entry.writeOrder);
+					}
+				}
+				const previous = entries.get(storageKey);
+				if (previous && previous.checkedAt > checkedAt) return false;
+				let raw;
+				try {
+					raw = JSON.stringify({
+						version,
+						checkedAt,
+						value,
+						writeOrder: writeOrder + 1
+					});
+				} catch {
+					return false;
+				}
+				const entry = parse(raw, now);
+				const bytes = sizeOf(storageKey, raw.length);
+				if (!entry || bytes > maxBytes) return false;
+				entries.delete(storageKey);
+				prune(entries, bytes, stored);
+				if (stored && !persist(storageKey, entry, stored, entries)) {
+					memory.delete(storageKey);
+					return false;
+				}
+				entries.set(storageKey, entry);
+				memory = entries;
+				return true;
+			}
+		};
+	};
+	var DAY$1 = 864e5;
+	var RETENTION$1 = 30 * DAY$1;
+	var COMPLETE_FRESHNESS = 7 * DAY$1;
+	var ACTIVE_FRESHNESS = DAY$1 / 4;
+	var isObject = (value) => Boolean(value && typeof value === "object" && !Array.isArray(value));
+	var isPositiveInteger$2 = (value) => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+	var isTimestamp = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+	var isRetained = (value, now) => value <= now && now - value <= RETENTION$1;
+	var isText = (value) => typeof value === "string" && value.trim().length > 0 && value.length <= 512;
+	var isPositiveId = (value) => typeof value === "string" && /^[1-9]\d*$/u.test(value);
+	var isImdbId = (value) => typeof value === "string" && /^tt\d+$/u.test(value);
+	var isScore = (value) => typeof value === "number" && value >= 0 && value <= 10;
+	var isTimed = (value, validate) => value === null || isObject(value) && isTimestamp(value.at) && validate(value.value);
+	var isStill = (value) => {
+		if (typeof value !== "string" || value.length > 2048) return false;
+		const url = URL.parse(value);
+		return Boolean(url && !url.username && !url.password && (url.origin === "https://m.media-amazon.com" && url.pathname.startsWith("/images/") || url.origin === "https://image.tmdb.org" && url.pathname.startsWith("/t/p/")));
+	};
+	var isSourceUrl = (value, source, identity, id, number) => {
+		if (typeof value !== "string" || value.length > 1024) return false;
+		const url = URL.parse(value);
+		if (!url || url.username || url.password || url.search || url.hash) return false;
+		if (source === "imdb") return url.origin === "https://www.imdb.com" && url.pathname === `/title/${id}/`;
+		const [show, series, seasonLabel, seasonId, season, episode, index] = url.pathname.slice(1).split("/");
+		return url.origin === "https://www.serializd.com" && show === "show" && (series === identity.seriesId || series?.endsWith(`-${identity.seriesId}`) === true) && seasonLabel === "season" && seasonId === identity.seasonId && season === String(identity.season) && episode === "episode" && index === String(number) && url.pathname.split("/").length === 8;
+	};
+	var isEpisodeSnapshot = (value) => isObject(value) && isObject(value.identity) && isPositiveInteger$2(value.identity.season) && (isImdbId(value.identity.seriesId) || isPositiveId(value.identity.seriesId)) && (value.identity.seasonId === void 0 || isPositiveId(value.identity.seasonId)) && (value.airing === void 0 || value.airing === "complete" || value.airing === "ongoing") && (value.seasonRating === void 0 || isObject(value.seasonRating) && isScore(value.seasonRating.score) && isPositiveInteger$2(value.seasonRating.count)) && Array.isArray(value.nativeNumbers) && value.nativeNumbers.every(isPositiveInteger$2) && Array.isArray(value.rows) && value.rows.length > 0 && value.rows.every((row) => isObject(row) && (isImdbId(row.id) || isPositiveId(row.id)) && isPositiveInteger$2(row.number) && isTimestamp(row.seenAt) && typeof row.url === "string" && isTimed(row.score, isScore) && isTimed(row.still, isStill) && isTimed(row.title, isText));
+	var snapshots$1 = createSnapshotCache({
+		namespace: "subject-episodes",
+		version: 1,
+		retentionMs: RETENTION$1,
+		maxEntries: 96,
+		maxBytes: 1048576,
+		isValue: isEpisodeSnapshot
+	});
+	var episodeScope = (context, nativeNumbers) => ({
+		key: JSON.stringify([
+			context.subjectId,
+			context.kind,
+			context.season,
+			context.imdbId
+		]),
+		season: context.season,
+		expectedImdbSeriesId: context.kind === "series" ? context.imdbId : null,
+		nativeNumbers
+	});
+	var snapshotKey = (scope, source) => `${source}:${scope.key}`;
+	var matchesScope = (scope, source, identity) => (scope.season === null || scope.season === identity.season) && (source === "serializd" || scope.expectedImdbSeriesId === null || scope.expectedImdbSeriesId === identity.seriesId);
+	var readEpisodeSnapshot = (scope, source) => {
+		const snapshot = snapshots$1.get(snapshotKey(scope, source));
+		if (!snapshot) return;
+		const { identity, rows } = snapshot.value;
+		const imdb = source === "imdb";
+		if (!matchesScope(scope, source, identity) || (imdb ? !isImdbId(identity.seriesId) || identity.seasonId !== void 0 : !isPositiveId(identity.seriesId) || !isPositiveId(identity.seasonId) || snapshot.value.seasonRating !== void 0) || new Set(rows.map(({ number }) => number)).size !== rows.length || new Set(rows.map(({ id }) => id)).size !== rows.length || rows.some(({ id, number, url, score }) => !(imdb ? isImdbId(id) : isPositiveId(id)) || !isSourceUrl(url, source, identity, id, number) || !imdb && score !== null && score.value > 5)) return;
+		return snapshot;
+	};
+	var episodeSnapshotNeedsRefresh = (scope, snapshot, airing, now = Date.now()) => {
+		const { checkedAt, value } = snapshot;
+		const status = value.airing ?? airing;
+		const observed = new Set(value.nativeNumbers);
+		let freshness = status === "complete" ? COMPLETE_FRESHNESS : DAY$1;
+		if (status === "ongoing") freshness = ACTIVE_FRESHNESS;
+		return now - checkedAt >= freshness || scope.nativeNumbers.some((number) => !observed.has(number));
+	};
+	var readFreshImdbSeasonRating = (scope, seriesId, season) => {
+		const snapshot = readEpisodeSnapshot(scope, "imdb");
+		if (!snapshot?.value.seasonRating || snapshot.value.identity.seriesId !== seriesId || snapshot.value.identity.season !== season || episodeSnapshotNeedsRefresh(scope, snapshot, readEpisodeSnapshot(scope, "serializd")?.value.airing)) return;
+		return {
+			checkedAt: snapshot.checkedAt,
+			rating: snapshot.value.seasonRating
+		};
+	};
+	var currentField = (value, old, now) => {
+		if (value !== null) return {
+			at: now,
+			value
+		};
+		return old && isRetained(old.at, now) ? old : null;
+	};
+	var sameIdentity = (left, right) => left?.seriesId === right.seriesId && left.season === right.season && left.seasonId === right.seasonId;
+	var mergeEpisodeSnapshot = (scope, source, batch, previous, now) => {
+		const { identity } = batch;
+		if (batch.episodes.length === 0 || !matchesScope(scope, source, identity)) return null;
+		const old = sameIdentity(previous?.identity, identity) ? previous : void 0;
+		const oldById = new Map(old?.rows.map((row) => [row.id, row]));
+		const rows = batch.episodes.map((episode) => {
+			const id = String(episode.episodeId);
+			const older = oldById.get(id);
+			return {
+				id,
+				number: episode.episodeNumber,
+				seenAt: now,
+				score: currentField(episode.rating?.score ?? null, older?.score, now),
+				still: currentField(isStill(episode.stillUrl) ? episode.stillUrl : null, older?.still, now),
+				title: currentField(isText(episode.title) ? episode.title : null, older?.title, now),
+				url: episode.sourceUrl
+			};
+		});
+		const ids = new Set(rows.map(({ id }) => id));
+		const numbers = new Set(rows.map(({ number }) => number));
+		if (ids.size !== rows.length || numbers.size !== rows.length || rows.some(({ id, number, url }) => !isSourceUrl(url, source, identity, id, number))) return null;
+		if (source === "serializd" && rows.length > 0) rows.push(...(old?.rows ?? []).filter((row) => !ids.has(row.id) && !numbers.has(row.number) && isRetained(row.seenAt, now)));
+		return {
+			identity,
+			...batch.airing ? { airing: batch.airing } : {},
+			...source === "imdb" && batch.seasonRating ? { seasonRating: batch.seasonRating } : {},
+			nativeNumbers: scope.nativeNumbers,
+			rows
+		};
+	};
+	var withSnapshotLock = (signal, task) => typeof navigator.locks?.request === "function" ? navigator.locks.request("douban-plus:subject-episodes", { signal }, task) : Promise.resolve(task());
+	var discardConflictingSnapshot = (scope, source, identity, startedAt, signal) => withSnapshotLock(signal, () => {
+		const current = readEpisodeSnapshot(scope, source);
+		if (signal.aborted || !current || current.checkedAt > startedAt || identity && sameIdentity(current.value.identity, identity)) return false;
+		snapshots$1.delete(snapshotKey(scope, source));
+		return true;
+	});
+	var writeEpisodeSnapshot = (scope, source, batch, checkedAt, signal) => {
+		const key = snapshotKey(scope, source);
+		const write = () => {
+			if (signal.aborted) return;
+			const latest = readEpisodeSnapshot(scope, source);
+			if (latest && latest.checkedAt > checkedAt) return latest.value;
+			const value = mergeEpisodeSnapshot(scope, source, batch, latest?.value, checkedAt);
+			if (value) snapshots$1.set(key, value, checkedAt);
+			return value ?? void 0;
+		};
+		return withSnapshotLock(signal, write);
+	};
+	var displayEpisodes = (snapshot, source, now = Date.now()) => snapshot.rows.filter(({ seenAt }) => isRetained(seenAt, now)).map((row) => {
+		const score = row.score && isRetained(row.score.at, now) ? row.score.value : void 0;
+		return {
+			[source]: score === void 0 ? void 0 : {
+				score,
+				url: row.url
+			},
+			number: row.number,
+			stillUrl: row.still && isRetained(row.still.at, now) ? row.still.value : void 0,
+			title: row.title && isRetained(row.title.at, now) ? row.title.value : ""
+		};
+	});
+	var DAY = 864e5;
+	var RETENTION = 30 * DAY;
+	var FRESHNESS = 7 * DAY;
+	var isTitles = (value) => Array.isArray(value) && value.every((entry) => {
+		if (!entry || typeof entry !== "object") return false;
+		const { number, title, checkedAt } = entry;
+		return typeof number === "number" && Number.isSafeInteger(number) && number > 0 && typeof checkedAt === "number" && Number.isSafeInteger(checkedAt) && checkedAt >= 0 && typeof title === "string" && title.length <= 512 && title.trim().length > 0;
+	});
+	var titles = createSnapshotCache({
+		namespace: "subject-episode-titles",
+		version: 1,
+		retentionMs: RETENTION,
+		maxEntries: 64,
+		maxBytes: 262144,
+		isValue: isTitles
+	});
+	var readEpisodeTitles = (scope, now = Date.now()) => new Map((titles.get(scope.key)?.value ?? []).filter(({ checkedAt }) => checkedAt <= now && now - checkedAt <= RETENTION).map((entry) => [entry.number, entry]));
+	var titleNeedsRefresh = (entry, now = Date.now()) => !entry || now - entry.checkedAt >= FRESHNESS;
+	var writeEpisodeTitles = async (scope, entries) => {
+		if (entries.length === 0) return;
+		const write = () => {
+			const latest = readEpisodeTitles(scope);
+			for (const entry of entries) if ((latest.get(entry.number)?.checkedAt ?? -1) <= entry.checkedAt) latest.set(entry.number, entry);
+			const values = [...latest.values()];
+			const checkedAt = Math.max(...values.map((entry) => entry.checkedAt));
+			titles.set(scope.key, values, checkedAt);
+		};
+		if (typeof navigator.locks?.request === "function") await navigator.locks.request("douban-plus:subject-episode-titles", write);
+		else write();
+	};
+	var mergeEpisodes = (titles, imdb, serializd, nativeNumbers, subjectTitle) => {
 		const imdbByNumber = new Map(imdb.map((episode) => [episode.number, episode]));
 		const serializdByNumber = new Map(serializd.map((episode) => [episode.number, episode]));
+		if (!(imdb.length > 0 || serializd.length > 0 || nativeNumbers.some((number) => titles.has(number)))) return [];
 		return [...new Set([
-			...titles.keys(),
+			...nativeNumbers,
 			...imdbByNumber.keys(),
 			...serializdByNumber.keys()
 		])].toSorted((a, b) => a - b).map((number) => {
@@ -29869,68 +30211,91 @@ ${props.srcSet ?? ""}`);
 				originalTitle,
 				serializd: fromSerializd?.serializd,
 				stillUrl: fromImdb?.stillUrl || fromSerializd?.stillUrl,
-				title: titles.get(number) ?? originalTitle ?? `第${number}集`
+				title: titles.get(number)?.title ?? originalTitle ?? `第${number}集`
 			};
 		});
 	};
-	var emptyEpisodeData = (subjectId) => ({
-		imdb: [],
-		serializd: [],
-		subjectId,
-		titles: NO_TITLES
-	});
-	var useSeasonEpisodes = (data, doc, eligible) => {
-		const { subjectId } = data;
-		const subjectTitle = data.title;
-		const [episodeData, setEpisodeData] = d(() => emptyEpisodeData(subjectId));
-		const { imdb, serializd } = episodeData;
-		const titlePlan = w(() => {
-			if (!eligible || episodeData.subjectId !== subjectId) return "";
-			const native = readDoubanEpisodeNumbers(doc, subjectId);
-			const firstGap = native.findIndex((number, index) => number !== index + 1);
-			const prefix = firstGap === -1 ? native : native.slice(0, firstGap);
-			const providerNumbers = [...imdb, ...serializd].map(({ number }) => number);
-			const total = Number(data.info.episodes);
-			return [...new Set([...prefix, ...providerNumbers])].filter((number) => !Number.isSafeInteger(total) || total <= 0 || number <= total).toSorted((a, b) => a - b).join(",");
-		}, [
-			data.info.episodes,
-			doc,
-			eligible,
-			episodeData.subjectId,
-			imdb,
-			serializd,
-			subjectId
-		]);
+	var readEpisodeData = (scope) => {
+		const imdb = scope && readEpisodeSnapshot(scope, "imdb");
+		const serializd = scope && readEpisodeSnapshot(scope, "serializd");
+		return {
+			key: scope?.key ?? null,
+			imdb: imdb ? displayEpisodes(imdb.value, "imdb") : [],
+			serializd: serializd ? displayEpisodes(serializd.value, "serializd") : [],
+			titles: scope ? readEpisodeTitles(scope) : new Map()
+		};
+	};
+	var useSeasonEpisodes = (data, scope) => {
+		const { subjectId, title: subjectTitle } = data;
+		const initial = w(() => readEpisodeData(scope), [scope]);
+		const [episodeData, setEpisodeData] = d(initial);
+		const { imdb, serializd, titles } = episodeData.key === initial.key ? episodeData : initial;
+		const nativeNumbers = scope?.nativeNumbers;
+		const loader = T(void 0);
 		A(() => {
-			if (!titlePlan) return;
+			if (!scope) return;
 			const controller = new AbortController();
-			loadDoubanEpisodeTitles(titlePlan.split(",").map(Number), subjectId, subjectTitle, controller.signal, (number, title) => {
-				setEpisodeData((current) => {
-					const scoped = current.subjectId === subjectId ? current : emptyEpisodeData(subjectId);
+			const written = new Map();
+			const flush = () => {
+				const entries = [...written.values()];
+				written.clear();
+				writeEpisodeTitles(scope, entries).catch(() => {});
+			};
+			loader.current = createDoubanEpisodeTitleLoader(subjectId, subjectTitle, controller.signal, (number, title, checkedAt) => {
+				const entry = {
+					checkedAt,
+					number,
+					title
+				};
+				written.set(number, entry);
+				setEpisodeData((latest) => {
+					const scoped = latest.key === initial.key ? latest : initial;
 					return {
 						...scoped,
-						titles: new Map(scoped.titles).set(number, title)
+						titles: new Map(scoped.titles).set(number, entry)
 					};
 				});
-			});
-			return () => controller.abort();
+			}, flush);
+			return () => {
+				controller.abort();
+				loader.current = void 0;
+				flush();
+			};
 		}, [
+			initial,
+			scope,
 			subjectId,
-			subjectTitle,
-			titlePlan
+			subjectTitle
+		]);
+		A(() => {
+			const total = Number(data.info.episodes);
+			const numbers = new Set([
+				...nativeNumbers ?? [],
+				...imdb.map(({ number }) => number),
+				...serializd.map(({ number }) => number)
+			]);
+			loader.current?.([...numbers].filter((number) => (!Number.isSafeInteger(total) || total <= 0 || number <= total) && titleNeedsRefresh(titles.get(number))));
+		}, [
+			data.info.episodes,
+			imdb,
+			initial,
+			nativeNumbers,
+			serializd,
+			titles
 		]);
 		const publishEpisodes = b((source, episodes) => {
-			setEpisodeData((current) => ({
-				...current.subjectId === subjectId ? current : emptyEpisodeData(subjectId),
+			setEpisodeData((latest) => ({
+				...latest.key === initial.key ? latest : initial,
 				[source]: episodes
 			}));
-		}, [subjectId]);
+		}, [initial]);
 		return {
-			episodes: w(() => eligible && episodeData.subjectId === subjectId ? mergeEpisodes(episodeData.titles, episodeData.imdb, episodeData.serializd, subjectTitle) : [], [
-				eligible,
-				episodeData,
-				subjectId,
-				subjectTitle
+			episodes: w(() => nativeNumbers ? mergeEpisodes(titles, imdb, serializd, nativeNumbers, subjectTitle) : [], [
+				imdb,
+				nativeNumbers,
+				serializd,
+				subjectTitle,
+				titles
 			]),
 			publishEpisodes
 		};
@@ -49367,6 +49732,7 @@ ${props.srcSet ?? ""}`);
 		const rating = readEpisodeRating(node);
 		const title = node.titleText?.text;
 		return {
+			episodeId: node.id,
 			episodeNumber,
 			rating,
 			sourceUrl: titleUrl(node.id),
@@ -49375,16 +49741,24 @@ ${props.srcSet ?? ""}`);
 		};
 	};
 	var fetchImdbSeasonEpisodes = async (seriesId, season, signal) => {
-		if (!/^tt\d+$/u.test(seriesId) || !Number.isSafeInteger(season) || season < 1) return [];
+		if (!/^tt\d+$/u.test(seriesId) || !Number.isSafeInteger(season) || season < 1) return null;
 		const result = await fetchSeasonEdges(seriesId, season, signal);
-		if (signal?.aborted || result.status !== "complete") return [];
+		if (signal?.aborted || result.status !== "complete" || result.edges.length === 0) return null;
 		const episodes = new Map();
 		for (const { node } of result.edges) {
 			const episode = readSeasonEpisode(node, seriesId, season);
-			if (!episode || episodes.has(episode.episodeNumber)) return [];
+			if (!episode || episodes.has(episode.episodeNumber)) return null;
 			episodes.set(episode.episodeNumber, episode);
 		}
-		return [...episodes.values()].toSorted((a, b) => a.episodeNumber - b.episodeNumber);
+		const aggregate = parseSeasonEpisodes(result.edges);
+		return {
+			identity: {
+				season,
+				seriesId
+			},
+			...aggregate ? { seasonRating: aggregate.rating } : {},
+			episodes: [...episodes.values()].toSorted((a, b) => a.episodeNumber - b.episodeNumber)
+		};
 	};
 	var parseSingleDisplayableSeason = (json, imdbId) => {
 		const raw = parseRawSeasonResponse(json);
@@ -49398,15 +49772,15 @@ ${props.srcSet ?? ""}`);
 		return typeof season === "string" && /^[1-9]\d*$/u.test(season) ? Number(season) : null;
 	};
 	var fetchImdbSingleSeasonEpisodes = async (imdbId, signal) => {
-		if (!/^tt\d+$/u.test(imdbId) || signal.aborted) return [];
+		if (!/^tt\d+$/u.test(imdbId) || signal.aborted) return null;
 		let json;
 		try {
 			json = await postGraphQL(DISPLAYABLE_SEASONS_QUERY, { id: imdbId }, signal);
 		} catch {
-			return [];
+			return null;
 		}
 		const season = parseSingleDisplayableSeason(json, imdbId);
-		return season === null || signal.aborted ? [] : fetchImdbSeasonEpisodes(imdbId, season, signal);
+		return season === null || signal.aborted ? null : fetchImdbSeasonEpisodes(imdbId, season, signal);
 	};
 	var IMDB_ORIGIN = "https://www.imdb.com";
 	var SERIES_TYPES = new Set(["tvSeries", "tvMiniSeries"]);
@@ -50203,8 +50577,17 @@ ${props.srcSet ?? ""}`);
 			title: titleInfoResult.response.titleText
 		};
 		const { seriesId, title } = target;
-		const seasonResult = await fetchSeasonRating(seriesId, season, signal);
 		const sourceUrl = imdbSeasonUrl(seriesId, season);
+		const snapshot = context.episodeScope && readFreshImdbSeasonRating(context.episodeScope, seriesId, season);
+		if (snapshot && !signal?.aborted) {
+			onOutcome?.(makeDiagnostic$4("rating", "cache", `${seriesId}-s${season}`, Math.max(0, Date.now() - snapshot.checkedAt)));
+			return {
+				rating: snapshot.rating,
+				sourceUrl,
+				title
+			};
+		}
+		const seasonResult = await fetchSeasonRating(seriesId, season, signal);
 		if (seasonResult.status === "source-no-rating") {
 			onOutcome?.(makeDiagnostic$4("source-no-rating", "rating", `${seriesId}-s${season}`));
 			return {
@@ -54112,6 +54495,33 @@ ${props.srcSet ?? ""}`);
 		return Boolean(a && b && a.seriesId === b.seriesId && a.seasonId === b.seasonId && a.season === b.season);
 	};
 	var API_ORIGIN = "https://serializddesktop.onrender.com";
+	var isPositiveInteger$1 = (value) => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+	var readAirDate = (value) => {
+		if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return null;
+		const date = new Date(value);
+		return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value) ? value : null;
+	};
+	var readNextEpisodeAirDate = (next, seriesId) => Reflect.get(next, "show_id") === Number(seriesId) && isPositiveInteger$1(Reflect.get(next, "id")) && isPositiveInteger$1(Reflect.get(next, "episode_number")) ? readAirDate(Reflect.get(next, "air_date")) : null;
+	var hasLaterAiredSeason = (seasons, targetId, targetNumber, targetAirDate, lastAirDate) => seasons.some((row) => {
+		const airDate = readAirDate(row?.airDate);
+		return row && isPositiveInteger$1(row.id) && row.id === row.seasonId && row.id !== targetId && isPositiveInteger$1(row.seasonNumber) && row.seasonNumber > targetNumber && isPositiveInteger$1(row.episodeCount) && airDate !== null && airDate > targetAirDate && airDate <= lastAirDate && seasons.filter((candidate) => candidate?.seasonNumber === row.seasonNumber).length === 1 && seasons.filter((candidate) => candidate?.id === row.id).length === 1;
+	});
+	var readAiring = (show, seriesId, season, seasons) => {
+		const today = new Date().toISOString().slice(0, 10);
+		const seasonAirDate = readAirDate(season.airDate);
+		const number = season.seasonNumber;
+		if (!seasonAirDate || seasonAirDate > today || !isPositiveInteger$1(number)) return;
+		const status = Reflect.get(show, "status");
+		const lastAirDate = readAirDate(Reflect.get(show, "lastAirDate")) ?? "";
+		const lastAired = lastAirDate <= today ? lastAirDate : "";
+		const next = Reflect.get(show, "nextEpisodeToAir");
+		const laterSeasonAired = lastAired >= seasonAirDate && hasLaterAiredSeason(seasons, season.id, number, seasonAirDate, lastAired);
+		if (next && typeof next === "object" && Reflect.get(next, "season_number") === number) {
+			const airDate = readNextEpisodeAirDate(next, seriesId);
+			return status === "Running" && !laterSeasonAired && airDate !== null && airDate >= today && airDate > lastAirDate ? "ongoing" : void 0;
+		}
+		if (laterSeasonAired || status === "Ended" && next === null && lastAired >= seasonAirDate) return "complete";
+	};
 	var seasonPageUrl = (season, part) => {
 		const url = new URL(`/mobile/page/show/${season.seriesId}/season_v2_part_${part}/${season.season}`, API_ORIGIN);
 		url.searchParams.set("season_id", season.seasonId);
@@ -54161,20 +54571,24 @@ ${props.srcSet ?? ""}`);
 			return null;
 		}
 	};
-	var requestApiSeasonUrl = async (seriesId, season, signal) => {
+	var requestApiSeason = async (seriesId, season, signal) => {
 		try {
 			const show = await requestApiData(new URL(`/api/show/${seriesId}`, API_ORIGIN), signal);
 			const seasons = show && Reflect.get(show, "seasons");
 			if (!show || String(Reflect.get(show, "id")) !== seriesId || !Array.isArray(seasons)) return null;
 			if (season === null && Reflect.get(show, "numSeasons") !== 1) return null;
-			const matches = seasons.filter((row) => {
-				const number = row && typeof row === "object" ? Reflect.get(row, "seasonNumber") : void 0;
-				return season === null ? number !== 0 : number === season;
-			});
+			const rows = seasons;
+			const matches = rows.filter((row) => season === null ? row?.seasonNumber !== 0 : row?.seasonNumber === season);
 			const [match] = matches;
-			const id = match?.id;
-			const number = match?.seasonNumber;
-			return matches.length === 1 && typeof id === "number" && Number.isSafeInteger(id) && id > 0 && typeof number === "number" && Number.isSafeInteger(number) && number > 0 && match.seasonId === id ? `${SERIALIZD_ORIGIN}/show/${seriesId}/season/${id}/${number}` : null;
+			if (matches.length !== 1 || !match) return null;
+			const { id, seasonId, seasonNumber } = match;
+			if (!isPositiveInteger$1(id) || seasonId !== id || !isPositiveInteger$1(seasonNumber)) return null;
+			const url = `${SERIALIZD_ORIGIN}/show/${seriesId}/season/${id}/${seasonNumber}`;
+			const airing = readAiring(show, seriesId, match, rows);
+			return airing ? {
+				url,
+				airing
+			} : { url };
 		} catch {
 			return null;
 		}
@@ -54429,11 +54843,14 @@ ${props.srcSet ?? ""}`);
 	};
 	var readEpisodeRows = (html, season) => {
 		const doc = parseHtml$1(html);
-		const canonical = doc.querySelector("link[rel=\"canonical\"]");
+		const canonical = readSeasonUrl(doc.querySelector("link[rel=\"canonical\"]")?.getAttribute("href"));
 		const scripts = doc.querySelectorAll("script[id=\"__NEXT_DATA__\"]");
 		const json = scripts.length === 1 ? scripts[0]?.textContent : null;
-		if (!json || !sameSeason(canonical?.getAttribute("href"), season.url)) return [];
-		return readSeasonEpisodeRows(JSON.parse(json), season);
+		if (!json || !canonical || !sameSeason(canonical.url, season.url)) return null;
+		return {
+			season: canonical,
+			rows: readSeasonEpisodeRows(JSON.parse(json), season)
+		};
 	};
 	var readStillUrl = (value) => typeof value === "string" && /^\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/iu.test(value) ? `https://image.tmdb.org/t/p/w500${value}` : null;
 	var readEpisodes = (rows, season) => {
@@ -54469,32 +54886,46 @@ ${props.srcSet ?? ""}`);
 		}
 		return scores;
 	};
+	var numericSeasonUrl = ({ seriesId, seasonId, season }) => `${SERIALIZD_ORIGIN}/show/${seriesId}/season/${seasonId}/${season}`;
 	var requestEpisodePageRows = async (season, signal) => {
-		const numericUrl = `${SERIALIZD_ORIGIN}/show/${season.seriesId}/season/${season.seasonId}/${season.season}`;
+		const numericUrl = numericSeasonUrl(season);
 		const response = await requestRatingResponse(numericUrl, void 0, {
 			signal,
 			timeoutMs: 18e3
 		});
-		return signal.aborted || !sameSeason(response.finalUrl, numericUrl) ? [] : readEpisodeRows(response.responseText, season);
+		return signal.aborted || !sameSeason(response.finalUrl, numericUrl) ? null : readEpisodeRows(response.responseText, season);
 	};
-	var requestVerifiedSeasonEpisodes = async (sourceUrl, signal) => {
+	var requestVerifiedSeasonEpisodes = async (sourceUrl, signal, airing) => {
 		const season = readSeasonUrl(sourceUrl);
-		if (!season || signal.aborted) return [];
+		if (!season || signal.aborted) return null;
 		const [apiRows, rows] = await Promise.all([requestSeasonEpisodeRows(season, signal), requestSeasonEpisodeRatings(season, signal)]);
-		if (signal.aborted) return [];
+		if (signal.aborted) return null;
 		const apiEpisodes = readEpisodes(apiRows, season);
-		const episodes = apiEpisodes.size > 0 ? apiEpisodes : readEpisodes(await requestEpisodePageRows(season, signal), season);
-		if (episodes.size === 0) return [];
+		const page = apiEpisodes.size === 0 ? await requestEpisodePageRows(season, signal) : null;
+		const verifiedSeason = page?.season ?? season;
+		const episodes = page ? readEpisodes(page.rows, verifiedSeason) : apiEpisodes;
+		if (episodes.size === 0) return null;
 		const scores = readEpisodeScores(rows, episodes);
-		const verifiedScores = scores.size > 0 ? scores : await loadEpisodePageScores(season, [...episodes.values()], signal);
-		if (signal.aborted) return [];
-		return [...episodes.values()].map((episode) => {
+		const verifiedScores = scores.size > 0 ? scores : await loadEpisodePageScores(verifiedSeason, [...episodes.values()], signal);
+		if (signal.aborted) return null;
+		const sortedEpisodes = [...episodes.values()].map((episode) => {
 			const score = verifiedScores.get(episode.episodeNumber);
-			return score === void 0 ? episode : {
+			return {
 				...episode,
-				rating: { score }
+				rating: score === void 0 ? null : { score },
+				sourceUrl: `${verifiedSeason.url}/episode/${episode.episodeNumber}`
 			};
 		}).toSorted((a, b) => a.episodeNumber - b.episodeNumber);
+		const { seriesId, seasonId, season: seasonNumber } = season;
+		return {
+			identity: {
+				seriesId,
+				seasonId,
+				season: seasonNumber
+			},
+			episodes: sortedEpisodes,
+			...airing ? { airing } : {}
+		};
 	};
 	var DOUBAN_ORIGIN = "https://movie.douban.com";
 	var RATING_MESSAGE = "douban-plus:serializd-season-rating";
@@ -54665,7 +55096,7 @@ ${props.srcSet ?? ""}`);
 		diagnostic: createRatingDiagnostic(reason, stage, target, { errorCode }),
 		rating: null
 	});
-	var loadVerifiedPage = async (object, signal, cached) => {
+	var loadVerifiedPage = async (object, signal) => {
 		const { seriesId, season } = object;
 		const target = `${SERIALIZD_ORIGIN}/show/${seriesId}`;
 		const response = await requestRatingResponse(target, void 0, {
@@ -54677,15 +55108,13 @@ ${props.srcSet ?? ""}`);
 		if (page.status === "conflict") return failure("identity-conflict", "identity", target);
 		if (page.status === "season-missing") return failure("parse-error", "parse", target, "serializd-season-link-missing");
 		if (!("url" in page)) return failure("parse-error", "parse", target);
-		if (cached && cached.sourceUrl !== page.url && !(page.status === "season" && sameSeason(cached.sourceUrl, page.url)) && !(page.status === "series" && (cached.sourceUrl === target || page.rating === "invalid"))) return failure("identity-conflict", "identity", page.url);
-		return {
-			object,
-			page
-		};
+		return page;
 	};
+	var matchesCachedPage = (cached, object, page) => cached.sourceUrl === page.url || page.status === "season" && sameSeason(cached.sourceUrl, page.url) || page.status === "series" && (cached.sourceUrl === `https://www.serializd.com/show/${object.seriesId}` || page.rating === "invalid");
 	var refreshApiRating = async (object, signal, cached) => {
 		const { kind, season, seriesId } = object;
-		const sourceUrl = season === null ? cached?.sourceUrl ?? `https://www.serializd.com/show/${seriesId}` : await requestApiSeasonUrl(seriesId, season, signal);
+		const seasonMatch = season === null ? null : await requestApiSeason(seriesId, season, signal);
+		const sourceUrl = season === null ? cached?.sourceUrl ?? `https://www.serializd.com/show/${seriesId}` : seasonMatch?.url;
 		if (!sourceUrl || signal.aborted || kind === "season" && cached && !sameSeason(cached.sourceUrl, sourceUrl)) return null;
 		const aggregate = kind === "series" ? await requestSeriesApiRating(seriesId, signal) : await requestSeasonApiRating(sourceUrl, signal);
 		return {
@@ -54700,15 +55129,17 @@ ${props.srcSet ?? ""}`);
 		};
 	};
 	var refreshRating = async (context, kind, signal, getParentContext, cached) => {
-		const resolved = await getContextObject(context, kind, signal, getParentContext, cached);
+		const resolved = await getContextObject(context, kind, signal, getParentContext);
 		if ("diagnostic" in resolved) return resolved;
+		if (cached && cached.object.seriesId !== resolved.seriesId) return failure("identity-conflict", "identity");
 		const api = await refreshApiRating(resolved, signal, cached);
 		if (api?.rating) return api.rating;
 		if (signal.aborted) return failure("cancelled", "request");
-		const result = await resolveVerifiedPage(context, kind, signal, getParentContext, cached);
-		if ("diagnostic" in result) return result;
-		const { object, page } = result;
+		const page = await resolveVerifiedPage(context, resolved, signal);
+		if ("diagnostic" in page) return page;
+		const object = resolved;
 		const sourceUrl = page.url;
+		if (cached && !matchesCachedPage(cached, object, page)) return failure("identity-conflict", "identity", sourceUrl);
 		const aggregate = page.status === "series" ? page.rating : (sameSeason(api?.sourceUrl, sourceUrl) ? null : await requestSeasonApiRating(sourceUrl, signal)) ?? await requestRenderedSeasonRating(sourceUrl, signal);
 		if (signal.aborted) return failure("cancelled", "request");
 		if (aggregate === "invalid") return failure("parse-error", "parse", `${SERIALIZD_ORIGIN}/show/${object.seriesId}`);
@@ -54724,7 +55155,7 @@ ${props.srcSet ?? ""}`);
 		});
 		return aggregate.status === "conflict" ? failure("identity-conflict", "identity", sourceUrl) : failure("request-error", "request", sourceUrl);
 	};
-	var resolveContextObject = async (context, kind, signal, getParentContext, cached) => {
+	var resolveContextObject = async (context, kind, signal, getParentContext) => {
 		let mapping = await resolveSeriesId(context, signal);
 		if (!signal.aborted && kind === "season" && mapping.status === "missing") {
 			const parent = await getParentContext();
@@ -54733,7 +55164,6 @@ ${props.srcSet ?? ""}`);
 		if (signal.aborted) return failure("cancelled", "request");
 		if (mapping.status === "conflict") return failure("identity-conflict", "mapping");
 		if (mapping.status !== "matched") return failure("mapping-missing", "mapping");
-		if (cached && cached.object.seriesId !== mapping.id) return failure("identity-conflict", "identity");
 		const { imdbId, season, subjectId } = context;
 		return {
 			imdbId,
@@ -54744,7 +55174,7 @@ ${props.srcSet ?? ""}`);
 		};
 	};
 	var contextObjects = new WeakMap();
-	var getContextObject = (context, kind, signal, getParentContext, cached) => {
+	var getContextObject = (context, kind, signal, getParentContext) => {
 		let objects = contextObjects.get(signal);
 		if (!objects) {
 			objects = new WeakMap();
@@ -54752,16 +55182,12 @@ ${props.srcSet ?? ""}`);
 		}
 		const existing = objects.get(context);
 		if (existing) return existing;
-		const pending = resolveContextObject(context, kind, signal, getParentContext, cached);
+		const pending = resolveContextObject(context, kind, signal, getParentContext);
 		objects.set(context, pending);
 		return pending;
 	};
-	var loadContextPage = async (context, kind, signal, getParentContext, cached) => {
-		const object = await getContextObject(context, kind, signal, getParentContext, cached);
-		return "diagnostic" in object ? object : loadVerifiedPage(object, signal, cached);
-	};
 	var contextPages = new WeakMap();
-	var resolveVerifiedPage = (context, kind, signal, getParentContext, cached) => {
+	var resolveVerifiedPage = (context, object, signal) => {
 		let pages = contextPages.get(signal);
 		if (!pages) {
 			pages = new WeakMap();
@@ -54769,7 +55195,7 @@ ${props.srcSet ?? ""}`);
 		}
 		const existing = pages.get(context);
 		if (existing) return existing;
-		const request = loadContextPage(context, kind, signal, getParentContext, cached);
+		const request = loadVerifiedPage(object, signal);
 		pages.set(context, request);
 		return request;
 	};
@@ -54796,26 +55222,30 @@ ${props.srcSet ?? ""}`);
 		};
 		return result;
 	};
-	var fetchSerializdSeasonEpisodes = (context, signal, getParentContext) => {
+	var fetchSerializdSeasonEpisodes = (context, signal, getParentContext, onIdentity) => {
 		const { kind, season } = context;
-		if (signal.aborted || context.seasonConflict || context.unsupportedEpisode || !context.subjectId || kind !== "season" && kind !== "series" || (kind === "series" ? season !== null : season === null || !Number.isSafeInteger(season) || season < 1)) return Promise.resolve([]);
-		return loadSerializdSeasonEpisodes(context, kind, signal, getParentContext).catch(() => []);
+		if (signal.aborted || context.seasonConflict || context.unsupportedEpisode || !context.subjectId || kind !== "season" && kind !== "series" || (kind === "series" ? season !== null : season === null || !Number.isSafeInteger(season) || season < 1)) return Promise.resolve(null);
+		return loadSerializdSeasonEpisodes(context, kind, signal, getParentContext, onIdentity).catch(() => null);
 	};
-	var loadSerializdSeasonEpisodes = async (context, kind, signal, getParentContext) => {
-		const cached = snapshots.readUniqueSnapshot(context);
-		if (kind === "season" && cached && !cached.stale) return requestVerifiedSeasonEpisodes(cached.sourceUrl, signal);
-		const object = await getContextObject(context, kind, signal, getParentContext, cached);
-		if ("diagnostic" in object || signal.aborted) return [];
-		const apiUrl = await requestApiSeasonUrl(object.seriesId, object.season, signal);
-		if (apiUrl && (kind === "series" || !cached || sameSeason(cached.sourceUrl, apiUrl))) {
-			const episodes = await requestVerifiedSeasonEpisodes(apiUrl, signal).catch(() => []);
-			if (episodes.length > 0 || signal.aborted) return episodes;
+	var loadSerializdSeasonEpisodes = async (context, kind, signal, getParentContext, onIdentity) => {
+		const object = await getContextObject(context, kind, signal, getParentContext);
+		if (signal.aborted) return null;
+		if ("diagnostic" in object) {
+			if (object.diagnostic.reason === "identity-conflict") onIdentity?.(null);
+			return null;
 		}
-		const verified = await resolveVerifiedPage(context, kind, signal, getParentContext, cached);
-		if (!("page" in verified) || signal.aborted) return [];
-		const { page } = verified;
+		const api = await requestApiSeason(object.seriesId, object.season, signal);
+		if (api && !signal.aborted) {
+			onIdentity?.(readSeasonUrl(api.url));
+			const result = await requestVerifiedSeasonEpisodes(api.url, signal, api.airing).catch(() => null);
+			if (result) return result;
+		}
+		if (signal.aborted) return null;
+		const page = await resolveVerifiedPage(context, object, signal);
+		if ("diagnostic" in page || signal.aborted) return null;
 		const seasonUrl = page.status === "season" ? page.url : page.seasonUrl;
-		return seasonUrl && !sameSeason(apiUrl, seasonUrl) ? requestVerifiedSeasonEpisodes(seasonUrl, signal) : [];
+		if (seasonUrl) onIdentity?.(readSeasonUrl(seasonUrl));
+		return seasonUrl && !sameSeason(api?.url, seasonUrl) ? requestVerifiedSeasonEpisodes(seasonUrl, signal) : null;
 	};
 	var makeDiagnostic = (reason, stage, target, fetchedAt = null, errorCode = null) => createExternalRatingDiagnostic({
 		cacheAgeMs: fetchedAt === null ? null : Math.max(0, Date.now() - fetchedAt),
@@ -54907,34 +55337,44 @@ ${props.srcSet ?? ""}`);
 			unverifiedEvidence: unverified
 		});
 	};
-	var resolveEpisodes = async (context, signal, publish, getSeasonTitleInfo, getParentContext) => {
+	var resolveEpisodes = async (context, signal, resolution, getSeasonTitleInfo, getParentContext) => {
 		const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
-		if (!publish || kind === "movie" || seasonConflict || unsupportedEpisode) return;
+		if (!resolution || kind === "movie" || seasonConflict || unsupportedEpisode) return;
+		const { scope, publish } = resolution;
+		const serializdSnapshot = readEpisodeSnapshot(scope, "serializd");
 		const load = async (source, request) => {
-			const episodes = await request.catch(() => []);
-			if (!signal.aborted) publish(source, episodes.map((episode) => ({
-				[source]: episode.rating ? {
-					score: episode.rating.score,
-					url: episode.sourceUrl
-				} : void 0,
-				number: episode.episodeNumber,
-				stillUrl: episode.stillUrl ?? void 0,
-				title: episode.title ?? ""
-			})));
+			const cached = source === "serializd" ? serializdSnapshot : readEpisodeSnapshot(scope, source);
+			if (signal.aborted || cached && !episodeSnapshotNeedsRefresh(scope, cached, serializdSnapshot?.value.airing)) return;
+			const startedAt = Date.now();
+			try {
+				let verifiedIdentity;
+				const batch = await request((identity) => {
+					verifiedIdentity = identity;
+				});
+				if (signal.aborted) return;
+				if (!batch) {
+					if (verifiedIdentity !== void 0 && await discardConflictingSnapshot(scope, source, verifiedIdentity, startedAt, signal) && !signal.aborted) publish(source, []);
+					return;
+				}
+				const snapshot = await writeEpisodeSnapshot(scope, source, batch, startedAt, signal);
+				if (snapshot && !signal.aborted) publish(source, displayEpisodes(snapshot, source));
+			} catch {}
 		};
 		let imdb;
-		if (kind === "series" && imdbId) imdb = load("imdb", fetchImdbSingleSeasonEpisodes(imdbId, signal));
-		else if (getSeasonTitleInfo && imdbId && season !== null) {
-			const loadImdb = async () => {
-				const info = await getSeasonTitleInfo();
-				const target = "response" in info ? resolveSeasonSeries(imdbId, info.response) : null;
-				const parent = target ? null : await getParentContext();
-				const seriesId = target?.seriesId ?? parent?.imdbId;
-				return seriesId && !signal.aborted ? fetchImdbSeasonEpisodes(seriesId, season, signal) : [];
-			};
-			imdb = load("imdb", loadImdb());
-		}
-		await Promise.all([imdb, load("serializd", fetchSerializdSeasonEpisodes(context, signal, getParentContext))]);
+		if (kind === "series" && imdbId) imdb = load("imdb", () => fetchImdbSingleSeasonEpisodes(imdbId, signal));
+		else if (getSeasonTitleInfo && imdbId && season !== null) imdb = load("imdb", async (onIdentity) => {
+			const info = await getSeasonTitleInfo();
+			const target = "response" in info ? resolveSeasonSeries(imdbId, info.response) : null;
+			const parent = target ? null : await getParentContext();
+			const seriesId = target?.seriesId ?? parent?.imdbId;
+			if (!seriesId || signal.aborted) return null;
+			onIdentity({
+				seriesId,
+				season
+			});
+			return fetchImdbSeasonEpisodes(seriesId, season, signal);
+		});
+		await Promise.all([imdb, load("serializd", (onIdentity) => fetchSerializdSeasonEpisodes(context, signal, getParentContext, onIdentity))]);
 	};
 	var SOURCE_TIMEOUT_MS = 3e4;
 	var runRatingSource = async (parentSignal, load, publish, signal) => {
@@ -54967,7 +55407,7 @@ ${props.srcSet ?? ""}`);
 		status
 	});
 	var rtSourceResult = (result, target, status) => sourceResult(result.rating, addDiagnosticEvidence(rtDiagnostic(result), "rt", target), status);
-	var resolveAll = (context, signal, onUpdate, onEpisodesUpdate) => {
+	var resolveAll = (context, signal, onUpdate, episodeResolution) => {
 		const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
 		const deadline = new AbortController();
 		const ratingSignal = AbortSignal.any([signal, deadline.signal]);
@@ -55006,14 +55446,15 @@ ${props.srcSet ?? ""}`);
 				imdbId: parent.parentId
 			} : null;
 		};
-		const episodes = resolveEpisodes(context, ratingSignal, onEpisodesUpdate, getSeasonTitleInfo, getParentContext);
+		const episodes = resolveEpisodes(context, ratingSignal, episodeResolution, getSeasonTitleInfo, getParentContext);
 		const imdb = runRatingSource(signal, async (requestSignal) => {
 			let outcome = null;
 			const rating = context.subjectId && !seasonConflict && !unsupportedEpisode ? await fetchImdbRating({
 				imdbId,
 				kind,
 				season,
-				subjectId: context.subjectId
+				subjectId: context.subjectId,
+				...episodeResolution ? { episodeScope: episodeResolution.scope } : {}
 			}, requestSignal, (diagnostic) => {
 				outcome = diagnostic;
 			}, getSeasonTitleInfo, getEpisodeParent) : null;
@@ -55073,7 +55514,7 @@ ${props.srcSet ?? ""}`);
 			serializd
 		]).then(() => clearTimeout(timer));
 	};
-	var useExternalRatings = (context, onRatingUpdate, onEpisodesUpdate) => {
+	var useExternalRatings = (context, onRatingUpdate, episodeScope, onEpisodesUpdate) => {
 		const [state, setState] = d(() => ({
 			context,
 			ratings: emptyRatingResults()
@@ -55131,9 +55572,16 @@ ${props.srcSet ?? ""}`);
 					}
 				});
 				onRatingUpdateRef.current?.(update);
-			}, onEpisodesUpdate);
+			}, episodeScope && onEpisodesUpdate ? {
+				scope: episodeScope,
+				publish: onEpisodesUpdate
+			} : void 0);
 			return () => controller.abort();
-		}, [context, onEpisodesUpdate]);
+		}, [
+			context,
+			episodeScope,
+			onEpisodesUpdate
+		]);
 		return state.context === context ? state.ratings : emptyRatingResults();
 	};
 	var extractFirstBroadcastPlatform = (doc) => {
@@ -55443,8 +55891,14 @@ ${props.srcSet ?? ""}`);
 		const photoResolution = useResolvedPhotoGeometry(data.photos, doc);
 		const context = w(() => buildContext(data), [data]);
 		const canLoadEpisodes = data.isTV && !context.seasonConflict && !context.unsupportedEpisode && (context.kind === "season" || !(Number(data.info.seasons) > 1));
-		const { episodes, publishEpisodes } = useSeasonEpisodes(data, doc, canLoadEpisodes);
-		const externalRatings = useExternalRatings(context, onRatingUpdate, canLoadEpisodes ? publishEpisodes : void 0);
+		const scope = w(() => canLoadEpisodes ? episodeScope(context, readDoubanEpisodeNumbers(doc, data.subjectId)) : void 0, [
+			canLoadEpisodes,
+			context,
+			data.subjectId,
+			doc
+		]);
+		const { episodes, publishEpisodes } = useSeasonEpisodes(data, scope);
+		const externalRatings = useExternalRatings(context, onRatingUpdate, scope, publishEpisodes);
 		const firstBroadcastPlatform = useFirstBroadcastPlatform(data.subjectId, data.interest.loggedIn);
 		const navigationSections = w(() => computeNavSections({
 			...data,
