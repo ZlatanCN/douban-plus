@@ -44,10 +44,7 @@ const readNumber = (value: unknown): number => {
 };
 
 const parseAggregate = (aggregate: unknown): PageRating | null | "invalid" => {
-  if (aggregate === undefined) {
-    return null;
-  }
-  if (!aggregate || typeof aggregate !== "object") {
+  if (!aggregate || typeof aggregate !== "object" || Array.isArray(aggregate)) {
     return "invalid";
   }
   const score = readNumber(Reflect.get(aggregate, "ratingValue"));

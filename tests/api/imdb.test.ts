@@ -391,6 +391,31 @@ describe("fetchImdbRating", () => {
     expect(mockGmPost).not.toHaveBeenCalled();
   });
 
+  it("caches movie and series scores independently for the same IMDb ID", async () => {
+    const imdbId = "tt0111161";
+    const movie = imdbContext(imdbId);
+    const series = imdbContext(imdbId, null, "series");
+    mockGmPost
+      .mockResolvedValueOnce(makeGraphQLSuccess(9.3, 1_200_000))
+      .mockResolvedValueOnce(
+        makeGraphQLSuccess(8.7, 12_000, "Example Series", undefined, "tvSeries")
+      );
+
+    await expect(fetchImdbRating(movie)).resolves.toMatchObject({
+      rating: { score: 9.3 },
+    });
+    await expect(fetchImdbRating(series)).resolves.toMatchObject({
+      rating: { score: 8.7 },
+    });
+    await expect(fetchImdbRating(movie)).resolves.toMatchObject({
+      rating: { score: 9.3 },
+    });
+    await expect(fetchImdbRating(series)).resolves.toMatchObject({
+      rating: { score: 8.7 },
+    });
+    expect(mockGmPost).toHaveBeenCalledTimes(2);
+  });
+
   it("uses the parent series and only that season's episode ratings", async () => {
     mockGmPost
       .mockResolvedValueOnce(

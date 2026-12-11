@@ -1,6 +1,6 @@
+import { requestRatingResponse } from "@/modules/subject/api/external-ratings/shared/request-rating-response";
 import { fetchEntityNames } from "@/modules/subject/api/external-ratings/shared/wikidata-client";
 import type { ResolutionContext } from "@/modules/subject/resolve/types";
-import { gmGetResponse } from "@/shared/utils/request";
 
 import { readStructuredPage } from "../shared/structured-page";
 import { readMcPage } from "./page";
@@ -41,10 +41,14 @@ const requestMcPage = async (
   if (!pagePath(targetUrl)) {
     throw new Error("Metacritic target URL is invalid");
   }
-  const response = await gmGetResponse(targetUrl, `${METACRITIC_ORIGIN}/`, {
-    signal,
-    timeoutMs: REQUEST_TIMEOUT,
-  });
+  const response = await requestRatingResponse(
+    targetUrl,
+    `${METACRITIC_ORIGIN}/`,
+    {
+      signal,
+      timeoutMs: REQUEST_TIMEOUT,
+    }
+  );
   if (
     response.status < 200 ||
     response.status >= 400 ||

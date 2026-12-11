@@ -1,13 +1,17 @@
 import type { McObject, McRating } from "@/modules/subject/domain";
+import type { ResolutionContext } from "@/modules/subject/resolve/types";
 
 import { createRatingSnapshotStore } from "../shared/snapshot-store";
 
-type SnapshotStore = Record<string, McRating>;
-type McContext = {
-  kind: McObject["kind"];
-  season: number | null;
-  subjectId: string;
-};
+type McSnapshot = McRating & { contextImdbId: string | null };
+type SnapshotStore = Record<string, McSnapshot>;
+type McContext = Pick<ResolutionContext, "kind" | "season" | "subjectId"> &
+  Partial<Pick<ResolutionContext, "imdbId">>;
+
+const matchesIdentity = (
+  rating: McSnapshot,
+  { imdbId }: Pick<ResolutionContext, "imdbId">
+): boolean => rating.contextImdbId === (imdbId?.toLowerCase() ?? null);
 
 const isMcScoreSide = (
   side: unknown,
@@ -42,12 +46,14 @@ const isMcScoreSide = (
   );
 };
 
-const isRating = (value: unknown): value is McRating => {
+const isRating = (value: unknown): value is McSnapshot => {
   if (!value || typeof value !== "object") {
     return false;
   }
-  const rating = value as Partial<McRating>;
+  const rating = value as Partial<McSnapshot>;
   return Boolean(
+    (rating.contextImdbId === null ||
+      typeof rating.contextImdbId === "string") &&
     rating.object &&
     typeof rating.object.subjectId === "string" &&
     typeof rating.object.metacriticId === "string" &&
@@ -61,7 +67,7 @@ const isRating = (value: unknown): value is McRating => {
   );
 };
 
-const store = createRatingSnapshotStore<McObject, McRating, McContext>({
+const store = createRatingSnapshotStore<McObject, McSnapshot, McContext>({
   identityKey: (object) =>
     JSON.stringify([
       object.subjectId,
@@ -72,28 +78,30 @@ const store = createRatingSnapshotStore<McObject, McRating, McContext>({
       object.metacriticId,
     ]),
   isRating,
-  matchesContext: (rating, { kind, season, subjectId }) =>
+  matchesContext: (rating, { imdbId, kind, season, subjectId }) =>
     rating.object.subjectId === subjectId &&
     rating.object.kind === kind &&
-    rating.object.season === season,
+    rating.object.season === season &&
+    (imdbId === undefined || matchesIdentity(rating, { imdbId })),
   storageKey: "dp:metacritic-snapshots:v2",
 });
 
 const readSnapshot = (
-  object: McObject,
-  now: number = Date.now()
-): McRating | null => store.readSnapshot(object, now);
+  context: ResolutionContext,
+  object: McObject
+): McRating | null => {
+  const rating = store.readSnapshot(object);
+  return rating && matchesIdentity(rating, context) ? rating : null;
+};
 
-const readUniqueSnapshot = (
-  subjectId: string,
-  kind: McObject["kind"],
-  season: number | null,
-  now: number = Date.now()
-): McRating | null =>
-  store.readUniqueSnapshot({ kind, season, subjectId }, now);
+const readUniqueSnapshot = (context: ResolutionContext): McRating | null =>
+  store.readUniqueSnapshot(context);
 
-const writeSnapshot = (rating: McRating): void => {
-  store.writeSnapshot(rating);
+const writeSnapshot = (context: ResolutionContext, rating: McRating): void => {
+  store.writeSnapshot({
+    ...rating,
+    contextImdbId: context.imdbId?.toLowerCase() ?? null,
+  });
 };
 
 const removeSnapshot = (object: McObject): void => {

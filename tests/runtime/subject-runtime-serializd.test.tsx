@@ -62,9 +62,15 @@ const routeShow = (
   api?: {
     series?: unknown;
     details?: unknown;
+    detailsTransientFailure?: boolean;
     episodeRows?: unknown;
     episodeRatings?: unknown;
     pageStatus?: number;
+    showAggregate?: {
+      bestRating: string;
+      ratingCount: string;
+      ratingValue: string;
+    } | null;
   }
 ) => {
   const requests: string[] = [];
@@ -74,7 +80,12 @@ const routeShow = (
     [seasonRatingApiUrl.replace("part_2", "part_1"), api?.episodeRows],
     [seasonRatingApiUrl.replace("part_2", "part_3"), api?.episodeRatings],
   ]);
+  let detailsTransientFailure = api?.detailsTransientFailure;
   mockNetwork((url) => {
+    if (url === seriesDetailsApiUrl && detailsTransientFailure) {
+      detailsTransientFailure = false;
+      return { body: "", status: 408 };
+    }
     const request = new URL(url);
     if (request.hostname === "www.serializd.com") {
       requests.push(url);
@@ -85,11 +96,14 @@ const routeShow = (
         body: `<link rel="canonical" href="${showUrl}">
           <script type="application/ld+json">${JSON.stringify({
             "@type": "TVSeries",
-            aggregateRating: {
-              bestRating: "5",
-              ratingCount: "161265",
-              ratingValue: "4.62",
-            },
+            aggregateRating:
+              api?.showAggregate === null
+                ? undefined
+                : (api?.showAggregate ?? {
+                    bestRating: "5",
+                    ratingCount: "161265",
+                    ratingValue: "4.62",
+                  }),
             sameAs: [tmdbLink],
             url: showUrl,
           })}</script><a href="${seasonHref}">Season 1</a>`,
@@ -260,7 +274,7 @@ describe("SubjectPageRuntime Serializd", () => {
     render(null, root);
   });
 
-  it("reads a verified season through the anonymous API without opening a frame or reading the show page", async () => {
+  it("recovers a transient season API failure without opening a frame or reading the show page", async () => {
     const requests = routeShow(
       "https://www.themoviedb.org/tv/1396",
       seasonUrl,
@@ -272,6 +286,7 @@ describe("SubjectPageRuntime Serializd", () => {
           id: 1396,
           seasons: [{ id: 3572, seasonId: 3572, seasonNumber: 1 }],
         },
+        detailsTransientFailure: true,
         pageStatus: 403,
       }
     );
@@ -491,6 +506,85 @@ describe("SubjectPageRuntime Serializd", () => {
     render(null, series.root);
   });
 
+  it("retains a stale series snapshot for a missing aggregate and clears it for an explicit zero", async () => {
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    const tmdbLink = "https://www.themoviedb.org/tv/1396";
+    const context = buildContext(makeSubject("绝命毒师 Breaking Bad", tvInfo));
+    const fetchRating = () =>
+      fetchSerializdRating(context, new AbortController().signal, () =>
+        Promise.resolve(null)
+      );
+    const key = "dp:serializd-rating-snapshots:v2";
+    routeShow(tmdbLink);
+    const initial = await fetchRating();
+    const snapshot = localStorage.getItem(key);
+    expect({ rating: initial.rating, stored: Boolean(snapshot) }).toMatchObject(
+      {
+        rating: { score: 4.62 },
+        stored: true,
+      }
+    );
+    clock.mockReturnValue(now + 8 * 24 * 60 * 60 * 1000);
+
+    routeShow(tmdbLink, seasonUrl, undefined, { showAggregate: null });
+    await expect(fetchRating()).resolves.toMatchObject({
+      diagnostic: { reason: "parse-error", stage: "parse" },
+      rating: { fetchedAt: now, score: 4.62, stale: true },
+    });
+    expect(localStorage.getItem(key)).toBe(snapshot);
+
+    routeShow(tmdbLink, seasonUrl, undefined, {
+      showAggregate: { bestRating: "5", ratingCount: "0", ratingValue: "0" },
+    });
+    await expect(fetchRating()).resolves.toMatchObject({
+      diagnostic: { reason: "source-no-rating" },
+      rating: null,
+    });
+    expect(JSON.parse(localStorage.getItem(key) ?? "{}")).toStrictEqual({});
+  });
+
+  it("retains a stale season snapshot when the show page omits its link", async () => {
+    const context = buildContext(
+      makeSubject("绝命毒师 第一季 Breaking Bad Season 1", tvInfo)
+    );
+    const key = "dp:serializd-rating-snapshots:v2";
+    const object = {
+      imdbId,
+      kind: "season",
+      season: 1,
+      seriesId: "1396",
+      subjectId: context.subjectId,
+    };
+    const fetchedAt = Date.now() - 8 * 24 * 60 * 60 * 1000;
+    const snapshot = JSON.stringify({
+      [JSON.stringify([object.subjectId, imdbId, "season", 1, "1396"])]: {
+        count: 23_682,
+        displayCount: null,
+        fetchedAt,
+        object,
+        score: 4.17,
+        sourceUrl: seasonUrl,
+        stale: false,
+      },
+    });
+    localStorage.setItem(key, snapshot);
+    routeShow("https://www.themoviedb.org/tv/1396", "#");
+
+    await expect(
+      fetchSerializdRating(context, new AbortController().signal, () =>
+        Promise.resolve(null)
+      )
+    ).resolves.toMatchObject({
+      diagnostic: {
+        errorCode: "serializd-season-link-missing",
+        reason: "parse-error",
+      },
+      rating: { fetchedAt, score: 4.17, stale: true },
+    });
+    expect(localStorage.getItem(key)).toBe(snapshot);
+  });
+
   it("requires an explicit link for the season selected in Douban", async () => {
     routeShow("https://www.themoviedb.org/tv/1396");
     const { outcomes, root } = mountSubject(
@@ -500,7 +594,7 @@ describe("SubjectPageRuntime Serializd", () => {
     const update = await waitForRatingOutcome(
       outcomes,
       "serializd",
-      "mapping-missing"
+      "parse-error"
     );
     expect(update.result.rating).toBeNull();
     expect(update.result.diagnostic?.errorCode).toBe(

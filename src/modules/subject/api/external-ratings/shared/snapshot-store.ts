@@ -100,8 +100,12 @@ const createRatingSnapshotStore = <
       now: number = Date.now()
     ): TRating | null {
       const store = readStore();
-      const matches = Object.values(store)
-        .filter(isRating)
+      const matches = Object.entries(store)
+        .filter(
+          ([key, rating]) =>
+            isRating(rating) && identityKey(rating.object) === key
+        )
+        .map(([, rating]) => rating)
         .filter((rating) => matchesContext(rating, context))
         .map((rating) => usableSnapshot(rating, now))
         .filter((rating): rating is TRating => rating !== null);

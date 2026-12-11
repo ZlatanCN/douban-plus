@@ -1,5 +1,5 @@
+import { requestRatingResponse } from "@/modules/subject/api/external-ratings/shared/request-rating-response";
 import { parseHtml } from "@/shared/utils/dom";
-import { gmGetResponse } from "@/shared/utils/request";
 
 import { structuredTypes } from "../shared/structured-page";
 
@@ -91,7 +91,7 @@ const requestLetterboxdFilmPage = async (
   if (readLetterboxdFilmSlug(url) !== slug) {
     throw new Error("Letterboxd target was not a supported film page");
   }
-  const response = await gmGetResponse(url, `${LETTERBOXD_ORIGIN}/`, {
+  const response = await requestRatingResponse(url, `${LETTERBOXD_ORIGIN}/`, {
     signal,
     timeoutMs: REQUEST_TIMEOUT,
   });
@@ -122,7 +122,7 @@ const requestLetterboxdByImdb = async (
   }
   const normalizedImdb = imdbId.toLowerCase();
   const url = `${LETTERBOXD_ORIGIN}/imdb/${normalizedImdb}/`;
-  const response = await gmGetResponse(url, `${LETTERBOXD_ORIGIN}/`, {
+  const response = await requestRatingResponse(url, `${LETTERBOXD_ORIGIN}/`, {
     signal,
     timeoutMs: REQUEST_TIMEOUT,
   });
@@ -271,12 +271,22 @@ const readAggregateRating = (
 ): ParsedLetterboxdPage["rating"] => {
   const aggregate = entry.aggregateRating;
   if (aggregate === null || aggregate === undefined) {
-    return { status: "no-rating" };
+    return { reason: "missing-aggregate-rating", status: "invalid" };
   }
   if (typeof aggregate !== "object" || Array.isArray(aggregate)) {
     return { reason: "invalid-aggregate-rating", status: "invalid" };
   }
-  const rawScore = Reflect.get(aggregate, "ratingValue");
+  const rawScore: unknown = Reflect.get(aggregate, "ratingValue");
+  const rawCount: unknown = Reflect.get(aggregate, "ratingCount");
+  if (
+    (rawCount === 0 || rawCount === "0") &&
+    (rawScore === undefined ||
+      rawScore === null ||
+      rawScore === 0 ||
+      rawScore === "0")
+  ) {
+    return { status: "no-rating" };
+  }
   if (typeof rawScore !== "number" && typeof rawScore !== "string") {
     return { reason: "missing-rating-value", status: "invalid" };
   }
@@ -288,7 +298,7 @@ const readAggregateRating = (
   if (!Number.isFinite(score) || score < 0.5 || score > 5) {
     return { reason: "out-of-range-rating", status: "invalid" };
   }
-  const count = readRatingCount(Reflect.get(aggregate, "ratingCount"));
+  const count = readRatingCount(rawCount);
   if (count === false) {
     return { reason: "invalid-rating-count", status: "invalid" };
   }

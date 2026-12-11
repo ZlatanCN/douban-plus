@@ -1,4 +1,4 @@
-import { gmGetResponse } from "@/shared/utils/request";
+import { requestRatingResponse } from "@/modules/subject/api/external-ratings/shared/request-rating-response";
 
 import {
   readStructuredPage,
@@ -41,7 +41,7 @@ const requestRtPage = async (
   if (readRtPageId(url) !== rtId) {
     throw new Error("Rotten Tomatoes target was not a supported page");
   }
-  const response = await gmGetResponse(url, `${RT_ORIGIN}/`, {
+  const response = await requestRatingResponse(url, `${RT_ORIGIN}/`, {
     signal,
     timeoutMs: REQUEST_TIMEOUT,
   });

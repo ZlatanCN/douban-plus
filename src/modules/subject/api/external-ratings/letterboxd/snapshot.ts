@@ -24,12 +24,9 @@ type LetterboxdSnapshotContext = Pick<ResolutionContext, "kind" | "subjectId"> &
 const matchesIdentity = (
   rating: LetterboxdSnapshot,
   context: LetterboxdSnapshotContext
-): boolean => {
-  if (context.imdbId && rating.contextImdbId !== context.imdbId.toLowerCase()) {
-    return false;
-  }
-  return true;
-};
+): boolean =>
+  context.imdbId === undefined ||
+  rating.contextImdbId === (context.imdbId?.toLowerCase() ?? null);
 
 const isRating = (value: unknown): value is LetterboxdSnapshot => {
   if (!value || typeof value !== "object") {

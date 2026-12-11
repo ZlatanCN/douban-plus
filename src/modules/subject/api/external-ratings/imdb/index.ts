@@ -60,12 +60,13 @@ const makeDiagnostic = (
 ): ExternalRatingDiagnostic =>
   createRatingDiagnostic(reason, stage, target, { cacheAgeMs, errorCode });
 
-const cacheKeyFor = (context: ImdbRatingContext): string => {
-  const titleId = context.imdbId ?? `douban-${context.subjectId}`;
-  return context.season === null
-    ? titleId
-    : `${titleId}-season-${String(context.season).padStart(2, "0")}`;
-};
+const cacheKeyFor = (context: ImdbRatingContext): string =>
+  JSON.stringify([
+    context.subjectId,
+    context.imdbId,
+    context.kind,
+    context.season,
+  ]);
 
 const imdbTitleUrl = (titleId: string): string =>
   `https://www.imdb.com/title/${encodeURIComponent(titleId)}/`;

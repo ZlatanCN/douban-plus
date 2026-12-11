@@ -826,7 +826,25 @@ describe("SubjectPageRuntime Letterboxd resolution", () => {
       subjectId: "100001",
     });
 
-    // 1. Valid page without aggregateRating -> source-no-rating
+    const now = Date.now();
+    const snapshotKey = "dp:letterboxd-snapshots:v1";
+    const snapshot = JSON.stringify({
+      [JSON.stringify(["100001", "movie", "avatar-5"])]: {
+        ...makeLetterboxdSnapshot(
+          {
+            object: {
+              kind: "movie",
+              letterboxdId: "avatar-5",
+              subjectId: "100001",
+            },
+            sourceUrl: lbUrl,
+          },
+          now - 8 * 24 * 60 * 60 * 1000
+        ),
+        contextImdbId: null,
+      },
+    });
+    localStorage.setItem(snapshotKey, snapshot);
     let lbReply: MockReply = {
       body: buildLetterboxdHtml({
         imdbId: "tt5637536",
@@ -838,6 +856,36 @@ describe("SubjectPageRuntime Letterboxd resolution", () => {
     mockNetwork((url) =>
       url === lbUrl ? lbReply : (wd(url) ?? { body: "", status: 404 })
     );
+    const { onRatingUpdate: handleMissing, outcomes: missingOutcomes } =
+      createRatingOutcomeCapture();
+    const missingRoot = renderIntoRoot(
+      <SubjectPageRuntime
+        data={data}
+        doc={document}
+        onRatingUpdate={handleMissing}
+      />
+    );
+    const missing = await waitForRatingOutcome(
+      missingOutcomes,
+      "letterboxd",
+      "parse-error"
+    );
+    expect({
+      rating: missing.result.rating,
+      stored: localStorage.getItem(snapshotKey),
+    }).toMatchObject({ rating: { score: 4.6, stale: true }, stored: snapshot });
+    render(null, missingRoot);
+
+    lbReply = {
+      body: buildLetterboxdHtml({
+        imdbId: "tt5637536",
+        name: "Avatar 5",
+        ratingCount: 0,
+        ratingValue: null,
+        reviewCount: 0,
+        slug: "avatar-5",
+      }),
+    };
     const { onRatingUpdate: handleNoRating, outcomes: outcomes1 } =
       createRatingOutcomeCapture();
     const r1 = renderIntoRoot(
@@ -852,7 +900,10 @@ describe("SubjectPageRuntime Letterboxd resolution", () => {
       "letterboxd",
       "source-no-rating"
     );
-    expect(noRating.result.rating).toBeNull();
+    expect({
+      rating: noRating.result.rating,
+      stored: JSON.parse(localStorage.getItem(snapshotKey) ?? "{}"),
+    }).toStrictEqual({ rating: null, stored: {} });
     render(null, r1);
 
     // 2. Valid ratingValue with missing ratingCount -> count is null (never 0)
@@ -907,8 +958,10 @@ describe("SubjectPageRuntime Letterboxd resolution", () => {
       "letterboxd",
       "parse-error"
     );
-    expect(parseErr.result.rating).toBeNull();
-    expect(parseErr.result.diagnostic?.errorCode).toBe("out-of-range-rating");
+    expect(parseErr.result).toMatchObject({
+      diagnostic: { errorCode: "out-of-range-rating" },
+      rating: null,
+    });
     render(null, r3);
 
     // 4. Cloudflare 403 challenge -> request-error

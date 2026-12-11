@@ -1,5 +1,5 @@
+import { requestRatingResponse } from "@/modules/subject/api/external-ratings/shared/request-rating-response";
 import { parseHtml } from "@/shared/utils/dom";
-import { gmGetResponse } from "@/shared/utils/request";
 
 import { requestSeasonEpisodeRatings, requestSeasonEpisodeRows } from "./api";
 import { loadEpisodePageScores } from "./episode-page";
@@ -165,7 +165,7 @@ const readEpisodeScores = (
 
 const requestEpisodePageRows = async (season: Season, signal: AbortSignal) => {
   const numericUrl = `${SERIALIZD_ORIGIN}/show/${season.seriesId}/season/${season.seasonId}/${season.season}`;
-  const response = await gmGetResponse(numericUrl, undefined, {
+  const response = await requestRatingResponse(numericUrl, undefined, {
     signal,
     timeoutMs: 18_000,
   });

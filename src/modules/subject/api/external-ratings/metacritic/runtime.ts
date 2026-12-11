@@ -94,7 +94,7 @@ const fetchFreshMappedRating = async (
     return null;
   }
   const { target } = resolution;
-  const prior = readSnapshot(targetObject(context, target));
+  const prior = readSnapshot(context, targetObject(context, target));
   if (prior) {
     cacheMetacriticTarget(context, target);
     onUpdate?.(prior);
@@ -119,7 +119,7 @@ const fetchFreshMappedRating = async (
     const result =
       generationOf(context) === generation
         ? refreshed
-        : readUniqueSnapshot(context.subjectId, context.kind, context.season);
+        : readUniqueSnapshot(context);
     onUpdate?.(result);
     return result;
   }
@@ -132,7 +132,7 @@ const fetchFreshMappedRating = async (
   );
   return generationOf(context) === generation
     ? rating
-    : readUniqueSnapshot(context.subjectId, context.kind, context.season);
+    : readUniqueSnapshot(context);
 };
 
 const fetchMcRating = async (

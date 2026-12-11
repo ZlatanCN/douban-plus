@@ -191,42 +191,73 @@ describe("SubjectPageRuntime Metacritic TBD state", () => {
     }
   );
 
-  it("reports no rating only when the current page confirms both sides are unscored", async () => {
-    vi.spyOn(Date, "now").mockReturnValue(now);
-    seedControlledCrewGirlTarget();
-    const page = new DOMParser().parseFromString(crewGirl, "text/html");
-    const jsonLd = page.querySelector('script[type="application/ld+json"]');
-    if (jsonLd?.textContent) {
-      const entry = JSON.parse(jsonLd.textContent) as Record<string, unknown>;
-      delete entry.aggregateRating;
-      jsonLd.textContent = JSON.stringify(entry);
-    }
-    const updates: RatingUpdate[] = [];
-    mockNetwork((url) =>
-      url === targetUrl
-        ? { body: page.documentElement.outerHTML }
-        : { body: "", status: 404 }
-    );
-    const root = renderIntoRoot(
-      <SubjectPageRuntime
-        data={crewGirlData()}
-        doc={document}
-        onRatingUpdate={(update) => updates.push(update)}
-      />
-    );
+  it.each([
+    [false, "parse-error"],
+    [true, "source-no-rating"],
+  ] as const)(
+    "clears a stale snapshot only with an explicit Metascore TBD (%s)",
+    async (criticTbd, reason) => {
+      const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+      seedControlledCrewGirlTarget();
+      const updates: RatingUpdate[] = [];
+      const mount = () =>
+        renderIntoRoot(
+          <SubjectPageRuntime
+            data={crewGirlData()}
+            doc={document}
+            onRatingUpdate={(update) => updates.push(update)}
+          />
+        );
+      const storageKey = "dp:metacritic-snapshots:v2";
+      mockNetwork((url) =>
+        url === targetUrl ? { body: crewGirl } : { body: "", status: 404 }
+      );
+      const firstRoot = mount();
+      await vi.waitFor(() =>
+        expect(localStorage.getItem(storageKey)).not.toBeNull()
+      );
+      const snapshot = localStorage.getItem(storageKey);
+      render(null, firstRoot);
+      updates.length = 0;
+      clock.mockReturnValue(now + 8 * 24 * 60 * 60 * 1000);
 
-    await vi.waitFor(() =>
-      expect(
-        updates.findLast((update) => update.source === "mc")?.result.diagnostic
-          ?.reason
-      ).toBe("source-no-rating")
-    );
-    await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rating-panel-mc")).toBeNull()
-    );
-    expect(
-      JSON.parse(localStorage.getItem("dp:metacritic-snapshots:v2") ?? "{}")
-    ).toStrictEqual({});
-    render(null, root);
-  });
+      const page = new DOMParser().parseFromString(crewGirl, "text/html");
+      const jsonLd = page.querySelector('script[type="application/ld+json"]');
+      if (jsonLd?.textContent) {
+        const entry = JSON.parse(jsonLd.textContent) as Record<string, unknown>;
+        delete entry.aggregateRating;
+        jsonLd.textContent = JSON.stringify(entry);
+      }
+      if (criticTbd) {
+        page.body.insertAdjacentHTML(
+          "beforeend",
+          `
+        <div data-testid="global-score-wrapper">
+          <div data-testid="global-score-header">Metascore</div>
+          <div data-testid="global-score-value-wrapper">
+            <span data-testid="global-score-tbd">tbd</span>
+          </div>
+        </div>
+      `
+        );
+      }
+      mockNetwork((url) =>
+        url === targetUrl
+          ? { body: page.documentElement.outerHTML }
+          : { body: "", status: 404 }
+      );
+      const root = mount();
+
+      await vi.waitFor(() =>
+        expect(
+          updates.findLast((update) => update.source === "mc")?.result
+            .diagnostic?.reason
+        ).toBe(reason)
+      );
+      expect(localStorage.getItem(storageKey) ?? "{}").toBe(
+        criticTbd ? "{}" : snapshot
+      );
+      render(null, root);
+    }
+  );
 });

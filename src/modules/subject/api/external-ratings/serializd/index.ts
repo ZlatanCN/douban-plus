@@ -7,12 +7,12 @@ import type {
   ExternalRatingReason,
   ExternalRatingStage,
 } from "@/modules/subject/api/external-ratings/outcome";
+import { requestRatingResponse } from "@/modules/subject/api/external-ratings/shared/request-rating-response";
 import type {
   SerializdObject,
   SerializdRating,
 } from "@/modules/subject/domain";
 import type { ResolutionContext } from "@/modules/subject/resolve/types";
-import { gmGetResponse } from "@/shared/utils/request";
 
 import { createRatingSnapshotStore } from "../shared/snapshot-store";
 import {
@@ -127,7 +127,7 @@ const loadVerifiedPage = async (
 ) => {
   const { seriesId, season } = object;
   const target = `${SERIALIZD_ORIGIN}/show/${seriesId}`;
-  const response = await gmGetResponse(target, undefined, {
+  const response = await requestRatingResponse(target, undefined, {
     signal,
     timeoutMs: 8000,
   });
@@ -145,8 +145,8 @@ const loadVerifiedPage = async (
   }
   if (page.status === "season-missing") {
     return failure(
-      "mapping-missing",
-      "mapping",
+      "parse-error",
+      "parse",
       target,
       "serializd-season-link-missing"
     );
@@ -400,7 +400,8 @@ const isFreshRating = (rating: SerializdRating): boolean =>
 const fetchSerializdRating = async (
   context: ResolutionContext,
   signal: AbortSignal,
-  getParentContext: () => Promise<ResolutionContext | null>
+  getParentContext: () => Promise<ResolutionContext | null>,
+  onCached?: (outcome: SerializdOutcome) => void
 ): Promise<SerializdOutcome> => {
   const { kind, season, subjectId } = context;
   if (signal.aborted) {
@@ -431,6 +432,9 @@ const fetchSerializdRating = async (
   if (cached && isFreshRating(cached)) {
     return verifiedRating(cached, true);
   }
+  if (cached) {
+    onCached?.(verifiedRating(cached, true));
+  }
   const result = await refreshRating(
     context,
     kind,
@@ -446,8 +450,7 @@ const fetchSerializdRating = async (
     snapshots.writeSnapshot(rating);
   } else if (
     diagnostic.reason === "identity-conflict" ||
-    diagnostic.reason === "source-no-rating" ||
-    diagnostic.errorCode === "serializd-season-link-missing"
+    diagnostic.reason === "source-no-rating"
   ) {
     snapshots.removeSnapshotsForContext(context);
   } else if (
@@ -455,7 +458,13 @@ const fetchSerializdRating = async (
     (diagnostic.reason === "parse-error" ||
       diagnostic.reason === "request-error")
   ) {
-    return verifiedRating(cached, true);
+    return {
+      diagnostic: {
+        ...diagnostic,
+        cacheAgeMs: Math.max(0, Date.now() - cached.fetchedAt),
+      },
+      rating: cached,
+    };
   }
   return result;
 };

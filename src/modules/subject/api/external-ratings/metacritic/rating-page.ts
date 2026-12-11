@@ -24,7 +24,7 @@ const saveRating = (
   onOutcome?: OnMcOutcome
 ): McRating | null => {
   if (generationOf(context) !== generation) {
-    return readSnapshot(object);
+    return readSnapshot(context, object);
   }
   const rating: McRating = {
     ...score,
@@ -32,7 +32,7 @@ const saveRating = (
     object,
     stale: false,
   };
-  writeSnapshot(rating);
+  writeSnapshot(context, rating);
   onOutcome?.(
     makeDiagnostic("rating", "rating", target.metacriticId, rating.fetchedAt)
   );
@@ -50,7 +50,7 @@ const finishParsedPage = (
 ): McRating | null => {
   if (page.ratingStatus === "partial-error") {
     if (generationOf(context) !== generation) {
-      return readSnapshot(object);
+      return readSnapshot(context, object);
     }
     const rating: McRating = {
       ...page.rating,
@@ -107,7 +107,9 @@ const fetchRatingForTarget = async (
   recoverMovieSlug = true
 ): Promise<McRating | null> => {
   const object = targetObject(context, target);
-  const prior = requireIndependentIdentity ? null : readSnapshot(object);
+  const prior = requireIndependentIdentity
+    ? null
+    : readSnapshot(context, object);
   if (prior && !prior.stale) {
     cacheMetacriticTarget(context, target);
     onOutcome?.(
@@ -119,7 +121,7 @@ const fetchRatingForTarget = async (
   if (target.kind !== "series" && !requireIndependentIdentity) {
     const score = await requestMcApiRating(target, signal);
     if (signal.aborted || generationOf(context) !== generation) {
-      return readSnapshot(object);
+      return readSnapshot(context, object);
     }
     if (score) {
       cacheMetacriticTarget(context, target);
@@ -135,11 +137,11 @@ const fetchRatingForTarget = async (
     requireIndependentIdentity
   );
   if (generationOf(context) !== generation) {
-    return readSnapshot(object);
+    return readSnapshot(context, object);
   }
   if (!loadedPage || signal.aborted) {
     return signal.aborted && !requireIndependentIdentity
-      ? readSnapshot(object)
+      ? readSnapshot(context, object)
       : prior;
   }
   const { identityNames, page } = loadedPage;
@@ -211,7 +213,7 @@ const recoverRedirectedMovie = async ({
     signal
   );
   if (signal.aborted || generationOf(context) !== generation) {
-    return readSnapshot(targetObject(context, target));
+    return readSnapshot(context, targetObject(context, target));
   }
   if (!path || path === target.metacriticId) {
     return undefined;

@@ -113,7 +113,7 @@ describe("SubjectPageRuntime rating outcomes", () => {
         "Q135470331",
         "tv/the-altruists",
       ]),
-      errorCode: "missing-user-score",
+      errorCode: "missing-metascore+missing-user-score",
       reason: "parse-error",
       target: "tv/the-altruists",
       unverifiedEvidence: expect.arrayContaining([

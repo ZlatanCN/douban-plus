@@ -9,7 +9,10 @@ type RtContext = Pick<ResolutionContext, "kind" | "subjectId"> &
   Partial<Pick<ResolutionContext, "imdbId" | "season">>;
 
 const matchesIdentity = (rating: RtSnapshot, context: RtContext): boolean => {
-  if (context.imdbId && rating.contextImdbId !== context.imdbId.toLowerCase()) {
+  if (
+    context.imdbId !== undefined &&
+    rating.contextImdbId !== (context.imdbId?.toLowerCase() ?? null)
+  ) {
     return false;
   }
   if (context.kind === "season" && context.season !== undefined) {

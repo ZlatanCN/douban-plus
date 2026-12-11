@@ -91,12 +91,20 @@ const rtPage = (director: string) => `
   <dl><dt>Release Date (Theaters)</dt><dd>Oct 16, 2026, Limited</dd><dt>Director</dt><dd>${director}</dd></dl>
   <script id="media-scorecard-json" data-json="mediaScorecard" type="application/json">{"criticsScore":{"scorePercent":"94%","ratingCount":64},"audienceScore":{"bandedRatingCount":"Fewer than 50 Ratings"}}</script>`;
 
-const mockSources = (matches: boolean) => {
+const mockSources = (matches: boolean, firstFailure?: "claims" | "rt") => {
   const requests: string[] = [];
+  let claimsRequests = 0;
+  let rtRequests = 0;
   mockNetwork((href) => {
     requests.push(href);
     const url = new URL(href);
     if (url.hostname === "www.wikidata.org") {
+      if (url.searchParams.get("props") === "claims") {
+        claimsRequests += 1;
+        if (firstFailure === "claims" && claimsRequests === 1) {
+          return { body: "", status: 408 };
+        }
+      }
       return wikidata(url);
     }
     if (url.pathname === "/movie/dossier-137/") {
@@ -135,6 +143,10 @@ const mockSources = (matches: boolean) => {
       };
     }
     if (url.pathname === "/m/dossier_137") {
+      rtRequests += 1;
+      if (firstFailure === "rt" && rtRequests === 1) {
+        return { body: "", status: 408 };
+      }
       return {
         body: rtPage(matches ? "Dominik Moll" : "Another Director"),
         finalUrl: rtUrl,
@@ -170,6 +182,38 @@ describe("renamed external movie entries", () => {
         "94%"
       );
     });
+    render(null, root);
+  });
+
+  it("recovers both providers in the same page after their shared claims request times out", async () => {
+    const requests = mockSources(true, "claims");
+    const root = renderIntoRoot(
+      <SubjectPageRuntime data={data} doc={document} />
+    );
+    await vi.waitFor(() => {
+      expect(root.querySelector(".atv-rating-panel-mc.is-loaded")).toBeTruthy();
+      expect(root.querySelector(".atv-rating-panel-rt.is-loaded")).toBeTruthy();
+    });
+    const claims = requests.filter(
+      (url) => new URL(url).searchParams.get("props") === "claims"
+    );
+    expect(claims.slice(0, 2)).toStrictEqual([claims[0], claims[0]]);
+    render(null, root);
+  });
+
+  it("retries a transient Rotten Tomatoes page failure after identity matching", async () => {
+    const requests = mockSources(true, "rt");
+    const root = renderIntoRoot(
+      <SubjectPageRuntime data={data} doc={document} />
+    );
+    await vi.waitFor(() => {
+      expect(
+        root.querySelector(".atv-rating-panel-rt.is-loaded")?.textContent
+      ).toContain("94%");
+    });
+    expect(
+      requests.filter((url) => new URL(url).pathname === "/m/dossier_137")
+    ).toHaveLength(2);
     render(null, root);
   });
 

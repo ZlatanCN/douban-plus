@@ -1,8 +1,13 @@
+import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 
 import { SubjectPageRuntime } from "@/modules/subject/runtime/page-runtime";
 
 import { renderIntoRoot } from "../helpers/render";
+import {
+  createRatingOutcomeCapture,
+  waitForRatingOutcome,
+} from "./subject-runtime-rating-outcomes-test-support";
 import {
   makeClaim,
   makeData,
@@ -21,53 +26,77 @@ vi.hoisted(() => {
 describe("subject runtime rt snapshot identity", () => {
   setupSubjectRuntimeHooks();
 
-  it("keeps a confirmed snapshot when the mapped RT page has an invalid structure", async () => {
-    const stale = makeRtSnapshot({}, Date.now() - 10 * 24 * 60 * 60 * 1000);
-    localStorage.setItem(
-      "dp:rotten-snapshots:v2",
-      JSON.stringify({
-        [JSON.stringify(["1292052", "movie", "m/shawshank_redemption"])]: stale,
-      })
-    );
-    mockNetwork((url) => {
-      if (url.includes("wikidata.org/w/api.php")) {
-        const requestUrl = new URL(url);
-        if (requestUrl.searchParams.get("action") === "query") {
+  it.each([
+    "{}",
+    '{"criticsScore":null}',
+    '{"criticsScore":{},"audienceScore":null}',
+  ])(
+    "keeps a confirmed snapshot when the mapped RT scorecard is incomplete (%s)",
+    async (scorecard) => {
+      const stale = makeRtSnapshot({}, Date.now() - 10 * 24 * 60 * 60 * 1000);
+      localStorage.setItem(
+        "dp:rotten-snapshots:v2",
+        JSON.stringify({
+          [JSON.stringify(["1292052", "movie", "m/shawshank_redemption"])]:
+            stale,
+        })
+      );
+      mockNetwork((url) => {
+        if (url.includes("wikidata.org/w/api.php")) {
+          const requestUrl = new URL(url);
+          if (requestUrl.searchParams.get("action") === "query") {
+            return {
+              body: JSON.stringify({
+                query: { search: [{ title: "Q172241" }] },
+              }),
+            };
+          }
           return {
-            body: JSON.stringify({ query: { search: [{ title: "Q172241" }] } }),
-          };
-        }
-        return {
-          body: JSON.stringify({
-            entities: {
-              Q172241: {
-                claims: {
-                  P1258: [makeClaim("m/shawshank_redemption")],
-                  P31: [makeClaim({ id: "Q11424" })],
-                  P4529: [makeClaim("1292052")],
+            body: JSON.stringify({
+              entities: {
+                Q172241: {
+                  claims: {
+                    P1258: [makeClaim("m/shawshank_redemption")],
+                    P31: [makeClaim({ id: "Q11424" })],
+                    P4529: [makeClaim("1292052")],
+                  },
                 },
               },
-            },
-          }),
-        };
-      }
-      if (url === "https://www.rottentomatoes.com/m/shawshank_redemption") {
-        return {
-          body: '<link rel="canonical" href="https://www.rottentomatoes.com/m/shawshank_redemption"><main>temporary page shape</main>',
-        };
-      }
-      return { body: "", status: 404 };
-    });
-    const root = renderIntoRoot(
-      <SubjectPageRuntime data={makeData()} doc={document} />
-    );
+            }),
+          };
+        }
+        if (url === "https://www.rottentomatoes.com/m/shawshank_redemption") {
+          return {
+            body: `<link rel="canonical" href="${url}"><script type="application/ld+json">{"@type":"Movie"}</script><script data-json="mediaScorecard">${scorecard}</script>`,
+          };
+        }
+        return { body: "", status: 404 };
+      });
+      const { onRatingUpdate, outcomes } = createRatingOutcomeCapture();
+      const root = renderIntoRoot(
+        <SubjectPageRuntime
+          data={makeData()}
+          doc={document}
+          onRatingUpdate={onRatingUpdate}
+        />
+      );
 
-    await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%")
-    );
-    expect(root.querySelector(".atv-rt-stale")).toBeNull();
-    expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%");
-  });
+      const update = await waitForRatingOutcome(outcomes, "rt", "parse-error");
+      expect(update.result.rating).toMatchObject({
+        criticsScore: stale.criticsScore,
+        fetchedAt: stale.fetchedAt,
+      });
+      expect(
+        Object.values(
+          JSON.parse(localStorage.getItem("dp:rotten-snapshots:v2") ?? "{}")
+        )
+      ).toStrictEqual([stale]);
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe(
+        "89%"
+      );
+      render(null, root);
+    }
+  );
 
   it("hides a stale snapshot when the mapped RT page proves a different target", async () => {
     const stale = makeRtSnapshot({}, Date.now() - 10 * 24 * 60 * 60 * 1000);

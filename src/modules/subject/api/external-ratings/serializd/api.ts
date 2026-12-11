@@ -1,5 +1,4 @@
-import { gmGetResponse } from "@/shared/utils/request";
-
+import { requestRatingResponse } from "../shared/request-rating-response";
 import { readSeasonUrl, SERIALIZD_ORIGIN } from "./urls";
 
 const API_ORIGIN = "https://serializddesktop.onrender.com";
@@ -16,7 +15,7 @@ const seasonPageUrl = (season: Season, part: 1 | 2 | 3) => {
 };
 
 const requestApiData = async (target: URL, signal: AbortSignal) => {
-  const response = await gmGetResponse(target.href, undefined, {
+  const response = await requestRatingResponse(target.href, undefined, {
     anonymous: true,
     headers: {
       Accept: "application/json",

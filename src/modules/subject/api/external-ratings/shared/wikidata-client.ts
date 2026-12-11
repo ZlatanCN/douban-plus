@@ -1,4 +1,7 @@
-import { gmGetResponse } from "@/shared/utils/request";
+import {
+  gmGetResponse,
+  GmResponseUnavailableError,
+} from "@/shared/utils/request";
 
 type SearchResult =
   | { entityIds: string[]; status: "matched" }
@@ -21,6 +24,27 @@ const pendingByResolution = new WeakMap<
   Map<string, Promise<string>>
 >();
 
+const fetchWikidata = async (
+  url: string,
+  signal: AbortSignal
+): Promise<string> => {
+  const request = async () => {
+    const response = await gmGetResponse(url, undefined, {
+      signal,
+      timeoutMs: REQUEST_TIMEOUT,
+    });
+    return response.responseText;
+  };
+  try {
+    return await request();
+  } catch (error) {
+    if (signal.aborted || !(error instanceof GmResponseUnavailableError)) {
+      throw error;
+    }
+    return request();
+  }
+};
+
 const requestWikidata = (url: string, signal: AbortSignal): Promise<string> => {
   let pending = pendingByResolution.get(signal);
   if (!pending) {
@@ -31,14 +55,9 @@ const requestWikidata = (url: string, signal: AbortSignal): Promise<string> => {
   if (existing) {
     return existing;
   }
-  const request = gmGetResponse(url, undefined, {
-    signal,
-    timeoutMs: REQUEST_TIMEOUT,
-  })
-    .then((response) => response.responseText)
-    .finally(() => {
-      pending.delete(url);
-    });
+  const request = fetchWikidata(url, signal).finally(() => {
+    pending.delete(url);
+  });
   pending.set(url, request);
   return request;
 };
