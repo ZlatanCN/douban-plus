@@ -26,6 +26,7 @@ import {
   rtDiagnostic,
 } from "./diagnostics";
 import { resolveEpisodes } from "./episodes";
+import { runRatingSource, SOURCE_TIMEOUT_MS } from "./run-rating-source";
 import type { ResolutionContext, SourceResult } from "./types";
 
 type RatingUpdate =
@@ -42,21 +43,16 @@ const sourceResult = <TRating>(
   status: SourceResult<TRating>["status"] = "resolved"
 ): SourceResult<TRating> => ({ diagnostic, rating, status });
 
-const settle = async <TRating>(
-  request: Promise<TRating | null>,
-  signal: AbortSignal,
-  publish: (rating: TRating | null) => void
-): Promise<void> => {
-  let rating: TRating | null = null;
-  try {
-    rating = await request;
-  } catch {
-    rating = null;
-  }
-  if (!signal.aborted) {
-    publish(rating);
-  }
-};
+const rtSourceResult = (
+  result: Awaited<ReturnType<typeof fetchRtRating>>,
+  target: ResolutionContext,
+  status?: SourceResult<RtRating>["status"]
+) =>
+  sourceResult(
+    result.rating,
+    addDiagnosticEvidence(rtDiagnostic(result), "rt", target),
+    status
+  );
 
 const resolveAll = (
   context: ResolutionContext,
@@ -65,6 +61,9 @@ const resolveAll = (
   onEpisodesUpdate?: OnEpisodesUpdate
 ): void => {
   const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
+  const deadline = new AbortController();
+  const ratingSignal = AbortSignal.any([signal, deadline.signal]);
+  const timer = setTimeout(() => deadline.abort(), SOURCE_TIMEOUT_MS);
   // A season page can link to an episode. Share the title lookup with IMDb
   // while keeping each provider's direct mapping and season validation.
   let seasonTitleInfo: ReturnType<typeof fetchTitleInfo> | undefined;
@@ -74,14 +73,14 @@ const resolveAll = (
     season !== null &&
     !seasonConflict &&
     !unsupportedEpisode
-      ? () => (seasonTitleInfo ??= fetchTitleInfo(imdbId, signal, true))
+      ? () => (seasonTitleInfo ??= fetchTitleInfo(imdbId, ratingSignal, true))
       : undefined;
   const findEpisodeParent = async (
     id: string,
     readTitle: NonNullable<typeof getSeasonTitleInfo>
   ): ReturnType<typeof fetchEpisodeParent> => {
     const info = await readTitle();
-    if (signal.aborted) {
+    if (ratingSignal.aborted) {
       return { reason: "cancelled", status: "unavailable" };
     }
     if ("errorCode" in info && info.errorCode === "imdb-id-mismatch") {
@@ -96,7 +95,7 @@ const resolveAll = (
         return { parentId: target.seriesId, status: "matched" };
       }
     }
-    return fetchEpisodeParent(id, signal);
+    return fetchEpisodeParent(id, ratingSignal);
   };
   let episodeParent: ReturnType<typeof fetchEpisodeParent> | undefined;
   const getEpisodeParent =
@@ -105,221 +104,177 @@ const resolveAll = (
       : undefined;
   const getParentContext = async (): Promise<ResolutionContext | null> => {
     const parent = await getEpisodeParent?.();
-    return !signal.aborted && parent?.status === "matched"
+    return !ratingSignal.aborted && parent?.status === "matched"
       ? { ...context, imdbId: parent.parentId }
       : null;
   };
 
-  resolveEpisodes(
+  const episodes = resolveEpisodes(
     context,
-    signal,
+    ratingSignal,
     onEpisodesUpdate,
     getSeasonTitleInfo,
     getParentContext
   );
 
-  if (
-    context.subjectId &&
-    !context.seasonConflict &&
-    !context.unsupportedEpisode
-  ) {
-    let imdbOutcome: ExternalRatingDiagnostic | null = null;
-    void settle(
-      fetchImdbRating(
-        {
-          imdbId: context.imdbId,
-          kind: context.kind,
-          season: context.season,
-          subjectId: context.subjectId,
-        },
-        signal,
-        (diagnostic) => {
-          imdbOutcome = diagnostic;
-        },
-        getSeasonTitleInfo,
-        getEpisodeParent
-      ),
-      signal,
-      (rating) =>
-        onUpdate({
-          result: sourceResult(
-            rating,
-            addDiagnosticEvidence(
-              imdbOutcome ?? imdbDiagnostic(rating, context),
-              "imdb",
-              context
+  const imdb = runRatingSource<FetchImdbResult>(
+    signal,
+    async (requestSignal) => {
+      let outcome: ExternalRatingDiagnostic | null = null;
+      const rating =
+        context.subjectId && !seasonConflict && !unsupportedEpisode
+          ? await fetchImdbRating(
+              { imdbId, kind, season, subjectId: context.subjectId },
+              requestSignal,
+              (diagnostic) => {
+                outcome = diagnostic;
+              },
+              getSeasonTitleInfo,
+              getEpisodeParent
             )
-          ),
-          source: "imdb",
-        })
-    );
-  } else {
-    onUpdate({
-      result: sourceResult<FetchImdbResult>(
-        null,
-        addDiagnosticEvidence(imdbDiagnostic(null, context), "imdb", context)
-      ),
-      source: "imdb",
-    });
-  }
-
-  if (context.imdbId || context.subjectId) {
-    let mcOutcome: ExternalRatingDiagnostic | null = null;
-    let mcContext = context;
-    const loadMetacritic = (target: ResolutionContext) =>
-      fetchMcRating(
-        target,
-        signal,
-        (rating) => {
-          if (!signal.aborted) {
-            onUpdate({
-              result: sourceResult(
-                rating,
-                addDiagnosticEvidence(
-                  mcOutcome ?? metacriticDiagnostic(rating, target),
-                  "mc",
-                  target
-                )
-              ),
-              source: "mc",
-            });
-          }
-        },
-        (diagnostic) => {
-          mcOutcome = diagnostic;
-        }
-      );
-    const resolveMetacritic = async (): Promise<McRating | null> => {
-      const rating = await loadMetacritic(context);
-      if (rating || mcOutcome?.reason !== "mapping-missing") {
-        return rating;
-      }
-      const parentContext = await getParentContext();
-      if (!parentContext) {
-        return null;
-      }
-      mcContext = parentContext;
-      return loadMetacritic(parentContext);
-    };
-    void settle(resolveMetacritic(), signal, (rating) =>
-      onUpdate({
-        result: sourceResult(
-          rating,
-          addDiagnosticEvidence(
-            mcOutcome ?? metacriticDiagnostic(rating, mcContext),
-            "mc",
-            mcContext
-          )
-        ),
-        source: "mc",
-      })
-    );
-  } else {
-    onUpdate({
-      result: sourceResult<McRating>(
-        null,
+          : null;
+      return sourceResult(
+        rating,
         addDiagnosticEvidence(
-          metacriticDiagnostic(null, context),
-          "mc",
+          outcome ?? imdbDiagnostic(rating, context),
+          "imdb",
           context
         )
-      ),
-      source: "mc",
-    });
-  }
+      );
+    },
+    (result) => onUpdate({ result, source: "imdb" }),
+    ratingSignal
+  );
 
-  const resolveRottenTomatoes = async (): Promise<void> => {
-    let result: Awaited<ReturnType<typeof fetchRtRating>>;
-    let rtContext = context;
-    try {
-      const loadRottenTomatoes = (target: ResolutionContext) =>
-        fetchRtRating(target, signal, (partial) => {
-          if (!signal.aborted) {
-            onUpdate({
-              result: sourceResult(
-                partial.rating,
-                addDiagnosticEvidence(rtDiagnostic(partial), "rt", target),
-                partial.status === "stale" ? "pending" : "resolved"
-              ),
-              source: "rt",
-            });
+  const metacritic = runRatingSource<McRating>(
+    signal,
+    async (requestSignal, publish) => {
+      const state: { outcome: ExternalRatingDiagnostic | null } = {
+        outcome: null,
+      };
+      const toResult = (rating: McRating | null, target: ResolutionContext) =>
+        sourceResult(
+          rating,
+          addDiagnosticEvidence(
+            state.outcome ?? metacriticDiagnostic(rating, target),
+            "mc",
+            target
+          )
+        );
+      const load = (target: ResolutionContext) =>
+        fetchMcRating(
+          target,
+          requestSignal,
+          (rating) => publish(toResult(rating, target)),
+          (diagnostic) => {
+            state.outcome = diagnostic;
           }
-        });
-      result = await loadRottenTomatoes(context);
-      if (result.status === "missing-mapping" && !result.rating) {
-        const parentContext = await getParentContext();
-        if (parentContext) {
-          rtContext = parentContext;
-          result = await loadRottenTomatoes(parentContext);
+        );
+      const rating =
+        context.imdbId || context.subjectId ? await load(context) : null;
+      if (
+        !rating &&
+        state.outcome?.reason === "mapping-missing" &&
+        !requestSignal.aborted
+      ) {
+        const parent = await getParentContext();
+        if (parent && !requestSignal.aborted) {
+          return toResult(await load(parent), parent);
         }
       }
-    } catch {
-      result = { rating: null, status: "error" };
-    }
-    if (!signal.aborted) {
-      onUpdate({
-        result: sourceResult(
-          result.rating,
-          addDiagnosticEvidence(rtDiagnostic(result), "rt", rtContext)
-        ),
-        source: "rt",
-      });
-    }
-  };
-  void resolveRottenTomatoes();
+      return toResult(rating, context);
+    },
+    (result) => onUpdate({ result, source: "mc" }),
+    ratingSignal
+  );
 
-  const resolveLetterboxd = async (): Promise<void> => {
-    let result: Awaited<ReturnType<typeof fetchLetterboxdRating>>;
-    try {
-      result = await fetchLetterboxdRating(context, signal, (partial) => {
-        if (!signal.aborted) {
-          onUpdate({
-            result: sourceResult(
-              partial.rating,
-              addDiagnosticEvidence(
-                letterboxdDiagnostic(partial),
-                "letterboxd",
-                context
-              ),
+  const rottenTomatoes = runRatingSource<RtRating>(
+    signal,
+    async (requestSignal, publish) => {
+      const load = (target: ResolutionContext) =>
+        fetchRtRating(target, requestSignal, (partial) =>
+          publish(
+            rtSourceResult(
+              partial,
+              target,
               partial.status === "stale" ? "pending" : "resolved"
-            ),
-            source: "letterboxd",
-          });
+            )
+          )
+        );
+      const result = await load(context);
+      if (
+        result.status === "missing-mapping" &&
+        !result.rating &&
+        !requestSignal.aborted
+      ) {
+        const parent = await getParentContext();
+        if (parent && !requestSignal.aborted) {
+          return rtSourceResult(await load(parent), parent);
         }
-      });
-    } catch {
-      result = { rating: null, status: "error" };
-    }
-    if (!signal.aborted) {
-      onUpdate({
-        result: sourceResult(
+      }
+      return rtSourceResult(result, context);
+    },
+    (result) => onUpdate({ result, source: "rt" }),
+    ratingSignal
+  );
+
+  const letterboxd = runRatingSource<LetterboxdRating>(
+    signal,
+    async (requestSignal, publish) => {
+      const toResult = (
+        result: Awaited<ReturnType<typeof fetchLetterboxdRating>>,
+        status?: SourceResult<LetterboxdRating>["status"]
+      ) =>
+        sourceResult(
           result.rating,
           addDiagnosticEvidence(
             letterboxdDiagnostic(result),
             "letterboxd",
             context
+          ),
+          status
+        );
+      const result = await fetchLetterboxdRating(
+        context,
+        requestSignal,
+        (partial) =>
+          publish(
+            toResult(
+              partial,
+              partial.status === "stale" ? "pending" : "resolved"
+            )
           )
-        ),
-        source: "letterboxd",
-      });
-    }
-  };
-  void resolveLetterboxd();
+      );
+      return toResult(result);
+    },
+    (result) => onUpdate({ result, source: "letterboxd" }),
+    ratingSignal
+  );
 
-  const resolveSerializd = async (): Promise<void> => {
-    const { diagnostic, rating } = await fetchSerializdRating(
-      context,
-      signal,
-      getParentContext
-    );
-    if (!signal.aborted) {
-      onUpdate({
-        result: sourceResult(rating, diagnostic),
-        source: "serializd",
-      });
-    }
-  };
-  void resolveSerializd();
+  const serializd = runRatingSource<SerializdRating>(
+    signal,
+    async (requestSignal, publish) => {
+      const { rating, diagnostic } = await fetchSerializdRating(
+        context,
+        requestSignal,
+        getParentContext,
+        (cached) =>
+          publish(sourceResult(cached.rating, cached.diagnostic, "pending"))
+      );
+      return sourceResult(rating, diagnostic);
+    },
+    (result) => onUpdate({ result, source: "serializd" }),
+    ratingSignal
+  );
+
+  void Promise.allSettled([
+    episodes,
+    imdb,
+    metacritic,
+    rottenTomatoes,
+    letterboxd,
+    serializd,
+  ]).then(() => clearTimeout(timer));
 };
 
 export { resolveAll };

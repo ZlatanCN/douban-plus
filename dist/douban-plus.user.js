@@ -49593,6 +49593,20 @@ ${props.srcSet ?? ""}`);
 	var API_URL = "https://www.wikidata.org/w/api.php";
 	var REQUEST_TIMEOUT$3 = 8e3;
 	var pendingByResolution = new WeakMap();
+	var fetchWikidata = async (url, signal) => {
+		const request = async () => {
+			return (await gmGetResponse(url, void 0, {
+				signal,
+				timeoutMs: REQUEST_TIMEOUT$3
+			})).responseText;
+		};
+		try {
+			return await request();
+		} catch (error) {
+			if (signal.aborted || !(error instanceof GmResponseUnavailableError)) throw error;
+			return request();
+		}
+	};
 	var requestWikidata = (url, signal) => {
 		let pending = pendingByResolution.get(signal);
 		if (!pending) {
@@ -49601,10 +49615,7 @@ ${props.srcSet ?? ""}`);
 		}
 		const existing = pending.get(url);
 		if (existing) return existing;
-		const request = gmGetResponse(url, void 0, {
-			signal,
-			timeoutMs: REQUEST_TIMEOUT$3
-		}).then((response) => response.responseText).finally(() => {
+		const request = fetchWikidata(url, signal).finally(() => {
 			pending.delete(url);
 		});
 		pending.set(url, request);
@@ -50131,10 +50142,12 @@ ${props.srcSet ?? ""}`);
 		cacheAgeMs,
 		errorCode
 	});
-	var cacheKeyFor = (context) => {
-		const titleId = context.imdbId ?? `douban-${context.subjectId}`;
-		return context.season === null ? titleId : `${titleId}-season-${String(context.season).padStart(2, "0")}`;
-	};
+	var cacheKeyFor = (context) => JSON.stringify([
+		context.subjectId,
+		context.imdbId,
+		context.kind,
+		context.season
+	]);
 	var imdbTitleUrl = (titleId) => `https://www.imdb.com/title/${encodeURIComponent(titleId)}/`;
 	var imdbSeasonUrl = (seriesId, season) => `${imdbTitleUrl(seriesId)}episodes/?season=${season}`;
 	var cachedRating = (target, entry, onOutcome) => {
@@ -50560,6 +50573,27 @@ ${props.srcSet ?? ""}`);
 		if (page.canonicalSlug === target.letterboxdId) return Promise.resolve({ status: "matched" });
 		return verifyRedirectByMetadata(context, target, page, signal);
 	};
+	var retryDelay = async (signal) => {
+		signal.throwIfAborted();
+		const { promise, resolve } = Promise.withResolvers();
+		const cancel = () => resolve(null);
+		const timer = setTimeout(cancel, 150 + Math.random() * 100);
+		signal.addEventListener("abort", cancel, { once: true });
+		await promise;
+		clearTimeout(timer);
+		signal.removeEventListener("abort", cancel);
+		signal.throwIfAborted();
+	};
+	var requestRatingResponse = async (url, referer, options) => {
+		try {
+			return await gmGetResponse(url, referer, options);
+		} catch (error) {
+			const signal = options?.signal;
+			if (!(error instanceof GmResponseUnavailableError) || !signal) throw error;
+			await retryDelay(signal);
+			return gmGetResponse(url, referer, options);
+		}
+	};
 	var readStructuredPage = (html) => {
 		const canonicalUrl = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["'](?<href>[^"']+)["'])[^>]*>/iu)?.groups?.href;
 		const jsonLd = [];
@@ -50604,7 +50638,7 @@ ${props.srcSet ?? ""}`);
 	var requestLetterboxdFilmPage = async (slug, signal) => {
 		const url = canonicalFilmUrl(slug);
 		if (readLetterboxdFilmSlug(url) !== slug) throw new Error("Letterboxd target was not a supported film page");
-		const response = await gmGetResponse(url, `${LETTERBOXD_ORIGIN}/`, {
+		const response = await requestRatingResponse(url, `${LETTERBOXD_ORIGIN}/`, {
 			signal,
 			timeoutMs: REQUEST_TIMEOUT$2
 		});
@@ -50620,7 +50654,7 @@ ${props.srcSet ?? ""}`);
 	var requestLetterboxdByImdb = async (imdbId, signal) => {
 		if (!/^tt\d{7,}$/iu.test(imdbId)) return { status: "not-found" };
 		const normalizedImdb = imdbId.toLowerCase();
-		const response = await gmGetResponse(`${LETTERBOXD_ORIGIN}/imdb/${normalizedImdb}/`, `${LETTERBOXD_ORIGIN}/`, {
+		const response = await requestRatingResponse(`${LETTERBOXD_ORIGIN}/imdb/${normalizedImdb}/`, `${LETTERBOXD_ORIGIN}/`, {
 			signal,
 			timeoutMs: REQUEST_TIMEOUT$2
 		});
@@ -50696,12 +50730,17 @@ ${props.srcSet ?? ""}`);
 	};
 	var readAggregateRating = (entry) => {
 		const aggregate = entry.aggregateRating;
-		if (aggregate === null || aggregate === void 0) return { status: "no-rating" };
+		if (aggregate === null || aggregate === void 0) return {
+			reason: "missing-aggregate-rating",
+			status: "invalid"
+		};
 		if (typeof aggregate !== "object" || Array.isArray(aggregate)) return {
 			reason: "invalid-aggregate-rating",
 			status: "invalid"
 		};
 		const rawScore = Reflect.get(aggregate, "ratingValue");
+		const rawCount = Reflect.get(aggregate, "ratingCount");
+		if ((rawCount === 0 || rawCount === "0") && (rawScore === void 0 || rawScore === null || rawScore === 0 || rawScore === "0")) return { status: "no-rating" };
 		if (typeof rawScore !== "number" && typeof rawScore !== "string") return {
 			reason: "missing-rating-value",
 			status: "invalid"
@@ -50716,7 +50755,7 @@ ${props.srcSet ?? ""}`);
 			reason: "out-of-range-rating",
 			status: "invalid"
 		};
-		const count = readRatingCount(Reflect.get(aggregate, "ratingCount"));
+		const count = readRatingCount(rawCount);
 		if (count === false) return {
 			reason: "invalid-rating-count",
 			status: "invalid"
@@ -50822,7 +50861,7 @@ ${props.srcSet ?? ""}`);
 			},
 			readUniqueSnapshot(context, now = Date.now()) {
 				const store = readStore();
-				const matches = Object.values(store).filter(isRating).filter((rating) => matchesContext(rating, context)).map((rating) => usableSnapshot(rating, now)).filter((rating) => rating !== null);
+				const matches = Object.entries(store).filter(([key, rating]) => isRating(rating) && identityKey(rating.object) === key).map(([, rating]) => rating).filter((rating) => matchesContext(rating, context)).map((rating) => usableSnapshot(rating, now)).filter((rating) => rating !== null);
 				return matches.length === 1 ? matches[0] ?? null : null;
 			},
 			removeSnapshot(object) {
@@ -50847,10 +50886,7 @@ ${props.srcSet ?? ""}`);
 			}
 		};
 	};
-	var matchesIdentity$1 = (rating, context) => {
-		if (context.imdbId && rating.contextImdbId !== context.imdbId.toLowerCase()) return false;
-		return true;
-	};
+	var matchesIdentity$2 = (rating, context) => context.imdbId === void 0 || rating.contextImdbId === (context.imdbId?.toLowerCase() ?? null);
 	var isRating$3 = (value) => {
 		if (!value || typeof value !== "object") return false;
 		const rating = value;
@@ -50863,7 +50899,7 @@ ${props.srcSet ?? ""}`);
 			object.letterboxdId
 		]),
 		isRating: isRating$3,
-		matchesContext: (rating, context) => rating.object.subjectId === context.subjectId && rating.object.kind === context.kind && matchesIdentity$1(rating, context),
+		matchesContext: (rating, context) => rating.object.subjectId === context.subjectId && rating.object.kind === context.kind && matchesIdentity$2(rating, context),
 		storageKey: "dp:letterboxd-snapshots:v1"
 	});
 	var targetCache$1 = createVerifiedTargetCache("dp:letterboxd-targets:v1");
@@ -50883,7 +50919,7 @@ ${props.srcSet ?? ""}`);
 	};
 	var readSnapshot$2 = (context, object) => {
 		const rating = snapshotStore.readSnapshot(object);
-		return rating && matchesIdentity$1(rating, context) ? rating : null;
+		return rating && matchesIdentity$2(rating, context) ? rating : null;
 	};
 	var readUniqueSnapshot$2 = (context) => snapshotStore.readUniqueSnapshot(context);
 	var writeSnapshot$2 = (context, rating) => {
@@ -51581,9 +51617,19 @@ ${props.srcSet ?? ""}`);
 		const count = Number(text);
 		return Number.isSafeInteger(count) && count >= 0 ? count : false;
 	};
-	var readMetascore = (entry) => {
+	var hasMetascoreTbd = (html) => {
+		const cards = [...parseHtml$1(html).querySelectorAll("[data-testid=\"global-score-wrapper\"]")].filter((card) => card.querySelector("[data-testid=\"global-score-header\"]")?.textContent?.trim().toLowerCase() === "metascore");
+		return cards.length > 0 && cards.every((card) => {
+			const value = card.querySelector("[data-testid=\"global-score-value-wrapper\"]");
+			return value?.querySelector("[data-testid=\"global-score-tbd\"]")?.textContent?.trim().toLowerCase() === "tbd" && !value.querySelector("[data-testid=\"global-score-value\"]");
+		});
+	};
+	var readMetascore = (entry, html) => {
 		const aggregate = entry.aggregateRating;
-		if (aggregate === null || aggregate === void 0) return { status: "no-rating" };
+		if (aggregate === null || aggregate === void 0) return hasMetascoreTbd(html) ? { status: "no-rating" } : {
+			reason: "missing-metascore",
+			status: "invalid"
+		};
 		if (typeof aggregate !== "object") return {
 			reason: "invalid-metascore",
 			status: "invalid"
@@ -51627,7 +51673,7 @@ ${props.srcSet ?? ""}`);
 				status: "invalid"
 			};
 		}
-		const critics = readMetascore(entry);
+		const critics = readMetascore(entry, html);
 		const sourceUrl = new URL(page.canonicalUrl, METACRITIC_ORIGIN$1).href;
 		const rating = {
 			audience: audience.status === "matched" ? audience.rating : null,
@@ -51757,7 +51803,7 @@ ${props.srcSet ?? ""}`);
 	};
 	var requestMcPage = async (targetUrl, signal) => {
 		if (!pagePath(targetUrl)) throw new Error("Metacritic target URL is invalid");
-		const response = await gmGetResponse(targetUrl, `${METACRITIC_ORIGIN}/`, {
+		const response = await requestRatingResponse(targetUrl, `${METACRITIC_ORIGIN}/`, {
 			signal,
 			timeoutMs: REQUEST_TIMEOUT$1
 		});
@@ -51880,6 +51926,7 @@ ${props.srcSet ?? ""}`);
 			...independentIdentityOptions
 		});
 	};
+	var matchesIdentity$1 = (rating, { imdbId }) => rating.contextImdbId === (imdbId?.toLowerCase() ?? null);
 	var isMcScoreSide = (side, maximum, requireInteger) => {
 		if (!side || typeof side !== "object") return false;
 		const candidate = side;
@@ -51888,7 +51935,7 @@ ${props.srcSet ?? ""}`);
 	var isRating$2 = (value) => {
 		if (!value || typeof value !== "object") return false;
 		const rating = value;
-		return Boolean(rating.object && typeof rating.object.subjectId === "string" && typeof rating.object.metacriticId === "string" && typeof rating.object.kind === "string" && typeof rating.fetchedAt === "number" && Number.isFinite(rating.fetchedAt) && typeof rating.sourceUrl === "string" && (rating.critics === null || isMcScoreSide(rating.critics, 100, true)) && (rating.audience === null || isMcScoreSide(rating.audience, 10, false)) && (rating.critics !== null || rating.audience !== null));
+		return Boolean((rating.contextImdbId === null || typeof rating.contextImdbId === "string") && rating.object && typeof rating.object.subjectId === "string" && typeof rating.object.metacriticId === "string" && typeof rating.object.kind === "string" && typeof rating.fetchedAt === "number" && Number.isFinite(rating.fetchedAt) && typeof rating.sourceUrl === "string" && (rating.critics === null || isMcScoreSide(rating.critics, 100, true)) && (rating.audience === null || isMcScoreSide(rating.audience, 10, false)) && (rating.critics !== null || rating.audience !== null));
 	};
 	var store$1 = createRatingSnapshotStore({
 		identityKey: (object) => JSON.stringify([
@@ -51900,17 +51947,19 @@ ${props.srcSet ?? ""}`);
 			object.metacriticId
 		]),
 		isRating: isRating$2,
-		matchesContext: (rating, { kind, season, subjectId }) => rating.object.subjectId === subjectId && rating.object.kind === kind && rating.object.season === season,
+		matchesContext: (rating, { imdbId, kind, season, subjectId }) => rating.object.subjectId === subjectId && rating.object.kind === kind && rating.object.season === season && (imdbId === void 0 || matchesIdentity$1(rating, { imdbId })),
 		storageKey: "dp:metacritic-snapshots:v2"
 	});
-	var readSnapshot$1 = (object, now = Date.now()) => store$1.readSnapshot(object, now);
-	var readUniqueSnapshot$1 = (subjectId, kind, season, now = Date.now()) => store$1.readUniqueSnapshot({
-		kind,
-		season,
-		subjectId
-	}, now);
-	var writeSnapshot$1 = (rating) => {
-		store$1.writeSnapshot(rating);
+	var readSnapshot$1 = (context, object) => {
+		const rating = store$1.readSnapshot(object);
+		return rating && matchesIdentity$1(rating, context) ? rating : null;
+	};
+	var readUniqueSnapshot$1 = (context) => store$1.readUniqueSnapshot(context);
+	var writeSnapshot$1 = (context, rating) => {
+		store$1.writeSnapshot({
+			...rating,
+			contextImdbId: context.imdbId?.toLowerCase() ?? null
+		});
 	};
 	var removeSnapshot$1 = (object) => {
 		store$1.removeSnapshot(object);
@@ -52487,20 +52536,20 @@ ${props.srcSet ?? ""}`);
 		}
 	};
 	var saveRating = (context, target, object, score, generation, onOutcome) => {
-		if (generationOf(context) !== generation) return readSnapshot$1(object);
+		if (generationOf(context) !== generation) return readSnapshot$1(context, object);
 		const rating = {
 			...score,
 			fetchedAt: Date.now(),
 			object,
 			stale: false
 		};
-		writeSnapshot$1(rating);
+		writeSnapshot$1(context, rating);
 		onOutcome?.(makeDiagnostic$2("rating", "rating", target.metacriticId, rating.fetchedAt));
 		return rating;
 	};
 	var finishParsedPage = (context, target, object, prior, page, generation, onOutcome) => {
 		if (page.ratingStatus === "partial-error") {
-			if (generationOf(context) !== generation) return readSnapshot$1(object);
+			if (generationOf(context) !== generation) return readSnapshot$1(context, object);
 			const rating = {
 				...page.rating,
 				fetchedAt: Date.now(),
@@ -52523,7 +52572,7 @@ ${props.srcSet ?? ""}`);
 	};
 	var fetchRatingForTarget = async (context, target, signal, onOutcome, requireIndependentIdentity = false, recoverMovieSlug = true) => {
 		const object = targetObject(context, target);
-		const prior = requireIndependentIdentity ? null : readSnapshot$1(object);
+		const prior = requireIndependentIdentity ? null : readSnapshot$1(context, object);
 		if (prior && !prior.stale) {
 			cacheMetacriticTarget(context, target);
 			onOutcome?.(makeDiagnostic$2("rating", "cache", target.metacriticId, prior.fetchedAt));
@@ -52532,15 +52581,15 @@ ${props.srcSet ?? ""}`);
 		const generation = generationOf(context);
 		if (target.kind !== "series" && !requireIndependentIdentity) {
 			const score = await requestMcApiRating(target, signal);
-			if (signal.aborted || generationOf(context) !== generation) return readSnapshot$1(object);
+			if (signal.aborted || generationOf(context) !== generation) return readSnapshot$1(context, object);
 			if (score) {
 				cacheMetacriticTarget(context, target);
 				return saveRating(context, target, object, score, generation, onOutcome);
 			}
 		}
 		const loadedPage = await loadPageForTarget(context, target, signal, generation, onOutcome, requireIndependentIdentity);
-		if (generationOf(context) !== generation) return readSnapshot$1(object);
-		if (!loadedPage || signal.aborted) return signal.aborted && !requireIndependentIdentity ? readSnapshot$1(object) : prior;
+		if (generationOf(context) !== generation) return readSnapshot$1(context, object);
+		if (!loadedPage || signal.aborted) return signal.aborted && !requireIndependentIdentity ? readSnapshot$1(context, object) : prior;
 		const { identityNames, page } = loadedPage;
 		if (page.matchesTarget === false) {
 			const recovered = await recoverRedirectedMovie({
@@ -52562,7 +52611,7 @@ ${props.srcSet ?? ""}`);
 		const { imdbId, identityEvidence } = context;
 		if (!mayRecover || !unresolvedRedirect || target.kind !== "movie" || !imdbId || !identityEvidence.originalTitle) return;
 		const path = await findMcMoviePath(identityEvidence.originalTitle, imdbId, signal);
-		if (signal.aborted || generationOf(context) !== generation) return readSnapshot$1(targetObject(context, target));
+		if (signal.aborted || generationOf(context) !== generation) return readSnapshot$1(context, targetObject(context, target));
 		if (!path || path === target.metacriticId) return;
 		return fetchRatingForTarget(context, {
 			...target,
@@ -52722,12 +52771,12 @@ ${props.srcSet ?? ""}`);
 		return rating;
 	};
 	var fallbackSnapshot$1 = (context, onUpdate) => {
-		const snapshot = readUniqueSnapshot$1(context.subjectId, context.kind, context.season);
+		const snapshot = readUniqueSnapshot$1(context);
 		if (snapshot) onUpdate?.(snapshot);
 		return snapshot;
 	};
 	var fetchCachedTargetRating = async (context, target, verifiedAt, signal, onUpdate, onOutcome) => {
-		const prior = readSnapshot$1(targetObject(context, target));
+		const prior = readSnapshot$1(context, targetObject(context, target));
 		const shouldRevalidate = Date.now() - verifiedAt >= TARGET_REVALIDATION_INTERVAL;
 		if (prior) {
 			onUpdate?.(prior);
@@ -52742,7 +52791,7 @@ ${props.srcSet ?? ""}`);
 		}
 		const generation = generationOf(context);
 		const rating = await fetchRatingForTarget(context, currentTarget, signal, onOutcome);
-		return generationOf(context) === generation ? rating : readUniqueSnapshot$1(context.subjectId, context.kind, context.season);
+		return generationOf(context) === generation ? rating : readUniqueSnapshot$1(context);
 	};
 	var fetchFreshMappedRating = async (context, signal, onUpdate, onOutcome) => {
 		const resolution = await finishSeasonLinkResolution(context, await resolveMetacriticTarget(context, signal), signal);
@@ -52770,7 +52819,7 @@ ${props.srcSet ?? ""}`);
 			return null;
 		}
 		const { target } = resolution;
-		const prior = readSnapshot$1(targetObject(context, target));
+		const prior = readSnapshot$1(context, targetObject(context, target));
 		if (prior) {
 			cacheMetacriticTarget(context, target);
 			onUpdate?.(prior);
@@ -52780,13 +52829,13 @@ ${props.srcSet ?? ""}`);
 			}
 			const generation = generationOf(context);
 			const refreshed = await fetchRatingForTarget(context, target, signal, reportOutcome);
-			const result = generationOf(context) === generation ? refreshed : readUniqueSnapshot$1(context.subjectId, context.kind, context.season);
+			const result = generationOf(context) === generation ? refreshed : readUniqueSnapshot$1(context);
 			onUpdate?.(result);
 			return result;
 		}
 		const generation = generationOf(context);
 		const rating = await fetchRatingForTarget(context, target, signal, reportOutcome);
-		return generationOf(context) === generation ? rating : readUniqueSnapshot$1(context.subjectId, context.kind, context.season);
+		return generationOf(context) === generation ? rating : readUniqueSnapshot$1(context);
 	};
 	var fetchMcRating = async (context, signal, onCachedUpdate, onOutcome) => {
 		if (context.seasonConflict || context.unsupportedEpisode || context.kind === "season" && context.season === null) {
@@ -52937,7 +52986,7 @@ ${props.srcSet ?? ""}`);
 	var requestRtPage = async (rtId, signal) => {
 		const url = `${RT_ORIGIN}/${rtId}`;
 		if (readRtPageId(url) !== rtId) throw new Error("Rotten Tomatoes target was not a supported page");
-		const response = await gmGetResponse(url, `${RT_ORIGIN}/`, {
+		const response = await requestRatingResponse(url, `${RT_ORIGIN}/`, {
 			signal,
 			timeoutMs: REQUEST_TIMEOUT
 		});
@@ -53121,7 +53170,7 @@ ${props.srcSet ?? ""}`);
 		return verifyWorkPage(input.context, input.target, input.target.rtId, input.page, input.context.kind, signal);
 	};
 	var matchesIdentity = (rating, context) => {
-		if (context.imdbId && rating.contextImdbId !== context.imdbId.toLowerCase()) return false;
+		if (context.imdbId !== void 0 && rating.contextImdbId !== (context.imdbId?.toLowerCase() ?? null)) return false;
 		if (context.kind === "season" && context.season !== void 0) {
 			const path = parseRottenTomatoesPath(rating.object.rtId);
 			return path?.kind === "season" && path.season === context.season;
@@ -53256,7 +53305,8 @@ ${props.srcSet ?? ""}`);
 		const script = html.match(/<script\b(?=[^>]*\bdata-json=["']mediaScorecard["'])[^>]*>(?<body>[\s\S]*?)<\/script>/iu)?.groups?.body;
 		if (!script) return null;
 		try {
-			return JSON.parse(script.trim());
+			const value = JSON.parse(script.trim());
+			return value && typeof value === "object" && !Array.isArray(value) ? value : null;
 		} catch {
 			return null;
 		}
@@ -53293,10 +53343,11 @@ ${props.srcSet ?? ""}`);
 		const scorecard = readScorecard(html);
 		if (!scorecard) return { status: "invalid-page" };
 		const rating = buildRating(scorecard, input, new URL(page.canonicalUrl, input.url).href);
-		return rating ? {
+		if (rating) return {
 			rating,
 			status: "matched"
-		} : { status: "no-rating" };
+		};
+		return scorecard.criticsScore === null && scorecard.audienceScore === null ? { status: "no-rating" } : { status: "invalid-page" };
 	};
 	var activeIdentityClaims = (entity, property, value) => (entity.claims?.[property] ?? []).filter((claim) => {
 		const claimValue = claim.mainsnak?.datavalue?.value;
@@ -54067,7 +54118,7 @@ ${props.srcSet ?? ""}`);
 		return url;
 	};
 	var requestApiData = async (target, signal) => {
-		const response = await gmGetResponse(target.href, void 0, {
+		const response = await requestRatingResponse(target.href, void 0, {
 			anonymous: true,
 			headers: {
 				Accept: "application/json",
@@ -54261,8 +54312,7 @@ ${props.srcSet ?? ""}`);
 		return typeof value === "string" && /^\d+(?:\.\d+)?$/u.test(value) ? Number(value) : NaN;
 	};
 	var parseAggregate = (aggregate) => {
-		if (aggregate === void 0) return null;
-		if (!aggregate || typeof aggregate !== "object") return "invalid";
+		if (!aggregate || typeof aggregate !== "object" || Array.isArray(aggregate)) return "invalid";
 		const score = readNumber(Reflect.get(aggregate, "ratingValue"));
 		const bestRating = Reflect.get(aggregate, "bestRating");
 		const count = readNumber(Reflect.get(aggregate, "ratingCount"));
@@ -54421,7 +54471,7 @@ ${props.srcSet ?? ""}`);
 	};
 	var requestEpisodePageRows = async (season, signal) => {
 		const numericUrl = `${SERIALIZD_ORIGIN}/show/${season.seriesId}/season/${season.seasonId}/${season.season}`;
-		const response = await gmGetResponse(numericUrl, void 0, {
+		const response = await requestRatingResponse(numericUrl, void 0, {
 			signal,
 			timeoutMs: 18e3
 		});
@@ -54618,14 +54668,14 @@ ${props.srcSet ?? ""}`);
 	var loadVerifiedPage = async (object, signal, cached) => {
 		const { seriesId, season } = object;
 		const target = `${SERIALIZD_ORIGIN}/show/${seriesId}`;
-		const response = await gmGetResponse(target, void 0, {
+		const response = await requestRatingResponse(target, void 0, {
 			signal,
 			timeoutMs: 8e3
 		});
 		if (signal.aborted) return failure("cancelled", "request");
 		const page = parseShow(response.responseText, response.finalUrl || target, seriesId, season);
 		if (page.status === "conflict") return failure("identity-conflict", "identity", target);
-		if (page.status === "season-missing") return failure("mapping-missing", "mapping", target, "serializd-season-link-missing");
+		if (page.status === "season-missing") return failure("parse-error", "parse", target, "serializd-season-link-missing");
 		if (!("url" in page)) return failure("parse-error", "parse", target);
 		if (cached && cached.sourceUrl !== page.url && !(page.status === "season" && sameSeason(cached.sourceUrl, page.url)) && !(page.status === "series" && (cached.sourceUrl === target || page.rating === "invalid"))) return failure("identity-conflict", "identity", page.url);
 		return {
@@ -54724,19 +54774,26 @@ ${props.srcSet ?? ""}`);
 		return request;
 	};
 	var isFreshRating = (rating) => !rating.stale && (rating.object.kind === "series" || rating.count !== null || rating.displayCount !== null);
-	var fetchSerializdRating = async (context, signal, getParentContext) => {
+	var fetchSerializdRating = async (context, signal, getParentContext, onCached) => {
 		const { kind, season, subjectId } = context;
 		if (signal.aborted) return failure("cancelled", "request");
 		if (context.seasonConflict) return failure("identity-conflict", "identity", null, "serializd-season-conflict");
 		if (kind !== "series" && kind !== "season" || context.unsupportedEpisode || !subjectId || kind === "season" && season === null) return failure("mapping-missing", "mapping", null, "serializd-unsupported-subject");
 		const cached = snapshots.readUniqueSnapshot(context);
 		if (cached && isFreshRating(cached)) return verifiedRating(cached, true);
+		if (cached) onCached?.(verifiedRating(cached, true));
 		const result = await refreshRating(context, kind, signal, getParentContext, cached).catch(() => failure("request-error", "request"));
 		if (signal.aborted) return failure("cancelled", "request");
 		const { diagnostic, rating } = result;
 		if (rating) snapshots.writeSnapshot(rating);
-		else if (diagnostic.reason === "identity-conflict" || diagnostic.reason === "source-no-rating" || diagnostic.errorCode === "serializd-season-link-missing") snapshots.removeSnapshotsForContext(context);
-		else if (cached && (diagnostic.reason === "parse-error" || diagnostic.reason === "request-error")) return verifiedRating(cached, true);
+		else if (diagnostic.reason === "identity-conflict" || diagnostic.reason === "source-no-rating") snapshots.removeSnapshotsForContext(context);
+		else if (cached && (diagnostic.reason === "parse-error" || diagnostic.reason === "request-error")) return {
+			diagnostic: {
+				...diagnostic,
+				cacheAgeMs: Math.max(0, Date.now() - cached.fetchedAt)
+			},
+			rating: cached
+		};
 		return result;
 	};
 	var fetchSerializdSeasonEpisodes = (context, signal, getParentContext) => {
@@ -54850,7 +54907,7 @@ ${props.srcSet ?? ""}`);
 			unverifiedEvidence: unverified
 		});
 	};
-	var resolveEpisodes = (context, signal, publish, getSeasonTitleInfo, getParentContext) => {
+	var resolveEpisodes = async (context, signal, publish, getSeasonTitleInfo, getParentContext) => {
 		const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
 		if (!publish || kind === "movie" || seasonConflict || unsupportedEpisode) return;
 		const load = async (source, request) => {
@@ -54865,7 +54922,8 @@ ${props.srcSet ?? ""}`);
 				title: episode.title ?? ""
 			})));
 		};
-		if (kind === "series" && imdbId) load("imdb", fetchImdbSingleSeasonEpisodes(imdbId, signal));
+		let imdb;
+		if (kind === "series" && imdbId) imdb = load("imdb", fetchImdbSingleSeasonEpisodes(imdbId, signal));
 		else if (getSeasonTitleInfo && imdbId && season !== null) {
 			const loadImdb = async () => {
 				const info = await getSeasonTitleInfo();
@@ -54874,31 +54932,51 @@ ${props.srcSet ?? ""}`);
 				const seriesId = target?.seriesId ?? parent?.imdbId;
 				return seriesId && !signal.aborted ? fetchImdbSeasonEpisodes(seriesId, season, signal) : [];
 			};
-			load("imdb", loadImdb());
+			imdb = load("imdb", loadImdb());
 		}
-		load("serializd", fetchSerializdSeasonEpisodes(context, signal, getParentContext));
+		await Promise.all([imdb, load("serializd", fetchSerializdSeasonEpisodes(context, signal, getParentContext))]);
+	};
+	var SOURCE_TIMEOUT_MS = 3e4;
+	var runRatingSource = async (parentSignal, load, publish, signal) => {
+		if (parentSignal.aborted) return;
+		const { promise: stopped, resolve: stop } = Promise.withResolvers();
+		const onAbort = () => stop(null);
+		signal.addEventListener("abort", onAbort, { once: true });
+		let currentRating = null;
+		const publishPartial = (result) => {
+			if (!signal.aborted) {
+				currentRating = result.rating;
+				publish(result);
+			}
+		};
+		let result = null;
+		try {
+			result = await Promise.race([load(signal, publishPartial), stopped]);
+		} catch {} finally {
+			signal.removeEventListener("abort", onAbort);
+		}
+		if (!parentSignal.aborted) publish(result ?? {
+			diagnostic: createRatingDiagnostic("request-error", "request", null, { errorCode: signal.aborted ? "rating-source-timeout" : "rating-source-rejected" }),
+			rating: currentRating,
+			status: "resolved"
+		});
 	};
 	var sourceResult = (rating, diagnostic, status = "resolved") => ({
 		diagnostic,
 		rating,
 		status
 	});
-	var settle = async (request, signal, publish) => {
-		let rating = null;
-		try {
-			rating = await request;
-		} catch {
-			rating = null;
-		}
-		if (!signal.aborted) publish(rating);
-	};
+	var rtSourceResult = (result, target, status) => sourceResult(result.rating, addDiagnosticEvidence(rtDiagnostic(result), "rt", target), status);
 	var resolveAll = (context, signal, onUpdate, onEpisodesUpdate) => {
 		const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
+		const deadline = new AbortController();
+		const ratingSignal = AbortSignal.any([signal, deadline.signal]);
+		const timer = setTimeout(() => deadline.abort(), SOURCE_TIMEOUT_MS);
 		let seasonTitleInfo;
-		const getSeasonTitleInfo = imdbId && kind === "season" && season !== null && !seasonConflict && !unsupportedEpisode ? () => seasonTitleInfo ??= fetchTitleInfo(imdbId, signal, true) : void 0;
+		const getSeasonTitleInfo = imdbId && kind === "season" && season !== null && !seasonConflict && !unsupportedEpisode ? () => seasonTitleInfo ??= fetchTitleInfo(imdbId, ratingSignal, true) : void 0;
 		const findEpisodeParent = async (id, readTitle) => {
 			const info = await readTitle();
-			if (signal.aborted) return {
+			if (ratingSignal.aborted) return {
 				reason: "cancelled",
 				status: "unavailable"
 			};
@@ -54917,121 +54995,83 @@ ${props.srcSet ?? ""}`);
 					status: "matched"
 				};
 			}
-			return fetchEpisodeParent(id, signal);
+			return fetchEpisodeParent(id, ratingSignal);
 		};
 		let episodeParent;
 		const getEpisodeParent = imdbId && getSeasonTitleInfo ? () => episodeParent ??= findEpisodeParent(imdbId, getSeasonTitleInfo) : void 0;
 		const getParentContext = async () => {
 			const parent = await getEpisodeParent?.();
-			return !signal.aborted && parent?.status === "matched" ? {
+			return !ratingSignal.aborted && parent?.status === "matched" ? {
 				...context,
 				imdbId: parent.parentId
 			} : null;
 		};
-		resolveEpisodes(context, signal, onEpisodesUpdate, getSeasonTitleInfo, getParentContext);
-		if (context.subjectId && !context.seasonConflict && !context.unsupportedEpisode) {
-			let imdbOutcome = null;
-			settle(fetchImdbRating({
-				imdbId: context.imdbId,
-				kind: context.kind,
-				season: context.season,
+		const episodes = resolveEpisodes(context, ratingSignal, onEpisodesUpdate, getSeasonTitleInfo, getParentContext);
+		const imdb = runRatingSource(signal, async (requestSignal) => {
+			let outcome = null;
+			const rating = context.subjectId && !seasonConflict && !unsupportedEpisode ? await fetchImdbRating({
+				imdbId,
+				kind,
+				season,
 				subjectId: context.subjectId
-			}, signal, (diagnostic) => {
-				imdbOutcome = diagnostic;
-			}, getSeasonTitleInfo, getEpisodeParent), signal, (rating) => onUpdate({
-				result: sourceResult(rating, addDiagnosticEvidence(imdbOutcome ?? imdbDiagnostic(rating, context), "imdb", context)),
-				source: "imdb"
-			}));
-		} else onUpdate({
-			result: sourceResult(null, addDiagnosticEvidence(imdbDiagnostic(null, context), "imdb", context)),
+			}, requestSignal, (diagnostic) => {
+				outcome = diagnostic;
+			}, getSeasonTitleInfo, getEpisodeParent) : null;
+			return sourceResult(rating, addDiagnosticEvidence(outcome ?? imdbDiagnostic(rating, context), "imdb", context));
+		}, (result) => onUpdate({
+			result,
 			source: "imdb"
-		});
-		if (context.imdbId || context.subjectId) {
-			let mcOutcome = null;
-			let mcContext = context;
-			const loadMetacritic = (target) => fetchMcRating(target, signal, (rating) => {
-				if (!signal.aborted) onUpdate({
-					result: sourceResult(rating, addDiagnosticEvidence(mcOutcome ?? metacriticDiagnostic(rating, target), "mc", target)),
-					source: "mc"
-				});
-			}, (diagnostic) => {
-				mcOutcome = diagnostic;
+		}), ratingSignal);
+		const metacritic = runRatingSource(signal, async (requestSignal, publish) => {
+			const state = { outcome: null };
+			const toResult = (rating, target) => sourceResult(rating, addDiagnosticEvidence(state.outcome ?? metacriticDiagnostic(rating, target), "mc", target));
+			const load = (target) => fetchMcRating(target, requestSignal, (rating) => publish(toResult(rating, target)), (diagnostic) => {
+				state.outcome = diagnostic;
 			});
-			const resolveMetacritic = async () => {
-				const rating = await loadMetacritic(context);
-				if (rating || mcOutcome?.reason !== "mapping-missing") return rating;
-				const parentContext = await getParentContext();
-				if (!parentContext) return null;
-				mcContext = parentContext;
-				return loadMetacritic(parentContext);
-			};
-			settle(resolveMetacritic(), signal, (rating) => onUpdate({
-				result: sourceResult(rating, addDiagnosticEvidence(mcOutcome ?? metacriticDiagnostic(rating, mcContext), "mc", mcContext)),
-				source: "mc"
-			}));
-		} else onUpdate({
-			result: sourceResult(null, addDiagnosticEvidence(metacriticDiagnostic(null, context), "mc", context)),
+			const rating = context.imdbId || context.subjectId ? await load(context) : null;
+			if (!rating && state.outcome?.reason === "mapping-missing" && !requestSignal.aborted) {
+				const parent = await getParentContext();
+				if (parent && !requestSignal.aborted) return toResult(await load(parent), parent);
+			}
+			return toResult(rating, context);
+		}, (result) => onUpdate({
+			result,
 			source: "mc"
-		});
-		const resolveRottenTomatoes = async () => {
-			let result;
-			let rtContext = context;
-			try {
-				const loadRottenTomatoes = (target) => fetchRtRating(target, signal, (partial) => {
-					if (!signal.aborted) onUpdate({
-						result: sourceResult(partial.rating, addDiagnosticEvidence(rtDiagnostic(partial), "rt", target), partial.status === "stale" ? "pending" : "resolved"),
-						source: "rt"
-					});
-				});
-				result = await loadRottenTomatoes(context);
-				if (result.status === "missing-mapping" && !result.rating) {
-					const parentContext = await getParentContext();
-					if (parentContext) {
-						rtContext = parentContext;
-						result = await loadRottenTomatoes(parentContext);
-					}
-				}
-			} catch {
-				result = {
-					rating: null,
-					status: "error"
-				};
+		}), ratingSignal);
+		const rottenTomatoes = runRatingSource(signal, async (requestSignal, publish) => {
+			const load = (target) => fetchRtRating(target, requestSignal, (partial) => publish(rtSourceResult(partial, target, partial.status === "stale" ? "pending" : "resolved")));
+			const result = await load(context);
+			if (result.status === "missing-mapping" && !result.rating && !requestSignal.aborted) {
+				const parent = await getParentContext();
+				if (parent && !requestSignal.aborted) return rtSourceResult(await load(parent), parent);
 			}
-			if (!signal.aborted) onUpdate({
-				result: sourceResult(result.rating, addDiagnosticEvidence(rtDiagnostic(result), "rt", rtContext)),
-				source: "rt"
-			});
-		};
-		resolveRottenTomatoes();
-		const resolveLetterboxd = async () => {
-			let result;
-			try {
-				result = await fetchLetterboxdRating(context, signal, (partial) => {
-					if (!signal.aborted) onUpdate({
-						result: sourceResult(partial.rating, addDiagnosticEvidence(letterboxdDiagnostic(partial), "letterboxd", context), partial.status === "stale" ? "pending" : "resolved"),
-						source: "letterboxd"
-					});
-				});
-			} catch {
-				result = {
-					rating: null,
-					status: "error"
-				};
-			}
-			if (!signal.aborted) onUpdate({
-				result: sourceResult(result.rating, addDiagnosticEvidence(letterboxdDiagnostic(result), "letterboxd", context)),
-				source: "letterboxd"
-			});
-		};
-		resolveLetterboxd();
-		const resolveSerializd = async () => {
-			const { diagnostic, rating } = await fetchSerializdRating(context, signal, getParentContext);
-			if (!signal.aborted) onUpdate({
-				result: sourceResult(rating, diagnostic),
-				source: "serializd"
-			});
-		};
-		resolveSerializd();
+			return rtSourceResult(result, context);
+		}, (result) => onUpdate({
+			result,
+			source: "rt"
+		}), ratingSignal);
+		const letterboxd = runRatingSource(signal, async (requestSignal, publish) => {
+			const toResult = (result, status) => sourceResult(result.rating, addDiagnosticEvidence(letterboxdDiagnostic(result), "letterboxd", context), status);
+			return toResult(await fetchLetterboxdRating(context, requestSignal, (partial) => publish(toResult(partial, partial.status === "stale" ? "pending" : "resolved"))));
+		}, (result) => onUpdate({
+			result,
+			source: "letterboxd"
+		}), ratingSignal);
+		const serializd = runRatingSource(signal, async (requestSignal, publish) => {
+			const { rating, diagnostic } = await fetchSerializdRating(context, requestSignal, getParentContext, (cached) => publish(sourceResult(cached.rating, cached.diagnostic, "pending")));
+			return sourceResult(rating, diagnostic);
+		}, (result) => onUpdate({
+			result,
+			source: "serializd"
+		}), ratingSignal);
+		Promise.allSettled([
+			episodes,
+			imdb,
+			metacritic,
+			rottenTomatoes,
+			letterboxd,
+			serializd
+		]).then(() => clearTimeout(timer));
 	};
 	var useExternalRatings = (context, onRatingUpdate, onEpisodesUpdate) => {
 		const [state, setState] = d(() => ({

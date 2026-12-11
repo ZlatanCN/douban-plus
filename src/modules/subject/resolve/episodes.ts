@@ -23,13 +23,13 @@ type EpisodeRecord = {
 type GetSeasonTitleInfo = () => ReturnType<typeof fetchTitleInfo>;
 type GetParentContext = () => Promise<ResolutionContext | null>;
 
-const resolveEpisodes = (
+const resolveEpisodes = async (
   context: ResolutionContext,
   signal: AbortSignal,
   publish: OnEpisodesUpdate | undefined,
   getSeasonTitleInfo: GetSeasonTitleInfo | undefined,
   getParentContext: GetParentContext
-): void => {
+): Promise<void> => {
   const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
   if (!publish || kind === "movie" || seasonConflict || unsupportedEpisode) {
     return;
@@ -54,8 +54,9 @@ const resolveEpisodes = (
     }
   };
 
+  let imdb: Promise<void> | undefined;
   if (kind === "series" && imdbId) {
-    void load("imdb", fetchImdbSingleSeasonEpisodes(imdbId, signal));
+    imdb = load("imdb", fetchImdbSingleSeasonEpisodes(imdbId, signal));
   } else if (getSeasonTitleInfo && imdbId && season !== null) {
     const loadImdb = async () => {
       const info = await getSeasonTitleInfo();
@@ -67,12 +68,15 @@ const resolveEpisodes = (
         ? fetchImdbSeasonEpisodes(seriesId, season, signal)
         : [];
     };
-    void load("imdb", loadImdb());
+    imdb = load("imdb", loadImdb());
   }
-  void load(
-    "serializd",
-    fetchSerializdSeasonEpisodes(context, signal, getParentContext)
-  );
+  await Promise.all([
+    imdb,
+    load(
+      "serializd",
+      fetchSerializdSeasonEpisodes(context, signal, getParentContext)
+    ),
+  ]);
 };
 
 export { resolveEpisodes };
