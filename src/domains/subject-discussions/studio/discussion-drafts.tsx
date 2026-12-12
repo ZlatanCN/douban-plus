@@ -1,7 +1,12 @@
 import type { ComponentChildren } from "preact";
-import { useLayoutEffect, useMemo, useReducer } from "preact/hooks";
+import { useLayoutEffect, useMemo, useReducer, useRef } from "preact/hooks";
 
-import type { DiscussionComposeSession } from "@/domains/subject-discussions/compose-api";
+import { plainTextOfHtml } from "@/domains/review-compose/draft-serializer";
+import { composeSubtype } from "@/domains/subject-discussions/compose-api";
+import type {
+  NoteVisibility,
+  DiscussionComposeSession,
+} from "@/domains/subject-discussions/compose-api";
 import {
   readDiscussionBlocks,
   serializeDiscussionBlocks,
@@ -46,6 +51,7 @@ type DiscussionDraft = {
         city?: string;
       }
     | undefined;
+  visibility?: NoteVisibility;
   original: boolean;
   sendStatus: boolean;
   explanations: string[];
@@ -145,6 +151,10 @@ const readLocal = (key: string): LocalDraft | undefined => {
       typeof anthologyId === "string" &&
       typeof original === "boolean" &&
       typeof sendStatus === "boolean" &&
+      (data.visibility === undefined ||
+        data.visibility === "private" ||
+        data.visibility === "following" ||
+        data.visibility === "public") &&
       strings(explanations)
     ) {
       return {
@@ -159,6 +169,7 @@ const readLocal = (key: string): LocalDraft | undefined => {
           tags,
           anthologyId,
           hobbit: readHobbit(data.hobbit),
+          ...(data.visibility && { visibility: data.visibility }),
           original,
           sendStatus,
           explanations,
@@ -178,9 +189,10 @@ const belongsToTarget = (
     ("group_id" in props ? props.group_id : undefined) ??
     draft.group?.id ??
     (isRecord(props.group) ? props.group.id : undefined);
-  return session.kind === "group"
-    ? props.subtype === "group" && String(group) === session.id
-    : props.subtype === "subject_discussion" && !group;
+  return (
+    props.subtype === composeSubtype[session.kind] &&
+    (session.kind === "group" ? String(group) === session.id : !group)
+  );
 };
 const hasDraftContent = (doc: DiscussionDraft) =>
   Boolean(doc.title.trim()) ||
@@ -210,6 +222,7 @@ const fromCloud = (
     tags: [],
     anthologyId: "",
     hobbit: undefined,
+    ...(session.kind === "note" && { visibility: "private" as const }),
     original: false,
     sendStatus: true,
     explanations: [],
@@ -311,6 +324,7 @@ const createDraftSession = (key: string, userId: string, update: Update) => {
         sendStatus,
         explanations,
         hobbit: value.hobbit,
+        visibility: value.visibility,
         content,
         updated,
         id,
@@ -383,7 +397,7 @@ const createDraftSession = (key: string, userId: string, update: Update) => {
   };
 };
 const draftTitle = (draft: CloudDraft) =>
-  String(draft.title || draft.abstract || "未命名讨论草稿");
+  String(draft.title || draft.abstract || "未命名草稿");
 const confirmationCopy = (choice: Confirmation) => {
   if (choice.action === "restore") {
     return {
@@ -437,14 +451,19 @@ const DraftList = ({
       {local && (
         <LibraryRow
           kind="local"
-          title={local.doc.title || "未命名讨论草稿"}
+          title={local.doc.title || "未命名草稿"}
           detail={`本地草稿 · ${local.updated}`}
           selected={false}
           disabled={busy}
           busy={false}
           onSelect={() =>
             update({
-              confirm: { action: "restore", doc: local.doc, id: local.id },
+              // Local storage alone cannot authorize updating or deleting a cloud note.
+              confirm: {
+                action: "restore",
+                doc: local.doc,
+                id: session.kind === "note" ? undefined : local.id,
+              },
             })
           }
           deleteLabel="删除本地草稿"
@@ -469,10 +488,16 @@ const DraftList = ({
       )}
       {!!page?.drafts.length && (
         <p class="atv-library-note">
-          {session.kind === "forum"
-            ? "包含所有条目的讨论草稿，请核对条目。"
-            : "仅可恢复当前小组的草稿。"}
-          豆瓣草稿不含话题、文集、小事和发布设置。
+          {session.kind === "note" ? (
+            "仅可恢复日记。豆瓣草稿不含话题、文集和发布设置，恢复后默认为私密。"
+          ) : (
+            <>
+              {session.kind === "forum"
+                ? "包含所有条目的讨论草稿，请核对条目。"
+                : "仅可恢复当前小组的草稿。"}
+              豆瓣草稿不含话题、文集、小事和发布设置。
+            </>
+          )}
         </p>
       )}
       {page?.drafts.map((draft) => {
@@ -710,7 +735,7 @@ const draftControls = (
             content: draftContent(doc),
             image_ids: imageIds,
             image_layout: imageIds.length ? "vertical" : undefined,
-            subtype: group ? "group" : "subject_discussion",
+            subtype: composeSubtype[session.kind],
             group_id: group ? session.id : undefined,
             topic_tag_ids: [doc.episode, group ? doc.tab : ""].filter(Boolean),
           },
@@ -821,37 +846,64 @@ const draftControls = (
       : save(state.retryCreate);
   };
   const button: ComponentChildren = (
-    <button
-      aria-expanded={open}
-      aria-label="打开草稿箱"
-      data-draft-trigger=""
-      class={`atv-rc-icon-btn${open ? " is-active" : ""}`}
-      disabled={busy}
-      onClick={() => {
-        if (!closeOverlay()) {
-          update({ open: true });
-          void load(0);
-        }
-      }}
-      title={localError || (local ? "草稿箱 · 已有本地草稿" : "草稿箱")}
-      type="button"
-    >
-      <BusyButtonContent busy={saving && !open} busyLabel="正在处理草稿">
-        <svg
-          aria-hidden="true"
-          fill="none"
-          height="16"
-          stroke="currentColor"
-          stroke-linejoin="round"
-          stroke-width="1.5"
-          viewBox="0 0 18 18"
-          width="16"
+    <>
+      {session.kind === "note" && (
+        <button
+          class="atv-rc-icon-btn"
+          type="button"
+          aria-label="保存草稿"
+          title="保存草稿（Ctrl / ⌘ + S）"
+          disabled={busy || !hasDraftContent(doc)}
+          onClick={() => save()}
         >
-          <path d="M2 11 4 3h10l2 8v4H2zM2 11h4l1 2h4l1-2h4M6 6h6M6 8.5h4" />
-        </svg>
-      </BusyButtonContent>
-      {localError ? "!" : local && <span class="atv-discussion-draft-dot" />}
-    </button>
+          <svg
+            aria-hidden="true"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+            <path d="M7 3v6h9V3M7 21v-8h10v8" />
+          </svg>
+        </button>
+      )}
+      <button
+        aria-expanded={open}
+        aria-label="打开草稿箱"
+        data-draft-trigger=""
+        class={`atv-rc-icon-btn${open ? " is-active" : ""}`}
+        disabled={busy}
+        onClick={() => {
+          if (!closeOverlay()) {
+            update({ open: true });
+            void load(0);
+          }
+        }}
+        title={localError || (local ? "草稿箱 · 已有本地草稿" : "草稿箱")}
+        type="button"
+      >
+        <BusyButtonContent busy={saving && !open} busyLabel="正在处理草稿">
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            viewBox="0 0 18 18"
+            width="16"
+          >
+            <path d="M2 11 4 3h10l2 8v4H2zM2 11h4l1 2h4l1-2h4M6 6h6M6 8.5h4" />
+          </svg>
+        </BusyButtonContent>
+        {localError ? "!" : local && <span class="atv-discussion-draft-dot" />}
+      </button>
+    </>
   );
   const overlay: ComponentChildren = open && (
     <section
@@ -898,11 +950,38 @@ const draftControls = (
     dirty,
     saving,
     save: () => save(),
+    published: () => {
+      const id = operations.active;
+      clear();
+      if (session.kind === "note" && id !== undefined) {
+        void deleteDiscussionDraft({ ck: session.ck, id }).catch(() => {
+          // The note is published. Leave the cloud copy for manual cleanup.
+        });
+      }
+    },
     clear,
     closeOverlay,
   };
 };
 
+const readyForNoteAutosave = (
+  doc: DiscussionDraft,
+  active: DraftId | undefined
+) => {
+  let images = 0;
+  let words = 0;
+  for (const block of doc.blocks) {
+    if (block.type === "image") {
+      if (block.status !== "done" || !block.photoId) {
+        return false;
+      }
+      images += 1;
+    } else if ("html" in block) {
+      words += plainTextOfHtml(block.html).replaceAll(/\s/gu, "").length;
+    }
+  }
+  return active === undefined ? words > 50 || images > 2 : hasDraftContent(doc);
+};
 const useDiscussionDrafts = (input: DraftInput) => {
   const { userId, session, doc } = input;
   const key = `atv:discussion-draft:${encodeURIComponent(userId)}:${session.kind}:${session.id}`;
@@ -920,7 +999,27 @@ const useDiscussionDrafts = (input: DraftInput) => {
   const snapshot = JSON.stringify(doc);
   useLayoutEffect(() => scope.mount(), [scope]);
   useLayoutEffect(() => scope.observe(doc, snapshot), [scope, doc, snapshot]);
-  return draftControls(input, key, snapshot, state, update, scope);
+  const controls = draftControls(input, key, snapshot, state, update, scope);
+  const saveRef = useRef(controls.save);
+  useLayoutEffect(() => {
+    saveRef.current = controls.save;
+  });
+  const auto =
+    session.kind === "note" &&
+    controls.dirty &&
+    !state.open &&
+    !state.saving &&
+    !input.disabled;
+  useLayoutEffect(() => {
+    if (!auto || !readyForNoteAutosave(doc, scope.operations.active)) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void saveRef.current();
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [auto, doc, scope]);
+  return controls;
 };
 export { useDiscussionDrafts };
 export type { DiscussionDraft };

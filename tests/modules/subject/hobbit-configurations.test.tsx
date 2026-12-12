@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 
 import { getOptions } from "@/domains/subject-discussions/compose-options";
 import { getHobbitFields } from "@/domains/subject-discussions/hobbit-record";
-import { HobbitRecordForm } from "@/modules/subject/discussions/hobbit-record-form";
+import { HobbitRecordForm } from "@/domains/subject-discussions/studio/hobbit-record-form";
 
 vi.mock(import("@/domains/subject-discussions/compose-options"), () => ({
   getOptions: vi.fn<typeof getOptions>(),

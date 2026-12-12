@@ -11,8 +11,8 @@ import {
   listDiscussionDrafts,
   saveDiscussionDraft,
 } from "@/domains/subject-discussions/compose-options";
-import { useDiscussionDrafts } from "@/modules/subject/discussions/discussion-drafts";
-import type { DiscussionDraft } from "@/modules/subject/discussions/discussion-drafts";
+import { useDiscussionDrafts } from "@/domains/subject-discussions/studio/discussion-drafts";
+import type { DiscussionDraft } from "@/domains/subject-discussions/studio/discussion-drafts";
 
 vi.mock(import("@/domains/subject-discussions/compose-options"), () => ({
   getDiscussionDraft: vi.fn<typeof getDiscussionDraft>(),
@@ -136,6 +136,95 @@ describe("discussion drafts", () => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     vi.resetAllMocks();
+  });
+
+  it("keeps native notes separate and restores cloud notes privately", async () => {
+    const target = {
+      ...session,
+      kind: "note" as const,
+      tabs: [],
+      episodes: [],
+    };
+    vi.mocked(listDiscussionDrafts).mockResolvedValue({
+      drafts: [
+        { id: 7, title: "日记草稿", subtype: "note" },
+        { id: 8, title: "条目讨论", subtype: "subject_discussion" },
+      ],
+      total: 2,
+    });
+    vi.mocked(getDiscussionDraft).mockResolvedValue({
+      id: 7,
+      draft_props: {
+        subtype: "note",
+        title: "日记草稿",
+        content: remote.draft_props.content,
+      },
+    });
+    mount(blank, "1", target);
+    await click("打开草稿箱");
+    await click("条目讨论");
+    expect(getDiscussionDraft).not.toHaveBeenCalled();
+    await click("日记草稿");
+    await click("确认恢复");
+    expect(restore).toHaveBeenCalledWith(
+      expect.objectContaining({ visibility: "private", title: "日记草稿" })
+    );
+    mount({ ...blank, title: "新日记", blocks: edited.blocks }, "1", target);
+    await act(async () => {
+      await drafts.save();
+    });
+    expect(saveDiscussionDraft).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 7,
+        draftProps: expect.objectContaining({
+          subtype: "note",
+          title: "新日记",
+        }),
+      }),
+      expect.any(AbortSignal)
+    );
+  });
+
+  it("autosaves a long note after five idle seconds and removes only the published draft", async () => {
+    const target = {
+      ...session,
+      kind: "note" as const,
+      tabs: [],
+      episodes: [],
+    };
+    const draft = { ...blank, blocks: edited.blocks };
+    const long = {
+      ...draft,
+      blocks: [{ id: "p", type: "p" as const, html: "日".repeat(51) }],
+    };
+    mount(blank, "1", target);
+    mount(draft, "1", target);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5100);
+    });
+    expect(saveDiscussionDraft).not.toHaveBeenCalled();
+    mount(long, "1", target);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4999);
+    });
+    expect(saveDiscussionDraft).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(saveDiscussionDraft).toHaveBeenCalledOnce();
+    mount({ ...long, title: "修改" }, "1", target);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(saveDiscussionDraft).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 7 }),
+      expect.any(AbortSignal)
+    );
+    act(() => drafts.published());
+    expect(deleteDiscussionDraft).toHaveBeenCalledWith({
+      ck: session.ck,
+      id: 7,
+    });
   });
 
   it("debounces local edits without writing on mount", () => {

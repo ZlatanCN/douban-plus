@@ -50,9 +50,9 @@ const discussionStats = (blocks: Blocks) => {
   }
   return { charCount, paragraphs };
 };
-const validationError = (doc: DiscussionDraft) => {
+const validationError = (doc: DiscussionDraft, label: string) => {
   if (!doc.title.trim()) {
-    return "请填写讨论标题";
+    return `请填写${label}标题`;
   }
   if (doc.title.length > 70) {
     return "标题最多 70 字";
@@ -64,7 +64,7 @@ const validationError = (doc: DiscussionDraft) => {
         : block.type === "separator"
     )
   ) {
-    return "请填写讨论正文";
+    return `请填写${label}正文`;
   }
   if (
     doc.blocks.some(

@@ -1,10 +1,25 @@
 import { FORUM_ORIGIN, GROUP_ORIGIN } from "./navigation";
 
+const noteComposerUrl = `${GROUP_ORIGIN}/topic/create?subtype=note`;
+const publishedNoteUrl = (href: string) => {
+  const url = URL.parse(href, GROUP_ORIGIN);
+  if (
+    url?.origin === GROUP_ORIGIN &&
+    !url.username &&
+    !url.password &&
+    /^\/note\/\d+\/?$/u.test(url.pathname)
+  ) {
+    return url.href;
+  }
+};
 const discussionComposerUrl = (
   href: string,
-  kind: "forum" | "group",
+  kind: "forum" | "group" | "note",
   id: string
 ): string | undefined => {
+  if (kind === "note") {
+    return href === noteComposerUrl ? href : undefined;
+  }
   const url = URL.parse(href);
   if (
     url?.origin !== GROUP_ORIGIN ||
@@ -54,4 +69,9 @@ const publishedDiscussionUrl = (
   }
 };
 
-export { discussionComposerUrl, publishedDiscussionUrl };
+export {
+  discussionComposerUrl,
+  publishedDiscussionUrl,
+  noteComposerUrl,
+  publishedNoteUrl,
+};

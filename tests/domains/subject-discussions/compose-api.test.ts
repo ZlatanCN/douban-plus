@@ -59,6 +59,80 @@ describe("discussion compose API", () => {
     vi.mocked(getCk).mockReturnValue("csrf-test");
   });
 
+  it("uses the note editor without a subject and keeps private notes out of the feed", async () => {
+    const href = "https://www.douban.com/topic/create?subtype=note";
+    vi.mocked(gmGetResponse).mockResolvedValueOnce(
+      response(editorPage(null), href)
+    );
+    const note = await loadDiscussionComposeSession(href, "note", "42");
+    expect(note).toMatchObject({
+      kind: "note",
+      userId: "42",
+      episodes: [],
+      tabs: [],
+    });
+    expect(gmGetResponse).toHaveBeenCalledOnce();
+  });
+
+  it("publishes private notes without group or subject metadata", async () => {
+    const note = {
+      ...session,
+      kind: "note" as const,
+      href: "https://www.douban.com/topic/create?subtype=note",
+    };
+    const url = "https://www.douban.com/note/987/";
+    vi.mocked(gmPostResponse).mockResolvedValue(
+      response(JSON.stringify({ url }), publishUrl)
+    );
+    await expect(
+      createDiscussionTopic(note, {
+        title: "日记",
+        content,
+        visibility: "private",
+        sendStatus: true,
+      })
+    ).resolves.toStrictEqual({ url });
+    const body = JSON.parse(
+      String(vi.mocked(gmPostResponse).mock.calls[0]?.[1])
+    );
+    expect(body).toMatchObject({
+      subtype: "note",
+      accessible: "private",
+      reply_limit: "N",
+      send_status: false,
+    });
+    expect(body).not.toHaveProperty("subject_id");
+    expect(body).not.toHaveProperty("group_id");
+  });
+
+  it("sends followers-only reply settings and rejects unrelated success URLs", async () => {
+    const note = {
+      ...session,
+      kind: "note" as const,
+      href: "https://www.douban.com/topic/create?subtype=note",
+    };
+    vi.mocked(gmPostResponse).mockResolvedValue(
+      response(
+        JSON.stringify({ url: "https://www.douban.com/group/topic/999/" }),
+        publishUrl
+      )
+    );
+    await expect(
+      createDiscussionTopic(note, {
+        title: "日记",
+        content,
+        visibility: "following",
+      })
+    ).rejects.toThrow("豆瓣未确认");
+    expect(
+      JSON.parse(String(vi.mocked(gmPostResponse).mock.calls[0]?.[1]))
+    ).toMatchObject({
+      accessible: "public",
+      reply_limit: "F",
+      send_status: true,
+    });
+  });
+
   it("reads the literal without running the script and loads forum episodes from the subject type", async () => {
     vi.mocked(gmGetResponse)
       .mockResolvedValueOnce(response(editorPage(null), forumUrl))

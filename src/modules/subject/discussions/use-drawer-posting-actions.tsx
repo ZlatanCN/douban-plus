@@ -2,11 +2,10 @@ import { useEffect, useState } from "preact/hooks";
 
 import type { DiscussionSource } from "@/domains/subject-discussions";
 import { discussionComposerUrl } from "@/domains/subject-discussions/compose-navigation";
+import { DiscussionComposeModal } from "@/domains/subject-discussions/studio/discussion-compose-modal";
+import type { DiscussionComposeTarget } from "@/domains/subject-discussions/studio/discussion-compose-modal";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-
-import { DiscussionComposeModal } from "./discussion-compose-modal";
-import type { DiscussionComposeTarget } from "./discussion-compose-modal";
 
 const useDrawerPostingActions = (
   {

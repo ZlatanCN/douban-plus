@@ -9,7 +9,7 @@ import {
   resolveCity,
   searchRegions,
 } from "@/domains/subject-discussions/hobbit-city";
-import { HobbitCity } from "@/modules/subject/discussions/hobbit-city";
+import { HobbitCity } from "@/domains/subject-discussions/studio/hobbit-city";
 
 vi.mock(import("@/domains/subject-discussions/compose-options"), () => ({
   getOptions: vi.fn<typeof getOptions>(),

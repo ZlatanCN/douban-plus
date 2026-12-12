@@ -7,7 +7,7 @@ import {
   loadDiscussionComposeSession,
   DiscussionCaptchaError,
 } from "@/domains/subject-discussions/compose-api";
-import { DiscussionComposeModal } from "@/modules/subject/discussions/discussion-compose-modal";
+import { DiscussionComposeModal } from "@/domains/subject-discussions/studio/discussion-compose-modal";
 
 vi.mock(import("@/domains/subject-discussions/compose-api"), async (load) => ({
   ...(await load()),

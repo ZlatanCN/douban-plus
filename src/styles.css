@@ -72,9 +72,9 @@
 @import "./modules/subject/styles/media-playback.css";
 @import "./modules/subject/styles/reviews.css";
 @import "./modules/subject/styles/reviews-drawer.css";
-@import "./modules/subject/styles/discussion-compose.css";
-@import "./modules/subject/discussions/discussion-options.css";
-@import "./modules/subject/discussions/discussion-drafts.css";
+@import "./domains/subject-discussions/studio/discussion-compose.css";
+@import "./domains/subject-discussions/studio/discussion-options.css";
+@import "./domains/subject-discussions/studio/discussion-drafts.css";
 @import "./modules/subject/styles/discussions-drawer.css";
 @import "./modules/subject/styles/discussions.css";
 @import "./modules/subject/styles/discussion-modal.css";

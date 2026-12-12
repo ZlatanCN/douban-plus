@@ -15,13 +15,13 @@ import {
   searchDiscussionHashtags,
 } from "@/domains/subject-discussions/compose-options";
 import { getHobbitFields } from "@/domains/subject-discussions/hobbit-record";
-import type { DiscussionDraft } from "@/modules/subject/discussions/discussion-drafts";
+import type { DiscussionDraft } from "@/domains/subject-discussions/studio/discussion-drafts";
 import {
   DiscussionSettings,
   DiscussionTags,
   DiscussionTarget,
   dismissDiscussionOptions,
-} from "@/modules/subject/discussions/discussion-options";
+} from "@/domains/subject-discussions/studio/discussion-options";
 
 vi.mock(
   import("@/domains/subject-discussions/hobbit-record"),

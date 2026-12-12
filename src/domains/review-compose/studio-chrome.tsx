@@ -77,13 +77,13 @@ const StudioChromeBar = ({
 }: StudioChromeBarProps) => (
   <div class="atv-rc-chrome">
     <div class="atv-rc-subject">
-      <StudioPosterThumb poster={poster} />
+      {poster && <StudioPosterThumb poster={poster} />}
       <div class="atv-rc-subject-row">
         <span class="atv-rc-subject-title" id={titleId}>
           {displayTitle}
         </span>
         {official && <span class="atv-rc-kind-tag atv-dc-official">官方</span>}
-        <span class="atv-rc-kind-tag">{writeLabel}</span>
+        {writeLabel && <span class="atv-rc-kind-tag">{writeLabel}</span>}
         <span
           aria-hidden="true"
           class={`atv-rc-draft-dot${savingDot ? " is-saving" : ""}`}

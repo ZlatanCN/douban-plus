@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   HobbitCalendar,
   isoDay,
-} from "@/modules/subject/discussions/hobbit-calendar";
+} from "@/domains/subject-discussions/studio/hobbit-calendar";
 
 const root = document.createElement("div");
 const pick = vi.fn<(day: string) => void>();

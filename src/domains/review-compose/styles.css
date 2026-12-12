@@ -1648,7 +1648,7 @@ dialog.atv-rc-overlay:not([open]) {
   line-height: 1.5;
 }
 
-.atv-rc-check-row input[type="checkbox"] {
+.atv-rc-check-row input:is([type="checkbox"], [type="radio"]) {
   width: 15px;
   height: 15px;
   flex: none;

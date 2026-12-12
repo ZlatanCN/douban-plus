@@ -7,12 +7,12 @@ import type {
   DiscussionSource,
   DiscussionsPage,
 } from "@/domains/subject-discussions";
+import type { DiscussionComposeTarget } from "@/domains/subject-discussions/studio/discussion-compose-modal";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import type { DiscussionData } from "../domain";
 import { useDrawerIntro } from "../navigation/use-drawer-intro";
-import type { DiscussionComposeTarget } from "./discussion-compose-modal";
 import { DiscussionModal } from "./discussion-modal";
 import { DiscussionsDrawer } from "./discussions-drawer";
 import { useDiscussionsFeed } from "./discussions-feed";

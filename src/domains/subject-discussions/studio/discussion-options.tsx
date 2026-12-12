@@ -543,11 +543,15 @@ const toggleExplanation = (values: string[], value: string) => {
   return rest.length ? rest : ["N"];
 };
 
-const DiscussionSettings = ({ doc, onChange }: OptionsProps) => {
+const DiscussionSettings = ({ session, doc, onChange }: OptionsProps) => {
+  const note = session.kind === "note";
+  const privateNote = note && doc.visibility === "private";
+  const privacyId = useId();
   const { panel, open, setOpen, close, trigger } = useOptionPanel();
   const originalId = useId();
   const [statement, setStatement] = useState(false);
   const count =
+    Number(note && (privateNote || doc.visibility === "following")) +
     Number(doc.original) +
     Number(!doc.sendStatus) +
     doc.explanations.filter((value) => value !== "N").length;
@@ -583,16 +587,58 @@ const DiscussionSettings = ({ doc, onChange }: OptionsProps) => {
           </div>
           <div class="atv-rc-setting-row">
             <span class="atv-rc-setting-kicker">隐私权限与原创声明</span>
-            <label class="atv-rc-check-row">
-              <input
-                checked={doc.sendStatus}
-                onChange={(event) =>
-                  onChange({ sendStatus: event.currentTarget.checked })
-                }
-                type="checkbox"
-              />
-              同步到动态
-            </label>
+            {note && (
+              <>
+                <label class="atv-rc-check-row">
+                  <input
+                    type="radio"
+                    name={privacyId}
+                    checked={!privateNote}
+                    onChange={() => onChange({ visibility: "public" })}
+                  />
+                  公开
+                </label>
+                {!privateNote && (
+                  <label class="atv-rc-check-row">
+                    <input
+                      type="checkbox"
+                      checked={doc.visibility === "following"}
+                      onChange={(e) =>
+                        onChange({
+                          visibility: e.currentTarget.checked
+                            ? "following"
+                            : "public",
+                        })
+                      }
+                    />
+                    仅我关注的可回复
+                  </label>
+                )}
+              </>
+            )}
+            {!privateNote && (
+              <label class="atv-rc-check-row">
+                <input
+                  checked={doc.sendStatus}
+                  onChange={(event) =>
+                    onChange({ sendStatus: event.currentTarget.checked })
+                  }
+                  type="checkbox"
+                />
+                同步到动态
+              </label>
+            )}
+            {note && (
+              <label class="atv-rc-check-row">
+                <input
+                  type="radio"
+                  name={privacyId}
+                  checked={privateNote}
+                  onChange={() => onChange({ visibility: "private" })}
+                />
+                私密
+              </label>
+            )}
             <div class="atv-rc-check-row">
               <input
                 checked={doc.original}

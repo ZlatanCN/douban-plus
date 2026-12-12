@@ -7,7 +7,7 @@ import type {
   HobbitField,
   HobbitValues,
 } from "@/domains/subject-discussions/hobbit-record";
-import { HobbitRecordForm } from "@/modules/subject/discussions/hobbit-record-form";
+import { HobbitRecordForm } from "@/domains/subject-discussions/studio/hobbit-record-form";
 
 vi.mock(import("@/domains/subject-discussions/hobbit-record"), () => ({
   searchHobbitChoices: vi.fn<typeof searchHobbitChoices>(),

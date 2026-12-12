@@ -2,7 +2,7 @@ import { render } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { HobbitChoice } from "@/domains/subject-discussions/hobbit-record";
-import { SearchField } from "@/modules/subject/discussions/hobbit-search";
+import { SearchField } from "@/domains/subject-discussions/studio/hobbit-search";
 import * as request from "@/shared/utils/request";
 
 const field = {

@@ -68,11 +68,11 @@ type DiscussionComposeTarget = {
 };
 type Props = {
   href: string;
-  kind: "forum" | "group";
+  kind: DiscussionComposeSession["kind"];
   sourceId: string;
-  target: DiscussionComposeTarget;
+  target?: DiscussionComposeTarget | undefined;
   onClose: () => void;
-  onPublished: () => void;
+  onPublished: (url: string) => void;
   onLoginRequired: (action: string, resume?: () => void) => void;
 };
 const titleId = "atv-discussion-compose-title";
@@ -124,10 +124,10 @@ const DiscussionComposeModal = ({
     };
   }, []);
   const destination = useMemo(
-    () => (session ? initialSession(session, target) : undefined),
+    () => (session && target ? initialSession(session, target) : session),
     [session, target]
   );
-  const label = kind === "group" ? "小组发言" : "发讨论";
+  const label = { group: "小组发言", forum: "发讨论", note: "写日记" }[kind];
   const reload = () => {
     setFailure("");
     setAttempt((n) => n + 1);
@@ -179,9 +179,9 @@ const DiscussionComposeModal = ({
           <div class="atv-rc-top-accent" />
           <div class="atv-rc-chrome">
             <div class="atv-rc-subject">
-              <StudioPosterThumb poster={target.poster} />
+              {target && <StudioPosterThumb poster={target.poster} />}
               <span class="atv-rc-subject-title" id={titleId}>
-                {target.title || label}
+                {target?.title || label}
               </span>
             </div>
             <StudioHeaderClose label={`关闭${label}`} />
@@ -270,11 +270,11 @@ const Outline = ({
 };
 type StudioProps = {
   session: DiscussionComposeSession;
-  target: DiscussionComposeTarget;
+  target?: DiscussionComposeTarget | undefined;
   label: string;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
-  onPublished: () => void;
+  onPublished: (url: string) => void;
   registerGuard: (handler: () => boolean) => void;
 };
 const DraftConfirmation = ({
@@ -366,6 +366,25 @@ const InsertDialog = ({
     )
   );
 };
+const studioHeader = (
+  session: DiscussionComposeSession,
+  label: string,
+  visibility: DiscussionDraft["visibility"],
+  target?: DiscussionComposeTarget
+) => ({
+  official: target?.official ?? false,
+  poster: target?.poster ?? "",
+  rules: target?.rules ?? "",
+  displayTitle: session.title || label,
+  writeLabel:
+    session.kind === "note"
+      ? {
+          public: "公开",
+          following: "公开 · 仅我关注的可回复",
+          private: "私密",
+        }[visibility ?? "public"]
+      : label,
+});
 const DiscussionStudio = ({
   session,
   target,
@@ -388,7 +407,15 @@ const DiscussionStudio = ({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [captcha, setCaptcha] = useState<DiscussionCaptchaError>();
-  const [done, setDone] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState("");
+  const done = Boolean(publishedUrl);
+  const note = session.kind === "note";
+  const { rules, ...header } = studioHeader(
+    session,
+    label,
+    doc.visibility,
+    target
+  );
   const requests = useMemo(() => new Set<AbortController>(), []);
   const typingTimeout = useMemo(() => {
     let id: number | undefined;
@@ -424,7 +451,7 @@ const DiscussionStudio = ({
   const stats = useMemo(() => discussionStats(doc.blocks), [doc.blocks]);
   const dismiss = () => {
     if (done) {
-      onPublished();
+      onPublished(publishedUrl);
       return true;
     }
     if (blocked) {
@@ -471,15 +498,15 @@ const DiscussionStudio = ({
     if (!done) {
       return;
     }
-    const id = window.setTimeout(onPublished, 1100);
+    const id = window.setTimeout(() => onPublished(publishedUrl), 1100);
     return () => window.clearTimeout(id);
-  }, [done, onPublished]);
+  }, [done, onPublished, publishedUrl]);
 
   const publish = async (proof?: CaptchaProof) => {
     if (requests.size || blocked || done) {
       return;
     }
-    const invalid = validationError(doc);
+    const invalid = validationError(doc, note ? "日记" : "讨论");
     if (invalid) {
       setError(invalid);
       if (!doc.title.trim()) {
@@ -504,7 +531,7 @@ const DiscussionStudio = ({
         controller.signal
       );
       controller.signal.throwIfAborted();
-      await createDiscussionTopic(
+      const result = await createDiscussionTopic(
         session,
         {
           title: doc.title.trim(),
@@ -519,6 +546,7 @@ const DiscussionStudio = ({
           interestTags: doc.tags,
           ...(binding ? { hobbit: { ...binding, recordId } } : {}),
           ...(doc.anthologyId ? { anthologyId: doc.anthologyId } : {}),
+          ...(note && { visibility: doc.visibility ?? "public" }),
           original: doc.original,
           sendStatus: doc.sendStatus,
           explanationTypes: doc.explanations,
@@ -526,8 +554,8 @@ const DiscussionStudio = ({
         controller.signal
       );
       if (!controller.signal.aborted) {
-        setDone(true);
-        drafts.clear();
+        setPublishedUrl(result.url);
+        drafts.published();
       }
     } catch (error_) {
       if (error_ instanceof DiscussionCaptchaError) {
@@ -603,8 +631,12 @@ const DiscussionStudio = ({
       <output class="atv-dc-state">
         <h2 id={titleId}>发布成功</h2>
         <p>{doc.title}</p>
-        <button class="atv-rc-btn-ghost" onClick={onPublished} type="button">
-          返回讨论
+        <button
+          class="atv-rc-btn-ghost"
+          onClick={() => onPublished(publishedUrl)}
+          type="button"
+        >
+          {note ? "查看日记" : "返回讨论"}
         </button>
       </output>
     );
@@ -636,22 +668,21 @@ const DiscussionStudio = ({
         <StudioChromeBar
           actions={drafts.button}
           busy={blocked}
-          displayTitle={session.title}
+          {...header}
           focusMode={focus}
           fullscreenMode={fullscreen}
-          official={target.official}
+
           onClose={clickClose}
           onToggleFocus={() => setFocus(!focus)}
           onToggleFullscreen={onToggleFullscreen}
           onToggleOutline={() => setOutline(!outline)}
           onTogglePreview={togglePreview}
-          outlineLabel={target.rules ? "大纲与小组组规" : "文档大纲"}
+          outlineLabel={rules ? "大纲与小组组规" : "文档大纲"}
           outlineOpen={outline}
-          poster={target.poster}
+
           previewMode={preview}
           savingDot={drafts.saving}
           titleId={titleId}
-          writeLabel={label}
         />
         <DiscussionEditor
           {...model.editor}
@@ -675,7 +706,7 @@ const DiscussionStudio = ({
                     <>
                       <DiscussionTarget {...options} />
                       <textarea
-                        aria-label="讨论标题"
+                        aria-label={note ? "日记标题" : "讨论标题"}
                         class="atv-rc-title-input"
                         maxLength={70}
                         onInput={(event) =>
@@ -725,7 +756,7 @@ const DiscussionStudio = ({
                     }
                   }}
                   rules={[
-                    target.rules,
+                    rules,
                     session.tabs.find((tab) => tab.id === doc.tab)?.rule,
                   ]
                     .filter(Boolean)
@@ -794,7 +825,11 @@ const DiscussionStudio = ({
               type="button"
             >
               <BusyButtonContent busy={busy} busyLabel="正在发布">
-                {session.kind === "group" ? "发布话题" : "发布讨论"}
+                {
+                  { group: "发布话题", forum: "发布讨论", note: "发布日记" }[
+                    session.kind
+                  ]
+                }
               </BusyButtonContent>
             </button>
           </div>

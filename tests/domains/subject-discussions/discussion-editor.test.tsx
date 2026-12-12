@@ -11,8 +11,8 @@ import {
   DiscussionEditor,
   insertDiscussionLink,
   newDiscussionParagraph,
-} from "@/modules/subject/discussions/discussion-editor";
-import type { DiscussionBookmark } from "@/modules/subject/discussions/discussion-editor";
+} from "@/domains/subject-discussions/studio/discussion-editor";
+import type { DiscussionBookmark } from "@/domains/subject-discussions/studio/discussion-editor";
 
 const root = document.createElement("div");
 const mount = (

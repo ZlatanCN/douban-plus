@@ -12,10 +12,17 @@ import { getCk, gmGetResponse, gmPostResponse } from "@/shared/utils/request";
 import {
   discussionComposerUrl,
   publishedDiscussionUrl,
+  publishedNoteUrl,
 } from "./compose-navigation";
 import { GROUP_ORIGIN as composeOrigin, readNumericParam } from "./navigation";
 
-type DiscussionComposeKind = "forum" | "group";
+type DiscussionComposeKind = "forum" | "group" | "note";
+const composeSubtype = {
+  forum: "subject_discussion",
+  group: "group",
+  note: "note",
+} as const;
+type NoteVisibility = "public" | "following" | "private";
 
 type DiscussionComposeOption = {
   id: string;
@@ -51,6 +58,7 @@ type DiscussionComposeInput = {
   anthologyId?: string | number;
   hobbit?: { title: string; sectionId?: string; recordId?: string | undefined };
   replyLimit?: string;
+  visibility?: NoteVisibility;
   original?: boolean;
   sendStatus?: boolean;
   explanationTypes?: readonly string[];
@@ -350,6 +358,32 @@ const ensurePostingAllowed = (kind: DiscussionComposeKind, doc: Document) => {
     throw new Error("你暂时无法在这个小组发言，请检查入组状态和小组发言权限");
   }
 };
+const ensureForumSubject = (id: string, subjectId: unknown) => {
+  if (
+    subjectId !== undefined &&
+    subjectId !== null &&
+    readId(subjectId) !== id
+  ) {
+    throw new Error(bootstrapError);
+  }
+};
+const ensureNoteEditor = (
+  state: Record<string, unknown>,
+  id: string,
+  userId: string
+) => {
+  if (
+    state.is_personal !== true ||
+    state.group ||
+    state.topic ||
+    state.subject_id
+  ) {
+    throw new Error("无法读取豆瓣写日记页面");
+  }
+  if (/^\d+$/u.test(id) && id !== userId) {
+    throw new Error("登录账号已切换，请刷新个人主页");
+  }
+};
 const loadDiscussionComposeSession = async (
   href: string,
   kind: DiscussionComposeKind,
@@ -398,14 +432,11 @@ const loadDiscussionComposeSession = async (
     }
     return { ...base, ...readGroupOptions(group, topic) };
   }
-  const subjectId = state.subject_id ?? topic?.subject_id;
-  if (
-    subjectId !== undefined &&
-    subjectId !== null &&
-    readId(subjectId) !== id
-  ) {
-    throw new Error(bootstrapError);
+  if (kind === "note") {
+    ensureNoteEditor(state, id, userId);
+    return { ...base, id: userId, title: "", episodes: [], tabs: [] };
   }
+  ensureForumSubject(id, state.subject_id ?? topic?.subject_id);
   return {
     ...base,
     ...(await readForumOptions(id, ck, url, state, topic, signal)),
@@ -526,6 +557,31 @@ const discussionHobbitFields = (hobbit: DiscussionComposeInput["hobbit"]) => ({
   hobbit_record_id: hobbit?.recordId,
   hobbit_section_id: hobbit?.sectionId ? Number(hobbit.sectionId) : undefined,
 });
+const targetFields = (
+  session: DiscussionComposeSession,
+  input: DiscussionComposeInput
+) => {
+  if (session.kind === "note") {
+    return {
+      reply_limit: { public: "A", following: "F", private: "N" }[
+        input.visibility ?? "public"
+      ],
+      topic_tag_ids: "",
+    };
+  }
+  if (session.kind === "forum") {
+    return {
+      subject_id: session.id,
+      reply_limit: input.replyLimit,
+      topic_tag_ids: input.episode ? String(input.episode) : "",
+    };
+  }
+  return {
+    group_id: session.id,
+    ...discussionHobbitFields(input.hobbit),
+    topic_tag_ids: [input.episodeTagId, input.tabId].filter(Boolean).join(","),
+  };
+};
 const createDiscussionTopic = async (
   session: DiscussionComposeSession,
   input: DiscussionComposeInput,
@@ -533,14 +589,12 @@ const createDiscussionTopic = async (
 ): Promise<{ url: string }> => {
   const url = authenticatedUrl(session);
   const isForum = session.kind === "forum";
+  const note = session.kind === "note";
+  const privateNote = note && input.visibility === "private";
   const imageIds = [...new Set(input.imageIds)];
-  const episodeTagId = input.episode ? String(input.episode) : undefined;
-  const topicTagIds = (
-    isForum ? [episodeTagId] : [input.episodeTagId, input.tabId]
-  ).filter(Boolean);
   const body = {
-    ...(isForum ? { subject_id: session.id } : { group_id: session.id }),
-    subtype: isForum ? "subject_discussion" : "group",
+    ...targetFields(session, input),
+    subtype: composeSubtype[session.kind],
     title: input.title,
     content: JSON.stringify(input.content),
     image_ids: imageIds.map((id, index) => `${index + 1}_${id}`).join(","),
@@ -548,14 +602,13 @@ const createDiscussionTopic = async (
       ? { image_layout: input.imageLayout ?? "vertical" }
       : {}),
     topic_tag: session.topicTag,
-    topic_tag_ids: topicTagIds.join(","),
+
     interest_tags: (input.interestTags ?? []).join("#"),
     anthology_id: input.anthologyId || undefined,
-    ...(!isForum && discussionHobbitFields(input.hobbit)),
-    reply_limit: isForum ? input.replyLimit : undefined,
+
     is_event: false,
-    accessible: "public",
-    send_status: input.sendStatus ?? true,
+    accessible: privateNote ? "private" : "public",
+    send_status: privateNote ? false : (input.sendStatus ?? true),
     explanation_types: (input.explanationTypes ?? []).join(","),
     original: input.original ?? false,
     is_activity_rule:
@@ -570,10 +623,10 @@ const createDiscussionTopic = async (
     signal
   );
   const result = readResponse(response, publishError);
-  const outputUrl = publishedDiscussionUrl(
-    readString(result.url) ?? "",
-    isForum ? session.id : undefined
-  );
+  const href = readString(result.url) ?? "";
+  const outputUrl = note
+    ? publishedNoteUrl(href)
+    : publishedDiscussionUrl(href, isForum ? session.id : undefined);
   if (!outputUrl) {
     throw new Error(publishError);
   }
@@ -614,6 +667,7 @@ const uploadDiscussionImage = async (
 };
 
 export {
+  composeSubtype,
   createDiscussionTopic,
   createHobbitRecordWriter,
   DiscussionCaptchaError,
@@ -622,6 +676,7 @@ export {
   uploadDiscussionImage,
 };
 export type {
+  NoteVisibility,
   DiscussionComposeImage,
   DiscussionComposeInput,
   DiscussionComposeKind,
