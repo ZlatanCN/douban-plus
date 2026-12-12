@@ -38,9 +38,9 @@ const formFrom = (
   comment: state.comment || "",
   isPrivate: snapshot?.isPrivate ?? false,
   rating: snapshot?.rating ?? state.rating ?? 0,
-  shareToBroadcast: snapshot?.isPrivate
-    ? false
-    : (snapshot?.shareToBroadcast ?? false),
+  shareToBroadcast:
+    !snapshot?.isPrivate &&
+    (state.marked ? !!snapshot?.shareToBroadcast : true),
   status:
     snapshot?.status && snapshot.status !== "none"
       ? snapshot.status

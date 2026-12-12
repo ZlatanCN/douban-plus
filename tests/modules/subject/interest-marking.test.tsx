@@ -145,7 +145,7 @@ describe("Interest marking", () => {
       expect(post).toHaveBeenCalledWith("1292052", "wish", {
         comment: "",
         isPrivate: false,
-        shareToBroadcast: false,
+        shareToBroadcast: true,
         tags: [],
       })
     );
@@ -188,7 +188,7 @@ describe("Interest marking", () => {
     expect(options).toMatchObject({
       comment: "",
       isPrivate: false,
-      shareToBroadcast: false,
+      shareToBroadcast: true,
       tags: [],
     });
     expect(options).not.toHaveProperty("rating");

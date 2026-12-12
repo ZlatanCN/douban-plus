@@ -199,7 +199,7 @@ describe(InterestForm, () => {
       <InterestForm
         callbacks={makeCallbacks({ onSave })}
         onClose={vi.fn<() => void>()}
-        source={readySource({ shareToBroadcast: true, status: "none" })}
+        source={readySource({ status: "none" })}
         state={makeState()}
         subjectTitle="纸牌屋 第一季"
       />
@@ -231,6 +231,38 @@ describe(InterestForm, () => {
       status: "wish",
       tags: [],
     });
+  });
+
+  it("defaults the publishing switch on for a new mark", () => {
+    const root = renderIntoRoot(
+      <InterestForm
+        callbacks={makeCallbacks()}
+        onClose={vi.fn<() => void>()}
+        source={readySource({ shareToBroadcast: false, status: "none" })}
+        state={makeState()}
+        subjectTitle="空房间"
+      />
+    );
+
+    expect(
+      root.querySelector<HTMLInputElement>('[role="switch"]')?.checked
+    ).toBeTruthy();
+  });
+
+  it("keeps Douban's publishing choice when editing an existing mark", () => {
+    const root = renderIntoRoot(
+      <InterestForm
+        callbacks={makeCallbacks()}
+        onClose={vi.fn<() => void>()}
+        source={readySource({ shareToBroadcast: false, status: "collect" })}
+        state={makeState({ marked: true, status: "collect" })}
+        subjectTitle="空房间"
+      />
+    );
+
+    expect(
+      root.querySelector<HTMLInputElement>('[role="switch"]')?.checked
+    ).toBeFalsy();
   });
 
   it("renders status controls, rating, comment and submit", () => {
@@ -453,7 +485,7 @@ describe(InterestForm, () => {
       comment: "good",
       isPrivate: false,
       rating: 4,
-      shareToBroadcast: false,
+      shareToBroadcast: true,
       status: "collect",
       tags: [],
     });
