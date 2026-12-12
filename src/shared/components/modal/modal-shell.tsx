@@ -45,6 +45,7 @@ type ModalShellProps = {
   preventClose?: boolean;
   focusSurface?: boolean;
   onEscape?: () => boolean;
+  onRequestClose?: () => boolean;
   overlayContent?: ComponentChildren;
   surfaceMotion?: SurfaceMotion;
   surfaceClassName: string;
@@ -62,6 +63,7 @@ const ModalShell = ({
   onClose,
   preventClose,
   onEscape,
+  onRequestClose,
   overlayContent,
   surfaceMotion = "scale",
   surfaceClassName,
@@ -226,9 +228,15 @@ const ModalShell = ({
     }
   }, [cssDrawer, focusSurface]);
 
+  const requestClose = useCallback(() => {
+    if (!onRequestClose?.()) {
+      handleClose();
+    }
+  }, [handleClose, onRequestClose]);
+
   useModalAccessibility({
     ...(cssDrawer ? { initialFocus: "native" } : {}),
-    onClose: handleClose,
+    onClose: requestClose,
     ...(onEscape ? { onEscape } : {}),
     overlayRef,
     surfaceRef,
