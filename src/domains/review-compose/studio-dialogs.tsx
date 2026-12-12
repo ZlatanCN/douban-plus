@@ -531,4 +531,9 @@ const StudioSubmodal = ({
   );
 };
 
-export { StudioSubmodal, SUBJECT_TYPE_LABELS };
+export {
+  LinkInsertDialog,
+  StudioSubmodal,
+  SUBJECT_TYPE_LABELS,
+  SubjectSearchDialog,
+};

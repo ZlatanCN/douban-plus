@@ -356,9 +356,22 @@ const validateVideoPageUrl = (rawUrl: string): string => {
   return "";
 };
 
-type InlineRun =
-  | { type: "text"; value: string; bold: boolean; href?: string }
-  | { type: "br" };
+type InlineLink = {
+  href: string;
+  subject: string | undefined;
+  title: string | undefined;
+};
+type InlineRun = (
+  | {
+      type: "text";
+      value: string;
+      bold: boolean;
+      href?: string;
+      mark: boolean;
+      strike: boolean;
+    }
+  | { type: "br" }
+) & { link?: InlineLink | undefined };
 
 const parseInlineRuns = (html: string): InlineRun[] => {
   const parsed = new DOMParser().parseFromString(
@@ -370,37 +383,55 @@ const parseInlineRuns = (html: string): InlineRun[] => {
     return [];
   }
   const runs: InlineRun[] = [];
-  const walk = (node: Node, bold: boolean, href?: string): void => {
+  const walk = (
+    node: Node,
+    bold: boolean,
+    link?: InlineLink,
+    mark = false,
+    strike = false
+  ): void => {
     if (node.nodeType === Node.TEXT_NODE) {
       const value = node.textContent ?? "";
       if (value) {
         runs.push({
           bold,
-          ...(href ? { href } : {}),
+          ...(link ? { href: link.href, link } : {}),
+          mark,
+          strike,
           type: "text",
           value,
         });
       }
       return;
     }
-    if (!(node instanceof Element)) {
+    if (!(node instanceof HTMLElement)) {
       return;
     }
     const tag = node.tagName.toLowerCase();
     if (tag === "br") {
-      runs.push({ type: "br" });
+      runs.push({ type: "br", link });
       return;
     }
     const nextBold = bold || tag === "strong" || tag === "b";
-    let nextHref = href;
+    let nextLink = link;
     if (tag === "a") {
       const raw = node.getAttribute("href")?.trim();
       if (raw && /^(?:https?:\/\/|\/)/iu.test(raw)) {
-        nextHref = raw;
+        nextLink = {
+          href: raw,
+          subject: node.dataset.subject ?? undefined,
+          title: node.dataset.linkTitle ?? undefined,
+        };
       }
     }
     for (const child of node.childNodes) {
-      walk(child, nextBold, nextHref);
+      walk(
+        child,
+        nextBold,
+        nextLink,
+        mark || tag === "mark",
+        strike || ["s", "strike", "del"].includes(tag)
+      );
     }
   };
   for (const child of root.childNodes) {
@@ -409,12 +440,36 @@ const parseInlineRuns = (html: string): InlineRun[] => {
   return runs;
 };
 
-const renderElementInlineRuns = (target: HTMLElement, html: string): void => {
+const renderElementInlineRuns = (
+  target: HTMLElement,
+  html: string,
+  discussionFormatting = false
+): void => {
   const owner = target.ownerDocument;
   const fragment = owner.createDocumentFragment();
+  let previousLink: InlineLink | undefined;
+  let container: DocumentFragment | HTMLAnchorElement = fragment;
   for (const run of parseInlineRuns(html)) {
+    if (run.link !== previousLink) {
+      previousLink = run.link;
+      container = fragment;
+      if (run.link) {
+        const anchor = owner.createElement("a");
+        anchor.href = run.link.href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        if (discussionFormatting && run.link.subject) {
+          anchor.dataset.subject = run.link.subject;
+        }
+        if (discussionFormatting && run.link.title) {
+          anchor.dataset.linkTitle = run.link.title;
+        }
+        fragment.append(anchor);
+        container = anchor;
+      }
+    }
     if (run.type === "br") {
-      fragment.append(owner.createElement("br"));
+      container.append(owner.createElement("br"));
       continue;
     }
     let node: Node = owner.createTextNode(run.value);
@@ -423,15 +478,17 @@ const renderElementInlineRuns = (target: HTMLElement, html: string): void => {
       strong.append(node);
       node = strong;
     }
-    if (run.href) {
-      const anchor = owner.createElement("a");
-      anchor.href = run.href;
-      anchor.rel = "noopener noreferrer";
-      anchor.target = "_blank";
-      anchor.append(node);
-      node = anchor;
+    if (discussionFormatting && run.strike) {
+      const strike = owner.createElement("s");
+      strike.append(node);
+      node = strike;
     }
-    fragment.append(node);
+    if (discussionFormatting && run.mark) {
+      const mark = owner.createElement("mark");
+      mark.append(node);
+      node = mark;
+    }
+    container.append(node);
   }
   target.replaceChildren(fragment);
 };

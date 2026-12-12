@@ -790,7 +790,7 @@ dialog.atv-rc-overlay:not([open]) {
   background: var(--atv-accent);
   content: "";
   inset-block: 6px;
-  inset-inline-start: -16px;
+  inset-inline-start: -6px;
   opacity: 0.55;
   pointer-events: none;
 }

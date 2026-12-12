@@ -82,12 +82,18 @@ const SLASH_COMMANDS = [
 
 type SlashCommandId = (typeof SLASH_COMMANDS)[number]["id"];
 
-const renderSafeInlineJsx = (html: string) =>
+const renderSafeInlineJsx = (html: string, discussionFormatting = false) =>
   parseInlineRuns(html).map((run, idx) => {
     if (run.type === "br") {
       return <br key={idx} />;
     }
-    const inner = run.bold ? <strong>{run.value}</strong> : run.value;
+    let inner = run.bold ? <strong>{run.value}</strong> : run.value;
+    if (discussionFormatting && run.strike) {
+      inner = <s>{inner}</s>;
+    }
+    if (discussionFormatting && run.mark) {
+      inner = <mark>{inner}</mark>;
+    }
     if (run.href) {
       return (
         <a href={run.href} key={idx} rel="noopener noreferrer" target="_blank">
@@ -146,24 +152,28 @@ const ImageBlockCard = ({
     >
       {preview ? null : (
         <div class="atv-rc-atomic-actions">
-          <button
-            aria-label="标准居中"
-            class={`atv-rc-atomic-btn${isFull ? "" : " is-active"}`}
-            onClick={() => onImageLayout?.(block.id, "standard")}
-            title="标准居中"
-            type="button"
-          >
-            <IconFrameStandard />
-          </button>
-          <button
-            aria-label="通栏大图"
-            class={`atv-rc-atomic-btn${isFull ? " is-active" : ""}`}
-            onClick={() => onImageLayout?.(block.id, "full")}
-            title="通栏大图"
-            type="button"
-          >
-            <IconFrameFull />
-          </button>
+          {onImageLayout ? (
+            <>
+              <button
+                aria-label="标准居中"
+                class={`atv-rc-atomic-btn${isFull ? "" : " is-active"}`}
+                onClick={() => onImageLayout?.(block.id, "standard")}
+                title="标准居中"
+                type="button"
+              >
+                <IconFrameStandard />
+              </button>
+              <button
+                aria-label="通栏大图"
+                class={`atv-rc-atomic-btn${isFull ? " is-active" : ""}`}
+                onClick={() => onImageLayout?.(block.id, "full")}
+                title="通栏大图"
+                type="button"
+              >
+                <IconFrameFull />
+              </button>
+            </>
+          ) : null}
           <button
             aria-label="删除图片"
             class="atv-rc-atomic-btn is-danger"
@@ -204,13 +214,15 @@ const ImageBlockCard = ({
             <span class="atv-rc-upload-err-text">
               {block.error || "上传失败"}
             </span>
-            <button
-              class="atv-rc-banner-btn"
-              onClick={() => onRetryImage?.(block.id)}
-              type="button"
-            >
-              重新上传
-            </button>
+            {preview ? null : (
+              <button
+                class="atv-rc-banner-btn"
+                onClick={() => onRetryImage?.(block.id)}
+                type="button"
+              >
+                重新上传
+              </button>
+            )}
           </div>
         ) : null}
       </div>
@@ -366,8 +378,12 @@ const TextBlockEditor = ({
   onInputBlock,
   onKeyDownBlock,
   placeholder,
+  discussionFormatting = false,
+  readOnly = false,
 }: {
   block: ReviewTextBlock;
+  discussionFormatting?: boolean;
+  readOnly?: boolean;
   domSyncNonce: number;
   focusRequest: ReviewComposeController["focusRequest"];
   onFocusBlock: (id: string, el: HTMLElement) => void;
@@ -385,6 +401,7 @@ const TextBlockEditor = ({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) {
+      lastSyncRef.current = null;
       return;
     }
     if (
@@ -394,12 +411,12 @@ const TextBlockEditor = ({
       return;
     }
     lastSyncRef.current = { blockId: block.id, nonce: domSyncNonce };
-    renderElementInlineRuns(el, block.html);
-  }, [domSyncNonce, block.id, block.html]);
+    renderElementInlineRuns(el, block.html, discussionFormatting);
+  }, [domSyncNonce, block.id, block.html, discussionFormatting, readOnly]);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) {
+    if (!el || readOnly) {
       return;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -407,7 +424,7 @@ const TextBlockEditor = ({
     };
     el.addEventListener("keydown", handleKeyDown);
     return () => el.removeEventListener("keydown", handleKeyDown);
-  }, [block, onKeyDownBlock]);
+  }, [block, onKeyDownBlock, readOnly]);
 
   useEffect(() => {
     const el = ref.current;
@@ -427,9 +444,22 @@ const TextBlockEditor = ({
   }, [block.id, focusRequest]);
 
   const cls = block.type === "p" ? "" : ` is-${block.type}`;
+  if (readOnly) {
+    const Tag = block.type === "quote" ? "blockquote" : block.type;
+    return (
+      <Tag
+        class={`atv-rc-text-block${cls}`}
+        data-text-id={block.id}
+        contentEditable={false}
+      >
+        {renderSafeInlineJsx(block.html, discussionFormatting)}
+      </Tag>
+    );
+  }
   return (
     <div
       class={`atv-rc-text-block${cls}`}
+      aria-label={discussionFormatting ? "讨论正文" : undefined}
       contentEditable
       data-placeholder={placeholder}
       data-text-id={block.id}
@@ -650,14 +680,14 @@ const BubbleSelectionBar = ({
   );
 };
 
-const SlashCommandPalette = ({
+const SlashCommandPalette = <Id extends string>({
   commands,
   onSelect,
   position,
   selectedIndex,
 }: {
-  commands: readonly (typeof SLASH_COMMANDS)[number][];
-  onSelect: (id: SlashCommandId) => void;
+  commands: readonly { id: Id; hint: string; label: string; icon: string }[];
+  onSelect: (id: Id) => void;
   position: { left: number; top: number } | null;
   selectedIndex: number;
 }) => {

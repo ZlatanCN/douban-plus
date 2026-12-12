@@ -52,6 +52,31 @@ const StarRatingControl = ({
   </fieldset>
 );
 
+const OriginalStatement = ({ review = false }: { review?: boolean }) => (
+  <div class="atv-rc-statement-drawer">
+    <p>
+      {review
+        ? "《豆瓣原创评论声明》是豆瓣用户对其独立完成创作的针对书籍、电影、音乐等进行评论的文字作品（不包括改编、翻译、注释、整理、汇编他人已有作品而产生的新作品，以及大量摘抄引用被评论的书籍原文、影视台词、唱片歌词等的评论）的声明。豆瓣用户在发起原创声明后，其作品会被标识为豆瓣原创评论。"
+        : "《豆瓣原创声明》是豆瓣用户对其独立完成创作的作品（不包括改编、翻译、注释、整理、汇编他人已有作品而产生的新作品等）的声明。豆瓣用户在发起原创声明后，其作品会被标识为豆瓣原创作品。"}
+    </p>
+    <p>
+      豆瓣不允许用户发布如下内容并进行原创声明：
+      <br />
+      1. 抄袭、剽窃、歪曲、篡改他人作品的内容；
+      <br />
+      2. 色情、激进时政、意识形态、暴力、不实信息等方面的内容；
+      <br />
+      3.
+      违反法律法规、侵犯第三方合法权益，及违反《豆瓣使用协议》《豆瓣社区指导原则》等的内容；
+      <br />
+      4. 其他豆瓣认为不适宜公开发布的内容。
+    </p>
+    <p>
+      针对违反{review ? "《豆瓣原创评论声明》" : "《豆瓣原创声明》"}
+      的用户，根据情节严重程度，豆瓣有权予以处罚。处罚方式包括取消原创声明资格、禁言3天至30天等。
+    </p>
+  </div>
+);
 const SettingsPopover = ({
   captchaImage,
   captchaInput,
@@ -156,28 +181,7 @@ const SettingsPopover = ({
             </button>
           </span>
         </label>
-        {statementOpen ? (
-          <div class="atv-rc-statement-drawer">
-            <p>
-              《豆瓣原创评论声明》是豆瓣用户对其独立完成创作的针对书籍、电影、音乐等进行评论的文字作品（不包括改编、翻译、注释、整理、汇编他人已有作品而产生的新作品，以及大量摘抄引用被评论的书籍原文、影视台词、唱片歌词等的评论）的声明。豆瓣用户在发起原创声明后，其作品会被标识为豆瓣原创评论。
-            </p>
-            <p>
-              豆瓣不允许用户发布如下内容并进行原创声明：
-              <br />
-              1. 抄袭、剽窃、歪曲、篡改他人作品的内容；
-              <br />
-              2. 色情、激进时政、意识形态、暴力、不实信息等方面的内容；
-              <br />
-              3.
-              违反法律法规、侵犯第三方合法权益，及违反《豆瓣使用协议》《豆瓣社区指导原则》等的内容；
-              <br />
-              4. 其他豆瓣认为不适宜公开发布的内容。
-            </p>
-            <p>
-              针对违反《豆瓣原创评论声明》的用户，根据情节严重程度，豆瓣有权予以处罚。处罚方式包括取消原创声明资格、禁言3天至30天等。
-            </p>
-          </div>
-        ) : null}
+        {statementOpen ? <OriginalStatement review /> : null}
       </div>
 
       <div class="atv-rc-setting-row">
@@ -327,7 +331,9 @@ const WordStatsPopover = ({
   charCount,
   open,
   paragraphCount,
+  review = true,
 }: {
+  review?: boolean;
   blocks: readonly ReviewComposeBlock[];
   charCount: number;
   open: boolean;
@@ -350,11 +356,13 @@ const WordStatsPopover = ({
         <strong>{charCount} 字</strong>
         <span>预计 {minutes} 分钟读完</span>
       </div>
-      <p class="atv-rc-submodal-hint">
-        {charCount >= 140
-          ? "已达到豆瓣长评 140 字发布标准"
-          : `距离 140 字发布标准还差 ${140 - charCount} 字`}
-      </p>
+      {review && (
+        <p class="atv-rc-submodal-hint">
+          {charCount >= 140
+            ? "已达到豆瓣长评 140 字发布标准"
+            : `距离 140 字发布标准还差 ${140 - charCount} 字`}
+        </p>
+      )}
       <div class="atv-rc-word-stat-grid">
         <div class="atv-rc-word-stat-cell">
           <strong>{paragraphCount}</strong>
@@ -378,6 +386,7 @@ const WordStatsPopover = ({
 };
 
 export {
+  OriginalStatement,
   SettingsPopover,
   ShortcutsPopover,
   StarRatingControl,
