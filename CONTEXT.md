@@ -1,6 +1,6 @@
 # douban-plus
 
-Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metacritic, Rotten Tomatoes), streaming availability, cast info, and a tight Apple TV-inspired layout. It ships eight page modules — movie home, subject, personage, people, all-photos gallery, celebrities, short-comment overview, and review/critique overview — each with its own route mount, plus two cross-page domain modules for review reading and photo reading.
+Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metacritic, Rotten Tomatoes, Letterboxd, Serializd), streaming availability, cast info, and a tight Apple TV-inspired layout. It ships eight page modules — movie home, subject, personage, people, all-photos gallery, celebrities, short-comment overview, and review/critique overview — each with its own route mount, with shared domain modules for experiences such as review reading, photo viewing and photo upload.
 
 ## Language
 
@@ -80,9 +80,9 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **Meta 双侧评分**: 同一已确认电影、整剧或单季的 Metascore 与 User score，两侧保留各自量表并独立存在；任一有效侧可展示，缺分或缺人数不表示零。_Avoid_: 两侧齐全才有评分、统一换算后的混合分数、整剧观众分补单季
 
-**IMDb 评分来源顺序**: 先读取 IMDb title 页或对应季页，并核验 title ID、作品类型、父剧集、季号和完整集数；电影/整剧读取 title rating，单季按逐集投票人数加权。页面不可用或结构无法验证时才尝试 GraphQL，仍不可用时才尝试带日期的 Wikidata 评分快照。Wikidata 快照必须来自唯一且类型匹配的作品映射、明确由 IMDb 评分并带用户评分人数与 IMDb 来源证据；单季快照必须对应当前季。评分卡不额外展示 Wikidata 日期文字。_Avoid_: API 明确无评分时以旧 Wikidata 快照覆盖、冲突标识下取首项、整剧评分补单季、使用不完整季列表、把 Wikidata 获取日当作评分日期
+**IMDb 评分来源顺序**: 有唯一 IMDb ID 时，联网先查网页 GraphQL，再查作品页或对应季页，最后才考虑带日期的 Wikidata 快照。没有唯一 IMDb ID 时可用豆瓣条目 ID 精确映射。电影和整剧读取作品评分，单季按完整分集列表的投票人数加权。单季评分、分集列表和跨来源重试共享父剧身份核验，各来源独立确认季号。详见 [ADR 0012](docs/adr/0012-wikidata-imdb-rating-fallback.md)。_Avoid_: 用旧快照覆盖明确无评分的结果、从冲突标识中取首项、用整剧分补单季、把快照获取日当作评分日期
 
-**烂番茄评分快照**: 在明确获取日期记录的、已确认评分对象的烂番茄评分及其观众口径；刷新失败时可以带日期继续呈现仍在保留期内的旧快照。_Avoid_: 把获取日期当作上游更新日期、把旧评分当作实时评分、复用未确认对象的旧分数
+**烂番茄评分快照**: 在明确获取日期记录的、已确认评分对象的烂番茄评分及其观众口径；刷新失败时可继续呈现保留期内的已核验评分，获取日期与过期状态仅供内部管理。_Avoid_: 把获取日期当作上游更新日期、把旧评分当作实时评分、复用未确认对象的旧分数
 
 **外部评分获取结果**: 对某个已知豆瓣作品从指定评分来源获取评分的结论，区分取得评分、来源无评分、作品映射不足、评分对象冲突、请求失败与页面无法解析。_Avoid_: 把所有空值称为无评分、把请求失败称为作品不存在
 
@@ -158,7 +158,7 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **作品图集总览页**: 豆瓣 `movie.douban.com/subject/<id>/all_photos` 上按剧照、海报和壁纸汇集当前作品图片的页面；它不包含各类型的分页列表，单张图片在同页的 **照片阅读器** 中打开，不建立独立详情页。 _Avoid_: 分类图片列表、图片详情页、作品详情页影像分区
 
-**照片阅读器**: 作品图集总览页与人物页图集共用的全屏图片查看层，来自 `domains/photo-reader`；它提供预览到大图的加载、关闭、推荐与收藏，以及当前照片的 **照片回应** 面板，不负责在照片之间翻页。 _Avoid_: 跳转豆瓣图片详情页、每页各写一套 viewer、在阅读器内改写图片本体
+**照片阅读器**: 作品详情页、作品图集总览页与人物页图集共用的全屏图片查看层，来自 `domains/photo-reader`；它提供预览到大图的加载、关闭、推荐与收藏，以及当前照片的 **照片回应** 面板，不负责在照片之间翻页。 _Avoid_: 跳转豆瓣图片详情页、每页各写一套 viewer、在阅读器内改写图片本体
 
 **照片回应**: 照片阅读器与预告片弹窗共用的回应列表与发布入口；`shared/components/media-responses` 解析豆瓣原生回应页并提供发布原语，登录缺失时交给登录弹窗续接，提交成功后就地更新列表。 _Avoid_: 影评回应、另建评论后端
 
@@ -246,7 +246,7 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **影评完整阅读入口**: 作品影评 / 剧评总览页中由影评卡片主体触发的当前上下文完整阅读；作者主页、投票、回应与豆瓣原文均保留为独立出口。 _Avoid_: 点击作者即打开正文、整张卡片劫持所有链接、与原生摘要展开并存的第二阅读协议
 
-**影评回应**: 影评完整阅读中针对一篇影评的回应列表与发布入口；`domains/review-reader` 拥有影评回应的数据层（`review-comments.tsx`、`review-comments-api.ts`、`use-review-comments.ts`），界面复用 `shared/components/media-responses` 的 **共享评论面板**，不另写一套评论 UI，也不等同于新开一页的豆瓣原文。 _Avoid_: 把回应当成独立影评分区、页面各自抓取回应、为影评复制评论组件
+**影评回应**: 影评完整阅读中针对一篇影评的回应列表与发布入口；`domains/review-reader` 负责核验影评身份和衔接阅读状态，复用 `shared/components/media-responses` 的 Rexxar 请求逻辑与 **共享评论面板**，不另写一套评论 UI，也不等同于新开一页的豆瓣原文。 _Avoid_: 把回应当成独立影评分区、页面各自抓取回应、为影评复制评论组件
 
 **影评剧透校样提示**: 由原生剧透标记派生、在影评目录卡片与完整阅读中一致呈现的内容风险提示；它在正文前以文字与非颜色视觉线索说明可能剧透，但不隐藏或模糊内容。 _Avoid_: 评分金色、仅靠颜色、动画警告、剧透遮罩、第二道显示确认
 
@@ -272,23 +272,23 @@ Userscript that enhances Douban pages with richer metadata, ratings (IMDb, Metac
 
 **CSS 运行时表达式**: class、DOM selector 或 attribute 等无法直接由静态分析枚举的源码表达式；审计器单独记录这些位置，只有当 CSS selector 无法由其他源码或 DOM 证据确认时才形成 `unverified`。 _Avoid_: 把任意动态表达式直接扩散成整片 CSS 未验证
 
-**未验证 CSS**: CSS selector 分支既没有项目源码证据，也没有目标宿主 DOM 证据；`pnpm check:css` 会失败，必须补充受支持状态的 DOM 夹具或删除不再使用的 selector。它不是死 CSS。 _Avoid_: 未覆盖即无用、低覆盖率 CSS
+**未验证 CSS**: CSS selector 分支既没有项目源码证据，也没有目标宿主 DOM 证据；`pnpm lint` 中的 `node scripts/css-audit/index.mjs` 会失败，必须补充受支持状态的 DOM 夹具或删除不再使用的 selector。它不是死 CSS。 _Avoid_: 未覆盖即无用、低覆盖率 CSS
 
 **宿主选择器**: 项目样式用于匹配豆瓣原生文档节点的 selector；它的使用证据来自 `tests/fixtures/` 中注明来源与状态的宿主 DOM 夹具，而不要求在项目 TSX 中再次出现同名 class。登录主题目前覆盖短信、密码与二维码三个状态。 _Avoid_: 第三方样式、外部 CSS
 
-**Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban’s existing document and browser platform APIs. The verified login frame and sandboxed account challenge are explicit iframe integrations. The photo upload modal reads the native form and submits to verified same-origin endpoints ([ADR-0014](./docs/adr/0014-native-photo-upload-in-same-origin-frame.md)). _Avoid_: imperative UI, DOM-builder
+**Host integration boundary**: The narrow layer where douban-plus reads or interoperates with Douban’s existing document and browser platform APIs. The shared login modal calls Passport directly. The sandboxed account challenge is an explicit iframe integration. The photo upload modal reads the native form and submits to verified same-origin endpoints ([ADR-0014](./docs/adr/0014-native-photo-upload-in-same-origin-frame.md)). _Avoid_: imperative UI, DOM-builder
 
-**页面模块所有权**: `movie-home`、`subject`、`subject-all-photos`、`subject-celebrities`、`subject-comments`、`subject-reviews`、`personage` 与 `people` 各自拥有页面组件、领域数据类型、DOM 提取、页面语义的外部数据读写适配、运行时补全和页面专属样式。跨 subject 路由的作品标记与登录分别由 `shared/components/interest-form/` 和 `shared/components/login-modal/` 拥有；跨路由的影评阅读与照片阅读分别由独立 `domains/review-reader` 和 `domains/photo-reader` 深模块拥有；照片与预告片共用的回应面板由 `shared/components/media-responses/` 拥有。它们都经公开入口服务多个页面，且不得反向导入任何页面模块。其余共享层只承载不含页面语义的设计 token、基础布局、通用导航、模态、小型交互原语及通用 HTTP、缓存、DOM 工具和样式。顶层入口只根据 URL 选择并挂载页面运行时；它只能使用模块公开入口，并通过唯一的样式清单加载模块与共享样式。页面模块彼此不依赖，模块内部实现不得被模块外部生产代码深层导入，共享层也不得反向依赖页面模块；白盒单元测试可作为模块实现的一部分直接测试内部 seam。跨越模块边界的领域类型只能经公开契约传递；为迁移创建的兼容转发必须随所属模块迁移完成而删除。 _Avoid_: 让人物页复用 subject 的数据契约、把非复用的页面语义请求适配留在共享层、让共享组件导入页面分区文案、在入口层堆积页面数据判断、跨模块或跨层深层导入、永久共享页面领域模型、把页面样式伪装成共享样式
+**页面模块所有权**: `movie-home`、`subject`、`subject-all-photos`、`subject-celebrities`、`subject-comments`、`subject-reviews`、`personage` 与 `people` 各自拥有页面组件、领域数据类型、DOM 提取、页面语义的外部数据读写适配、运行时补全和页面专属样式。跨 subject 路由的作品标记与登录分别由 `shared/components/interest-form/` 和 `shared/components/login-modal/` 拥有；跨路由的影评阅读与照片阅读分别由独立 `domains/review-reader` 和 `domains/photo-reader` 深模块拥有；照片与预告片共用的回应面板由 `shared/components/media-responses/` 拥有。它们都经公开入口服务多个页面，且不得反向导入任何页面模块。其余共享层只承载不含页面语义的设计 token、基础布局、通用导航、模态、小型交互原语及通用 HTTP、缓存、DOM 工具和样式。顶层窗口按 URL 选择页面，通过唯一的样式清单加载样式并挂载页面运行时。生产版子框架仅调用 `subject` 公开入口提供的 `publishSerializdSeasonRating`，不挂载页面。页面模块彼此不依赖，模块内部实现不得被模块外部生产代码深层导入，共享层也不得反向依赖页面模块；白盒单元测试可作为模块实现的一部分直接测试内部 seam。跨越模块边界的领域类型只能经公开契约传递；为迁移创建的兼容转发必须随所属模块迁移完成而删除。 _Avoid_: 让人物页复用 subject 的数据契约、把非复用的页面语义请求适配留在共享层、让共享组件导入页面分区文案、在入口层堆积页面数据判断、跨模块或跨层深层导入、永久共享页面领域模型、把页面样式伪装成共享样式
 
 **影评阅读模块**: 为多个作品路由提供同一篇影评的目录卡片、完整阅读、完整阅读内的回应与可换边投票的独立深模块 (`domains/review-reader`)；回应由 `review-comments.tsx` 与 `use-review-comments.ts` 内部控制，不单独对外导出。它只通过公开契约接收影评呈现数据、账户守卫与原生互动适配，不拥有任一页面的路由、DOM 提取或目录构图。 _Avoid_: 把影评阅读塞进 shared、从一个 page module 深层导入到另一个、每个影评页面复制一套投票状态
 
-**照片阅读模块**: 为作品图集总览页与人物页图集提供同一套照片查看、原图资料、推荐收藏与回应面板的独立深模块 (`domains/photo-reader`)；页面模块只提供已提取的照片数据与登录续接，不拥有查看器、回应协议或社交动作。 _Avoid_: 把查看器留在某个 page module、页面各自维护回应状态、在 shared 中导入页面数据结构
+**照片阅读模块**: 为作品详情页、作品图集总览页与人物页图集提供同一套照片查看、原图资料、推荐收藏与回应面板的独立深模块 (`domains/photo-reader`)；页面模块只提供已提取的照片数据与登录续接，不拥有查看器、回应协议或社交动作。 _Avoid_: 把查看器留在某个 page module、页面各自维护回应状态、在 shared 中导入页面数据结构
 
 ## Architecture
 
 GreaseMonkey-style userscript built with TypeScript, Vite, vite-plugin-monkey, and Preact. The active subject UI uses traditional TSX modules: components are functions returning JSX, filenames are kebab-case, and runtime orchestration renders Preact at narrow mount seams.
 
-`src/build/` was the legacy DOM-builder layer from the pre-Preact architecture and has been retired. Do not recreate it. Page-specific work belongs to its page module; cross-page experiences belong to `src/domains/` (`review-reader`, `photo-reader`); only page-agnostic Preact primitives, plus the cross-subject `interest-form`, `login-modal`, and `media-responses` components, belong under `src/shared/components/`.
+`src/build/` was the legacy DOM-builder layer from the pre-Preact architecture and has been retired. Do not recreate it. Page-specific work belongs to its page module; cross-page experiences belong to `src/domains/` (for example, `review-reader` and `photo-reader`); only page-agnostic Preact primitives, plus the cross-subject `interest-form`, `login-modal`, and `media-responses` components, belong under `src/shared/components/`.
 
 External rating data flows through **extract → resolve → Preact render** within the `subject` page module. Its `resolve/` layer is the testable middle: it takes a `ResolutionContext`, runs HTTP fetches in parallel, and returns typed results without touching the DOM. `src/modules/subject/runtime/use-external-ratings.ts` owns the runtime lifecycle; there is no DOM `apply.ts` bridge.
 
@@ -296,7 +296,7 @@ External rating data flows through **extract → resolve → Preact render** wit
 
 ```
 src/
-  main.ts              — route entry; imports page-module public APIs, the page-mount primitive, the login-frame theme, and the stylesheet manifest
+  main.ts              — route selection and startup in the top window, Serializd season rating publication in production frames
   modules/
     movie-home/        — movie-site homepage module
       domain.ts        — homepage-owned extraction data contracts
@@ -311,6 +311,8 @@ src/
       api/              — subject-specific external reads and writes
         external-ratings/
           imdb/              — IMDb rating interface and parsers
+          letterboxd/        — film identity and rating resolution
+          serializd/         — series, season and episode ratings
           metacritic/        — Metacritic page and Wikidata resolution
             wikidata/
           rotten-tomatoes/   — RT page, scorecard, snapshot and target resolution
@@ -343,6 +345,14 @@ src/
       section-identity.ts — people section/nav/ledger derivation
       styles/             — people page styles
   domains/
+    doulist/             — Doulist browsing and actions
+    note-reader/         — note reading
+    photo-upload/        — upload workflow and submission
+    review-compose/      — review writing
+    subject-comments/    — short comments
+    subject-credits/     — cast and crew
+    subject-discussions/ — discussion topics and replies
+    subject-reviews/     — review listing
     review-reader/       — cross-page deep domain module for review reading, including review responses with their own data layer over the shared comment panel
       domain.ts         — Review type and cross-page contracts
       index.ts          — public API (ReviewCard, ReviewContentModal, ReviewModal, ReviewVoteButtons, resumeReviewVote, postReviewVote, reviewVoteApi)
@@ -350,7 +360,6 @@ src/
       review-modal.tsx
       review-content-modal.tsx
       review-comments.tsx
-      review-comments-api.ts
       use-review-comments.ts
       review-vote.ts
       review-vote-state.ts
@@ -366,7 +375,7 @@ src/
       photo-detail.ts   — photo identity/URL parsing
       extract-photo-detail.ts — detail-page extraction seam
       photo-viewer.tsx  — full-screen viewer: preview→full image, close, response panel slot
-      photo-comments-modal.tsx — photo responses panel over media-responses
+      photo-comments-modal.tsx — shared viewer with the media-responses panel
       photo-actions.ts  — recommend / favorite writes and login-required error
       photo-social-actions.tsx — social action row
       personage-photo-responses.ts — personage photo response composition
@@ -385,14 +394,17 @@ src/
 
 `resolveAll` in `orchestrate.ts` starts each external rating source independently and publishes that source's result as soon as it settles:
 
-1. IMDb title and season pages are the primary rating source. Network errors, timeouts, 408, 425 and 5xx responses from title pages, season pages or episode-to-parent verification pages receive one retry; cancellation and explicit client errors such as 404 do not. The site's GraphQL request is a fallback if the page cannot be fetched or parsed. The unique title ID is extracted only from trusted IMDb title links or a unique visible `tt` value; multiple different IDs are ambiguous. The userscript verifies media type and title ID; for seasons it also verifies the parent series, selected season, complete episode list, and unique episode IDs before computing a vote-weighted average. IMDb may include an unrated `S1.E0` unaired pilot in a season list; accept it only when explicitly labeled and zero-vote, and exclude it from the average. GraphQL season fallback follows every cursor page and checks the final item count against `total`; it must not compute from only the first 50 episodes. If Douban's IMDb link points to an episode, its parent series must be read and verified from the IMDb episode page first. Only after IMDb page and GraphQL paths cannot provide a verifiable result may a Wikidata snapshot be considered; it requires an exact P345 and/or P4529 match, matching media type, P444 issued by IMDb (P447), a user-rating count (P7887), an IMDb reference, and a point-in-time/retrieval date. A verified IMDb page with no score does not trigger a stale Wikidata override. Season claims must match through P4908/P527 and P1545; a series-level Wikidata score is accepted only with an exact P518 season qualifier. No parent-series or unrelated-episode rating is substituted.
+1. With a unique IMDb ID, try IMDb's web GraphQL first, then the matching title or season page. Without a unique ID, use the exact Douban subject ID for Wikidata lookup. Trust only IMDb title links or a unique visible `tt` value. For season ratings and episode lists, share the title lookup and verify the parent series. A provider may retry with the parent ID only after confirming the episode relationship. Conflicting IDs rule out that retry. Follow every GraphQL cursor and verify the final count against `total` before computing a vote-weighted season rating. A verified page conflict or an explicit no-rating result rules out a Wikidata override. See [ADR 0012](docs/adr/0012-wikidata-imdb-rating-fallback.md) for retry rules, season validation and snapshot evidence.
 2. Metacritic resolves IMDb IDs and Douban subject IDs through Wikidata's Metacritic identifier (P1712). It checks movie, series, season, canonical page, season number and parent series before parsing both scores from the same response: Metascore (0–100) from the matching JSON-LD object and User score (0–10) from the visible page. The User Ratings link must identify the verified object, including its exact season; its count is rating votes, not written comments. Explicit TBD is a valid missing audience side. If either side is malformed or its identity is uncertain, the other valid side can display, but the partial result does not replace or renew a snapshot. Episode IMDb IDs resolve through their linked season; series mappings resolve a season through Wikidata's ordered season claims.
 3. RT uses the same IMDb and Douban identity inputs to find an active RT identifier (P1258), then verifies film, series, or season identity. Episode IMDb IDs resolve through the parent series and its season page. The RT adapter verifies the canonical page and media type before reading the current `mediaScorecard` fields. Critics and audience scores can be absent independently, and audience scores retain the page's default audience group.
-4. Each result carries an independent pending/resolved state. Unmounting aborts requests and prevents late results from updating the page.
+4. Letterboxd resolves film ratings and verifies the film identity before accepting a score.
+5. Serializd covers series, seasons and episodes. A series score cannot stand in for a season or an episode. The project requires public pages only. The existing requests in `src/modules/subject/api/external-ratings/serializd/api.ts` diverge from that constraint.
 
-`resolveAll` accepts the already-extracted `ResolutionContext` and none of the resolution implementation reads the DOM. `SubjectPageRuntime` owns the asynchronous lifecycle; `ExternalRating({ source, rating, resolved })` owns the shared logo and loading/empty/loaded display state. RT ratings are cached locally with the verified subject, RT target, audience group and retrieval time.
+Each result carries an independent pending/resolved state. Unmounting aborts requests and prevents late results from updating the page.
 
-Metacritic snapshots use the v2 namespace and store both sides as one object from the same response. A complete dual-score response or an explicitly TBD single side replaces the prior snapshot atomically; partial parse failures never write or renew it. RT and Metacritic snapshots are fresh below 7 days, shown as stale while refresh is attempted from day 7 through day 30, and hidden after 30 days or for future-dated timestamps. Verified target mappings are cached separately for 30 days and rechecked after 24 hours.
+`resolveAll` accepts the already-extracted `ResolutionContext` and none of the resolution implementation reads the DOM. `SubjectPageRuntime` owns the asynchronous lifecycle; `ExternalRating({ source, rating, resolved, sourceUrl })` owns the shared logo and loading/empty/loaded display state. RT ratings are cached locally with the verified subject, RT target, audience group and retrieval time.
+
+Metacritic snapshots use the v2 namespace and store both sides as one object from the same response. A complete dual-score response or an explicitly TBD single side replaces the prior snapshot atomically; partial parse failures never write or renew it. RT and Metacritic snapshots are fresh below 7 days, displayed without a stale label or retrieval date during refresh from day 7 through day 30, and hidden after 30 days or for future-dated timestamps. Verified target mappings are cached separately for 30 days and rechecked after 24 hours.
 
 ### External rating integration tests
 
@@ -400,7 +412,7 @@ Metacritic snapshots use the v2 namespace and store both sides as one object fro
 
 ### QA / E2E harness
 
-`pnpm run test:e2e` runs `tests/qa.ts` against real Douban subject pages with Playwright Edge (`channel: "msedge"`). It injects the built userscript from `dist/douban-plus.user.js`, so the harness guards that `dist/` is fresh relative to `src/` and `vite.config.ts`; run `pnpm run build` first after source changes.
+`pnpm run test:e2e` runs `tests/qa.ts` against offline fixtures by default. Use `--live` for a separate Douban smoke test. `PLAYWRIGHT_CHANNEL` optionally selects a browser channel. It injects the built userscript from `dist/douban-plus.user.js`, so the harness guards that `dist/` is fresh relative to `src/` and `vite.config.ts`; run `pnpm run build` first after source changes.
 
 The QA assertions are split by responsibility under `tests/qa/`:
 
@@ -412,14 +424,13 @@ The QA assertions are split by responsibility under `tests/qa/`:
 | `assert-media.ts` | TV streaming popup, poster modal, trailer/video modal |
 | `assert-screenshots.ts` | screenshot lifecycle and screenshot-specific invariants |
 | `assert-scroll.ts` | scroll-flash regression: rapid scroll-up stacking order + will-change audit |
-| `assert-perf.ts` | per-page jank measurement: FPS monitor injection, slow/fast/micro/ nav-threshold / carousel / mobile scenarios |
 | `assert-helpers.ts` | shared helpers for warnings, failures, overlay cleanup |
 | `runner.ts` | external QA runner seam: launch browser, run scenarios, close browser, return exit code |
 | `scenario-runner.ts` | per-scenario orchestration: fresh context per attempt, userscript injection, assertion phases, retry/deadline |
 
 Warnings are categorized as `data-missing`, `auth-dependent`, or `browser-policy`. They do not fail CI by default. Interaction-blocked or product-uncertain behavior should be recorded as a failure, not downgraded to a warning.
 
-Screenshots are part of the e2e contract. Each scenario owns exactly three screenshots in `tests/screenshots/`: `hero`, `full`, and `mobile`. Before capture, the harness closes ATV overlays, removes external Douban login/backdrop overlays, restores the desktop viewport, and resets `scrollY` to `0`; the mobile capture also resets to the top after resizing. Stale screenshots for scenarios no longer in `SCENARIOS` are cleaned up before the run.
+Screenshots are opt-in (`pnpm run test:e2e --screenshots`). With capture enabled, each scenario owns three screenshots in `tests/screenshots/`: `hero`, `full`, and `mobile`. Before capture, the harness closes ATV overlays, removes external Douban login/backdrop overlays, restores the desktop viewport, and resets `scrollY` to `0`; the mobile capture also resets to the top after resizing. Stale screenshots for scenarios no longer in `SCENARIOS` are cleaned up before the run.
 
 `tests/qa.ts` is a thin CLI entry over `runQa()` (deepened 2026-07-08). The QA runner creates a fresh Playwright `BrowserContext` for every scenario attempt, so retries do not inherit cookies, storage, visited-link state, or mutated page state from a failed attempt. `runQa()` returns an exit code instead of exiting internally; only the CLI facade calls `process.exit()`.
 
@@ -462,9 +473,10 @@ The 20 scenarios are designed to isolate different performance dimensions: slow 
 
 4. **Native-summary adoption runtime hook (2026-07-16)** — `modules/subject/runtime/use-native-summary.ts` owns selecting Douban's native expansion trigger, reading the pre-expansion visible text, clicking, rereading the post-expansion visible text, and falling back to extracted text. `SubjectPageRuntime` provides the adopted summary result through the runtime value; `HeroSummary` only controls its own collapsed/expanded presentation and never receives a host callback or document knowledge.
 
-5. **External rating acquisition (2026-11-15; IMDb fallback 2026-11-24)** — the `subject` page runtime owns per-source lifecycle; provider and identity work stays within `subject/api/external-ratings`. Each provider folder owns its entry module and internal resolver/parser modules; `shared/` contains the Wikidata request client, structured-page reader and verified-target cache used across providers:
-   - IMDb ratings use the exact IMDb title page for movies/series or complete IMDb season page for seasons first; GraphQL is a fallback for page access/parse failures. The page path verifies title identity and type; season data also verifies the parent series and computes a vote-weighted average. A single-episode link must resolve through its verified parent series. Wikidata remains a final snapshot fallback and requires explicit IMDb issuer, user-vote count, source reference, and current work/season identity. The score card does not add a Wikidata date label.
-   - Metacritic resolves IMDb and Douban identifiers through Wikidata P1712, validates the exact movie/series/season page, and reads its JSON-LD aggregate rating. Verified targets and scores use separate caches.
+5. **External rating acquisition** — the `subject` page runtime owns per-source lifecycle; provider and identity work stays within `subject/api/external-ratings`. Each provider folder owns its entry module and internal resolver/parser modules; `shared/` contains the Wikidata request client, structured-page reader and verified-target cache used across providers:
+   - IMDb ratings follow [ADR 0012](docs/adr/0012-wikidata-imdb-rating-fallback.md). Keep the IMDb link, score and vote count on the card. Preserve Wikidata provenance and dates in snapshot metadata without adding a date label.
+   - Metacritic resolves IMDb and Douban identifiers through Wikidata P1712, validates the exact movie/series/season page, and reads Metascore and User score from the same response ([ADR 0010](docs/adr/0010-metacritic-native-scales-and-atomic-snapshots.md)). Verified targets and scores use separate caches.
+   - Letterboxd covers films. Serializd covers series, seasons and individual episodes.
    - Rotten Tomatoes resolves IMDb and Douban identifiers through Wikidata P1258, validates the exact RT page and season identity, parses `scorePercent`, and stores only verified snapshots. Verified targets use a separate cache.
 
 6. **Canonical modal module (2026-07-09)** — `src/shared/components/modal/modal-shell.tsx` is the single modal implementation:
@@ -472,7 +484,7 @@ The 20 scenarios are designed to isolate different performance dimensions: slow 
    - `ModalSession` localizes same-instance reopen detection. `useModalRequest` creates a fresh request object per open; page composition wraps each active semantic modal in its local session, while `ModalShell` consumes the private session through context to reset a closing animation. Semantic modal interfaces carry only domain data and `onClose`, never animation request numbers.
    - Comment, review, interest, login, poster, and video modals all render through `ModalShell`
    - Poster/video no longer use the retired DOM `createOverlay` seam; their imperative openers render Preact content into a temporary host and restore trigger focus on close
-7. **Subject page runtime module (2026-07-08)** — `src/main.ts` is a thin startup facade: it imports each page module's public entry plus the login-frame theme, selects a mount by URL via `shared/runtime/page-mount`, and mounts one page; the movie-home module validates the current native homepage before replacing it and stores only its hot-movie group in the current history entry:
+7. **Subject page runtime module (2026-07-08)** — `src/main.ts` is a thin startup facade: the top window selects a mount by URL via `shared/runtime/page-mount` and mounts one page. Production child frames call `publishSerializdSeasonRating` through the public `subject` entry. In the top window, the movie-home module validates the current native homepage before replacing it and stores only its hot-movie group in the current history entry:
    - External runtime seam is `mountSubject(doc?)`: guard duplicate mounts, extract `DoubanData`, render Preact, insert DOM, and start post-render effects
    - Runtime effects are localized: avatars, late-series acquisition, sticky nav reveal, and active-section tracking each live behind a small internal module; review-content acquisition is owned by `domains/review-reader`
    - External rating resolution, first-broadcast lookup, and native summary expansion live in `SubjectPageRuntime` under `src/modules/subject/runtime/`. Shared `StickyNav` owns visibility, search shortcuts, and focus. Page modules supply their titles and navigation sections. `useSeriesRuntime` owns the initial/late series result, current-series identity, more-link adoption, DOM observation, and cleanup
@@ -498,11 +510,11 @@ The 20 scenarios are designed to isolate different performance dimensions: slow 
   - Comment and review vote controls receive preflight guards so counts do not briefly change and roll back when the user is logged out
   - API modules still keep their `ck` checks as the final safety net
 
-11. **照片阅读领域模块 (2026-11-30)** — `src/domains/photo-reader/` is the single owner of photo viewing for the subject all-photos gallery and the personage gallery, and of the photo responses panel that the subject page also reuses:
+11. **照片阅读领域模块 (2026-11-30)** — `src/domains/photo-reader/` is the single owner of photo viewing and responses in the subject photo strip, all-photos gallery and personage gallery:
 
-    - Public entry is `index.ts`: `PhotoViewerSource` (the minimum photo contract), `photoPageUrl(id)` for the native detail link, and `PhotoCommentsModal` for the responses panel. Page modules pass extracted photos plus `onLoginRequired`; they never build a viewer, fetch responses, or write recommend/favorite requests.
+    - Public entry is `index.ts`: `PhotoViewerSource` (the minimum photo contract), `photoPageUrl(id)` for the native detail link, and `PhotoCommentsModal` for the viewer and responses panel. Page modules pass extracted photos plus `onLoginRequired`; they never build a viewer, fetch responses, or write recommend/favorite requests.
     - `photo-viewer.tsx` owns the preview→full-image handoff, keyboard and overlay close, and the response panel slot; `photo-detail.ts` and `extract-photo-detail.ts` own photo identity, detail-page extraction and comment pages; `photo-actions.ts` owns recommend/favorite writes and converts the login-required response into `PhotoActionLoginRequiredError` so pages can resume through the shared login modal.
-    - Pages only own triggers and extracted data: the all-photos and personage pages open the shared viewer, and the subject page opens the same responses modal for its photo strip, so photo behaviour cannot drift between routes.
+    - Pages only own triggers and extracted data: all three pages open the shared viewer through `PhotoCommentsModal`.
 
 12. **Shared media responses and comment panel (2026-11-30; shared panel 2026-12-01)** — `src/shared/components/media-responses/` owns the response list and comment UI used by photos, subject trailers, reviews and discussions:
 
@@ -526,7 +538,7 @@ The 20 scenarios are designed to isolate different performance dimensions: slow 
 
 - **Preact TSX modules**: UI components are functions returning TSX. Filenames are kebab-case; component identifiers stay PascalCase.
 - **Deep subject seam**: Runtime calls `SubjectPageRuntime({ data, doc })`, which calls `SubjectPage({ data, runtime })`; Subject page internals own layout, local UI state, modals, voting affordances, and rating panels without touching the Douban document or network.
-- **Style ownership boundary**: CSS follows page ownership under `src/modules/<page>/styles/`, while page-agnostic token, base, layout, modal, and shared poster-rating styles live in `src/shared/styles/`; the cross-subject `interest-form` and `login-modal` own their complete component styles there, while subject Hero's interest panel remains subject-owned. `src/styles.css` is the only manifest. Do not import CSS from TSX modules, do not use CSS Modules for ATV selectors, and do not wrap ATV styles in cascade layers because unlayered Douban author CSS would outrank layered userscript styles. Experience files keep page-specific selectors and states.
+- **Style ownership boundary**: CSS follows page ownership under `src/modules/<page>/styles/`, reusable domain styles live under `src/domains/<domain>/`, and page-agnostic token, base, layout, modal, and shared poster-rating styles live in `src/shared/styles/`; the cross-subject `interest-form` and `login-modal` own their complete component styles there, while subject Hero's interest panel remains subject-owned. `src/styles.css` is the only manifest. Do not import CSS from TSX modules, do not use CSS Modules for ATV selectors, and do not wrap ATV styles in cascade layers because unlayered Douban author CSS would outrank layered userscript styles. Experience files keep page-specific selectors and states.
 - **Scrapers are async**: Each external source gets its own resolver/scraper module. Remote work happens at explicit seams, not inside extractors.
 - **No config/layout coupling**: Every rating panel has its own state and display rules. No shared visibility model.
 - **Small files by convention, not a LOC gate**: Prefer one experience or seam per file and split when a file starts mixing concerns. There is no hard line-count ceiling; several legitimate modules are 300–750 LOC (e.g. `domains/photo-upload/photo-upload-modal.tsx` 1059, `subject/api/external-ratings/imdb/wikidata-fallback.ts` 753, `domains/photo-reader/photo-comments-modal.tsx` 473). Judge by cohesion, not arithmetic — do not split a single deep module just to make the count smaller.
