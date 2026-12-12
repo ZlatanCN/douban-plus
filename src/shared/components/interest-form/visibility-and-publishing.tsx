@@ -1,19 +1,68 @@
+import type { JSX } from "preact";
 import { useId } from "preact/hooks";
 
 type VisibilityAndPublishingProps = {
   disabled: boolean;
   isPrivate: boolean;
   onChange: (value: { isPrivate: boolean; shareToBroadcast: boolean }) => void;
+  pending?: boolean;
   shareToBroadcast: boolean;
 };
+
+const PublishingSkeleton = () => (
+  <div aria-hidden="true" class="atv-interest-modal-switch">
+    <span class="atv-skeleton-block atv-interest-modal-switch-text-skeleton" />
+    <span class="atv-skeleton-block atv-interest-modal-switch-track-skeleton" />
+  </div>
+);
+
+const PublishingControl = ({
+  disabled,
+  onChange,
+  shareToBroadcast,
+}: Pick<
+  VisibilityAndPublishingProps,
+  "disabled" | "onChange" | "shareToBroadcast"
+>) => (
+  <label class="atv-interest-modal-switch">
+    <span>同步发布到豆瓣动态</span>
+    <input
+      aria-checked={shareToBroadcast}
+      checked={shareToBroadcast}
+      disabled={disabled}
+      onChange={(event) =>
+        onChange({
+          isPrivate: false,
+          shareToBroadcast: event.currentTarget.checked,
+        })
+      }
+      role="switch"
+      type="checkbox"
+    />
+    <i aria-hidden="true" class="atv-interest-modal-switch-track" />
+  </label>
+);
 
 const VisibilityAndPublishing = ({
   disabled,
   isPrivate,
   onChange,
+  pending = false,
   shareToBroadcast,
 }: VisibilityAndPublishingProps) => {
   const name = useId();
+  let publishing: JSX.Element | null = null;
+  if (!isPrivate) {
+    publishing = pending ? (
+      <PublishingSkeleton />
+    ) : (
+      <PublishingControl
+        disabled={disabled}
+        onChange={onChange}
+        shareToBroadcast={shareToBroadcast}
+      />
+    );
+  }
   return (
     <fieldset class="atv-interest-modal-visibility">
       <legend class="atv-interest-modal-field-header">谁可以看到</legend>
@@ -71,25 +120,7 @@ const VisibilityAndPublishing = ({
           <small>不公开这条标记</small>
         </label>
       </div>
-      {isPrivate ? null : (
-        <label class="atv-interest-modal-switch">
-          <span>同步发布到豆瓣动态</span>
-          <input
-            aria-checked={shareToBroadcast}
-            checked={shareToBroadcast}
-            disabled={disabled}
-            onChange={(event) =>
-              onChange({
-                isPrivate: false,
-                shareToBroadcast: event.currentTarget.checked,
-              })
-            }
-            role="switch"
-            type="checkbox"
-          />
-          <i aria-hidden="true" class="atv-interest-modal-switch-track" />
-        </label>
-      )}
+      {publishing}
     </fieldset>
   );
 };

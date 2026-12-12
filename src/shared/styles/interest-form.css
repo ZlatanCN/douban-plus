@@ -674,6 +674,20 @@
   gap: 12px;
 }
 
+.atv-interest-modal-switch-track-skeleton {
+  display: block;
+  width: 34px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: var(--atv-radius-pill);
+}
+
+.atv-interest-modal-switch-text-skeleton {
+  display: block;
+  width: 132px;
+  height: 14px;
+}
+
 .atv-interest-modal-switch input {
   position: absolute;
   width: 1px;

@@ -182,6 +182,7 @@ const InterestFormFields = ({
         disabled={disabled}
         isPrivate={form.isPrivate}
         onChange={onFormChange}
+        pending={source.kind !== "ready"}
         shareToBroadcast={form.shareToBroadcast}
       />
     </>

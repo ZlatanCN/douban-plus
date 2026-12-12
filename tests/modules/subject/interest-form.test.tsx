@@ -265,6 +265,23 @@ describe(InterestForm, () => {
     ).toBeFalsy();
   });
 
+  it("reserves the publishing row with a skeleton until the snapshot arrives", () => {
+    const root = renderIntoRoot(
+      <InterestForm
+        callbacks={makeCallbacks()}
+        onClose={vi.fn<() => void>()}
+        source={{ kind: "loading" }}
+        state={makeState()}
+        subjectTitle="空房间"
+      />
+    );
+
+    expect(root.querySelector('[role="switch"]')).toBeNull();
+    expect(
+      root.querySelector(".atv-interest-modal-switch-track-skeleton")
+    ).not.toBeNull();
+  });
+
   it("renders status controls, rating, comment and submit", () => {
     const root = renderIntoRoot(
       <InterestForm
