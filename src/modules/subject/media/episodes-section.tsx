@@ -56,6 +56,22 @@ const EpisodeScore = ({ rating, source }: EpisodeScoreProps) => {
 };
 
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- The scrollable list needs a keyboard focus stop. */
+const getEpisodeStill = (url: string) => {
+  if (url.startsWith("https://m.media-amazon.com/images/")) {
+    return {
+      previewSrc: url.replace("._V1_.jpg", "._V1_QL85_UX840_.jpg"),
+      src: url,
+    };
+  }
+  return {
+    previewSrc: url,
+    src: url.replace(
+      "https://image.tmdb.org/t/p/w500/",
+      "https://image.tmdb.org/t/p/original/"
+    ),
+  };
+};
+
 const EpisodesSection = ({ episodes, onOpenImage }: EpisodesSectionProps) =>
   episodes.length ? (
     <Section id="atv-episodes" title={title}>
@@ -65,7 +81,9 @@ const EpisodesSection = ({ episodes, onOpenImage }: EpisodesSectionProps) =>
         tabIndex={0}
       >
         {episodes.map((episode) => {
-          const previewSrc = episode.stillUrl;
+          const still = episode.stillUrl
+            ? getEpisodeStill(episode.stillUrl)
+            : undefined;
           return (
             <li class="atv-episode-card" key={episode.number}>
               <div class="atv-episode-still">
@@ -78,9 +96,9 @@ const EpisodesSection = ({ episodes, onOpenImage }: EpisodesSectionProps) =>
                       class="atv-episode-placeholder"
                     />
                   }
-                  src={previewSrc}
+                  src={still?.previewSrc}
                 />
-                {previewSrc && (
+                {still && (
                   <button
                     aria-haspopup="dialog"
                     aria-label={`查看${episode.title}剧照大图`}
@@ -89,11 +107,7 @@ const EpisodesSection = ({ episodes, onOpenImage }: EpisodesSectionProps) =>
                       onOpenImage(
                         {
                           alt: `${episode.title} 剧照`,
-                          previewSrc,
-                          src: previewSrc.replace(
-                            "https://image.tmdb.org/t/p/w500/",
-                            "https://image.tmdb.org/t/p/original/"
-                          ),
+                          ...still,
                         },
                         event.currentTarget
                       )

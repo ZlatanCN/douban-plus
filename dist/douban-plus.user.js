@@ -46142,6 +46142,16 @@ ${props.srcSet ?? ""}`);
 			}), content]
 		});
 	};
+	var getEpisodeStill = (url) => {
+		if (url.startsWith("https://m.media-amazon.com/images/")) return {
+			previewSrc: url.replace("._V1_.jpg", "._V1_QL85_UX840_.jpg"),
+			src: url
+		};
+		return {
+			previewSrc: url,
+			src: url.replace("https://image.tmdb.org/t/p/w500/", "https://image.tmdb.org/t/p/original/")
+		};
+	};
 	var EpisodesSection = ({ episodes, onOpenImage }) => episodes.length ? a(Section, {
 		id: "atv-episodes",
 		title,
@@ -46150,7 +46160,7 @@ ${props.srcSet ?? ""}`);
 			class: "atv-carousel atv-episodes-carousel",
 			tabIndex: 0,
 			children: episodes.map((episode) => {
-				const previewSrc = episode.stillUrl;
+				const still = episode.stillUrl ? getEpisodeStill(episode.stillUrl) : void 0;
 				return a("li", {
 					class: "atv-episode-card",
 					children: [a("div", {
@@ -46163,16 +46173,15 @@ ${props.srcSet ?? ""}`);
 									"aria-hidden": "true",
 									class: "atv-episode-placeholder"
 								}),
-								src: previewSrc
+								src: still?.previewSrc
 							}),
-							previewSrc && a("button", {
+							still && a("button", {
 								"aria-haspopup": "dialog",
 								"aria-label": `查看${episode.title}剧照大图`,
 								class: "atv-episode-image-trigger",
 								onClick: (event) => onOpenImage({
 									alt: `${episode.title} 剧照`,
-									previewSrc,
-									src: previewSrc.replace("https://image.tmdb.org/t/p/w500/", "https://image.tmdb.org/t/p/original/")
+									...still
 								}, event.currentTarget),
 								type: "button"
 							}),
