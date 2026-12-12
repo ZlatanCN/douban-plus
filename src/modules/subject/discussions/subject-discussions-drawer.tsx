@@ -7,23 +7,21 @@ import type {
   DiscussionSource,
   DiscussionsPage,
 } from "@/domains/subject-discussions";
-import { discussionComposerUrl } from "@/domains/subject-discussions/compose-navigation";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import type { DiscussionData } from "../domain";
 import { useDrawerIntro } from "../navigation/use-drawer-intro";
-import { DiscussionComposeModal } from "./discussion-compose-modal";
 import type { DiscussionComposeTarget } from "./discussion-compose-modal";
 import { DiscussionModal } from "./discussion-modal";
 import { DiscussionsDrawer } from "./discussions-drawer";
-import type { DiscussionsDrawerProps } from "./discussions-drawer";
 import { useDiscussionsFeed } from "./discussions-feed";
 import {
   GroupActions,
   GroupMembershipPrompt,
 } from "./group-membership-controls";
 import { GroupRecommendation } from "./group-recommendation";
+import { useDrawerPostingActions } from "./use-drawer-posting-actions";
 import { useGroupMembership } from "./use-group-membership";
 
 type DiscussionHeader = {
@@ -61,22 +59,6 @@ const filterTopics = (
     );
     return terms.every((term) => haystack.includes(term));
   });
-};
-
-const discussionFeedDisplay = (
-  introPending: boolean,
-  feed: ReturnType<typeof useDiscussionsFeed>["feed"],
-  phase: ReturnType<typeof useDiscussionsFeed>["phase"]
-): Pick<DiscussionsDrawerProps, "status" | "tail"> => {
-  let status: DiscussionsDrawerProps["status"] = phase;
-  let tail: DiscussionsDrawerProps["tail"] = "done";
-  if (feed) {
-    status = "ready";
-    if (feed.next) {
-      tail = phase === "ready" ? "more" : phase;
-    }
-  }
-  return { status: introPending ? "loading" : status, tail };
 };
 
 const useDiscussionTopic = ({
@@ -137,93 +119,6 @@ const useDiscussionTopic = ({
   };
 };
 
-const useDrawerPostingActions = (
-  {
-    doc,
-    loggedIn,
-    onLoginRequired,
-    source,
-    startDiscussionHref,
-  }: Pick<
-    SubjectDiscussionsDrawerProps,
-    "doc" | "loggedIn" | "onLoginRequired" | "source" | "startDiscussionHref"
-  >,
-  posting: ReturnType<typeof useDiscussionsFeed>["posting"],
-  needsJoin: boolean,
-  target: DiscussionComposeTarget,
-  onPublished: () => void
-) => {
-  const [joinPrompt, setJoinPrompt] = useState(false);
-  const [resumeTrigger, setResumeTrigger] = useState<HTMLButtonElement>();
-  const composer = useModalRequest<{
-    href: string;
-    target: DiscussionComposeTarget;
-    trigger: HTMLButtonElement;
-  }>();
-  const { handleOpen, handleClose } = composer;
-  const label = source.kind === "group" ? "发布话题" : "发布讨论";
-  const fallback =
-    source.kind === "group" ? `${source.href}new_topic` : startDiscussionHref;
-  const href = [posting.startDiscussionHref, fallback]
-    .map(
-      (candidate) =>
-        candidate && discussionComposerUrl(candidate, source.kind, source.id)
-    )
-    .find(Boolean);
-
-  useEffect(() => {
-    if (!(loggedIn && resumeTrigger)) {
-      return;
-    }
-    if (needsJoin) {
-      setJoinPrompt(true);
-    } else if (href) {
-      handleOpen({ href, target, trigger: resumeTrigger });
-    }
-    setResumeTrigger(undefined);
-  }, [handleOpen, href, loggedIn, needsJoin, resumeTrigger, target]);
-
-  const onCompose = (trigger: HTMLButtonElement) => {
-    if (!loggedIn) {
-      onLoginRequired(label, () => setResumeTrigger(trigger));
-    } else if (needsJoin) {
-      setJoinPrompt(true);
-    } else if (href) {
-      handleOpen({ href, target, trigger });
-    }
-  };
-  const { active } = composer;
-  const close = () => {
-    handleClose();
-    doc.defaultView?.requestAnimationFrame(() =>
-      active?.value.trigger.focus({ preventScroll: true })
-    );
-  };
-  const composeModal = active ? (
-    <ModalSession request={active}>
-      <DiscussionComposeModal
-        href={active.value.href}
-        kind={source.kind}
-        target={active.value.target}
-        sourceId={source.id}
-        onLoginRequired={onLoginRequired}
-        onClose={close}
-        onPublished={() => {
-          close();
-          onPublished();
-        }}
-      />
-    </ModalSession>
-  ) : null;
-  const joinNotice = joinPrompt && needsJoin ? "加入小组后才能发言" : undefined;
-  return {
-    composeModal,
-    notice: loggedIn ? joinNotice : "登录后即可发起讨论和回应",
-    onCompose: !loggedIn || needsJoin || href ? onCompose : undefined,
-    onLogin: loggedIn ? undefined : () => onLoginRequired("发布讨论"),
-  };
-};
-
 const useDiscussionHeader = (feed: DiscussionsPage | undefined) => {
   const [header, setHeader] = useState<DiscussionHeader>();
   useEffect(() => {
@@ -281,17 +176,17 @@ const SubjectDiscussionsDrawer = ({
   const scrollRef = useRef<HTMLElement>(null);
   const introPending = useDrawerIntro(doc, intro);
   const isGroup = source.kind === "group";
-  const [membershipRevision, setMembershipRevision] = useState(0);
+  const [postingRevision, setPostingRevision] = useState(0);
+  const refreshPosting = () => setPostingRevision((current) => current + 1);
   const membership = useGroupMembership(
     isGroup ? source.id : undefined,
     loggedIn,
     authRevision,
-    () => setMembershipRevision((current) => current + 1)
+    refreshPosting
   );
-  const { feed, more, phase, posting, reload } = useDiscussionsFeed(
-    discussionListHref(source, isGroup ? view : sort, selection),
-    authRevision + membershipRevision
-  );
+  const listHref = discussionListHref(source, isGroup ? view : sort, selection);
+  const { feed, more, status, tail, retry, posting, reload } =
+    useDiscussionsFeed(listHref, authRevision + postingRevision);
   const header = useDiscussionHeader(feed);
   const { group, groupFilters } = header;
   const joined =
@@ -301,20 +196,34 @@ const SubjectDiscussionsDrawer = ({
     (membership.state
       ? !membership.state.joined
       : posting.postingStatus === "join");
-  const { composeModal, ...postingActions } = useDrawerPostingActions(
-    { doc, loggedIn, onLoginRequired, source, startDiscussionHref },
-    posting,
-    needsJoin,
-    composeTarget(
-      isGroup,
-      group,
-      subjectTitle,
-      subjectPoster,
-      forumEpisodes,
-      selection
-    ),
-    reload
-  );
+  const { composeModal, cancelPosting, ...postingActions } =
+    useDrawerPostingActions(
+      {
+        authRevision,
+        doc,
+        listHref,
+        loggedIn,
+        onLoginRequired,
+        source,
+        startDiscussionHref,
+      },
+      {
+        ...posting,
+        pending:
+          posting.pending || membership.checking || Boolean(membership.pending),
+        needsJoin,
+        refreshPosting,
+      },
+      composeTarget(
+        isGroup,
+        group,
+        subjectTitle,
+        subjectPoster,
+        forumEpisodes,
+        selection
+      ),
+      reload
+    );
   const { onOpenTopic, topicModal } = useDiscussionTopic({
     doc,
     authRevision,
@@ -324,17 +233,21 @@ const SubjectDiscussionsDrawer = ({
   });
   const visibleTopics = filterTopics(feed?.topics ?? [], query);
   const common = {
-    ...discussionFeedDisplay(introPending, feed, phase),
+    status: introPending ? "loading" : status,
+    tail,
     ...postingActions,
     onClose,
     onMore: more,
-    onOpenTopic,
+    onOpenTopic: (item: DiscussionListTopic, trigger: HTMLAnchorElement) => {
+      cancelPosting();
+      onOpenTopic(item, trigger);
+    },
     onQueryChange: setQuery,
     onReset: () => {
       setQuery("");
       setSelection({ tab: "", episode: "" });
     },
-    onRetry: feed ? more : reload,
+    onRetry: retry,
     overlayContent: (
       <>
         {topicModal}
@@ -375,7 +288,7 @@ const SubjectDiscussionsDrawer = ({
       groupFeedback={membership.prompt ? undefined : membership.feedback}
       groupFilters={groupFilters}
       groupPrompt={<GroupMembershipPrompt membership={membership} />}
-      groupHeaderPending={!group && phase === "loading" && !feed}
+      groupHeaderPending={!group && status === "loading"}
       groupHref={source.href}
       mode="group"
       onEpisodeChange={(episode) => {

@@ -81,14 +81,17 @@ const changeMembership = async (
 const performGroupAction = async (
   id: string,
   action: GroupAction,
+  signal: AbortSignal,
   reason?: string
 ) => {
-  const current = await readGroupMembership(id);
+  const current = await readGroupMembership(id, signal);
+  signal.throwIfAborted();
   if (matchesAction(current, action)) {
     return { state: current };
   }
   if (action === "join" && reason === undefined) {
     const prompt = await readMembershipPrompt(id, current);
+    signal.throwIfAborted();
     if (prompt) {
       return { prompt, state: current };
     }
@@ -104,23 +107,44 @@ const useGroupMembership = (
   authRevision: number,
   onChanged: () => void
 ) => {
-  const [state, setState] = useState<GroupMembership>();
+  const [membership, setMembership] = useState<{
+    id: string;
+    authRevision: number;
+    value: GroupMembership | null;
+  }>();
+  const current =
+    loggedIn &&
+    membership?.id === id &&
+    membership?.authRevision === authRevision
+      ? membership
+      : undefined;
   const [pending, setPending] = useState<GroupAction>();
   const [prompt, setPrompt] = useState<MembershipPrompt>();
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean }>();
-  const flight = useRef(false);
+  const flight = useRef<AbortSignal | undefined>(undefined);
+  const session = useRef<AbortSignal | undefined>(undefined);
   useEffect(() => {
+    setPending(undefined);
+    setPrompt(undefined);
+    setFeedback(undefined);
     if (!id || !loggedIn) {
-      setState(undefined);
+      setMembership(undefined);
       return;
     }
     const controller = new AbortController();
+    // eslint-disable-next-line react/immutability -- Bind actions to the current membership lookup's lifetime.
+    session.current = controller.signal;
     const load = async () => {
       const value = await readGroupMembership(id, controller.signal).catch(
         () => null
       );
-      if (value && !controller.signal.aborted && !flight.current) {
-        setState(value);
+      if (!controller.signal.aborted) {
+        // A confirmed action wins over a late initial lookup.
+        setMembership((previous) =>
+          previous?.id === id && previous.authRevision === authRevision
+            ? previous
+            : { id, authRevision, value }
+        );
       }
     };
     void load();
@@ -128,16 +152,26 @@ const useGroupMembership = (
   }, [authRevision, id, loggedIn]);
 
   const perform = async (action: GroupAction, reason?: string) => {
-    if (!id || !loggedIn || flight.current) {
+    const signal = session.current;
+    if (
+      !id ||
+      !loggedIn ||
+      flight.current === signal ||
+      !signal ||
+      signal.aborted
+    ) {
       return;
     }
     // eslint-disable-next-line react/immutability -- Guard repeated activation before the pending render.
-    flight.current = true;
+    flight.current = signal;
     setPending(action);
     setFeedback(undefined);
     try {
-      const next = await performGroupAction(id, action, reason);
-      setState(next.state);
+      const next = await performGroupAction(id, action, signal, reason);
+      if (signal.aborted) {
+        return;
+      }
+      setMembership({ id, authRevision, value: next.state });
       setPrompt(next.prompt);
       if (!next.prompt) {
         setFeedback({
@@ -151,6 +185,9 @@ const useGroupMembership = (
         }
       }
     } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
       setFeedback({
         text:
           error instanceof Error && error.message
@@ -159,16 +196,17 @@ const useGroupMembership = (
         error: true,
       });
     }
-    flight.current = false;
+    flight.current = undefined;
     setPending(undefined);
   };
 
   const closePrompt = async () => {
     setPrompt(undefined);
+    const signal = session.current;
     if (prompt?.kind === "quiz" && id) {
-      const next = await readGroupMembership(id).catch(() => null);
-      if (next) {
-        setState(next);
+      const next = await readGroupMembership(id, signal).catch(() => null);
+      if (next && !signal?.aborted) {
+        setMembership({ id, authRevision, value: next });
         if (next.joined || next.requested) {
           onChanged();
         }
@@ -184,7 +222,8 @@ const useGroupMembership = (
     prompt,
     report: setFeedback,
     requestQuit: () => setPrompt({ kind: "quit" }),
-    state,
+    checking: Boolean(id && loggedIn && !current),
+    state: current?.value ?? undefined,
   };
 };
 

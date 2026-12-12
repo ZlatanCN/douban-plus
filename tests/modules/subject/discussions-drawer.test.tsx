@@ -84,14 +84,32 @@ const respond = (html: string) => {
   });
 };
 
-const onLoginRequired = vi.fn<(action: string) => void>();
+const onLoginRequired = vi.fn<(action: string, resume?: () => void) => void>();
+const forumEntry =
+  "https://www.douban.com/topic/create?subject_id=1292052&subtype=subject_discussion";
+const forumPost = `<a class="bn-new-post" href="${forumEntry}">发起讨论</a>`;
+const resumePosting = async (href: string, label: string) => {
+  await go(label);
+  const resume = onLoginRequired.mock.lastCall?.[1];
+  expect(resume).toBeDefined();
+  await act(() => resume?.());
+  await mount(href, 1);
+  await vi.waitFor(() => expect(request.mock.calls[1]).toBeDefined());
+  const refresh = request.mock.calls[1]?.[0];
+  if (!refresh) {
+    throw new Error("Missing permission refresh");
+  }
+  return (html: string) => act(() => send(refresh, html));
+};
 
 const Harness = ({
   href,
   authRevision,
+  startDiscussionHref,
 }: {
   href: string;
   authRevision: number;
+  startDiscussionHref?: string | undefined;
 }) => {
   const drawer = useDiscussionDrawerSession();
   const source = classifyDiscussions(href);
@@ -113,6 +131,7 @@ const Harness = ({
         doc: document,
         loggedIn: authRevision > 0,
         loginModal: null,
+        startDiscussionHref,
         onLoginRequired,
       })}
     </>
@@ -120,8 +139,17 @@ const Harness = ({
 };
 
 const root = document.createElement("div");
-const mount = (href: string, authRevision = 0) =>
-  act(() => render(<Harness authRevision={authRevision} href={href} />, root));
+const mount = (href: string, authRevision = 0, startDiscussionHref?: string) =>
+  act(() =>
+    render(
+      <Harness
+        authRevision={authRevision}
+        href={href}
+        startDiscussionHref={startDiscussionHref}
+      />,
+      root
+    )
+  );
 const go = (label: string) =>
   act(() => {
     const control = [
@@ -236,6 +264,216 @@ describe("subject discussion drawer", () => {
       expect(onLoginRequired).toHaveBeenCalledWith("发布讨论");
     }
   );
+
+  it("retries failed posting permission checks without replaying the list", async () => {
+    respond(page(1));
+    request.mockImplementation(abort);
+    await open(forumHref);
+    await resumePosting(forumHref, "发起讨论");
+    const refresh = request.mock.calls[1]?.[0];
+    await act(() =>
+      refresh?.onload({ finalUrl: refresh.url, responseText: "", status: 500 })
+    );
+    await vi.waitFor(() => expect(root.textContent).toContain("请重试"));
+    respond(`${forumPost}${page(99)}`);
+    await go("发起讨论");
+    await vi.waitFor(() =>
+      expect(request.mock.lastCall?.[0].url).toBe(forumEntry)
+    );
+    expect(request).toHaveBeenCalledTimes(4);
+  });
+
+  it("keeps the login intent until the subject supplies a valid entry", async () => {
+    respond(page(1));
+    request.mockImplementation(abort);
+    await open(forumHref);
+    const finish = await resumePosting(forumHref, "发起讨论");
+    await finish(page(2));
+    await vi.waitFor(() =>
+      expect(root.querySelector('[aria-label="发起讨论"]')).toBeNull()
+    );
+    await mount(forumHref, 1, `${forumEntry}&subject_id=5`);
+    expect(request).toHaveBeenCalledTimes(2);
+    await mount(forumHref, 1, forumEntry);
+    await vi.waitFor(() =>
+      expect(request.mock.lastCall?.[0].url).toBe(forumEntry)
+    );
+  });
+
+  it("resumes once when the forum entry arrives after login without replacing the list", async () => {
+    respond(page(1).replace("https://www.douban.com/group/topic/", forumHref));
+    request.mockImplementation(abort);
+    await open(forumHref);
+    const first = await vi.waitFor(() => {
+      const link = root.querySelector(`a[href$="/discussion/1/"]`);
+      expect(link).toBeTruthy();
+      return link;
+    });
+    const finish = await resumePosting(forumHref, "发起讨论");
+    expect(request).toHaveBeenCalledTimes(2);
+    await finish(`${forumPost}${page(99)}`);
+    await vi.waitFor(() =>
+      expect(request.mock.lastCall?.[0].url).toBe(forumEntry)
+    );
+    await mount(forumHref, 1);
+    await act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    await vi.waitFor(() =>
+      expect(root.querySelector("#atv-discussion-compose")).toBeNull()
+    );
+    await act(() => onLoginRequired.mock.lastCall?.[1]?.());
+    expect(request).toHaveBeenCalledTimes(3);
+    expect(first?.isConnected).toBeTruthy();
+  });
+
+  it("drops a pending post when the user opens a topic", async () => {
+    respond(page(1).replace("https://www.douban.com/group/topic/", forumHref));
+    request.mockImplementation(abort);
+    await open(forumHref);
+    const topic = await vi.waitUntil(() =>
+      root.querySelector<HTMLAnchorElement>('a[href$="/discussion/1/"]')
+    );
+    const finish = await resumePosting(forumHref, "发起讨论");
+    await act(() => topic.click());
+    await finish(`${forumPost}${page(99)}`);
+    expect(root.querySelector("#mock-topic")).toBeTruthy();
+    await act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    await vi.waitFor(() =>
+      expect(root.querySelector("#mock-topic")).toBeNull()
+    );
+    expect(root.querySelector("#atv-discussion-compose")).toBeNull();
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps a membership response received during a failed join", async () => {
+    type State = Awaited<ReturnType<typeof membershipApi.readGroupMembership>>;
+    const initial = Promise.withResolvers<State>();
+    const join = Promise.withResolvers<State>();
+    membershipApi.readGroupMembership
+      .mockReturnValueOnce(initial.promise)
+      .mockReturnValueOnce(join.promise);
+    respond(`${groupInfo}${needsJoin}${page(1)}`);
+    await open(groupHref, 1);
+    await vi.waitFor(() => expect(row(1)).toBeTruthy());
+    await go("加入小组");
+    await act(() =>
+      initial.resolve({
+        canFollow: true,
+        followed: false,
+        joined: false,
+        requested: false,
+        joinType: "A",
+        quizUrl: undefined,
+      })
+    );
+    await act(() => join.reject(new Error("无法加入")));
+    await vi.waitFor(() => expect(root.textContent).toContain("无法加入"));
+    await go("小组发言");
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain("加入小组后才能发言")
+    );
+  });
+
+  it("ignores a previous login's join result after membership refresh", async () => {
+    type State = Awaited<ReturnType<typeof membershipApi.readGroupMembership>>;
+    const join = Promise.withResolvers<State>();
+    const member = {
+      canFollow: true,
+      followed: false,
+      joined: true,
+      requested: false,
+      joinType: "A",
+      quizUrl: undefined,
+    };
+    membershipApi.readGroupMembership
+      .mockResolvedValueOnce({ ...member, joined: false })
+      .mockReturnValueOnce(join.promise)
+      .mockResolvedValueOnce({ ...member, joined: false });
+    respond(`${groupInfo}${needsJoin}${page(1)}`);
+    await open(groupHref, 1);
+    await vi.waitFor(() => expect(row(1)).toBeTruthy());
+    await go("加入小组");
+    respond(`${groupInfo}${needsJoin}${page(99)}`);
+    await mount(groupHref, 2);
+    await vi.waitFor(() =>
+      expect(membershipApi.readGroupMembership).toHaveBeenCalledTimes(3)
+    );
+    await act(() => join.resolve(member));
+    await go("小组发言");
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain("加入小组后才能发言")
+    );
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(row(1)).toBeTruthy();
+  });
+
+  it("cancels a pending post when the forum sort changes", async () => {
+    respond(page(1));
+    request.mockImplementation(abort);
+    await open(forumHref);
+    const finish = await resumePosting(forumHref, "发起讨论");
+    respond(
+      forumPost +
+        page(2).replace("https://www.douban.com/group/topic/", forumHref)
+    );
+    await go("最多回应");
+    await finish(forumPost + page(3));
+    await vi.waitFor(() =>
+      expect(root.querySelector('a[href$="/discussion/2/"]')).toBeTruthy()
+    );
+    expect(request).toHaveBeenCalledTimes(3);
+    await go("发起讨论");
+    await vi.waitFor(() =>
+      expect(request.mock.lastCall?.[0].url).toBe(forumEntry)
+    );
+    expect(request).toHaveBeenCalledTimes(4);
+  });
+
+  const resumeGroupPosting = async (joined: boolean) => {
+    const membership =
+      Promise.withResolvers<
+        Awaited<ReturnType<typeof membershipApi.readGroupMembership>>
+      >();
+    membershipApi.readGroupMembership.mockReturnValue(membership.promise);
+    respond(`${groupInfo}${needsJoin}${page(1)}`);
+    request.mockImplementation(abort);
+    await open(groupHref);
+    await vi.waitFor(() => expect(row(1)).toBeTruthy());
+    const finish = await resumePosting(groupHref, "小组发言");
+    await finish(`${groupInfo}${canPost}${page(99)}`);
+    expect(request).toHaveBeenCalledTimes(2);
+    await act(() =>
+      membership.resolve({
+        canFollow: true,
+        followed: false,
+        joined,
+        requested: false,
+        joinType: "A",
+        quizUrl: undefined,
+      })
+    );
+  };
+
+  it("opens once for a member confirmed after the group entry arrives", async () => {
+    await resumeGroupPosting(true);
+    await vi.waitFor(() =>
+      expect(request.mock.lastCall?.[0].url).toBe(`${groupHref}new_topic`)
+    );
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
+  it("shows the join prompt for a late nonmember without opening or joining", async () => {
+    await resumeGroupPosting(false);
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain("加入小组后才能发言")
+    );
+    expect(joinButton()).toBeTruthy();
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(membershipApi.postJoin).not.toHaveBeenCalled();
+  });
 
   it("joins, quits and follows without navigating away from the discussion list", async () => {
     const membership = {
@@ -355,6 +593,28 @@ describe("subject discussion drawer", () => {
         root.textContent?.includes("已推荐小组"),
       ]).toStrictEqual([null, true])
     );
+  });
+
+  it("retries a failed group page without replacing the loaded topics", async () => {
+    respond(`${groupInfo}${needsJoin}${page(1, 25)}`);
+    request.mockImplementationOnce(({ onload, url }) => {
+      onload({ finalUrl: url, responseText: "", status: 500 });
+      return abort();
+    });
+    respond(page(2));
+    await open(groupHref);
+    await vi.waitFor(() => expect(row(1)).toBeTruthy());
+    const first = row(1);
+    await go("加载更多");
+    await vi.waitFor(() => expect(root.textContent).toContain("重新加载"));
+    expect(row(1)).toBe(first);
+    await go("重新加载");
+    await vi.waitFor(() => expect(row(2)).toBeTruthy());
+    expect(row(1)).toBe(first);
+    const cursor = `${groupHref}?start=25`;
+    expect(
+      request.mock.calls.slice(1).map(([options]) => options.url)
+    ).toStrictEqual([cursor, cursor]);
   });
 
   it("preserves the list, scroll and cursor when closing a page-two topic during login refresh", async () => {

@@ -38,68 +38,71 @@ const readDiscussionsFeed = async (
   return { ...previous, next: page.next, topics: [...topics.values()] };
 };
 
-const useDiscussionsFeed = (href: string, authRevision: number) => {
+const useDiscussionsFeed = (href: string, permissionsRevision: number) => {
   const list = usePagedFeed(href, 0, readDiscussionsFeed);
-  const previous = useRef({ authRevision, href });
-  const [refresh, setRefresh] = useState<{
-    authRevision: number;
+  const previous = useRef({ permissionsRevision, href });
+  const [permissions, setPermissions] = useState<{
+    permissionsRevision: number;
     href: string;
-    posting: Posting;
-  }>();
-  const [lastPosting, setLastPosting] = useState<{
-    authRevision: number;
-    posting: Posting;
-  }>();
+    posting?: Posting;
+    failed?: boolean;
+  }>({ permissionsRevision, href });
 
   useEffect(() => {
     const changed =
       previous.current.href === href &&
-      previous.current.authRevision !== authRevision;
-    // eslint-disable-next-line react/immutability -- Track the last observed view and auth revision across effects.
-    previous.current = { authRevision, href };
+      previous.current.permissionsRevision !== permissionsRevision;
+    // eslint-disable-next-line react/immutability -- Track the last observed view and permissions revision across effects.
+    previous.current = { permissionsRevision, href };
     if (!changed) {
-      setRefresh(undefined);
+      setPermissions({ permissionsRevision, href });
       return;
     }
 
     // Refresh posting permissions without replaying pages or replacing the cursor.
     const controller = new AbortController();
-    setRefresh({ authRevision, href, posting: {} });
     const refreshPosting = async () => {
       try {
         const page = await readPage(href, controller.signal);
         if (!controller.signal.aborted) {
-          setRefresh({ authRevision, href, posting: postingFromPage(page) });
+          setPermissions({
+            permissionsRevision,
+            href,
+            posting: postingFromPage(page),
+          });
         }
       } catch {
-        // The drawer can still link to the native posting entry.
+        if (!controller.signal.aborted) {
+          setPermissions({
+            permissionsRevision,
+            href,
+            posting: {},
+            failed: true,
+          });
+        }
       }
     };
     void refreshPosting();
     return () => controller.abort();
-  }, [authRevision, href]);
+  }, [permissionsRevision, href]);
 
-  const currentPosting =
-    refresh?.href === href && refresh.authRevision === authRevision
-      ? refresh.posting
-      : list.feed && postingFromPage(list.feed);
-  const { postingStatus, startDiscussionHref } = currentPosting ?? {};
-  useEffect(() => {
-    if (postingStatus !== undefined || startDiscussionHref !== undefined) {
-      setLastPosting({
-        authRevision,
-        posting: {
-          ...(postingStatus === undefined ? {} : { postingStatus }),
-          ...(startDiscussionHref === undefined ? {} : { startDiscussionHref }),
-        },
-      });
-    }
-  }, [authRevision, postingStatus, startDiscussionHref]);
-
-  const posting =
-    currentPosting ??
-    (lastPosting?.authRevision === authRevision ? lastPosting.posting : {});
-  return { ...list, posting };
+  const current =
+    permissions.href === href &&
+    permissions.permissionsRevision === permissionsRevision;
+  const posting = current
+    ? (permissions.posting ?? postingFromPage(list.feed))
+    : {};
+  const postingPending =
+    !current ||
+    (!permissions.posting && !list.feed && list.status === "loading");
+  return {
+    ...list,
+    posting: {
+      ...posting,
+      pending: postingPending,
+      failed: current && Boolean(permissions.failed),
+    },
+  };
 };
 
 export { useDiscussionsFeed };
