@@ -1,0 +1,222 @@
+.atv-rc-popover.atv-studio-library {
+  z-index: 55;
+  overflow: auto;
+  width: min(330px, calc(100vw - 56px));
+  max-height: min(440px, calc(100dvh - 180px));
+  box-sizing: border-box;
+  padding: 10px;
+  color: var(--atv-text-primary);
+  font-size: 13px;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  line-height: 1.5;
+  overscroll-behavior: contain;
+  text-align: start;
+  white-space: normal;
+}
+
+.atv-rc-popover.atv-discussion-drafts {
+  inset-block: 58px auto;
+  inset-inline: auto 18px;
+}
+
+.atv-studio-library-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.atv-library-head,
+.atv-library-row,
+.atv-library-select,
+.atv-library-pagination,
+.atv-library-skeleton > div {
+  display: flex;
+  align-items: center;
+}
+
+.atv-library-head {
+  gap: 4px;
+  padding-inline-start: 8px;
+}
+
+.atv-library-head > span {
+  color: var(--atv-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-library-head > button:first-of-type {
+  margin-inline-start: auto;
+}
+
+.atv-studio-library .atv-rc-icon-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.atv-library-select,
+.atv-library-skeleton > div {
+  min-width: 0;
+  min-height: 52px;
+  flex: 1;
+  padding: 8px;
+  gap: 10px;
+}
+
+.atv-library-select {
+  border: 0;
+  border-radius: var(--atv-radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.atv-library-select[aria-current="true"] {
+  background: var(--atv-accent-hover);
+  color: var(--atv-accent-bright);
+}
+
+.atv-library-row {
+  gap: 4px;
+}
+
+.atv-library-art,
+.atv-library-skeleton i {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--atv-radius-sm);
+  place-items: center;
+}
+
+.atv-library-art {
+  position: relative;
+  background: var(--atv-bg-elevated);
+  color: var(--atv-text-secondary);
+}
+
+.atv-library-art img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.atv-library-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.atv-library-copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-library-copy > span,
+.atv-library-state strong,
+.atv-library-confirm strong {
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-library-note,
+.atv-studio-library small,
+.atv-library-confirm > span:not([role]) {
+  color: var(--atv-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-library-note {
+  display: block;
+  padding: 6px 8px;
+}
+
+.atv-library-pagination {
+  justify-content: center;
+  gap: 12px;
+}
+
+.atv-library-state {
+  display: grid;
+  min-height: 156px;
+  box-sizing: border-box;
+  padding: 12px;
+  gap: 5px;
+  justify-items: center;
+  overflow-wrap: anywhere;
+  place-content: center;
+  text-align: center;
+}
+
+.atv-library-state .atv-library-art {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--atv-radius-lg);
+  margin-bottom: 5px;
+}
+
+.atv-library-state[role="alert"] .atv-library-art {
+  background: transparent;
+}
+
+.atv-library-skeleton span {
+  width: 49%;
+  height: 11px;
+}
+
+.atv-library-skeleton div:nth-child(2) span {
+  width: 65%;
+}
+
+.atv-library-skeleton div:last-child span {
+  width: 38%;
+}
+
+.atv-library-confirm {
+  display: grid;
+  padding: 8px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.atv-studio-library .atv-discussion-collection-primary.is-danger {
+  background: var(--atv-danger);
+  color: var(--atv-text-on-accent);
+}
+
+.atv-studio-library-body > strong {
+  display: block;
+  padding: 5px 4px 10px;
+}
+
+.atv-studio-library :disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.atv-studio-library :focus-visible {
+  outline: 2px solid var(--atv-accent-outline);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .atv-library-select:hover:not(:disabled, [aria-current="true"]),
+  .atv-studio-library
+    .atv-discussion-collection-secondary:hover:not(:disabled) {
+    background: var(--atv-bg-hover-strong);
+  }
+}
+
+.atv-discussion-draft-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--atv-accent);
+}

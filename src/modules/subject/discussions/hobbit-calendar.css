@@ -1,0 +1,144 @@
+.atv-hp .rec-calendar {
+  display: grid;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.atv-hp .rec-calendar .rec-cal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 6px;
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-semibold);
+  gap: 2px;
+}
+
+.atv-hp .rec-calendar .rec-cal-head button {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--atv-radius-pill);
+  color: var(--atv-text-secondary);
+}
+
+.atv-hp .rec-cal-head > button:first-child svg {
+  transform: rotate(90deg);
+}
+
+.atv-hp .rec-cal-head > button:last-child svg {
+  transform: rotate(-90deg);
+}
+
+.atv-hp .rec-cal-grid {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.atv-hp .rec-cal-grid span {
+  padding: 2px 0 6px;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  text-align: center;
+}
+
+.atv-hp .rec-cal-grid button[aria-current="date"]:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1px var(--atv-accent-border-strong);
+  color: var(--atv-accent-bright);
+}
+
+.atv-hp .rec-cal-title,
+.atv-hp .rec-calendar .rec-cal-head .rec-cal-year {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.atv-hp .rec-calendar .rec-cal-head .rec-cal-year {
+  width: auto;
+  border-radius: var(--atv-radius-sm);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+  padding-inline: 5px;
+}
+
+.atv-hp .rec-calendar .rec-cal-head .rec-cal-year svg {
+  width: 12px;
+  height: 12px;
+  transform: none;
+}
+
+.atv-hp .rec-calendar .rec-cal-head .rec-cal-year[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.atv-hp .rec-cal-years {
+  display: grid;
+  max-height: min(196px, 50dvh);
+  padding: 3px;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 3px;
+}
+
+.atv-hp .rec-calendar .rec-cal-years button,
+.atv-hp .rec-calendar .rec-cal-reset {
+  min-height: 30px;
+  border-radius: var(--atv-radius-sm);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+}
+
+.atv-hp .rec-form .rec-cal-years button[aria-selected="true"] {
+  background: var(--atv-accent-active);
+  box-shadow: inset 0 0 0 1px var(--atv-accent-border-strong);
+  color: var(--atv-text-primary);
+}
+
+.atv-hp .rec-cal-days,
+.atv-hp .rec-cal-days tbody {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.atv-hp .rec-cal-days td {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.atv-hp .rec-calendar .rec-cal-days button {
+  width: min(100%, 30px);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  font-size: var(--atv-type-caption);
+  margin-inline: auto;
+  scroll-margin: 4px;
+}
+
+.atv-hp .rec-form .rec-calendar button:focus-visible {
+  outline-color: var(--atv-text-primary);
+  outline-offset: -2px;
+}
+
+@media (width <= 320px) {
+  .atv-hp .rec-date .rec-panel:has(.rec-calendar) {
+    right: 0;
+    left: 0 !important;
+    width: min(276px, 100dvw - 12px) !important;
+    margin-inline: auto;
+  }
+}
+
+@media (height <= 320px) {
+  .atv-hp .rec-date .rec-panel:has(.rec-calendar) {
+    top: 50% !important;
+    max-height: calc(100dvh - 12px) !important;
+    transform: translateY(-50%);
+  }
+}

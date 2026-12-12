@@ -53,9 +53,8 @@ type DiscussionsDrawerProps = {
   group?: DiscussionGroupInfo | undefined;
   groupHref?: string | undefined;
   sourceHref?: string | undefined;
-  composeHref?: string | undefined;
   notice?: string | undefined;
-  onCompose?: (() => void) | undefined;
+  onCompose?: ((trigger: HTMLButtonElement) => void) | undefined;
   onLogin?: (() => void) | undefined;
   onRetry: () => void;
   onMore: () => void;
@@ -111,11 +110,10 @@ const InfoIcon = () => (
 );
 
 const DrawerCompose = ({
-  composeHref,
   mode,
   onCompose,
   iconOnly = false,
-}: Pick<DiscussionsDrawerProps, "composeHref" | "mode" | "onCompose"> & {
+}: Pick<DiscussionsDrawerProps, "mode" | "onCompose"> & {
   iconOnly?: boolean;
 }) => {
   const label = composeLabels[mode];
@@ -123,23 +121,11 @@ const DrawerCompose = ({
     ? "atv-modal-icon-button atv-comments-drawer-write"
     : "atv-comments-drawer-retry atv-discussions-primary";
   const content = iconOnly ? <IconPencil /> : label;
-  if (composeHref) {
-    return (
-      <a
-        aria-label={label}
-        class={className}
-        href={composeHref}
-        title={iconOnly ? label : undefined}
-      >
-        {content}
-      </a>
-    );
-  }
   return onCompose ? (
     <button
       aria-label={label}
       class={className}
-      onClick={onCompose}
+      onClick={(event) => onCompose(event.currentTarget)}
       title={iconOnly ? label : undefined}
       type="button"
     >

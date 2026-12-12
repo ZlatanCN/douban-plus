@@ -7,11 +7,14 @@ import type {
   DiscussionSource,
   DiscussionsPage,
 } from "@/domains/subject-discussions";
+import { discussionComposerUrl } from "@/domains/subject-discussions/compose-navigation";
 import { ModalSession } from "@/shared/components/modal/modal-session";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import type { DiscussionData } from "../domain";
 import { useDrawerIntro } from "../navigation/use-drawer-intro";
+import { DiscussionComposeModal } from "./discussion-compose-modal";
+import type { DiscussionComposeTarget } from "./discussion-compose-modal";
 import { DiscussionModal } from "./discussion-modal";
 import { DiscussionsDrawer } from "./discussions-drawer";
 import type { DiscussionsDrawerProps } from "./discussions-drawer";
@@ -32,12 +35,14 @@ type DiscussionHeader = {
 type SubjectDiscussionsDrawerProps = {
   authRevision: number;
   doc: Document;
+  subjectTitle?: string;
+  subjectPoster?: string | null | undefined;
   forumEpisodes?: DiscussionData["forumEpisodes"];
   intro: boolean;
   loggedIn: boolean;
   loginModal: ComponentChildren;
   onClose: () => void;
-  onLoginRequired: (action: string) => void;
+  onLoginRequired: (action: string, resume?: () => void) => void;
   source: DiscussionSource;
   startDiscussionHref?: string | undefined;
   total?: number | undefined;
@@ -134,34 +139,88 @@ const useDiscussionTopic = ({
 
 const useDrawerPostingActions = (
   {
+    doc,
     loggedIn,
     onLoginRequired,
     source,
     startDiscussionHref,
   }: Pick<
     SubjectDiscussionsDrawerProps,
-    "loggedIn" | "onLoginRequired" | "source" | "startDiscussionHref"
+    "doc" | "loggedIn" | "onLoginRequired" | "source" | "startDiscussionHref"
   >,
   posting: ReturnType<typeof useDiscussionsFeed>["posting"],
-  needsJoin: boolean
+  needsJoin: boolean,
+  target: DiscussionComposeTarget,
+  onPublished: () => void
 ) => {
   const [joinPrompt, setJoinPrompt] = useState(false);
-  if (!loggedIn) {
-    const login = () => onLoginRequired("发布讨论");
-    return {
-      notice: "登录后即可发起讨论和回应",
-      onCompose: login,
-      onLogin: login,
-    };
-  }
+  const [resumeTrigger, setResumeTrigger] = useState<HTMLButtonElement>();
+  const composer = useModalRequest<{
+    href: string;
+    target: DiscussionComposeTarget;
+    trigger: HTMLButtonElement;
+  }>();
+  const { handleOpen, handleClose } = composer;
+  const label = source.kind === "group" ? "发布话题" : "发布讨论";
   const fallback =
     source.kind === "group" ? `${source.href}new_topic` : startDiscussionHref;
+  const href = [posting.startDiscussionHref, fallback]
+    .map(
+      (candidate) =>
+        candidate && discussionComposerUrl(candidate, source.kind, source.id)
+    )
+    .find(Boolean);
+
+  useEffect(() => {
+    if (!(loggedIn && resumeTrigger)) {
+      return;
+    }
+    if (needsJoin) {
+      setJoinPrompt(true);
+    } else if (href) {
+      handleOpen({ href, target, trigger: resumeTrigger });
+    }
+    setResumeTrigger(undefined);
+  }, [handleOpen, href, loggedIn, needsJoin, resumeTrigger, target]);
+
+  const onCompose = (trigger: HTMLButtonElement) => {
+    if (!loggedIn) {
+      onLoginRequired(label, () => setResumeTrigger(trigger));
+    } else if (needsJoin) {
+      setJoinPrompt(true);
+    } else if (href) {
+      handleOpen({ href, target, trigger });
+    }
+  };
+  const { active } = composer;
+  const close = () => {
+    handleClose();
+    doc.defaultView?.requestAnimationFrame(() =>
+      active?.value.trigger.focus({ preventScroll: true })
+    );
+  };
+  const composeModal = active ? (
+    <ModalSession request={active}>
+      <DiscussionComposeModal
+        href={active.value.href}
+        kind={source.kind}
+        target={active.value.target}
+        sourceId={source.id}
+        onLoginRequired={onLoginRequired}
+        onClose={close}
+        onPublished={() => {
+          close();
+          onPublished();
+        }}
+      />
+    </ModalSession>
+  ) : null;
+  const joinNotice = joinPrompt && needsJoin ? "加入小组后才能发言" : undefined;
   return {
-    composeHref: needsJoin
-      ? undefined
-      : (posting.startDiscussionHref ?? fallback),
-    notice: joinPrompt && needsJoin ? "加入小组后才能发言" : undefined,
-    onCompose: needsJoin ? () => setJoinPrompt(true) : undefined,
+    composeModal,
+    notice: loggedIn ? joinNotice : "登录后即可发起讨论和回应",
+    onCompose: !loggedIn || needsJoin || href ? onCompose : undefined,
+    onLogin: loggedIn ? undefined : () => onLoginRequired("发布讨论"),
   };
 };
 
@@ -185,10 +244,27 @@ const useDiscussionHeader = (feed: DiscussionsPage | undefined) => {
   };
 };
 
+const composeTarget = (
+  isGroup: boolean,
+  group: DiscussionsPage["group"],
+  subjectTitle: string | undefined,
+  subjectPoster: string | null | undefined,
+  forumEpisodes: DiscussionData["forumEpisodes"],
+  selection: { tab: string; episode: string }
+): DiscussionComposeTarget => ({
+  ...selection,
+  title: (isGroup ? group?.name : subjectTitle) ?? "",
+  poster: (isGroup ? group?.iconHref : subjectPoster) ?? "",
+  official: group?.official ?? false,
+  rules: group?.rules ?? "",
+  episodes: forumEpisodes ?? [],
+});
 const SubjectDiscussionsDrawer = ({
   authRevision,
   doc,
   forumEpisodes,
+  subjectTitle,
+  subjectPoster,
   intro,
   loggedIn,
   loginModal,
@@ -225,10 +301,19 @@ const SubjectDiscussionsDrawer = ({
     (membership.state
       ? !membership.state.joined
       : posting.postingStatus === "join");
-  const postingActions = useDrawerPostingActions(
-    { loggedIn, onLoginRequired, source, startDiscussionHref },
+  const { composeModal, ...postingActions } = useDrawerPostingActions(
+    { doc, loggedIn, onLoginRequired, source, startDiscussionHref },
     posting,
-    needsJoin
+    needsJoin,
+    composeTarget(
+      isGroup,
+      group,
+      subjectTitle,
+      subjectPoster,
+      forumEpisodes,
+      selection
+    ),
+    reload
   );
   const { onOpenTopic, topicModal } = useDiscussionTopic({
     doc,
@@ -253,6 +338,7 @@ const SubjectDiscussionsDrawer = ({
     overlayContent: (
       <>
         {topicModal}
+        {composeModal}
         {loginModal}
       </>
     ),
@@ -260,7 +346,7 @@ const SubjectDiscussionsDrawer = ({
     scrollRef,
     showSkeleton: introPending,
     sourceHref: source.href,
-    surfaceInert: Boolean(topicModal || loginModal),
+    surfaceInert: Boolean(topicModal || composeModal || loginModal),
     topics: visibleTopics,
     total: header.total ?? total,
   };

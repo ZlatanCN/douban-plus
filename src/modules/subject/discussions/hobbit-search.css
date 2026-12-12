@@ -1,0 +1,55 @@
+.atv-hp .rec-cover {
+  width: 28px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--atv-radius-xs);
+  background: var(--atv-bg-elevated);
+}
+
+.atv-hp .rec-result {
+  min-width: 0;
+  flex: 1;
+  font-size: var(--atv-type-caption);
+  line-height: 1.45;
+}
+
+.atv-hp .rec-search .rec-result small {
+  display: -webkit-box;
+  margin-top: 2px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.atv-hp .rec-search li[aria-disabled="true"] {
+  color: var(--atv-text-tertiary);
+  cursor: not-allowed;
+}
+
+.atv-hp .rec-limit,
+.atv-hp .rec-next {
+  padding: 10px;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+  text-align: center;
+}
+
+.atv-hp .rec-limit {
+  position: sticky;
+  top: 0;
+  background: var(--atv-bg-secondary);
+}
+
+.atv-hp .rec-next {
+  border: 0;
+  border-radius: var(--atv-radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.atv-hp .rec-next:hover,
+.atv-hp .rec-next:focus-visible {
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-primary);
+}

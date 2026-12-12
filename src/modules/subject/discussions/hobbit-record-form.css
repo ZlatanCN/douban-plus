@@ -1,0 +1,219 @@
+.atv-hp .rec-form {
+  display: grid;
+  margin-top: 2px;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-caption);
+  gap: 14px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.atv-hp .rec-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.atv-hp .rec-field[data-wide="true"] {
+  grid-column: 1/-1;
+}
+
+.atv-hp .rec-label,
+.atv-hp .rec-unit,
+.atv-hp .rec-panel small {
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+}
+
+.atv-hp .rec-unit,
+.atv-hp .rec-panel small {
+  color: var(--atv-text-tertiary);
+}
+
+.atv-hp :where(.rec-form button, .rec-form input) {
+  all: unset;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.atv-hp :where(.rec-form button) {
+  display: grid;
+  cursor: pointer;
+  place-items: center;
+}
+
+.atv-hp .rec-form input {
+  width: 100%;
+  cursor: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-hp .rec-form label.rec-control input:focus {
+  outline: none;
+}
+
+.atv-hp .rec-form button:focus-visible,
+.atv-hp label.rec-control:focus-within {
+  outline: 1px solid var(--atv-accent-border-strong);
+  outline-offset: 0;
+}
+
+.atv-hp .rec-form .rec-control,
+.atv-hp .rec-picked {
+  display: flex;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-elevated);
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-caption);
+  gap: 6px;
+}
+
+.atv-hp .rec-form .rec-control {
+  width: 100%;
+}
+
+.atv-hp .rec-control svg {
+  flex: none;
+  color: var(--atv-text-tertiary);
+  margin-inline-start: auto;
+}
+
+.atv-hp .rec-muted,
+.atv-hp .rec-form input::placeholder {
+  color: var(--atv-text-tertiary);
+}
+
+.atv-hp .rec-choices {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.atv-hp .rec-search {
+  min-width: 0;
+  flex: 1 0 60%;
+}
+
+.atv-hp .rec-search:first-child:has(+ .rec-picked) {
+  flex-basis: 100%;
+}
+
+.atv-hp .rec-picked {
+  max-width: 100%;
+  padding-right: 4px;
+  background: var(--atv-accent-active);
+  color: var(--atv-accent-bright);
+  gap: 4px;
+}
+
+.atv-hp .rec-picked span,
+.atv-hp .rec-panel li span,
+.atv-hp .rec-panel small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-hp .rec-picked button {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--atv-text-tertiary);
+}
+
+.atv-hp .rec-panel {
+  position: fixed;
+  z-index: 5;
+  display: grid;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-lg);
+  margin: 0;
+  background: var(--atv-bg-secondary);
+  box-shadow: var(--atv-shadow-popover);
+  color: var(--atv-text-primary);
+  font: inherit;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  inset: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.atv-hp .rec-panel ul {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+}
+
+.atv-hp .rec-panel ul:empty {
+  display: none;
+}
+
+.atv-hp .rec-panel li {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--atv-radius-sm);
+  cursor: pointer;
+  gap: 8px;
+  text-align: start;
+}
+
+.atv-hp .rec-panel img {
+  width: 28px;
+  height: 38px;
+  flex: none;
+  border-radius: var(--atv-radius-xs);
+  object-fit: cover;
+}
+
+.atv-hp .rec-empty {
+  padding: 8px;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+}
+
+.atv-hp .rec-form button:disabled {
+  color: var(--atv-text-tertiary);
+  cursor: default;
+  opacity: 0.4;
+}
+
+@media (hover: hover) {
+  .atv-hp .rec-form button:enabled:hover,
+  .atv-hp .rec-panel li:not([aria-disabled="true"]):hover {
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
+  }
+}
+
+.atv-hp .rec-panel li[data-active="true"] {
+  background: var(--atv-bg-hover-strong);
+  color: var(--atv-text-primary);
+}
+
+.atv-hp .rec-form .rec-cal-grid button[aria-pressed="true"] {
+  background: var(--atv-accent);
+  color: var(--atv-text-on-accent);
+}
+
+.atv-hp .rec-form .rec-cities button[aria-pressed="true"],
+.atv-hp .rec-panel li[aria-selected="true"] {
+  background: var(--atv-accent-active);
+  box-shadow: inset 0 0 0 1px var(--atv-accent-border-strong);
+  color: var(--atv-accent-bright);
+}

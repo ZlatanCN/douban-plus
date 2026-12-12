@@ -1,0 +1,153 @@
+.atv-dc-content {
+  display: contents;
+}
+
+.atv-dc-initial {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.atv-dc-state {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.atv-dc-official,
+.atv-dc-preview-tags {
+  color: var(--atv-accent);
+}
+
+.atv-dc-studio .atv-rc-title-input {
+  display: block;
+  overflow: hidden;
+  field-sizing: content;
+  overflow-wrap: anywhere;
+  resize: none;
+  white-space: pre-wrap;
+}
+
+.atv-dc-studio .atv-rc-ribbon {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.atv-dc-studio .atv-rc-tool-btn {
+  flex-shrink: 0;
+}
+
+.atv-discussion-compose-blocks {
+  position: relative;
+  min-height: 180px;
+}
+
+.atv-discussion-compose-paragraph {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.atv-discussion-compose-paragraph .atv-rc-text-block {
+  min-width: 0;
+  flex: 1;
+}
+
+.atv-discussion-compose-paragraph.is-centered .atv-rc-text-block {
+  text-align: center;
+}
+
+.atv-discussion-compose-paragraph.is-highlight {
+  padding: 10px 14px;
+  border-radius: var(--atv-radius-sm);
+  background: color-mix(in srgb, var(--atv-accent) 9%, transparent);
+}
+
+.atv-discussion-compose-marker {
+  color: var(--atv-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-dc-studio mark {
+  border-radius: 3px;
+  background: rgb(223 184 96 / 19%);
+  color: #f0d894;
+}
+
+.atv-dc-studio .atv-rc-outline-kicker button {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--atv-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.atv-dc-studio .atv-rc-outline-kicker button[aria-pressed="true"] {
+  background: var(--atv-border-subtle);
+  color: var(--atv-text-primary);
+}
+
+.atv-dc-rules {
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-body);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.atv-dc-error {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  border: 1px solid var(--atv-rc-danger-border);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-card);
+  color: var(--atv-danger);
+  font-size: var(--atv-type-body);
+  overflow-wrap: anywhere;
+}
+
+.atv-dc-studio .atv-rc-submodal:has(> .atv-rc-submodal-title) {
+  padding: 22px;
+  gap: 16px;
+}
+
+.atv-dc-studio .atv-rc-submodal-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.atv-dc-captcha {
+  width: 100%;
+  height: min(480px, 65dvh);
+  border: 0;
+}
+
+@media (width <= 640px) {
+  .atv-dc-studio .atv-rc-chrome-right {
+    gap: 0;
+  }
+
+  .atv-dc-studio .atv-rc-subject {
+    gap: 6px;
+  }
+
+  .atv-dc-studio .atv-rc-outline-rail {
+    background: var(--atv-bg-card);
+  }
+
+  .atv-dc-studio .atv-rc-ribbon {
+    justify-content: flex-start;
+  }
+
+  .atv-dc-studio .atv-rc-word-ring-btn {
+    white-space: nowrap;
+  }
+}

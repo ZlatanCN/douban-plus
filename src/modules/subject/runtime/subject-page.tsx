@@ -534,6 +534,8 @@ const SubjectPage = ({
         onLoginRequired: requestLogin,
         forumEpisodes: data.discussions.forumEpisodes,
         startDiscussionHref: data.discussions.startDiscussionHref,
+        subjectTitle: data.title.primary,
+        subjectPoster: data.poster,
         total: data.discussions.allDiscussions?.total,
       })}
       {reviewsDrawerRequest ? (
