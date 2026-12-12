@@ -55,6 +55,11 @@ const mount = ({
   return onOpenReview;
 };
 
+const button = (label: string) =>
+  [...root.querySelectorAll("button")].find(
+    (item) => item.textContent?.trim() === label
+  );
+
 const openButtons = () =>
   root.querySelectorAll<HTMLButtonElement>(".atv-review-open-button");
 
@@ -74,9 +79,7 @@ describe("native review drawer", () => {
     const onOpenReview = mount();
 
     await vi.waitFor(() => expect(openButtons()).toHaveLength(1));
-    const more = [...root.querySelectorAll("button")].find(
-      (button) => button.textContent === "加载更多"
-    );
+    const more = button("加载更多");
     await act(() => more?.click());
     await vi.waitFor(() => expect(openButtons()).toHaveLength(2));
     expect(fetchPage.mock.calls[1]?.[0]).toBe(`${href}?sort=hotest&start=20`);
@@ -87,6 +90,35 @@ describe("native review drawer", () => {
       expect.objectContaining({ id: "202", usefulCount: 23, voted: "useful" }),
       row
     );
+  });
+
+  it("keeps the first page and retries only the failed cursor once", async () => {
+    const fetchPage = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(nativePage("101", "?sort=hotest&start=20"))
+      .mockResolvedValueOnce(new Response("", { status: 500 }))
+      .mockResolvedValueOnce(nativePage("202"));
+    vi.stubGlobal("fetch", fetchPage);
+    mount();
+    await vi.waitFor(() => expect(openButtons()).toHaveLength(1));
+    const [first] = openButtons();
+    await act(() => button("加载更多")?.click());
+    await vi.waitFor(() => expect(button("重新加载")).toBeDefined());
+    expect(openButtons()[0]).toBe(first);
+    const retry = button("重新加载");
+    await act(() => {
+      retry?.click();
+      retry?.click();
+    });
+    await vi.waitFor(() => expect(openButtons()).toHaveLength(2));
+    expect(openButtons()[0]).toBe(first);
+    expect(button("重新加载")).toBeUndefined();
+    expect(button("加载更多")).toBeUndefined();
+    const cursor = `${href}?sort=hotest&start=20`;
+    expect(fetchPage.mock.calls.slice(1).map(([url]) => url)).toStrictEqual([
+      cursor,
+      cursor,
+    ]);
   });
 
   it("stops when the native pager switches the review sort", async () => {

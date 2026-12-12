@@ -67,7 +67,7 @@ const SubjectReviewsDrawer = ({
   const [sort, setSort] = useState<ReviewSortKey>("hot");
   const [query, setQuery] = useState("");
   const introPending = useDrawerIntro(doc, intro);
-  const { feed, more, phase, reload } = useReviewsFeed(
+  const { feed, more, retry, status, tail } = useReviewsFeed(
     reviewsFeedHref(href, sort),
     authRevision
   );
@@ -82,10 +82,6 @@ const SubjectReviewsDrawer = ({
   }, [baseReviews, onReviewsLoaded]);
   const reviews = searchReviews(baseReviews, query, score);
   const noFriends = sort === "follows" && baseReviews.length === 0;
-  const renderedPhase = feed ? "ready" : phase;
-  const pagePhase = phase === "ready" ? "more" : phase;
-  const status = introPending ? "loading" : renderedPhase;
-  const tail = feed?.next ? pagePhase : "done";
   const mergedTotal =
     feed?.total === undefined
       ? undefined
@@ -113,7 +109,7 @@ const SubjectReviewsDrawer = ({
         setScore("all");
         setQuery("");
       }}
-      onRetry={feed ? more : reload}
+      onRetry={retry}
       onScoreChange={setScore}
       onSortChange={(next) => {
         if (next === "follows" && !loggedIn) {
@@ -133,7 +129,7 @@ const SubjectReviewsDrawer = ({
       score={score}
       showSkeleton={introPending || (intro && !feed && sort === "hot")}
       sort={sort}
-      status={status}
+      status={introPending ? "loading" : status}
       surfaceInert={suspended}
       tail={tail}
       total={mergedTotal}

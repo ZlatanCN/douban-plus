@@ -29,7 +29,7 @@ const usePagedFeed = <Feed extends { next: string | null }>(
   ) => Promise<Feed>
 ) => {
   const [state, setState] = useState<FeedState<Feed>>();
-  const [retry, setRetry] = useState(0);
+  const [revision, setRevision] = useState(0);
   const request = useRef<AbortController | null>(null);
   const start = useCallback(
     async (url: string, feed?: Feed): Promise<void> => {
@@ -59,7 +59,7 @@ const usePagedFeed = <Feed extends { next: string | null }>(
     return () => {
       setActiveRequest(request, null);
     };
-  }, [href, authRevision, retry, start]);
+  }, [href, authRevision, revision, start]);
 
   const current = state?.href === href ? state : undefined;
   const feed = current?.feed;
@@ -68,12 +68,17 @@ const usePagedFeed = <Feed extends { next: string | null }>(
       void start(feed.next, feed);
     }
   }, [feed, start]);
+  const reload = () => setRevision((value) => value + 1);
+  const phase = current?.phase ?? "loading";
+  const nextPhase = phase === "ready" ? "more" : phase;
   return {
     feed,
-    phase: current?.phase ?? "loading",
-    reload: () => setRetry((attempt) => attempt + 1),
+    status: feed ? "ready" : phase,
+    tail: feed?.next ? nextPhase : "done",
+    retry: feed ? more : reload,
+    reload,
     more,
-  };
+  } as const;
 };
 
 export { usePagedFeed };

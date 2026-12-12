@@ -365,55 +365,82 @@ describe("short-comment drawer on the subject page", () => {
     }
   });
 
-  it("loads subsequent latest pages until a selected rating appears", async () => {
-    const firstPage = nativeCommentRow("first", 5, "较新的好评");
-    const next =
-      '<a data-page="next" href="?start=20&amp;status=P&amp;sort=time">后页</a>';
-    const lastPage = Promise.withResolvers<Response>();
-    const fetchComments = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(nativeComments(firstPage)))
-      .mockResolvedValueOnce(new Response(nativeComments(firstPage, next)))
-      .mockResolvedValueOnce(
-        new Response(
-          nativeComments(
-            nativeCommentRow("second", 3, "一般短评"),
-            next.replace("start=20", "start=40")
+  it.each([false, true])(
+    "continues seeking a rating across latest pages (cursor failure: %s)",
+    async (failsOnce) => {
+      const firstPage = nativeCommentRow("first", 5, "较新的好评");
+      const next =
+        '<a data-page="next" href="?start=20&amp;status=P&amp;sort=time">后页</a>';
+      const lastPage = Promise.withResolvers<Response>();
+      const fetchComments = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response(nativeComments(firstPage)))
+        .mockResolvedValueOnce(new Response(nativeComments(firstPage, next)));
+      if (failsOnce) {
+        fetchComments.mockResolvedValueOnce(new Response("", { status: 500 }));
+      }
+      fetchComments
+        .mockResolvedValueOnce(
+          new Response(
+            nativeComments(
+              nativeCommentRow("second", 3, "一般短评"),
+              next.replace("start=20", "start=40")
+            )
           )
         )
-      )
-      .mockReturnValueOnce(lastPage.promise);
-    vi.stubGlobal("fetch", fetchComments);
-    vi.stubGlobal("IntersectionObserver", undefined);
-    const root = renderPage();
-    try {
-      root
-        .querySelector<HTMLAnchorElement>(
-          "#atv-comments a[aria-haspopup=dialog]"
-        )
-        ?.click();
-      await vi.waitFor(() =>
-        expect(root.querySelector(".atv-comments-drawer-row")).toBeTruthy()
-      );
-      const drawer = root.querySelector("#atv-comments-drawer");
-      const buttons = [...(drawer?.querySelectorAll("button") ?? [])];
-      buttons.find((button) => button.textContent === "最新")?.click();
-      buttons.find((button) => button.textContent?.startsWith("差评"))?.click();
-      await vi.waitFor(() => expect(fetchComments).toHaveBeenCalledTimes(4));
-      expect(drawer?.textContent).not.toContain("继续查看短评");
-      lastPage.resolve(
-        new Response(nativeComments(nativeCommentRow("third", 2, "匹配的差评")))
-      );
-      await vi.waitFor(() =>
-        expect(
-          drawer?.querySelector(".atv-comments-drawer-row")?.textContent
-        ).toContain("匹配的差评")
-      );
-    } finally {
-      render(null, root);
-      vi.unstubAllGlobals();
+        .mockReturnValueOnce(lastPage.promise);
+      vi.stubGlobal("fetch", fetchComments);
+      vi.stubGlobal("IntersectionObserver", undefined);
+      const root = renderPage();
+      try {
+        root
+          .querySelector<HTMLAnchorElement>(
+            "#atv-comments a[aria-haspopup=dialog]"
+          )
+          ?.click();
+        await vi.waitFor(() =>
+          expect(root.querySelector(".atv-comments-drawer-row")).toBeTruthy()
+        );
+        const drawer = root.querySelector("#atv-comments-drawer");
+        const buttons = [...(drawer?.querySelectorAll("button") ?? [])];
+        buttons.find((button) => button.textContent === "最新")?.click();
+        buttons
+          .find((button) => button.textContent?.startsWith("差评"))
+          ?.click();
+        if (failsOnce) {
+          const retry = await vi.waitUntil(() =>
+            [...(drawer?.querySelectorAll("button") ?? [])].find(
+              (button) => button.textContent?.trim() === "重新加载"
+            )
+          );
+          retry.click();
+        }
+        await vi.waitFor(() =>
+          expect(fetchComments).toHaveBeenCalledTimes(failsOnce ? 5 : 4)
+        );
+        const offsets = fetchComments.mock.calls
+          .slice(2)
+          .map(([url]) => new URL(String(url)).searchParams.get("start"));
+        expect(offsets).toStrictEqual(
+          failsOnce ? ["20", "20", "40"] : ["20", "40"]
+        );
+        expect(drawer?.textContent).not.toContain("继续查看短评");
+        lastPage.resolve(
+          new Response(
+            nativeComments(nativeCommentRow("third", 2, "匹配的差评"))
+          )
+        );
+        await vi.waitFor(() =>
+          expect(
+            drawer?.querySelector(".atv-comments-drawer-row")?.textContent
+          ).toContain("匹配的差评")
+        );
+      } finally {
+        render(null, root);
+        vi.unstubAllGlobals();
+      }
     }
-  });
+  );
 
   it("retries a failed first page and follows the native next URL", async () => {
     const next =

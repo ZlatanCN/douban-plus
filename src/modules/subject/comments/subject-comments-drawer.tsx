@@ -44,22 +44,6 @@ type SubjectCommentsDrawerProps = {
   suspended: boolean;
 };
 
-const drawerLoadState = (
-  feed: ReturnType<typeof useCommentsFeed>["feed"],
-  phase: ReturnType<typeof useCommentsFeed>["phase"],
-  introPending: boolean
-) => {
-  const status = feed && !introPending ? "ready" : phase;
-  let tail: "done" | "more" | "loading" | "error" = "done";
-  if (feed?.next) {
-    tail = phase === "ready" ? "more" : phase;
-  }
-  return {
-    status: introPending && status === "ready" ? "loading" : status,
-    tail,
-  } as const;
-};
-
 const SubjectCommentsDrawer = ({
   authRevision,
   doc,
@@ -77,10 +61,13 @@ const SubjectCommentsDrawer = ({
   const [sort, setSort] = useState<CommentSortKey>("hot");
   const [query, setQuery] = useState("");
   const introPending = useDrawerIntro(doc, intro);
-  const { feed, more, phase, reload } = useCommentsFeed(
-    feedHref(href, sort, score),
-    authRevision
-  );
+  const {
+    feed,
+    more,
+    retry,
+    status: pageStatus,
+    tail,
+  } = useCommentsFeed(feedHref(href, sort, score), authRevision);
   const [header, setHeader] = useState<{
     counts: ReturnType<typeof ratingScoreCounts> | undefined;
     hotRatings: ReadonlyMap<string, Pick<SubjectComment, "rating">>;
@@ -121,7 +108,8 @@ const SubjectCommentsDrawer = ({
         ? b.votes.count - a.votes.count
         : (b.time?.label ?? "").localeCompare(a.time?.label ?? "")
   );
-  const { status, tail } = drawerLoadState(feed, phase, introPending);
+  const status =
+    introPending && pageStatus === "ready" ? "loading" : pageStatus;
   // Native latest and friends pages are filtered by rating locally.
   const seekingRating =
     sort !== "hot" &&
@@ -152,7 +140,7 @@ const SubjectCommentsDrawer = ({
         setScore("all");
         setQuery("");
       }}
-      onRetry={feed ? more : reload}
+      onRetry={retry}
       onScoreChange={setScore}
       onSortChange={(next) => {
         if (next === "follows" && !loggedIn) {
