@@ -5,6 +5,7 @@ import {
   fetchImdbRating,
   fetchImdbSingleSeasonEpisodes,
 } from "@/modules/subject/api/external-ratings/imdb";
+import { createSeasonIdentity } from "@/modules/subject/api/external-ratings/imdb/season-identity";
 import { fetchSerializdSeasonEpisodes } from "@/modules/subject/api/external-ratings/serializd";
 import {
   episodeScope,
@@ -116,29 +117,37 @@ describe("SubjectPageRuntime episode resolution", () => {
     const requests = vi.fn<(url: string) => void>();
     mockNetwork((url) => {
       requests(url);
-      return { body: "", status: 404 };
+      return {
+        body: JSON.stringify({
+          data: {
+            title: {
+              id: "tt9174558",
+              titleText: { text: "Dopesick" },
+              titleType: { id: "tvMiniSeries" },
+            },
+          },
+        }),
+        status: 200,
+      };
     });
+    const identity = createSeasonIdentity("tt9174558", controller.signal);
     const result = await fetchImdbRating(
       { ...context, episodeScope: scope },
       controller.signal,
       undefined,
-      () =>
-        Promise.resolve({
-          response: {
-            titleId: "tt9174558",
-            titleText: "Dopesick",
-            titleTypeId: "tvMiniSeries",
-            aggregateRating: undefined,
-            voteCount: undefined,
-            seriesInfo: null,
-          },
-        })
+      identity
     );
     expect(result).toMatchObject({
       rating,
       sourceUrl: "https://www.imdb.com/title/tt9174558/episodes/?season=1",
     });
-    expect(requests).not.toHaveBeenCalled();
+    await expect(identity.getEpisodeParent()).resolves.toStrictEqual({
+      reason: "parse-error",
+      status: "unavailable",
+    });
+    expect(requests).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("graphql.imdb.com")
+    );
   });
 
   it("keeps a stale score on screen when only the other provider can refresh", async () => {

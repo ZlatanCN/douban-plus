@@ -1,9 +1,8 @@
 import {
   fetchImdbSeasonEpisodes,
   fetchImdbSingleSeasonEpisodes,
-  resolveSeasonSeries,
 } from "@/modules/subject/api/external-ratings/imdb";
-import type { fetchTitleInfo } from "@/modules/subject/api/external-ratings/imdb/query";
+import type { ImdbSeasonIdentity } from "@/modules/subject/api/external-ratings/imdb/season-identity";
 import { fetchSerializdSeasonEpisodes } from "@/modules/subject/api/external-ratings/serializd";
 import {
   discardConflictingSnapshot,
@@ -25,14 +24,13 @@ import type {
 import type { ResolutionContext } from "./types";
 
 type EpisodeResolution = { scope: EpisodeScope; publish: OnEpisodesUpdate };
-type GetSeasonTitleInfo = () => ReturnType<typeof fetchTitleInfo>;
 type GetParentContext = () => Promise<ResolutionContext | null>;
 
 const resolveEpisodes = async (
   context: ResolutionContext,
   signal: AbortSignal,
   resolution: EpisodeResolution | undefined,
-  getSeasonTitleInfo: GetSeasonTitleInfo | undefined,
+  seasonIdentity: ImdbSeasonIdentity | undefined,
   getParentContext: GetParentContext
 ): Promise<void> => {
   const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
@@ -105,13 +103,9 @@ const resolveEpisodes = async (
   let imdb: Promise<void> | undefined;
   if (kind === "series" && imdbId) {
     imdb = load("imdb", () => fetchImdbSingleSeasonEpisodes(imdbId, signal));
-  } else if (getSeasonTitleInfo && imdbId && season !== null) {
+  } else if (seasonIdentity && season !== null) {
     imdb = load("imdb", async (onIdentity) => {
-      const info = await getSeasonTitleInfo();
-      const target =
-        "response" in info ? resolveSeasonSeries(imdbId, info.response) : null;
-      const parent = target ? null : await getParentContext();
-      const seriesId = target?.seriesId ?? parent?.imdbId;
+      const seriesId = await seasonIdentity.getSeriesId();
       if (!seriesId || signal.aborted) {
         return null;
       }

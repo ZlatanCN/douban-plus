@@ -3,6 +3,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+import { createSeasonIdentity } from "@/modules/subject/api/external-ratings/imdb/season-identity";
+import type { gmGetResponse } from "@/shared/utils/request";
 import { GmResponseUnavailableError } from "@/shared/utils/request";
 
 import type {
@@ -10,6 +12,7 @@ import type {
   ImdbFallbackResult,
 } from "../../src/modules/subject/api/external-ratings/imdb/wikidata-fallback";
 
+const mockPage = vi.hoisted(() => vi.fn<typeof gmGetResponse>());
 const mockGmPost = vi.hoisted(() =>
   vi.fn<
     (
@@ -31,6 +34,7 @@ const mockWikidataFallback = vi.hoisted(() =>
 
 vi.mock(import("../../src/shared/utils/request"), async (importOriginal) => ({
   ...(await importOriginal()),
+  gmGetResponse: mockPage,
   gmPost: mockGmPost,
 }));
 vi.mock(
@@ -49,7 +53,7 @@ const makeGraphQLSuccess = (
   count: number,
   title = "The Shawshank Redemption",
   series?: { id: string; titleText: string },
-  titleType = series ? "tvEpisode" : "movie",
+  titleType: string | null = series ? "tvEpisode" : "movie",
   titleId = "tt0111161"
 ): string =>
   JSON.stringify({
@@ -68,7 +72,7 @@ const makeGraphQLSuccess = (
             }
           : {}),
         titleText: { text: title },
-        titleType: { id: titleType },
+        titleType: titleType ? { id: titleType } : undefined,
       },
     },
   });
@@ -414,6 +418,171 @@ describe("fetchImdbRating", () => {
       rating: { score: 8.7 },
     });
     expect(mockGmPost).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one episode lookup across season rating, episode list and provider retries", async () => {
+    const { signal } = new AbortController();
+    const identity = createSeasonIdentity("tt37427409", signal);
+    mockGmPost
+      .mockResolvedValueOnce(
+        makeGraphQLSuccess(
+          9,
+          10,
+          "Pilot",
+          { id: "tt31510819", titleText: "Series" },
+          "tvEpisode",
+          "tt37427409"
+        )
+      )
+      .mockResolvedValueOnce(makeSeasonEpisodes([{ count: 20, score: 8 }]));
+
+    const [rating, seriesId, parent] = await Promise.all([
+      fetchImdbRating(
+        imdbContext("tt37427409", 2),
+        signal,
+        undefined,
+        identity
+      ),
+      identity.getSeriesId(),
+      identity.getEpisodeParent(),
+    ]);
+    expect(rating).toMatchObject({
+      rating: { count: 20, score: 8 },
+      title: "Series",
+    });
+    expect(seriesId).toBe("tt31510819");
+    expect(parent).toStrictEqual({ parentId: "tt31510819", status: "matched" });
+    expect(mockGmPost).toHaveBeenCalledTimes(2);
+  });
+
+  it("blocks a conflicting title ID across consumers without probing the episode page", async () => {
+    const identity = createSeasonIdentity(
+      "tt37427409",
+      new AbortController().signal
+    );
+    mockGmPost.mockResolvedValueOnce(
+      makeGraphQLSuccess(9, 10, "Wrong episode", {
+        id: "tt31510819",
+        titleText: "Other series",
+      })
+    );
+    const [parent, seriesId] = await Promise.all([
+      identity.getEpisodeParent(),
+      identity.getSeriesId(),
+    ]);
+    expect(parent).toStrictEqual({
+      status: "unavailable",
+      reason: "identity-conflict",
+    });
+    expect(seriesId).toBeNull();
+    expect(mockPage).not.toHaveBeenCalled();
+    expect(mockGmPost).toHaveBeenCalledOnce();
+  });
+
+  it("does not probe an episode parent on a standalone season ID conflict", async () => {
+    mockGmPost.mockResolvedValueOnce(
+      makeGraphQLSuccess(
+        9,
+        10,
+        "Wrong episode",
+        undefined,
+        "tvEpisode",
+        "tt99999999"
+      )
+    );
+    mockPage.mockRejectedValue(new Error("HTTP 404"));
+    await fetchImdbRating(imdbContext("tt37427409", 2));
+    expect(mockPage.mock.calls.map(([url]) => url)).toStrictEqual([
+      "https://www.imdb.com/title/tt37427409/episodes/?season=2",
+    ]);
+  });
+
+  it("rejects a different page parent when GraphQL omits the title type", async () => {
+    const id = "tt37427409";
+    const identity = createSeasonIdentity(id, new AbortController().signal);
+    mockGmPost.mockResolvedValueOnce(
+      makeGraphQLSuccess(
+        9,
+        10,
+        "Pilot",
+        { id: "tt31510819", titleText: "Series" },
+        null,
+        id
+      )
+    );
+    const episode = {
+      id,
+      titleType: { id: "tvEpisode" },
+      series: { series: { id: "tt99999999", titleType: { id: "tvSeries" } } },
+    };
+    const data = {
+      props: { pageProps: { tconst: id, aboveTheFoldData: episode } },
+    };
+    mockPage.mockResolvedValueOnce({
+      status: 200,
+      finalUrl: `https://www.imdb.com/title/${id}/`,
+      responseText: `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify(data)}</script>`,
+    });
+    await expect(identity.getSeriesId()).resolves.toBe("tt31510819");
+    await expect(identity.getEpisodeParent()).resolves.toStrictEqual({
+      status: "unavailable",
+      reason: "identity-conflict",
+    });
+  });
+
+  it("shares the episode page fallback when GraphQL omits the parent", async () => {
+    const identity = createSeasonIdentity(
+      "tt37427409",
+      new AbortController().signal
+    );
+    mockGmPost.mockResolvedValueOnce(
+      makeGraphQLSuccess(9, 10, "Pilot", undefined, "tvEpisode", "tt37427409")
+    );
+    mockPage.mockRejectedValue(new Error("HTTP 404"));
+    const [seriesId, parent, retry] = await Promise.all([
+      identity.getSeriesId(),
+      identity.getEpisodeParent(),
+      identity.getEpisodeParent(),
+    ]);
+    expect(seriesId).toBeNull();
+    expect(parent).toStrictEqual({
+      reason: "request-error",
+      status: "unavailable",
+    });
+    expect(retry).toStrictEqual(parent);
+    expect(mockGmPost).toHaveBeenCalledOnce();
+    expect(mockPage).toHaveBeenCalledExactlyOnceWith(
+      "https://www.imdb.com/title/tt37427409/",
+      "https://www.imdb.com/",
+      expect.any(Object)
+    );
+  });
+
+  it("ignores a valid episode response arriving after shared cancellation", async () => {
+    const controller = new AbortController();
+    const identity = createSeasonIdentity("tt37427409", controller.signal);
+    const pending = Promise.withResolvers<string>();
+    mockGmPost.mockReturnValueOnce(pending.promise);
+    const parent = identity.getEpisodeParent();
+    const seriesId = identity.getSeriesId();
+    controller.abort();
+    pending.resolve(
+      makeGraphQLSuccess(
+        9,
+        10,
+        "Pilot",
+        { id: "tt31510819", titleText: "Series" },
+        "tvEpisode",
+        "tt37427409"
+      )
+    );
+    await expect(parent).resolves.toStrictEqual({
+      status: "unavailable",
+      reason: "cancelled",
+    });
+    await expect(seriesId).resolves.toBeNull();
+    expect(mockPage).not.toHaveBeenCalled();
+    expect(mockGmPost).toHaveBeenCalledOnce();
   });
 
   it("uses the parent series and only that season's episode ratings", async () => {

@@ -345,7 +345,7 @@ const fetchSeasonPageRating = async (
   seriesId: string,
   season: number,
   signal: AbortSignal,
-  getEpisodeParent?: GetEpisodeParent
+  getEpisodeParent: GetEpisodeParent
 ): Promise<SeasonPageResult> => {
   const seasonPage = await fetchImdbHtml(
     episodeListUrl(seriesId, season),
@@ -364,10 +364,7 @@ const fetchSeasonPageRating = async (
   }
 
   // Douban sometimes links an IMDb episode instead of the parent series.
-  // IMDb returns 404 for an episode's own episodes list, so resolve its verified
-  // parent from that episode page before requesting the selected season.
-  const parentResult = await (getEpisodeParent?.() ??
-    fetchEpisodeParent(seriesId, signal));
+  const parentResult = await getEpisodeParent();
   if (parentResult.status !== "matched") {
     return parentResult;
   }

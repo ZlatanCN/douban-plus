@@ -1,10 +1,6 @@
-import {
-  fetchImdbRating,
-  resolveSeasonSeries,
-} from "@/modules/subject/api/external-ratings/imdb";
+import { fetchImdbRating } from "@/modules/subject/api/external-ratings/imdb";
 import type { FetchImdbResult } from "@/modules/subject/api/external-ratings/imdb";
-import { fetchTitleInfo } from "@/modules/subject/api/external-ratings/imdb/query";
-import { fetchEpisodeParent } from "@/modules/subject/api/external-ratings/imdb/season-page";
+import { createSeasonIdentity } from "@/modules/subject/api/external-ratings/imdb/season-identity";
 import { fetchLetterboxdRating } from "@/modules/subject/api/external-ratings/letterboxd";
 import { fetchMcRating } from "@/modules/subject/api/external-ratings/metacritic";
 import type { ExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
@@ -64,46 +60,16 @@ const resolveAll = (
   const deadline = new AbortController();
   const ratingSignal = AbortSignal.any([signal, deadline.signal]);
   const timer = setTimeout(() => deadline.abort(), SOURCE_TIMEOUT_MS);
-  // A season page can link to an episode. Share the title lookup with IMDb
-  // while keeping each provider's direct mapping and season validation.
-  let seasonTitleInfo: ReturnType<typeof fetchTitleInfo> | undefined;
-  const getSeasonTitleInfo =
+  const identity =
     imdbId &&
     kind === "season" &&
     season !== null &&
     !seasonConflict &&
     !unsupportedEpisode
-      ? () => (seasonTitleInfo ??= fetchTitleInfo(imdbId, ratingSignal, true))
-      : undefined;
-  const findEpisodeParent = async (
-    id: string,
-    readTitle: NonNullable<typeof getSeasonTitleInfo>
-  ): ReturnType<typeof fetchEpisodeParent> => {
-    const info = await readTitle();
-    if (ratingSignal.aborted) {
-      return { reason: "cancelled", status: "unavailable" };
-    }
-    if ("errorCode" in info && info.errorCode === "imdb-id-mismatch") {
-      return { reason: "identity-conflict", status: "unavailable" };
-    }
-    if ("response" in info && info.response.titleTypeId !== null) {
-      if (info.response.titleTypeId !== "tvEpisode") {
-        return { reason: "parse-error", status: "unavailable" };
-      }
-      const target = resolveSeasonSeries(id, info.response);
-      if (target) {
-        return { parentId: target.seriesId, status: "matched" };
-      }
-    }
-    return fetchEpisodeParent(id, ratingSignal);
-  };
-  let episodeParent: ReturnType<typeof fetchEpisodeParent> | undefined;
-  const getEpisodeParent =
-    imdbId && getSeasonTitleInfo
-      ? () => (episodeParent ??= findEpisodeParent(imdbId, getSeasonTitleInfo))
+      ? createSeasonIdentity(imdbId, ratingSignal)
       : undefined;
   const getParentContext = async (): Promise<ResolutionContext | null> => {
-    const parent = await getEpisodeParent?.();
+    const parent = await identity?.getEpisodeParent();
     return !ratingSignal.aborted && parent?.status === "matched"
       ? { ...context, imdbId: parent.parentId }
       : null;
@@ -113,7 +79,7 @@ const resolveAll = (
     context,
     ratingSignal,
     episodeResolution,
-    getSeasonTitleInfo,
+    identity,
     getParentContext
   );
 
@@ -137,8 +103,7 @@ const resolveAll = (
               (diagnostic) => {
                 outcome = diagnostic;
               },
-              getSeasonTitleInfo,
-              getEpisodeParent
+              identity
             )
           : null;
       return sourceResult(

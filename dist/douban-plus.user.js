@@ -32674,7 +32674,7 @@ ${props.srcSet ?? ""}`);
 	};
 	var usePagedFeed = (href, authRevision, readFeed) => {
 		const [state, setState] = d();
-		const [retry, setRetry] = d(0);
+		const [revision, setRevision] = d(0);
 		const request = T(null);
 		const start = b(async (url, feed) => {
 			const controller = new AbortController();
@@ -32709,7 +32709,7 @@ ${props.srcSet ?? ""}`);
 		}, [
 			href,
 			authRevision,
-			retry,
+			revision,
 			start
 		]);
 		const current = state?.href === href ? state : void 0;
@@ -32717,10 +32717,15 @@ ${props.srcSet ?? ""}`);
 		const more = b(() => {
 			if (!request.current && feed?.next) start(feed.next, feed);
 		}, [feed, start]);
+		const reload = () => setRevision((value) => value + 1);
+		const phase = current?.phase ?? "loading";
+		const nextPhase = phase === "ready" ? "more" : phase;
 		return {
 			feed,
-			phase: current?.phase ?? "loading",
-			reload: () => setRetry((attempt) => attempt + 1),
+			status: feed ? "ready" : phase,
+			tail: feed?.next ? nextPhase : "done",
+			retry: feed ? more : reload,
+			reload,
 			more
 		};
 	};
@@ -32764,21 +32769,12 @@ ${props.srcSet ?? ""}`);
 		voted: comment.votes.voted,
 		votes: comment.votes.count
 	});
-	var drawerLoadState = (feed, phase, introPending) => {
-		const status = feed && !introPending ? "ready" : phase;
-		let tail = "done";
-		if (feed?.next) tail = phase === "ready" ? "more" : phase;
-		return {
-			status: introPending && status === "ready" ? "loading" : status,
-			tail
-		};
-	};
 	var SubjectCommentsDrawer = ({ authRevision, doc, href, intro, loggedIn, onClose, onLoginRequired, onWrite, overlayContent, renderVote, suspended }) => {
 		const [score, setScore] = d("all");
 		const [sort, setSort] = d("hot");
 		const [query, setQuery] = d("");
 		const introPending = useDrawerIntro(doc, intro);
-		const { feed, more, phase, reload } = useCommentsFeed(feedHref(href, sort, score), authRevision);
+		const { feed, more, retry, status: pageStatus, tail } = useCommentsFeed(feedHref(href, sort, score), authRevision);
 		const [header, setHeader] = d({
 			counts: void 0,
 			hotRatings: new Map(),
@@ -32799,7 +32795,7 @@ ${props.srcSet ?? ""}`);
 			});
 		}, [feed, sort]);
 		const comments = searchComments(feed?.comments ?? [], query, score).toSorted((a, b) => sort === "hot" ? b.votes.count - a.votes.count : (b.time?.label ?? "").localeCompare(a.time?.label ?? ""));
-		const { status, tail } = drawerLoadState(feed, phase, introPending);
+		const status = introPending && pageStatus === "ready" ? "loading" : pageStatus;
 		const seekingRating = sort !== "hot" && score !== "all" && !query.trim() && comments.length === 0 && tail === "more";
 		A(() => {
 			if (seekingRating && status === "ready" && !suspended) more();
@@ -32823,7 +32819,7 @@ ${props.srcSet ?? ""}`);
 				setScore("all");
 				setQuery("");
 			},
-			onRetry: feed ? more : reload,
+			onRetry: retry,
 			onScoreChange: setScore,
 			onSortChange: (next) => {
 				if (next === "follows" && !loggedIn) {
@@ -33813,6 +33809,1031 @@ ${props.srcSet ?? ""}`);
 				topic: active.value.topic
 			}, active.value.topic.href)
 		}) : null] });
+	};
+	var DrawerSelect = ({ active, children, disabled, label, onChange, value }) => a("span", {
+		class: "atv-drawer-select",
+		children: [a("select", {
+			"aria-label": label,
+			"data-active": active ? "" : void 0,
+			disabled,
+			onChange: (event) => onChange(event.currentTarget.value),
+			value,
+			children
+		}), a(IconChevron, {})]
+	});
+	var groupViews = [
+		["recent", "最近讨论"],
+		["hot", "最热讨论"],
+		["elite", "精华讨论"]
+	];
+	var forumSorts = [["vote", "最多回应"], ["time", "最新回应"]];
+	var composeLabels = {
+		forum: "发起讨论",
+		group: "小组发言"
+	};
+	var InfoIcon = () => a("svg", {
+		"aria-hidden": "true",
+		fill: "none",
+		viewBox: "0 0 20 20",
+		children: [
+			a("circle", {
+				cx: "10",
+				cy: "10",
+				r: "7.5",
+				stroke: "currentColor",
+				"stroke-width": "1.6"
+			}),
+			a("path", {
+				d: "M10 9.2v4.3",
+				stroke: "currentColor",
+				"stroke-linecap": "round",
+				"stroke-width": "1.6"
+			}),
+			a("circle", {
+				cx: "10",
+				cy: "6.6",
+				r: ".75",
+				fill: "currentColor"
+			})
+		]
+	});
+	var DrawerCompose = ({ mode, onCompose, iconOnly = false }) => {
+		const label = composeLabels[mode];
+		return onCompose ? a("button", {
+			"aria-label": label,
+			class: iconOnly ? "atv-modal-icon-button atv-comments-drawer-write" : "atv-comments-drawer-retry atv-discussions-primary",
+			onClick: (event) => onCompose(event.currentTarget),
+			title: iconOnly ? label : void 0,
+			type: "button",
+			children: iconOnly ? a(IconPencil, {}) : label
+		}) : null;
+	};
+	var GroupIdentity = ({ group, groupHref, groupHeaderPending, groupActions, groupFeedback }) => {
+		if (groupHeaderPending) return a("div", {
+			"aria-hidden": "true",
+			class: "atv-discussions-group atv-discussions-group-skeleton",
+			children: a("div", {
+				class: "atv-discussions-group-identity",
+				children: [a("span", { class: "atv-discussions-group-icon atv-skeleton-block" }), a("div", {
+					class: "atv-discussions-group-meta",
+					children: [a("span", { class: "atv-skeleton-block" }), a("span", { class: "atv-skeleton-block" })]
+				})]
+			})
+		});
+		const name = group?.name || "豆瓣小组";
+		const [initial] = name;
+		const details = [group?.memberCount === void 0 ? void 0 : `${numberFormatter$3.format(group.memberCount)} 位成员`, group?.category].filter(Boolean).join(" · ");
+		return a("div", {
+			class: "atv-discussions-group",
+			children: [a("div", {
+				class: "atv-discussions-group-identity",
+				children: [a("span", {
+					"aria-hidden": "true",
+					class: "atv-discussions-group-icon",
+					children: a(SafeImage, {
+						alt: "",
+						fallback: initial,
+						src: group?.iconHref
+					})
+				}), a("div", {
+					class: "atv-discussions-group-meta",
+					children: [a("div", {
+						class: "atv-discussions-group-name",
+						children: [groupHref ? a("a", {
+							href: groupHref,
+							children: name
+						}) : a("span", { children: name }), group?.official ? a("span", {
+							class: "atv-discussions-official",
+							children: "官方"
+						}) : null]
+					}), a("small", {
+						"aria-live": "polite",
+						"data-error": groupFeedback?.error ? "" : void 0,
+						children: groupFeedback?.text ?? details
+					})]
+				})]
+			}), groupActions]
+		});
+	};
+	var DrawerSearch = ({ mode, query, onQueryChange }) => {
+		const searchId = P();
+		const searchRef = T(null);
+		const label = mode === "group" ? "搜索标题、剧集（如 S3E9）或作者" : "搜索讨论标题或作者";
+		return a("div", {
+			class: "atv-comments-drawer-search",
+			children: [
+				a(IconSearch, {}),
+				a("label", {
+					class: "atv-sr-only",
+					htmlFor: searchId,
+					children: label
+				}),
+				a("input", {
+					autoComplete: "off",
+					id: searchId,
+					name: "discussions-search",
+					onInput: (event) => onQueryChange(event.currentTarget.value),
+					placeholder: label,
+					ref: searchRef,
+					spellcheck: false,
+					type: "search",
+					value: query
+				}),
+				query ? a("button", {
+					"aria-label": "清空搜索",
+					class: "atv-comments-drawer-clear",
+					onClick: () => {
+						onQueryChange("");
+						searchRef.current?.focus({ preventScroll: true });
+					},
+					type: "button",
+					children: a(IconClose, { size: 17 })
+				}) : null
+			]
+		});
+	};
+	var DrawerOptions = ({ className, label, onChange, options, value }) => a("fieldset", {
+		"aria-label": label,
+		class: className,
+		children: options.map(([key, title]) => a("button", {
+			"aria-pressed": value === key,
+			class: className === "atv-comments-drawer-chips" ? "atv-comments-drawer-chip" : void 0,
+			onClick: () => onChange(key),
+			type: "button",
+			children: title
+		}, key))
+	});
+	var GroupFilters = ({ episode, groupFilters, groupHeaderPending, onEpisodeChange, onTabChange, tab }) => {
+		if (!groupFilters) return groupHeaderPending ? a("div", {
+			"aria-hidden": "true",
+			class: "atv-discussions-group-filters atv-discussions-filter-skeleton",
+			children: [a("span", { class: "atv-skeleton-block" }), a("span", { class: "atv-skeleton-block" })]
+		}) : null;
+		const { categories, episodes } = groupFilters;
+		return a("div", {
+			class: "atv-discussions-group-filters",
+			children: [categories.length > 0 ? a(DrawerSelect, {
+				active: Boolean(tab),
+				label: "分类",
+				onChange: onTabChange,
+				value: tab,
+				children: categories.map(({ label, value }) => a("option", {
+					value,
+					children: value ? label : "全部分类"
+				}, value))
+			}) : null, episodes.length > 0 ? a(DrawerSelect, {
+				active: Boolean(episode),
+				label: "选集",
+				onChange: onEpisodeChange,
+				value: episode,
+				children: episodes.map(({ label, options }) => {
+					const entries = options.map((option) => a("option", {
+						value: option.value,
+						children: option.label
+					}, option.value));
+					return label ? a("optgroup", {
+						label,
+						children: entries
+					}, label) : entries;
+				})
+			}) : null]
+		});
+	};
+	var GroupToolbar = (props) => a($$1, { children: [props.tab || props.episode ? null : a(DrawerOptions, {
+		className: "atv-comments-drawer-chips",
+		label: "小组讨论视图",
+		onChange: props.onViewChange,
+		options: groupViews,
+		value: props.view
+	}), props.view === "recent" ? a(GroupFilters, { ...props }) : null] });
+	var ForumToolbar = ({ episode, episodes, onEpisodeChange, onSortChange, participants, sort }) => a($$1, { children: [a(DrawerOptions, {
+		className: "atv-comments-drawer-chips",
+		label: "讨论排序",
+		onChange: onSortChange,
+		options: forumSorts,
+		value: sort
+	}), episodes?.length || participants !== void 0 ? a("div", {
+		class: "atv-discussions-forum-controls",
+		children: [episodes?.length ? a(DrawerSelect, {
+			active: Boolean(episode),
+			label: "选集",
+			onChange: onEpisodeChange,
+			value: episode,
+			children: [a("option", {
+				value: "",
+				children: "全部集数"
+			}), episodes.map(({ label, value }) => a("option", {
+				value,
+				children: label
+			}, value))]
+		}) : null, participants === void 0 ? null : a("span", {
+			class: "atv-comments-drawer-total",
+			children: [numberFormatter$3.format(participants), " 人参与"]
+		})]
+	}) : null] });
+	var DrawerHeader = ({ titleId, ...props }) => {
+		const { group, mode, notice, onLogin, total } = props;
+		const close = useModalClose();
+		const [infoOpen, setInfoOpen] = d(false);
+		const infoId = P();
+		const infoLines = [...new Set([group?.intro, group?.rules].filter(Boolean))];
+		return a("header", {
+			class: "atv-comments-drawer-header",
+			children: [
+				a("div", {
+					class: "atv-comments-drawer-context",
+					children: [a("h2", {
+						class: "atv-comments-drawer-title",
+						id: titleId,
+						children: [mode === "group" ? "小组讨论" : "全部讨论", total === void 0 ? null : a("span", {
+							class: "atv-comments-drawer-total",
+							children: numberFormatter$3.format(total)
+						})]
+					}), a("div", {
+						class: "atv-comments-drawer-actions",
+						children: [
+							mode === "group" && infoLines.length > 0 ? a("button", {
+								"aria-controls": infoId,
+								"aria-expanded": infoOpen,
+								"aria-label": "小组简介与发言规则",
+								class: "atv-modal-icon-button atv-comments-drawer-write",
+								onClick: () => setInfoOpen(!infoOpen),
+								title: "小组简介与发言规则",
+								type: "button",
+								children: a(InfoIcon, {})
+							}) : null,
+							a(DrawerCompose, {
+								...props,
+								iconOnly: true
+							}),
+							a(ModalCloseButton, {
+								ariaLabel: "关闭讨论抽屉",
+								className: "atv-comments-drawer-close",
+								onClick: close,
+								size: 18
+							})
+						]
+					})]
+				}),
+				mode === "group" ? a(GroupIdentity, { ...props }) : null,
+				mode === "group" ? props.groupPrompt : null,
+				mode === "group" && infoLines.length > 0 ? a("div", {
+					class: "atv-discussions-info",
+					hidden: !infoOpen,
+					id: infoId,
+					children: infoLines.map((line) => a("p", { children: line }, line))
+				}) : null,
+				notice ? a("div", {
+					class: "atv-discussions-notice",
+					children: [a("output", { children: notice }), onLogin ? a("button", {
+						onClick: onLogin,
+						type: "button",
+						children: "登录豆瓣"
+					}) : null]
+				}) : null,
+				a(DrawerSearch, { ...props }),
+				a("div", {
+					class: "atv-comments-drawer-filters",
+					"data-group-recent": mode === "group" && props.view === "recent" ? "" : void 0,
+					children: props.mode === "group" ? a(GroupToolbar, { ...props }) : a(ForumToolbar, { ...props })
+				})
+			]
+		});
+	};
+	var regexSpecialChars = /[.*+?^${}()|[\]\\]/gu;
+	var highlight = (value, pattern) => {
+		if (!pattern) return value;
+		const parts = value.split(pattern);
+		if (parts.length === 1) return value;
+		return parts.map((part, index) => index % 2 === 0 ? part : a("mark", { children: part }, index));
+	};
+	var DiscussionRow = ({ compact, onOpenTopic, pattern, topic }) => {
+		const { author, elite, episode, event, href, lastReplyTime, replyCount, title } = topic;
+		return a("a", {
+			"aria-haspopup": "dialog",
+			class: compact ? "atv-discussions-row atv-discussions-row-compact" : "atv-comments-drawer-row atv-discussions-row",
+			"data-topic-id": topic.id,
+			href,
+			onClick: (click) => {
+				if (isPlainPrimaryClick(click) && !click.defaultPrevented) {
+					click.preventDefault();
+					onOpenTopic(topic, click.currentTarget);
+				}
+			},
+			children: [a("span", {
+				class: "atv-discussions-row-copy",
+				children: [a("span", {
+					class: "atv-discussions-row-title",
+					children: [
+						elite ? a("span", {
+							class: "atv-discussions-badge",
+							"data-tone": "elite",
+							children: "精华"
+						}) : null,
+						event ? a("span", {
+							class: "atv-discussions-badge",
+							"data-tone": "event",
+							children: "快闪楼"
+						}) : null,
+						episode ? a("span", {
+							class: "atv-discussions-badge",
+							"data-tone": "episode",
+							children: highlight(episode, pattern)
+						}) : null,
+						highlight(title, pattern)
+					]
+				}), !compact && (author || lastReplyTime) ? a("span", {
+					class: "atv-discussions-row-meta",
+					children: [
+						author ? a("span", { children: highlight(author.name, pattern) }) : null,
+						author && lastReplyTime ? a("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}) : null,
+						lastReplyTime ? a("span", { children: lastReplyTime }) : null
+					]
+				}) : null]
+			}), a("span", {
+				class: "atv-discussions-reply",
+				"data-zero": replyCount === 0 ? "" : void 0,
+				children: [
+					a(IconCommentBubble, { width: 13 }),
+					numberFormatter$3.format(replyCount),
+					a("span", {
+						class: "atv-sr-only",
+						children: " 条回应"
+					})
+				]
+			})]
+		});
+	};
+	var PinnedRack = ({ onOpenTopic, topics }) => {
+		const [open, setOpen] = d(false);
+		const listId = P();
+		return a("section", {
+			"aria-label": "置顶讨论",
+			class: "atv-discussions-pinned",
+			children: [a("button", {
+				"aria-controls": listId,
+				"aria-expanded": open,
+				class: "atv-discussions-pinned-toggle",
+				onClick: () => setOpen(!open),
+				type: "button",
+				children: [
+					a("span", {
+						class: "atv-discussions-badge",
+						"data-tone": "elite",
+						children: [a("svg", {
+							"aria-hidden": "true",
+							fill: "none",
+							height: "11",
+							viewBox: "0 0 16 16",
+							width: "11",
+							children: a("path", {
+								d: "m9.8 2.4 3.8 3.8-2.2 2.2.4 2.4-1.4 1.4-2.8-2.8-3.2 3.2-.8-.8 3.2-3.2L4 5.8l1.4-1.4 2.4.4 2-2Z",
+								stroke: "currentColor",
+								"stroke-linejoin": "round",
+								"stroke-width": "1.4"
+							})
+						}), "置顶"]
+					}),
+					a("span", {
+						class: "atv-discussions-pinned-preview",
+						children: topics[0]?.title
+					}),
+					a("span", { children: numberFormatter$3.format(topics.length) }),
+					a(IconChevron, {})
+				]
+			}), a("div", {
+				hidden: !open,
+				id: listId,
+				children: topics.map((topic) => a(DiscussionRow, {
+					compact: true,
+					onOpenTopic,
+					pattern: void 0,
+					topic
+				}, topic.id))
+			})]
+		});
+	};
+	var DrawerSkeleton = () => a("div", {
+		"aria-hidden": "true",
+		children: [
+			0,
+			1,
+			2,
+			3,
+			4,
+			5
+		].map((row) => a("div", {
+			class: "atv-discussions-skeleton-row",
+			children: [a("div", { children: [a("span", { class: "atv-skeleton-block" }), a("span", { class: "atv-skeleton-block" })] }), a("span", { class: "atv-skeleton-block" })]
+		}, row))
+	});
+	var DrawerEmpty = ({ kind, onAction, props }) => {
+		if (kind === "error") {
+			const sourceHref = props.sourceHref ?? props.groupHref;
+			return a("div", {
+				class: "atv-comments-drawer-empty",
+				children: [
+					a(InfoIcon, {}),
+					a("strong", { children: "讨论列表没有加载出来" }),
+					a("p", { children: "豆瓣暂时没有响应，请稍后重试。" }),
+					a("div", {
+						class: "atv-discussions-empty-actions",
+						children: [a("button", {
+							class: "atv-discussions-primary",
+							onClick: onAction,
+							type: "button",
+							children: "重新加载"
+						}), sourceHref ? a("a", {
+							class: "atv-comments-drawer-retry",
+							href: sourceHref,
+							rel: "noreferrer",
+							target: "_blank",
+							children: "打开原页"
+						}) : null]
+					})
+				]
+			});
+		}
+		return a("div", {
+			class: "atv-comments-drawer-empty",
+			children: [
+				kind === "search" ? a(IconSearch, {}) : a(IconCommentBubble, {}),
+				a("strong", { children: kind === "search" ? "没有匹配的讨论" : "还没有讨论" }),
+				kind === "search" ? a($$1, { children: [a("p", { children: "试试更换关键词，或清除当前筛选条件。" }), a("button", {
+					onClick: onAction,
+					type: "button",
+					children: "清除筛选"
+				})] }) : a(DrawerCompose, { ...props })
+			]
+		});
+	};
+	var DrawerTail = ({ count, state, onAction, moreRef }) => {
+		if (state === "done") return count > 0 ? a("div", {
+			class: "atv-comments-drawer-tail",
+			children: a("span", {
+				class: "atv-comments-drawer-end",
+				children: [
+					"已显示 ",
+					numberFormatter$3.format(count),
+					" 条讨论"
+				]
+			})
+		}) : null;
+		return a("div", {
+			class: "atv-comments-drawer-tail",
+			children: state === "loading" ? a(LoadingSpinner, { size: "inline" }) : a("button", {
+				class: "atv-comments-drawer-retry",
+				onClick: onAction,
+				ref: moreRef,
+				type: "button",
+				children: state === "error" ? "重新加载" : "加载更多"
+			})
+		});
+	};
+	var drawerAnnouncement = (status, tail, count) => {
+		if (status === "loading") return "正在读取讨论";
+		if (status === "error") return "讨论列表加载失败";
+		if (tail === "loading") return "正在加载更多讨论";
+		if (tail === "error") return "更多讨论加载失败";
+		return `已显示 ${numberFormatter$3.format(count)} 条讨论`;
+	};
+	var discussionMonth = (topic, currentYear) => {
+		const date = /^(?:(?<year>\d{4})-)?(?<month>0[1-9]|1[0-2])-\d{2}(?:\s|$)/u.exec(topic?.lastReplyTime ?? "")?.groups;
+		return date ? `${date.year ?? currentYear}年${Number(date.month)}月` : void 0;
+	};
+	var DiscussionRows = ({ props }) => {
+		const { onOpenTopic, topics } = props;
+		const query = props.query.trim();
+		const pinned = props.mode === "group" && props.view === "recent" && !query ? topics.filter((topic) => topic.pinned) : [];
+		const rows = pinned.length ? topics.filter((topic) => !topic.pinned) : topics;
+		const terms = query.split(/\s+/u).map((term) => term.replaceAll(regexSpecialChars, "\\$&"));
+		const pattern = query ? new RegExp(`(${terms.join("|")})`, "iu") : void 0;
+		const showMonths = props.mode === "group" ? props.view === "recent" : props.sort === "time";
+		const [currentYear] = d(() => new Date().getFullYear());
+		return a($$1, { children: [pinned.length > 0 ? a(PinnedRack, {
+			onOpenTopic,
+			topics: pinned
+		}) : null, rows.map((topic, index) => {
+			const month = showMonths ? discussionMonth(topic, currentYear) : void 0;
+			return a($$1, { children: [month && month !== discussionMonth(rows[index - 1], currentYear) ? a("h3", {
+				class: "atv-comments-drawer-month",
+				children: month
+			}) : null, a(DiscussionRow, {
+				onOpenTopic,
+				pattern,
+				topic
+			})] }, topic.id);
+		})] });
+	};
+	var DrawerList = ({ props, onReset, onRetry, sentinelRef }) => {
+		const { status, tail, topics } = props;
+		if (status === "loading") return props.showSkeleton === false ? a("div", {
+			class: "atv-comments-drawer-tail",
+			children: a(LoadingSpinner, { size: "inline" })
+		}) : a(DrawerSkeleton, {});
+		if (status === "error") return a(DrawerEmpty, {
+			kind: "error",
+			onAction: onRetry,
+			props
+		});
+		const query = props.query.trim();
+		const filtered = Boolean(query) || props.mode === "group" && Boolean(props.tab || props.episode);
+		const noResults = topics.length === 0;
+		return a($$1, { children: [
+			a(DiscussionRows, { props }),
+			noResults && tail === "done" ? a(DrawerEmpty, {
+				kind: filtered ? "search" : "empty",
+				onAction: onReset,
+				props
+			}) : null,
+			noResults && tail === "more" && filtered ? a("p", {
+				class: "atv-discussions-no-matches",
+				children: "已加载的讨论中没有匹配结果"
+			}) : null,
+			a("span", {
+				"aria-hidden": "true",
+				class: "atv-comments-drawer-sentinel",
+				ref: sentinelRef
+			})
+		] });
+	};
+	var DiscussionsDrawer = (props) => {
+		const { onClose, onMore, onReset, onRetry, overlayContent, query, scrollRef, status, surfaceInert, tail, topics } = props;
+		const titleId = P();
+		const listRef = T(null);
+		const fadeRef = T(null);
+		const sentinelRef = T(null);
+		const moreButtonRef = T(null);
+		const moreRef = T(onMore);
+		const view = props.mode === "group" ? props.view : props.sort;
+		const tab = props.mode === "group" ? props.tab : void 0;
+		const episode = props.mode === "group" ? props.episode : void 0;
+		const canAutoLoad = status === "ready" && tail === "more" && !surfaceInert && (topics.length > 0 || !query.trim());
+		F(() => {
+			moreRef.current = onMore;
+		}, [onMore]);
+		F(() => {
+			if (scrollRef.current) scrollRef.current.scrollTop = 0;
+		}, [
+			episode,
+			query,
+			scrollRef,
+			tab,
+			view
+		]);
+		F(() => observeDrawerFade(scrollRef.current, listRef.current, fadeRef.current), [scrollRef]);
+		A(() => {
+			if (!canAutoLoad) return;
+			return observeDrawerPagination(scrollRef.current, sentinelRef.current, () => moreRef.current(), moreButtonRef);
+		}, [
+			canAutoLoad,
+			episode,
+			query,
+			scrollRef,
+			tab,
+			topics.length,
+			view
+		]);
+		const actInList = (action) => {
+			scrollRef.current?.focus({ preventScroll: true });
+			action();
+		};
+		return a(ModalShell, {
+			ariaLabelledBy: titleId,
+			className: "atv-modal-overlay atv-comments-drawer-overlay",
+			focusSurface: true,
+			id: "atv-discussions-drawer",
+			onClose,
+			overlayContent,
+			surfaceClassName: "atv-comments-drawer atv-discussions-drawer",
+			surfaceInert: Boolean(surfaceInert),
+			surfaceMotion: "drawer",
+			children: [a(DrawerHeader, {
+				...props,
+				titleId
+			}), a("div", {
+				class: "atv-comments-drawer-body",
+				children: [a("section", {
+					"aria-label": "讨论列表",
+					class: "atv-comments-drawer-scroll",
+					ref: scrollRef,
+					tabIndex: 0,
+					children: [a("output", {
+						class: "atv-sr-only",
+						children: drawerAnnouncement(status, tail, topics.length)
+					}), a("div", {
+						class: "atv-comments-drawer-list",
+						ref: listRef,
+						children: [a(DrawerList, {
+							onReset: () => actInList(onReset),
+							onRetry: () => actInList(onRetry),
+							props,
+							sentinelRef
+						}), status === "ready" ? a(DrawerTail, {
+							count: topics.length,
+							moreRef: moreButtonRef,
+							onAction: () => actInList(tail === "error" ? onRetry : onMore),
+							state: tail
+						}) : null]
+					})]
+				}), a("div", {
+					"aria-hidden": "true",
+					class: "atv-comments-drawer-fade",
+					"data-hidden": "",
+					ref: fadeRef
+				})]
+			})]
+		});
+	};
+	var readPage$1 = (href, signal) => fetchDiscussionsPage(href, AbortSignal.any([signal, AbortSignal.timeout(1e4)]));
+	var postingFromPage = (page) => {
+		const { postingStatus, startDiscussionHref } = page ?? {};
+		return {
+			...postingStatus === void 0 ? {} : { postingStatus },
+			...startDiscussionHref === void 0 ? {} : { startDiscussionHref }
+		};
+	};
+	var readDiscussionsFeed = async (href, signal, previous) => {
+		const page = await readPage$1(href, signal);
+		if (!previous) return page;
+		const topics = new Map(previous.topics.map((topic) => [topic.id, topic]));
+		for (const topic of page.topics) if (!topics.has(topic.id)) topics.set(topic.id, topic);
+		return {
+			...previous,
+			next: page.next,
+			topics: [...topics.values()]
+		};
+	};
+	var useDiscussionsFeed = (href, permissionsRevision) => {
+		const list = usePagedFeed(href, 0, readDiscussionsFeed);
+		const previous = T({
+			permissionsRevision,
+			href
+		});
+		const [permissions, setPermissions] = d({
+			permissionsRevision,
+			href
+		});
+		A(() => {
+			const changed = previous.current.href === href && previous.current.permissionsRevision !== permissionsRevision;
+			previous.current = {
+				permissionsRevision,
+				href
+			};
+			if (!changed) {
+				setPermissions({
+					permissionsRevision,
+					href
+				});
+				return;
+			}
+			const controller = new AbortController();
+			const refreshPosting = async () => {
+				try {
+					const page = await readPage$1(href, controller.signal);
+					if (!controller.signal.aborted) setPermissions({
+						permissionsRevision,
+						href,
+						posting: postingFromPage(page)
+					});
+				} catch {
+					if (!controller.signal.aborted) setPermissions({
+						permissionsRevision,
+						href,
+						posting: {},
+						failed: true
+					});
+				}
+			};
+			refreshPosting();
+			return () => controller.abort();
+		}, [permissionsRevision, href]);
+		const current = permissions.href === href && permissions.permissionsRevision === permissionsRevision;
+		const posting = current ? permissions.posting ?? postingFromPage(list.feed) : {};
+		const postingPending = !current || !permissions.posting && !list.feed && list.status === "loading";
+		return {
+			...list,
+			posting: {
+				...posting,
+				pending: postingPending,
+				failed: current && Boolean(permissions.failed)
+			}
+		};
+	};
+	var followIcon = (followed) => {
+		if (followed) return a(IconCheck, {
+			"aria-hidden": "true",
+			height: "15",
+			width: "15"
+		});
+		return a("svg", {
+			"aria-hidden": "true",
+			fill: "none",
+			height: "16",
+			viewBox: "0 0 24 24",
+			width: "16",
+			children: a("path", {
+				d: "M12 5v14M5 12h14",
+				stroke: "currentColor",
+				"stroke-linecap": "round",
+				"stroke-width": "2"
+			})
+		});
+	};
+	var GroupActions = ({ membership, joined, requiresJoin, loggedIn, onLoginRequired, recommendation }) => {
+		const { pending, perform, requestQuit, state } = membership;
+		const followed = state?.followed ?? false;
+		const followLabel = followed ? "取消关注" : "关注小组";
+		const updatingFollow = pending === "subscribe" || pending === "unsubscribe";
+		const membershipLabel = joined ? "退出小组" : "加入小组";
+		const onFollow = () => {
+			if (loggedIn) return perform(followed ? "unsubscribe" : "subscribe");
+			return onLoginRequired("关注小组");
+		};
+		const onMembership = () => {
+			if (joined) return requestQuit();
+			if (loggedIn) return perform("join");
+			return onLoginRequired("加入小组");
+		};
+		let membershipControl = null;
+		if (joined || requiresJoin && !state?.requested) {
+			const label = joined ? "已加入" : "加入小组";
+			const joining = pending === "join";
+			membershipControl = a("button", {
+				"aria-busy": joining,
+				"aria-label": joining ? void 0 : membershipLabel,
+				class: `atv-comments-drawer-retry atv-discussions-membership-button atv-busy-btn${joined ? "" : " atv-discussions-primary"}`,
+				disabled: Boolean(pending),
+				onClick: onMembership,
+				title: membershipLabel,
+				type: "button",
+				children: a(BusyButtonContent, {
+					busy: joining,
+					busyLabel: "正在加入小组",
+					children: label
+				})
+			});
+		} else if (state?.requested) membershipControl = a("span", {
+			class: "atv-discussions-joined",
+			children: "待审核"
+		});
+		return a("div", {
+			class: "atv-discussions-group-actions",
+			children: [
+				!joined && (!loggedIn || state?.canFollow) ? a("button", {
+					"aria-busy": updatingFollow,
+					"aria-label": updatingFollow ? void 0 : followLabel,
+					"aria-pressed": followed,
+					class: "atv-modal-icon-button atv-discussions-group-icon-action atv-busy-btn",
+					disabled: Boolean(pending),
+					onClick: onFollow,
+					title: followLabel,
+					type: "button",
+					children: a(BusyButtonContent, {
+						busy: updatingFollow,
+						busyLabel: `正在${followLabel}`,
+						children: followIcon(followed)
+					})
+				}) : null,
+				recommendation,
+				membershipControl
+			]
+		});
+	};
+	var GroupMembershipPrompt = ({ membership }) => {
+		const { closePrompt, feedback, pending, perform, prompt } = membership;
+		const [reason, setReason] = d("");
+		if (!prompt) return null;
+		if (prompt.kind === "quiz") return a("section", {
+			"aria-label": "入组答题",
+			class: "atv-discussions-membership-prompt",
+			children: [a("iframe", {
+				sandbox: "allow-forms allow-same-origin allow-scripts",
+				src: prompt.href,
+				title: "豆瓣入组答题"
+			}), a("button", {
+				class: "atv-comments-drawer-retry",
+				onClick: closePrompt,
+				type: "button",
+				children: "关闭答题"
+			})]
+		});
+		const quitting = prompt.kind === "quit";
+		const title = quitting ? "确定退出小组？" : "填写入组申请";
+		const action = quitting ? "确认退出" : "提交申请";
+		return a("form", {
+			"aria-label": title,
+			class: "atv-discussions-membership-prompt",
+			onSubmit: (event) => {
+				event.preventDefault();
+				return quitting ? perform("quit") : perform("join", reason.trim());
+			},
+			children: [
+				a("strong", { children: title }),
+				quitting ? null : a("textarea", {
+					"aria-label": "答案或申请理由",
+					maxLength: 100,
+					onInput: (event) => setReason(event.currentTarget.value),
+					placeholder: "填写答案或申请理由",
+					required: true,
+					value: reason
+				}),
+				feedback?.error ? a("span", {
+					role: "alert",
+					children: feedback.text
+				}) : null,
+				a("div", { children: [a("button", {
+					class: "atv-comments-drawer-retry",
+					disabled: Boolean(pending),
+					onClick: closePrompt,
+					type: "button",
+					children: "取消"
+				}), a("button", {
+					"aria-busy": Boolean(pending),
+					class: "atv-comments-drawer-retry atv-busy-btn",
+					disabled: Boolean(pending) || !quitting && !reason.trim(),
+					type: "submit",
+					children: a(BusyButtonContent, {
+						busy: Boolean(pending),
+						busyLabel: `正在${action}`,
+						children: action
+					})
+				})] })
+			]
+		});
+	};
+	var recommendUrl = "https://www.douban.com/share/recommend";
+	var parseHtml = (html) => new DOMParser().parseFromString(html, "text/html");
+	var readRecommendationHref = async (groupHref, signal) => {
+		const doc = parseHtml((await gmGetResponse(groupHref, groupHref, { signal })).responseText);
+		for (const link of doc.querySelectorAll("a.lnk-douban-sharing[href]")) {
+			const url = URL.parse(link.getAttribute("href") ?? "", groupHref);
+			if (url && `${url.origin}${url.pathname}` === recommendUrl && url.searchParams.get("href") === groupHref) return url.href;
+		}
+		throw new Error("无法获取推荐表单");
+	};
+	var readRecommendation = async (groupHref, signal) => {
+		const href = await readRecommendationHref(groupHref, signal);
+		const form = parseHtml((await gmGetResponse(href, groupHref, { signal })).responseText).querySelector("form:has(textarea[name='text'])");
+		if (form?.getAttribute("action") !== recommendUrl || form.method !== "post") throw new Error("无法获取推荐表单");
+		const params = new URLSearchParams();
+		for (const input of form.querySelectorAll("input[type='hidden'][name]")) params.set(input.name, input.value);
+		if (params.get("href") !== groupHref || params.get("redir") !== groupHref || !params.get("ck")) throw new Error("无法确认推荐表单");
+		return {
+			href,
+			params
+		};
+	};
+	var submitRecommendation = async (groupHref, form, text) => {
+		const params = new URLSearchParams(form.params);
+		params.set("text", text.trim().slice(0, 140));
+		const result = await gmPostResponse(recommendUrl, params.toString(), form.href);
+		const final = URL.parse(result.finalUrl);
+		const group = new URL(groupHref);
+		if (final?.origin !== group.origin || final.pathname !== group.pathname) throw new Error("豆瓣尚未确认推荐结果");
+	};
+	var RecommendationContent = ({ composer, form, groupHref, onClose, onRecommended, onRetry, titleId }) => a($$1, { children: [a("header", {
+		class: "atv-group-recommendation-header",
+		children: [a("h2", {
+			id: titleId,
+			children: "推荐小组"
+		}), a("button", {
+			"aria-label": "关闭推荐",
+			class: "atv-discussion-collection-close",
+			disabled: composer.saving,
+			onClick: onClose,
+			type: "button",
+			children: a(IconClose, { size: 15 })
+		})]
+	}), form ? a(ShareComposer, {
+		action: "推荐",
+		composer,
+		objectLabel: "小组",
+		onCancel: onClose,
+		onShare: (text) => submitRecommendation(groupHref, form, text),
+		onSuccess: onRecommended
+	}) : a("div", {
+		class: "atv-group-recommendation-status",
+		children: form === null ? a($$1, { children: [a("span", {
+			role: "alert",
+			children: "无法获取推荐表单"
+		}), a("button", {
+			class: "atv-comments-drawer-retry",
+			onClick: onRetry,
+			type: "button",
+			children: "重试"
+		})] }) : a("output", { children: [a(LoadingSpinner, {}), a("span", {
+			class: "atv-sr-only",
+			children: "正在获取推荐表单"
+		})] })
+	})] });
+	var GroupRecommendation = ({ groupHref, loggedIn, onLoginRequired, onRecommended }) => {
+		const panelId = P();
+		const titleId = P();
+		const disclosure = T(null);
+		const trigger = T(null);
+		const panel = T(null);
+		const [open, setOpen] = d(false);
+		const [form, setForm] = d();
+		const [attempt, setAttempt] = d(0);
+		const composer = useShareComposer();
+		const { reset, saving } = composer;
+		const close = (restoreFocus) => {
+			setOpen(false);
+			reset();
+			if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+		};
+		A(() => {
+			if (!open) return;
+			panel.current?.focus({ preventScroll: true });
+		}, [open]);
+		A(() => {
+			if (!open) return;
+			const anchor = disclosure.current;
+			const doc = anchor?.ownerDocument;
+			const dismissOutside = (event) => {
+				if (!saving && anchor && !event.composedPath().includes(anchor)) setOpen(false);
+			};
+			const dismissOnEscape = (event) => {
+				if (event.key === "Escape") {
+					event.preventDefault();
+					event.stopPropagation();
+					if (!saving) {
+						setOpen(false);
+						trigger.current?.focus({ preventScroll: true });
+					}
+				}
+			};
+			doc?.addEventListener("pointerdown", dismissOutside);
+			anchor?.addEventListener("keydown", dismissOnEscape);
+			return () => {
+				doc?.removeEventListener("pointerdown", dismissOutside);
+				anchor?.removeEventListener("keydown", dismissOnEscape);
+			};
+		}, [open, saving]);
+		A(() => {
+			if (!open) return;
+			const controller = new AbortController();
+			setForm(void 0);
+			const load = async () => {
+				const next = await readRecommendation(groupHref, controller.signal).catch(() => null);
+				if (!controller.signal.aborted) setForm(next);
+			};
+			load();
+			return () => controller.abort();
+		}, [
+			attempt,
+			groupHref,
+			open
+		]);
+		return a("div", {
+			ref: disclosure,
+			children: [a("button", {
+				"aria-controls": open ? panelId : void 0,
+				"aria-expanded": open,
+				"aria-label": "推荐小组",
+				class: "atv-modal-icon-button atv-discussions-group-icon-action",
+				onClick: () => {
+					if (!loggedIn) onLoginRequired("推荐小组");
+					else if (open) {
+						if (!saving) close(true);
+					} else {
+						reset();
+						setForm(void 0);
+						setOpen(true);
+					}
+				},
+				ref: trigger,
+				title: "推荐小组",
+				type: "button",
+				children: a(IconSend, {
+					"aria-hidden": "true",
+					height: "15",
+					width: "15"
+				})
+			}), open ? a("section", {
+				"aria-labelledby": titleId,
+				class: "atv-group-recommendation",
+				id: panelId,
+				ref: panel,
+				tabIndex: -1,
+				children: a(RecommendationContent, {
+					composer,
+					form,
+					groupHref,
+					onClose: () => close(true),
+					onRecommended: () => {
+						onRecommended();
+						close(true);
+					},
+					onRetry: () => setAttempt((current) => current + 1),
+					titleId
+				})
+			}) : null]
+		});
 	};
 	var discussionComposerUrl = (href, kind, id) => {
 		const url = URL.parse(href);
@@ -42669,1032 +43690,86 @@ ${props.srcSet ?? ""}`);
 			]
 		});
 	};
-	var DrawerSelect = ({ active, children, disabled, label, onChange, value }) => a("span", {
-		class: "atv-drawer-select",
-		children: [a("select", {
-			"aria-label": label,
-			"data-active": active ? "" : void 0,
-			disabled,
-			onChange: (event) => onChange(event.currentTarget.value),
-			value,
-			children
-		}), a(IconChevron, {})]
-	});
-	var groupViews = [
-		["recent", "最近讨论"],
-		["hot", "最热讨论"],
-		["elite", "精华讨论"]
-	];
-	var forumSorts = [["vote", "最多回应"], ["time", "最新回应"]];
-	var composeLabels = {
-		forum: "发起讨论",
-		group: "小组发言"
-	};
-	var InfoIcon = () => a("svg", {
-		"aria-hidden": "true",
-		fill: "none",
-		viewBox: "0 0 20 20",
-		children: [
-			a("circle", {
-				cx: "10",
-				cy: "10",
-				r: "7.5",
-				stroke: "currentColor",
-				"stroke-width": "1.6"
-			}),
-			a("path", {
-				d: "M10 9.2v4.3",
-				stroke: "currentColor",
-				"stroke-linecap": "round",
-				"stroke-width": "1.6"
-			}),
-			a("circle", {
-				cx: "10",
-				cy: "6.6",
-				r: ".75",
-				fill: "currentColor"
-			})
-		]
-	});
-	var DrawerCompose = ({ mode, onCompose, iconOnly = false }) => {
-		const label = composeLabels[mode];
-		return onCompose ? a("button", {
-			"aria-label": label,
-			class: iconOnly ? "atv-modal-icon-button atv-comments-drawer-write" : "atv-comments-drawer-retry atv-discussions-primary",
-			onClick: (event) => onCompose(event.currentTarget),
-			title: iconOnly ? label : void 0,
-			type: "button",
-			children: iconOnly ? a(IconPencil, {}) : label
-		}) : null;
-	};
-	var GroupIdentity = ({ group, groupHref, groupHeaderPending, groupActions, groupFeedback }) => {
-		if (groupHeaderPending) return a("div", {
-			"aria-hidden": "true",
-			class: "atv-discussions-group atv-discussions-group-skeleton",
-			children: a("div", {
-				class: "atv-discussions-group-identity",
-				children: [a("span", { class: "atv-discussions-group-icon atv-skeleton-block" }), a("div", {
-					class: "atv-discussions-group-meta",
-					children: [a("span", { class: "atv-skeleton-block" }), a("span", { class: "atv-skeleton-block" })]
-				})]
-			})
-		});
-		const name = group?.name || "豆瓣小组";
-		const [initial] = name;
-		const details = [group?.memberCount === void 0 ? void 0 : `${numberFormatter$3.format(group.memberCount)} 位成员`, group?.category].filter(Boolean).join(" · ");
-		return a("div", {
-			class: "atv-discussions-group",
-			children: [a("div", {
-				class: "atv-discussions-group-identity",
-				children: [a("span", {
-					"aria-hidden": "true",
-					class: "atv-discussions-group-icon",
-					children: a(SafeImage, {
-						alt: "",
-						fallback: initial,
-						src: group?.iconHref
-					})
-				}), a("div", {
-					class: "atv-discussions-group-meta",
-					children: [a("div", {
-						class: "atv-discussions-group-name",
-						children: [groupHref ? a("a", {
-							href: groupHref,
-							children: name
-						}) : a("span", { children: name }), group?.official ? a("span", {
-							class: "atv-discussions-official",
-							children: "官方"
-						}) : null]
-					}), a("small", {
-						"aria-live": "polite",
-						"data-error": groupFeedback?.error ? "" : void 0,
-						children: groupFeedback?.text ?? details
-					})]
-				})]
-			}), groupActions]
-		});
-	};
-	var DrawerSearch = ({ mode, query, onQueryChange }) => {
-		const searchId = P();
-		const searchRef = T(null);
-		const label = mode === "group" ? "搜索标题、剧集（如 S3E9）或作者" : "搜索讨论标题或作者";
-		return a("div", {
-			class: "atv-comments-drawer-search",
-			children: [
-				a(IconSearch, {}),
-				a("label", {
-					class: "atv-sr-only",
-					htmlFor: searchId,
-					children: label
-				}),
-				a("input", {
-					autoComplete: "off",
-					id: searchId,
-					name: "discussions-search",
-					onInput: (event) => onQueryChange(event.currentTarget.value),
-					placeholder: label,
-					ref: searchRef,
-					spellcheck: false,
-					type: "search",
-					value: query
-				}),
-				query ? a("button", {
-					"aria-label": "清空搜索",
-					class: "atv-comments-drawer-clear",
-					onClick: () => {
-						onQueryChange("");
-						searchRef.current?.focus({ preventScroll: true });
-					},
-					type: "button",
-					children: a(IconClose, { size: 17 })
-				}) : null
-			]
-		});
-	};
-	var DrawerOptions = ({ className, label, onChange, options, value }) => a("fieldset", {
-		"aria-label": label,
-		class: className,
-		children: options.map(([key, title]) => a("button", {
-			"aria-pressed": value === key,
-			class: className === "atv-comments-drawer-chips" ? "atv-comments-drawer-chip" : void 0,
-			onClick: () => onChange(key),
-			type: "button",
-			children: title
-		}, key))
-	});
-	var GroupFilters = ({ episode, groupFilters, groupHeaderPending, onEpisodeChange, onTabChange, tab }) => {
-		if (!groupFilters) return groupHeaderPending ? a("div", {
-			"aria-hidden": "true",
-			class: "atv-discussions-group-filters atv-discussions-filter-skeleton",
-			children: [a("span", { class: "atv-skeleton-block" }), a("span", { class: "atv-skeleton-block" })]
-		}) : null;
-		const { categories, episodes } = groupFilters;
-		return a("div", {
-			class: "atv-discussions-group-filters",
-			children: [categories.length > 0 ? a(DrawerSelect, {
-				active: Boolean(tab),
-				label: "分类",
-				onChange: onTabChange,
-				value: tab,
-				children: categories.map(({ label, value }) => a("option", {
-					value,
-					children: value ? label : "全部分类"
-				}, value))
-			}) : null, episodes.length > 0 ? a(DrawerSelect, {
-				active: Boolean(episode),
-				label: "选集",
-				onChange: onEpisodeChange,
-				value: episode,
-				children: episodes.map(({ label, options }) => {
-					const entries = options.map((option) => a("option", {
-						value: option.value,
-						children: option.label
-					}, option.value));
-					return label ? a("optgroup", {
-						label,
-						children: entries
-					}, label) : entries;
-				})
-			}) : null]
-		});
-	};
-	var GroupToolbar = (props) => a($$1, { children: [props.tab || props.episode ? null : a(DrawerOptions, {
-		className: "atv-comments-drawer-chips",
-		label: "小组讨论视图",
-		onChange: props.onViewChange,
-		options: groupViews,
-		value: props.view
-	}), props.view === "recent" ? a(GroupFilters, { ...props }) : null] });
-	var ForumToolbar = ({ episode, episodes, onEpisodeChange, onSortChange, participants, sort }) => a($$1, { children: [a(DrawerOptions, {
-		className: "atv-comments-drawer-chips",
-		label: "讨论排序",
-		onChange: onSortChange,
-		options: forumSorts,
-		value: sort
-	}), episodes?.length || participants !== void 0 ? a("div", {
-		class: "atv-discussions-forum-controls",
-		children: [episodes?.length ? a(DrawerSelect, {
-			active: Boolean(episode),
-			label: "选集",
-			onChange: onEpisodeChange,
-			value: episode,
-			children: [a("option", {
-				value: "",
-				children: "全部集数"
-			}), episodes.map(({ label, value }) => a("option", {
-				value,
-				children: label
-			}, value))]
-		}) : null, participants === void 0 ? null : a("span", {
-			class: "atv-comments-drawer-total",
-			children: [numberFormatter$3.format(participants), " 人参与"]
-		})]
-	}) : null] });
-	var DrawerHeader = ({ titleId, ...props }) => {
-		const { group, mode, notice, onLogin, total } = props;
-		const close = useModalClose();
-		const [infoOpen, setInfoOpen] = d(false);
-		const infoId = P();
-		const infoLines = [...new Set([group?.intro, group?.rules].filter(Boolean))];
-		return a("header", {
-			class: "atv-comments-drawer-header",
-			children: [
-				a("div", {
-					class: "atv-comments-drawer-context",
-					children: [a("h2", {
-						class: "atv-comments-drawer-title",
-						id: titleId,
-						children: [mode === "group" ? "小组讨论" : "全部讨论", total === void 0 ? null : a("span", {
-							class: "atv-comments-drawer-total",
-							children: numberFormatter$3.format(total)
-						})]
-					}), a("div", {
-						class: "atv-comments-drawer-actions",
-						children: [
-							mode === "group" && infoLines.length > 0 ? a("button", {
-								"aria-controls": infoId,
-								"aria-expanded": infoOpen,
-								"aria-label": "小组简介与发言规则",
-								class: "atv-modal-icon-button atv-comments-drawer-write",
-								onClick: () => setInfoOpen(!infoOpen),
-								title: "小组简介与发言规则",
-								type: "button",
-								children: a(InfoIcon, {})
-							}) : null,
-							a(DrawerCompose, {
-								...props,
-								iconOnly: true
-							}),
-							a(ModalCloseButton, {
-								ariaLabel: "关闭讨论抽屉",
-								className: "atv-comments-drawer-close",
-								onClick: close,
-								size: 18
-							})
-						]
-					})]
-				}),
-				mode === "group" ? a(GroupIdentity, { ...props }) : null,
-				mode === "group" ? props.groupPrompt : null,
-				mode === "group" && infoLines.length > 0 ? a("div", {
-					class: "atv-discussions-info",
-					hidden: !infoOpen,
-					id: infoId,
-					children: infoLines.map((line) => a("p", { children: line }, line))
-				}) : null,
-				notice ? a("div", {
-					class: "atv-discussions-notice",
-					children: [a("output", { children: notice }), onLogin ? a("button", {
-						onClick: onLogin,
-						type: "button",
-						children: "登录豆瓣"
-					}) : null]
-				}) : null,
-				a(DrawerSearch, { ...props }),
-				a("div", {
-					class: "atv-comments-drawer-filters",
-					"data-group-recent": mode === "group" && props.view === "recent" ? "" : void 0,
-					children: props.mode === "group" ? a(GroupToolbar, { ...props }) : a(ForumToolbar, { ...props })
-				})
-			]
-		});
-	};
-	var regexSpecialChars = /[.*+?^${}()|[\]\\]/gu;
-	var highlight = (value, pattern) => {
-		if (!pattern) return value;
-		const parts = value.split(pattern);
-		if (parts.length === 1) return value;
-		return parts.map((part, index) => index % 2 === 0 ? part : a("mark", { children: part }, index));
-	};
-	var DiscussionRow = ({ compact, onOpenTopic, pattern, topic }) => {
-		const { author, elite, episode, event, href, lastReplyTime, replyCount, title } = topic;
-		return a("a", {
-			"aria-haspopup": "dialog",
-			class: compact ? "atv-discussions-row atv-discussions-row-compact" : "atv-comments-drawer-row atv-discussions-row",
-			"data-topic-id": topic.id,
-			href,
-			onClick: (click) => {
-				if (isPlainPrimaryClick(click) && !click.defaultPrevented) {
-					click.preventDefault();
-					onOpenTopic(topic, click.currentTarget);
-				}
-			},
-			children: [a("span", {
-				class: "atv-discussions-row-copy",
-				children: [a("span", {
-					class: "atv-discussions-row-title",
-					children: [
-						elite ? a("span", {
-							class: "atv-discussions-badge",
-							"data-tone": "elite",
-							children: "精华"
-						}) : null,
-						event ? a("span", {
-							class: "atv-discussions-badge",
-							"data-tone": "event",
-							children: "快闪楼"
-						}) : null,
-						episode ? a("span", {
-							class: "atv-discussions-badge",
-							"data-tone": "episode",
-							children: highlight(episode, pattern)
-						}) : null,
-						highlight(title, pattern)
-					]
-				}), !compact && (author || lastReplyTime) ? a("span", {
-					class: "atv-discussions-row-meta",
-					children: [
-						author ? a("span", { children: highlight(author.name, pattern) }) : null,
-						author && lastReplyTime ? a("span", {
-							"aria-hidden": "true",
-							children: "·"
-						}) : null,
-						lastReplyTime ? a("span", { children: lastReplyTime }) : null
-					]
-				}) : null]
-			}), a("span", {
-				class: "atv-discussions-reply",
-				"data-zero": replyCount === 0 ? "" : void 0,
-				children: [
-					a(IconCommentBubble, { width: 13 }),
-					numberFormatter$3.format(replyCount),
-					a("span", {
-						class: "atv-sr-only",
-						children: " 条回应"
-					})
-				]
-			})]
-		});
-	};
-	var PinnedRack = ({ onOpenTopic, topics }) => {
-		const [open, setOpen] = d(false);
-		const listId = P();
-		return a("section", {
-			"aria-label": "置顶讨论",
-			class: "atv-discussions-pinned",
-			children: [a("button", {
-				"aria-controls": listId,
-				"aria-expanded": open,
-				class: "atv-discussions-pinned-toggle",
-				onClick: () => setOpen(!open),
-				type: "button",
-				children: [
-					a("span", {
-						class: "atv-discussions-badge",
-						"data-tone": "elite",
-						children: [a("svg", {
-							"aria-hidden": "true",
-							fill: "none",
-							height: "11",
-							viewBox: "0 0 16 16",
-							width: "11",
-							children: a("path", {
-								d: "m9.8 2.4 3.8 3.8-2.2 2.2.4 2.4-1.4 1.4-2.8-2.8-3.2 3.2-.8-.8 3.2-3.2L4 5.8l1.4-1.4 2.4.4 2-2Z",
-								stroke: "currentColor",
-								"stroke-linejoin": "round",
-								"stroke-width": "1.4"
-							})
-						}), "置顶"]
-					}),
-					a("span", {
-						class: "atv-discussions-pinned-preview",
-						children: topics[0]?.title
-					}),
-					a("span", { children: numberFormatter$3.format(topics.length) }),
-					a(IconChevron, {})
-				]
-			}), a("div", {
-				hidden: !open,
-				id: listId,
-				children: topics.map((topic) => a(DiscussionRow, {
-					compact: true,
-					onOpenTopic,
-					pattern: void 0,
-					topic
-				}, topic.id))
-			})]
-		});
-	};
-	var DrawerSkeleton = () => a("div", {
-		"aria-hidden": "true",
-		children: [
-			0,
-			1,
-			2,
-			3,
-			4,
-			5
-		].map((row) => a("div", {
-			class: "atv-discussions-skeleton-row",
-			children: [a("div", { children: [a("span", { class: "atv-skeleton-block" }), a("span", { class: "atv-skeleton-block" })] }), a("span", { class: "atv-skeleton-block" })]
-		}, row))
-	});
-	var DrawerEmpty = ({ kind, onAction, props }) => {
-		if (kind === "error") {
-			const sourceHref = props.sourceHref ?? props.groupHref;
-			return a("div", {
-				class: "atv-comments-drawer-empty",
-				children: [
-					a(InfoIcon, {}),
-					a("strong", { children: "讨论列表没有加载出来" }),
-					a("p", { children: "豆瓣暂时没有响应，请稍后重试。" }),
-					a("div", {
-						class: "atv-discussions-empty-actions",
-						children: [a("button", {
-							class: "atv-discussions-primary",
-							onClick: onAction,
-							type: "button",
-							children: "重新加载"
-						}), sourceHref ? a("a", {
-							class: "atv-comments-drawer-retry",
-							href: sourceHref,
-							rel: "noreferrer",
-							target: "_blank",
-							children: "打开原页"
-						}) : null]
-					})
-				]
-			});
-		}
-		return a("div", {
-			class: "atv-comments-drawer-empty",
-			children: [
-				kind === "search" ? a(IconSearch, {}) : a(IconCommentBubble, {}),
-				a("strong", { children: kind === "search" ? "没有匹配的讨论" : "还没有讨论" }),
-				kind === "search" ? a($$1, { children: [a("p", { children: "试试更换关键词，或清除当前筛选条件。" }), a("button", {
-					onClick: onAction,
-					type: "button",
-					children: "清除筛选"
-				})] }) : a(DrawerCompose, { ...props })
-			]
-		});
-	};
-	var DrawerTail = ({ count, state, onAction, moreRef }) => {
-		if (state === "done") return count > 0 ? a("div", {
-			class: "atv-comments-drawer-tail",
-			children: a("span", {
-				class: "atv-comments-drawer-end",
-				children: [
-					"已显示 ",
-					numberFormatter$3.format(count),
-					" 条讨论"
-				]
-			})
-		}) : null;
-		return a("div", {
-			class: "atv-comments-drawer-tail",
-			children: state === "loading" ? a(LoadingSpinner, { size: "inline" }) : a("button", {
-				class: "atv-comments-drawer-retry",
-				onClick: onAction,
-				ref: moreRef,
-				type: "button",
-				children: state === "error" ? "重新加载" : "加载更多"
-			})
-		});
-	};
-	var drawerAnnouncement = (status, tail, count) => {
-		if (status === "loading") return "正在读取讨论";
-		if (status === "error") return "讨论列表加载失败";
-		if (tail === "loading") return "正在加载更多讨论";
-		if (tail === "error") return "更多讨论加载失败";
-		return `已显示 ${numberFormatter$3.format(count)} 条讨论`;
-	};
-	var discussionMonth = (topic, currentYear) => {
-		const date = /^(?:(?<year>\d{4})-)?(?<month>0[1-9]|1[0-2])-\d{2}(?:\s|$)/u.exec(topic?.lastReplyTime ?? "")?.groups;
-		return date ? `${date.year ?? currentYear}年${Number(date.month)}月` : void 0;
-	};
-	var DiscussionRows = ({ props }) => {
-		const { onOpenTopic, topics } = props;
-		const query = props.query.trim();
-		const pinned = props.mode === "group" && props.view === "recent" && !query ? topics.filter((topic) => topic.pinned) : [];
-		const rows = pinned.length ? topics.filter((topic) => !topic.pinned) : topics;
-		const terms = query.split(/\s+/u).map((term) => term.replaceAll(regexSpecialChars, "\\$&"));
-		const pattern = query ? new RegExp(`(${terms.join("|")})`, "iu") : void 0;
-		const showMonths = props.mode === "group" ? props.view === "recent" : props.sort === "time";
-		const [currentYear] = d(() => new Date().getFullYear());
-		return a($$1, { children: [pinned.length > 0 ? a(PinnedRack, {
-			onOpenTopic,
-			topics: pinned
-		}) : null, rows.map((topic, index) => {
-			const month = showMonths ? discussionMonth(topic, currentYear) : void 0;
-			return a($$1, { children: [month && month !== discussionMonth(rows[index - 1], currentYear) ? a("h3", {
-				class: "atv-comments-drawer-month",
-				children: month
-			}) : null, a(DiscussionRow, {
-				onOpenTopic,
-				pattern,
-				topic
-			})] }, topic.id);
-		})] });
-	};
-	var DrawerList = ({ props, onReset, onRetry, sentinelRef }) => {
-		const { status, tail, topics } = props;
-		if (status === "loading") return props.showSkeleton === false ? a("div", {
-			class: "atv-comments-drawer-tail",
-			children: a(LoadingSpinner, { size: "inline" })
-		}) : a(DrawerSkeleton, {});
-		if (status === "error") return a(DrawerEmpty, {
-			kind: "error",
-			onAction: onRetry,
-			props
-		});
-		const query = props.query.trim();
-		const filtered = Boolean(query) || props.mode === "group" && Boolean(props.tab || props.episode);
-		const noResults = topics.length === 0;
-		return a($$1, { children: [
-			a(DiscussionRows, { props }),
-			noResults && tail === "done" ? a(DrawerEmpty, {
-				kind: filtered ? "search" : "empty",
-				onAction: onReset,
-				props
-			}) : null,
-			noResults && tail === "more" && filtered ? a("p", {
-				class: "atv-discussions-no-matches",
-				children: "已加载的讨论中没有匹配结果"
-			}) : null,
-			a("span", {
-				"aria-hidden": "true",
-				class: "atv-comments-drawer-sentinel",
-				ref: sentinelRef
-			})
-		] });
-	};
-	var DiscussionsDrawer = (props) => {
-		const { onClose, onMore, onReset, onRetry, overlayContent, query, scrollRef, status, surfaceInert, tail, topics } = props;
-		const titleId = P();
-		const listRef = T(null);
-		const fadeRef = T(null);
-		const sentinelRef = T(null);
-		const moreButtonRef = T(null);
-		const moreRef = T(onMore);
-		const view = props.mode === "group" ? props.view : props.sort;
-		const tab = props.mode === "group" ? props.tab : void 0;
-		const episode = props.mode === "group" ? props.episode : void 0;
-		const canAutoLoad = status === "ready" && tail === "more" && !surfaceInert && (topics.length > 0 || !query.trim());
-		F(() => {
-			moreRef.current = onMore;
-		}, [onMore]);
-		F(() => {
-			if (scrollRef.current) scrollRef.current.scrollTop = 0;
-		}, [
-			episode,
-			query,
-			scrollRef,
-			tab,
-			view
-		]);
-		F(() => observeDrawerFade(scrollRef.current, listRef.current, fadeRef.current), [scrollRef]);
+	var useDrawerPostingActions = ({ authRevision, doc, listHref, loggedIn, onLoginRequired, source, startDiscussionHref }, { pending, failed: postingFailed, refreshPosting, needsJoin, startDiscussionHref: entry }, target, onPublished) => {
+		const [joinPrompt, setJoinPrompt] = d(false);
+		const [intent, setIntent] = d();
+		const composer = useModalRequest();
+		const { handleOpen, handleClose } = composer;
+		const label = source.kind === "group" ? "发布话题" : "发布讨论";
+		const href = [entry, source.kind === "group" ? `${source.href}new_topic` : startDiscussionHref].map((candidate) => candidate && discussionComposerUrl(candidate, source.kind, source.id)).find(Boolean);
+		const failed = !pending && postingFailed && !needsJoin && (source.kind === "group" || !href);
 		A(() => {
-			if (!canAutoLoad) return;
-			return observeDrawerPagination(scrollRef.current, sentinelRef.current, () => moreRef.current(), moreButtonRef);
-		}, [
-			canAutoLoad,
-			episode,
-			query,
-			scrollRef,
-			tab,
-			topics.length,
-			view
-		]);
-		const actInList = (action) => {
-			scrollRef.current?.focus({ preventScroll: true });
-			action();
-		};
-		return a(ModalShell, {
-			ariaLabelledBy: titleId,
-			className: "atv-modal-overlay atv-comments-drawer-overlay",
-			focusSurface: true,
-			id: "atv-discussions-drawer",
-			onClose,
-			overlayContent,
-			surfaceClassName: "atv-comments-drawer atv-discussions-drawer",
-			surfaceInert: Boolean(surfaceInert),
-			surfaceMotion: "drawer",
-			children: [a(DrawerHeader, {
-				...props,
-				titleId
-			}), a("div", {
-				class: "atv-comments-drawer-body",
-				children: [a("section", {
-					"aria-label": "讨论列表",
-					class: "atv-comments-drawer-scroll",
-					ref: scrollRef,
-					tabIndex: 0,
-					children: [a("output", {
-						class: "atv-sr-only",
-						children: drawerAnnouncement(status, tail, topics.length)
-					}), a("div", {
-						class: "atv-comments-drawer-list",
-						ref: listRef,
-						children: [a(DrawerList, {
-							onReset: () => actInList(onReset),
-							onRetry: () => actInList(onRetry),
-							props,
-							sentinelRef
-						}), status === "ready" ? a(DrawerTail, {
-							count: topics.length,
-							moreRef: moreButtonRef,
-							onAction: () => actInList(tail === "error" ? onRetry : onMore),
-							state: tail
-						}) : null]
-					})]
-				}), a("div", {
-					"aria-hidden": "true",
-					class: "atv-comments-drawer-fade",
-					"data-hidden": "",
-					ref: fadeRef
-				})]
-			})]
-		});
-	};
-	var readPage$1 = (href, signal) => fetchDiscussionsPage(href, AbortSignal.any([signal, AbortSignal.timeout(1e4)]));
-	var postingFromPage = (page) => {
-		const { postingStatus, startDiscussionHref } = page ?? {};
-		return {
-			...postingStatus === void 0 ? {} : { postingStatus },
-			...startDiscussionHref === void 0 ? {} : { startDiscussionHref }
-		};
-	};
-	var readDiscussionsFeed = async (href, signal, previous) => {
-		const page = await readPage$1(href, signal);
-		if (!previous) return page;
-		const topics = new Map(previous.topics.map((topic) => [topic.id, topic]));
-		for (const topic of page.topics) if (!topics.has(topic.id)) topics.set(topic.id, topic);
-		return {
-			...previous,
-			next: page.next,
-			topics: [...topics.values()]
-		};
-	};
-	var useDiscussionsFeed = (href, authRevision) => {
-		const list = usePagedFeed(href, 0, readDiscussionsFeed);
-		const previous = T({
-			authRevision,
-			href
-		});
-		const [refresh, setRefresh] = d();
-		const [lastPosting, setLastPosting] = d();
-		A(() => {
-			const changed = previous.current.href === href && previous.current.authRevision !== authRevision;
-			previous.current = {
-				authRevision,
-				href
-			};
-			if (!changed) {
-				setRefresh(void 0);
+			if (!intent) return;
+			if (failed || intent.listHref !== listHref || authRevision > intent.revision) {
+				setIntent(void 0);
 				return;
 			}
-			const controller = new AbortController();
-			setRefresh({
-				authRevision,
+			if (!loggedIn || pending || authRevision !== intent.revision) return;
+			if (needsJoin) setJoinPrompt(true);
+			else if (href) handleOpen({
 				href,
-				posting: {}
+				target,
+				trigger: intent.trigger
 			});
-			const refreshPosting = async () => {
-				try {
-					const page = await readPage$1(href, controller.signal);
-					if (!controller.signal.aborted) setRefresh({
-						authRevision,
-						href,
-						posting: postingFromPage(page)
-					});
-				} catch {}
-			};
-			refreshPosting();
-			return () => controller.abort();
-		}, [authRevision, href]);
-		const currentPosting = refresh?.href === href && refresh.authRevision === authRevision ? refresh.posting : list.feed && postingFromPage(list.feed);
-		const { postingStatus, startDiscussionHref } = currentPosting ?? {};
-		A(() => {
-			if (postingStatus !== void 0 || startDiscussionHref !== void 0) setLastPosting({
-				authRevision,
-				posting: {
-					...postingStatus === void 0 ? {} : { postingStatus },
-					...startDiscussionHref === void 0 ? {} : { startDiscussionHref }
-				}
-			});
+			else return;
+			setIntent(void 0);
 		}, [
 			authRevision,
-			postingStatus,
-			startDiscussionHref
-		]);
-		const posting = currentPosting ?? (lastPosting?.authRevision === authRevision ? lastPosting.posting : {});
-		return {
-			...list,
-			posting
-		};
-	};
-	var followIcon = (followed) => {
-		if (followed) return a(IconCheck, {
-			"aria-hidden": "true",
-			height: "15",
-			width: "15"
-		});
-		return a("svg", {
-			"aria-hidden": "true",
-			fill: "none",
-			height: "16",
-			viewBox: "0 0 24 24",
-			width: "16",
-			children: a("path", {
-				d: "M12 5v14M5 12h14",
-				stroke: "currentColor",
-				"stroke-linecap": "round",
-				"stroke-width": "2"
-			})
-		});
-	};
-	var GroupActions = ({ membership, joined, requiresJoin, loggedIn, onLoginRequired, recommendation }) => {
-		const { pending, perform, requestQuit, state } = membership;
-		const followed = state?.followed ?? false;
-		const followLabel = followed ? "取消关注" : "关注小组";
-		const updatingFollow = pending === "subscribe" || pending === "unsubscribe";
-		const membershipLabel = joined ? "退出小组" : "加入小组";
-		const onFollow = () => {
-			if (loggedIn) return perform(followed ? "unsubscribe" : "subscribe");
-			return onLoginRequired("关注小组");
-		};
-		const onMembership = () => {
-			if (joined) return requestQuit();
-			if (loggedIn) return perform("join");
-			return onLoginRequired("加入小组");
-		};
-		let membershipControl = null;
-		if (joined || requiresJoin && !state?.requested) {
-			const label = joined ? "已加入" : "加入小组";
-			const joining = pending === "join";
-			membershipControl = a("button", {
-				"aria-busy": joining,
-				"aria-label": joining ? void 0 : membershipLabel,
-				class: `atv-comments-drawer-retry atv-discussions-membership-button atv-busy-btn${joined ? "" : " atv-discussions-primary"}`,
-				disabled: Boolean(pending),
-				onClick: onMembership,
-				title: membershipLabel,
-				type: "button",
-				children: a(BusyButtonContent, {
-					busy: joining,
-					busyLabel: "正在加入小组",
-					children: label
-				})
-			});
-		} else if (state?.requested) membershipControl = a("span", {
-			class: "atv-discussions-joined",
-			children: "待审核"
-		});
-		return a("div", {
-			class: "atv-discussions-group-actions",
-			children: [
-				!joined && (!loggedIn || state?.canFollow) ? a("button", {
-					"aria-busy": updatingFollow,
-					"aria-label": updatingFollow ? void 0 : followLabel,
-					"aria-pressed": followed,
-					class: "atv-modal-icon-button atv-discussions-group-icon-action atv-busy-btn",
-					disabled: Boolean(pending),
-					onClick: onFollow,
-					title: followLabel,
-					type: "button",
-					children: a(BusyButtonContent, {
-						busy: updatingFollow,
-						busyLabel: `正在${followLabel}`,
-						children: followIcon(followed)
-					})
-				}) : null,
-				recommendation,
-				membershipControl
-			]
-		});
-	};
-	var GroupMembershipPrompt = ({ membership }) => {
-		const { closePrompt, feedback, pending, perform, prompt } = membership;
-		const [reason, setReason] = d("");
-		if (!prompt) return null;
-		if (prompt.kind === "quiz") return a("section", {
-			"aria-label": "入组答题",
-			class: "atv-discussions-membership-prompt",
-			children: [a("iframe", {
-				sandbox: "allow-forms allow-same-origin allow-scripts",
-				src: prompt.href,
-				title: "豆瓣入组答题"
-			}), a("button", {
-				class: "atv-comments-drawer-retry",
-				onClick: closePrompt,
-				type: "button",
-				children: "关闭答题"
-			})]
-		});
-		const quitting = prompt.kind === "quit";
-		const title = quitting ? "确定退出小组？" : "填写入组申请";
-		const action = quitting ? "确认退出" : "提交申请";
-		return a("form", {
-			"aria-label": title,
-			class: "atv-discussions-membership-prompt",
-			onSubmit: (event) => {
-				event.preventDefault();
-				return quitting ? perform("quit") : perform("join", reason.trim());
-			},
-			children: [
-				a("strong", { children: title }),
-				quitting ? null : a("textarea", {
-					"aria-label": "答案或申请理由",
-					maxLength: 100,
-					onInput: (event) => setReason(event.currentTarget.value),
-					placeholder: "填写答案或申请理由",
-					required: true,
-					value: reason
-				}),
-				feedback?.error ? a("span", {
-					role: "alert",
-					children: feedback.text
-				}) : null,
-				a("div", { children: [a("button", {
-					class: "atv-comments-drawer-retry",
-					disabled: Boolean(pending),
-					onClick: closePrompt,
-					type: "button",
-					children: "取消"
-				}), a("button", {
-					"aria-busy": Boolean(pending),
-					class: "atv-comments-drawer-retry atv-busy-btn",
-					disabled: Boolean(pending) || !quitting && !reason.trim(),
-					type: "submit",
-					children: a(BusyButtonContent, {
-						busy: Boolean(pending),
-						busyLabel: `正在${action}`,
-						children: action
-					})
-				})] })
-			]
-		});
-	};
-	var recommendUrl = "https://www.douban.com/share/recommend";
-	var parseHtml = (html) => new DOMParser().parseFromString(html, "text/html");
-	var readRecommendationHref = async (groupHref, signal) => {
-		const doc = parseHtml((await gmGetResponse(groupHref, groupHref, { signal })).responseText);
-		for (const link of doc.querySelectorAll("a.lnk-douban-sharing[href]")) {
-			const url = URL.parse(link.getAttribute("href") ?? "", groupHref);
-			if (url && `${url.origin}${url.pathname}` === recommendUrl && url.searchParams.get("href") === groupHref) return url.href;
-		}
-		throw new Error("无法获取推荐表单");
-	};
-	var readRecommendation = async (groupHref, signal) => {
-		const href = await readRecommendationHref(groupHref, signal);
-		const form = parseHtml((await gmGetResponse(href, groupHref, { signal })).responseText).querySelector("form:has(textarea[name='text'])");
-		if (form?.getAttribute("action") !== recommendUrl || form.method !== "post") throw new Error("无法获取推荐表单");
-		const params = new URLSearchParams();
-		for (const input of form.querySelectorAll("input[type='hidden'][name]")) params.set(input.name, input.value);
-		if (params.get("href") !== groupHref || params.get("redir") !== groupHref || !params.get("ck")) throw new Error("无法确认推荐表单");
-		return {
+			failed,
+			handleOpen,
 			href,
-			params
-		};
-	};
-	var submitRecommendation = async (groupHref, form, text) => {
-		const params = new URLSearchParams(form.params);
-		params.set("text", text.trim().slice(0, 140));
-		const result = await gmPostResponse(recommendUrl, params.toString(), form.href);
-		const final = URL.parse(result.finalUrl);
-		const group = new URL(groupHref);
-		if (final?.origin !== group.origin || final.pathname !== group.pathname) throw new Error("豆瓣尚未确认推荐结果");
-	};
-	var RecommendationContent = ({ composer, form, groupHref, onClose, onRecommended, onRetry, titleId }) => a($$1, { children: [a("header", {
-		class: "atv-group-recommendation-header",
-		children: [a("h2", {
-			id: titleId,
-			children: "推荐小组"
-		}), a("button", {
-			"aria-label": "关闭推荐",
-			class: "atv-discussion-collection-close",
-			disabled: composer.saving,
-			onClick: onClose,
-			type: "button",
-			children: a(IconClose, { size: 15 })
-		})]
-	}), form ? a(ShareComposer, {
-		action: "推荐",
-		composer,
-		objectLabel: "小组",
-		onCancel: onClose,
-		onShare: (text) => submitRecommendation(groupHref, form, text),
-		onSuccess: onRecommended
-	}) : a("div", {
-		class: "atv-group-recommendation-status",
-		children: form === null ? a($$1, { children: [a("span", {
-			role: "alert",
-			children: "无法获取推荐表单"
-		}), a("button", {
-			class: "atv-comments-drawer-retry",
-			onClick: onRetry,
-			type: "button",
-			children: "重试"
-		})] }) : a("output", { children: [a(LoadingSpinner, {}), a("span", {
-			class: "atv-sr-only",
-			children: "正在获取推荐表单"
-		})] })
-	})] });
-	var GroupRecommendation = ({ groupHref, loggedIn, onLoginRequired, onRecommended }) => {
-		const panelId = P();
-		const titleId = P();
-		const disclosure = T(null);
-		const trigger = T(null);
-		const panel = T(null);
-		const [open, setOpen] = d(false);
-		const [form, setForm] = d();
-		const [attempt, setAttempt] = d(0);
-		const composer = useShareComposer();
-		const { reset, saving } = composer;
-		const close = (restoreFocus) => {
-			setOpen(false);
-			reset();
-			if (restoreFocus) trigger.current?.focus({ preventScroll: true });
-		};
-		A(() => {
-			if (!open) return;
-			panel.current?.focus({ preventScroll: true });
-		}, [open]);
-		A(() => {
-			if (!open) return;
-			const anchor = disclosure.current;
-			const doc = anchor?.ownerDocument;
-			const dismissOutside = (event) => {
-				if (!saving && anchor && !event.composedPath().includes(anchor)) setOpen(false);
-			};
-			const dismissOnEscape = (event) => {
-				if (event.key === "Escape") {
-					event.preventDefault();
-					event.stopPropagation();
-					if (!saving) {
-						setOpen(false);
-						trigger.current?.focus({ preventScroll: true });
-					}
-				}
-			};
-			doc?.addEventListener("pointerdown", dismissOutside);
-			anchor?.addEventListener("keydown", dismissOnEscape);
-			return () => {
-				doc?.removeEventListener("pointerdown", dismissOutside);
-				anchor?.removeEventListener("keydown", dismissOnEscape);
-			};
-		}, [open, saving]);
-		A(() => {
-			if (!open) return;
-			const controller = new AbortController();
-			setForm(void 0);
-			const load = async () => {
-				const next = await readRecommendation(groupHref, controller.signal).catch(() => null);
-				if (!controller.signal.aborted) setForm(next);
-			};
-			load();
-			return () => controller.abort();
-		}, [
-			attempt,
-			groupHref,
-			open
+			intent,
+			listHref,
+			loggedIn,
+			needsJoin,
+			pending,
+			target
 		]);
-		return a("div", {
-			ref: disclosure,
-			children: [a("button", {
-				"aria-controls": open ? panelId : void 0,
-				"aria-expanded": open,
-				"aria-label": "推荐小组",
-				class: "atv-modal-icon-button atv-discussions-group-icon-action",
-				onClick: () => {
-					if (!loggedIn) onLoginRequired("推荐小组");
-					else if (open) {
-						if (!saving) close(true);
-					} else {
-						reset();
-						setForm(void 0);
-						setOpen(true);
+		const onCompose = (trigger) => {
+			const request = {
+				trigger,
+				listHref,
+				revision: loggedIn ? authRevision : authRevision + 1
+			};
+			if (loggedIn) {
+				if (failed) refreshPosting();
+				setIntent(request);
+			} else {
+				let resumed = false;
+				onLoginRequired(label, () => {
+					if (!resumed) {
+						resumed = true;
+						setIntent(request);
 					}
-				},
-				ref: trigger,
-				title: "推荐小组",
-				type: "button",
-				children: a(IconSend, {
-					"aria-hidden": "true",
-					height: "15",
-					width: "15"
+				});
+			}
+		};
+		const { active } = composer;
+		const close = () => {
+			handleClose();
+			doc.defaultView?.requestAnimationFrame(() => active?.value.trigger.focus({ preventScroll: true }));
+		};
+		return {
+			composeModal: active ? a(ModalSession, {
+				request: active,
+				children: a(DiscussionComposeModal, {
+					href: active.value.href,
+					kind: source.kind,
+					target: active.value.target,
+					sourceId: source.id,
+					onLoginRequired,
+					onClose: close,
+					onPublished: () => {
+						close();
+						onPublished();
+					}
 				})
-			}), open ? a("section", {
-				"aria-labelledby": titleId,
-				class: "atv-group-recommendation",
-				id: panelId,
-				ref: panel,
-				tabIndex: -1,
-				children: a(RecommendationContent, {
-					composer,
-					form,
-					groupHref,
-					onClose: () => close(true),
-					onRecommended: () => {
-						onRecommended();
-						close(true);
-					},
-					onRetry: () => setAttempt((current) => current + 1),
-					titleId
-				})
-			}) : null]
-		});
+			}) : null,
+			cancelPosting: () => setIntent(void 0),
+			notice: loggedIn ? failed ? "无法确认发言权限，请重试" : joinPrompt && needsJoin ? "加入小组后才能发言" : void 0 : "登录后即可发起讨论和回应",
+			onCompose: !loggedIn || pending || failed || needsJoin || href ? onCompose : void 0,
+			onLogin: loggedIn ? void 0 : () => onLoginRequired("发布讨论")
+		};
 	};
 	var apiOrigin = "https://m.douban.com";
 	var groupOrigin = "https://www.douban.com";
@@ -43782,11 +43857,13 @@ ${props.srcSet ?? ""}`);
 		if (!matchesAction(confirmed, action)) throw new Error("豆瓣尚未确认操作结果，请稍后重试");
 		return confirmed;
 	};
-	var performGroupAction = async (id, action, reason) => {
-		const current = await readGroupMembership(id);
+	var performGroupAction = async (id, action, signal, reason) => {
+		const current = await readGroupMembership(id, signal);
+		signal.throwIfAborted();
 		if (matchesAction(current, action)) return { state: current };
 		if (action === "join" && reason === void 0) {
 			const prompt = await readMembershipPrompt(id, current);
+			signal.throwIfAborted();
 			if (prompt) return {
 				prompt,
 				state: current
@@ -43795,20 +43872,30 @@ ${props.srcSet ?? ""}`);
 		return { state: await changeMembership(id, action, current.joinType === "R" ? "request_join" : "join", reason) };
 	};
 	var useGroupMembership = (id, loggedIn, authRevision, onChanged) => {
-		const [state, setState] = d();
+		const [membership, setMembership] = d();
+		const current = loggedIn && membership?.id === id && membership?.authRevision === authRevision ? membership : void 0;
 		const [pending, setPending] = d();
 		const [prompt, setPrompt] = d();
 		const [feedback, setFeedback] = d();
-		const flight = T(false);
+		const flight = T(void 0);
+		const session = T(void 0);
 		A(() => {
+			setPending(void 0);
+			setPrompt(void 0);
+			setFeedback(void 0);
 			if (!id || !loggedIn) {
-				setState(void 0);
+				setMembership(void 0);
 				return;
 			}
 			const controller = new AbortController();
+			session.current = controller.signal;
 			const load = async () => {
 				const value = await readGroupMembership(id, controller.signal).catch(() => null);
-				if (value && !controller.signal.aborted && !flight.current) setState(value);
+				if (!controller.signal.aborted) setMembership((previous) => previous?.id === id && previous.authRevision === authRevision ? previous : {
+					id,
+					authRevision,
+					value
+				});
 			};
 			load();
 			return () => controller.abort();
@@ -43818,33 +43905,45 @@ ${props.srcSet ?? ""}`);
 			loggedIn
 		]);
 		const perform = async (action, reason) => {
-			if (!id || !loggedIn || flight.current) return;
-			flight.current = true;
+			const signal = session.current;
+			if (!id || !loggedIn || flight.current === signal || !signal || signal.aborted) return;
+			flight.current = signal;
 			setPending(action);
 			setFeedback(void 0);
 			try {
-				const next = await performGroupAction(id, action, reason);
-				setState(next.state);
+				const next = await performGroupAction(id, action, signal, reason);
+				if (signal.aborted) return;
+				setMembership({
+					id,
+					authRevision,
+					value: next.state
+				});
 				setPrompt(next.prompt);
 				if (!next.prompt) {
 					setFeedback({ text: action === "join" && next.state.requested ? "入组申请已提交" : `${actionLabels[action]}成功` });
 					if (action === "join" || action === "quit") onChanged();
 				}
 			} catch (error) {
+				if (signal.aborted) return;
 				setFeedback({
 					text: error instanceof Error && error.message ? error.message : `${actionLabels[action]}失败，请重试`,
 					error: true
 				});
 			}
-			flight.current = false;
+			flight.current = void 0;
 			setPending(void 0);
 		};
 		const closePrompt = async () => {
 			setPrompt(void 0);
+			const signal = session.current;
 			if (prompt?.kind === "quiz" && id) {
-				const next = await readGroupMembership(id).catch(() => null);
-				if (next) {
-					setState(next);
+				const next = await readGroupMembership(id, signal).catch(() => null);
+				if (next && !signal?.aborted) {
+					setMembership({
+						id,
+						authRevision,
+						value: next
+					});
 					if (next.joined || next.requested) onChanged();
 				}
 			}
@@ -43857,7 +43956,8 @@ ${props.srcSet ?? ""}`);
 			prompt,
 			report: setFeedback,
 			requestQuit: () => setPrompt({ kind: "quit" }),
-			state
+			checking: Boolean(id && loggedIn && !current),
+			state: current?.value ?? void 0
 		};
 	};
 	var normalize$2 = (value) => value.normalize("NFKC").toLowerCase();
@@ -43867,18 +43967,6 @@ ${props.srcSet ?? ""}`);
 			const haystack = normalize$2(`${topic.episode ?? ""} ${topic.title} ${topic.author?.name ?? ""}`);
 			return terms.every((term) => haystack.includes(term));
 		});
-	};
-	var discussionFeedDisplay = (introPending, feed, phase) => {
-		let status = phase;
-		let tail = "done";
-		if (feed) {
-			status = "ready";
-			if (feed.next) tail = phase === "ready" ? "more" : phase;
-		}
-		return {
-			status: introPending ? "loading" : status,
-			tail
-		};
 	};
 	var useDiscussionTopic = ({ doc, authRevision, loggedIn, onLoginRequired, scrollRef }) => {
 		const topic = useModalRequest();
@@ -43913,66 +44001,6 @@ ${props.srcSet ?? ""}`);
 				topic: item,
 				trigger
 			})
-		};
-	};
-	var useDrawerPostingActions = ({ doc, loggedIn, onLoginRequired, source, startDiscussionHref }, posting, needsJoin, target, onPublished) => {
-		const [joinPrompt, setJoinPrompt] = d(false);
-		const [resumeTrigger, setResumeTrigger] = d();
-		const composer = useModalRequest();
-		const { handleOpen, handleClose } = composer;
-		const label = source.kind === "group" ? "发布话题" : "发布讨论";
-		const fallback = source.kind === "group" ? `${source.href}new_topic` : startDiscussionHref;
-		const href = [posting.startDiscussionHref, fallback].map((candidate) => candidate && discussionComposerUrl(candidate, source.kind, source.id)).find(Boolean);
-		A(() => {
-			if (!(loggedIn && resumeTrigger)) return;
-			if (needsJoin) setJoinPrompt(true);
-			else if (href) handleOpen({
-				href,
-				target,
-				trigger: resumeTrigger
-			});
-			setResumeTrigger(void 0);
-		}, [
-			handleOpen,
-			href,
-			loggedIn,
-			needsJoin,
-			resumeTrigger,
-			target
-		]);
-		const onCompose = (trigger) => {
-			if (!loggedIn) onLoginRequired(label, () => setResumeTrigger(trigger));
-			else if (needsJoin) setJoinPrompt(true);
-			else if (href) handleOpen({
-				href,
-				target,
-				trigger
-			});
-		};
-		const { active } = composer;
-		const close = () => {
-			handleClose();
-			doc.defaultView?.requestAnimationFrame(() => active?.value.trigger.focus({ preventScroll: true }));
-		};
-		return {
-			composeModal: active ? a(ModalSession, {
-				request: active,
-				children: a(DiscussionComposeModal, {
-					href: active.value.href,
-					kind: source.kind,
-					target: active.value.target,
-					sourceId: source.id,
-					onLoginRequired,
-					onClose: close,
-					onPublished: () => {
-						close();
-						onPublished();
-					}
-				})
-			}) : null,
-			notice: loggedIn ? joinPrompt && needsJoin ? "加入小组后才能发言" : void 0 : "登录后即可发起讨论和回应",
-			onCompose: !loggedIn || needsJoin || href ? onCompose : void 0,
-			onLogin: loggedIn ? void 0 : () => onLoginRequired("发布讨论")
 		};
 	};
 	var useDiscussionHeader = (feed) => {
@@ -44011,20 +44039,29 @@ ${props.srcSet ?? ""}`);
 		const scrollRef = T(null);
 		const introPending = useDrawerIntro(doc, intro);
 		const isGroup = source.kind === "group";
-		const [membershipRevision, setMembershipRevision] = d(0);
-		const membership = useGroupMembership(isGroup ? source.id : void 0, loggedIn, authRevision, () => setMembershipRevision((current) => current + 1));
-		const { feed, more, phase, posting, reload } = useDiscussionsFeed(discussionListHref(source, isGroup ? view : sort, selection), authRevision + membershipRevision);
+		const [postingRevision, setPostingRevision] = d(0);
+		const refreshPosting = () => setPostingRevision((current) => current + 1);
+		const membership = useGroupMembership(isGroup ? source.id : void 0, loggedIn, authRevision, refreshPosting);
+		const listHref = discussionListHref(source, isGroup ? view : sort, selection);
+		const { feed, more, status, tail, retry, posting, reload } = useDiscussionsFeed(listHref, authRevision + postingRevision);
 		const header = useDiscussionHeader(feed);
 		const { group, groupFilters } = header;
 		const joined = membership.state?.joined ?? posting.postingStatus === "allowed";
 		const needsJoin = isGroup && (membership.state ? !membership.state.joined : posting.postingStatus === "join");
-		const { composeModal, ...postingActions } = useDrawerPostingActions({
+		const { composeModal, cancelPosting, ...postingActions } = useDrawerPostingActions({
+			authRevision,
 			doc,
+			listHref,
 			loggedIn,
 			onLoginRequired,
 			source,
 			startDiscussionHref
-		}, posting, needsJoin, composeTarget(isGroup, group, subjectTitle, subjectPoster, forumEpisodes, selection), reload);
+		}, {
+			...posting,
+			pending: posting.pending || membership.checking || Boolean(membership.pending),
+			needsJoin,
+			refreshPosting
+		}, composeTarget(isGroup, group, subjectTitle, subjectPoster, forumEpisodes, selection), reload);
 		const { onOpenTopic, topicModal } = useDiscussionTopic({
 			doc,
 			authRevision,
@@ -44034,11 +44071,15 @@ ${props.srcSet ?? ""}`);
 		});
 		const visibleTopics = filterTopics(feed?.topics ?? [], query);
 		const common = {
-			...discussionFeedDisplay(introPending, feed, phase),
+			status: introPending ? "loading" : status,
+			tail,
 			...postingActions,
 			onClose,
 			onMore: more,
-			onOpenTopic,
+			onOpenTopic: (item, trigger) => {
+				cancelPosting();
+				onOpenTopic(item, trigger);
+			},
 			onQueryChange: setQuery,
 			onReset: () => {
 				setQuery("");
@@ -44047,7 +44088,7 @@ ${props.srcSet ?? ""}`);
 					episode: ""
 				});
 			},
-			onRetry: feed ? more : reload,
+			onRetry: retry,
 			overlayContent: a($$1, { children: [
 				topicModal,
 				composeModal,
@@ -44081,7 +44122,7 @@ ${props.srcSet ?? ""}`);
 			groupFeedback: membership.prompt ? void 0 : membership.feedback,
 			groupFilters,
 			groupPrompt: a(GroupMembershipPrompt, { membership }),
-			groupHeaderPending: !group && phase === "loading" && !feed,
+			groupHeaderPending: !group && status === "loading",
 			groupHref: source.href,
 			mode: "group",
 			onEpisodeChange: (episode) => {
@@ -50520,17 +50561,13 @@ ${props.srcSet ?? ""}`);
 		const [sort, setSort] = d("hot");
 		const [query, setQuery] = d("");
 		const introPending = useDrawerIntro(doc, intro);
-		const { feed, more, phase, reload } = useReviewsFeed(reviewsFeedHref(href, sort), authRevision);
+		const { feed, more, retry, status, tail } = useReviewsFeed(reviewsFeedHref(href, sort), authRevision);
 		const baseReviews = w(() => mergeOptimisticReviews(optimisticReviews, feed?.reviews ?? []), [feed?.reviews, optimisticReviews]);
 		F(() => {
 			if (baseReviews.length) onReviewsLoaded(baseReviews.map(reviewFromDirectory));
 		}, [baseReviews, onReviewsLoaded]);
 		const reviews = searchReviews(baseReviews, query, score);
 		const noFriends = sort === "follows" && baseReviews.length === 0;
-		const renderedPhase = feed ? "ready" : phase;
-		const pagePhase = phase === "ready" ? "more" : phase;
-		const status = introPending ? "loading" : renderedPhase;
-		const tail = feed?.next ? pagePhase : "done";
 		const mergedTotal = feed?.total === void 0 ? void 0 : Math.max(feed.total, baseReviews.length);
 		return a(ReviewsDrawer, {
 			counts: feed ? reviewScoreCounts(baseReviews, feed.ratings, mergedTotal) : {},
@@ -50547,7 +50584,7 @@ ${props.srcSet ?? ""}`);
 				setScore("all");
 				setQuery("");
 			},
-			onRetry: feed ? more : reload,
+			onRetry: retry,
 			onScoreChange: setScore,
 			onSortChange: (next) => {
 				if (next === "follows" && !loggedIn) {
@@ -50564,7 +50601,7 @@ ${props.srcSet ?? ""}`);
 			score,
 			showSkeleton: introPending || intro && !feed && sort === "hot",
 			sort,
-			status,
+			status: introPending ? "loading" : status,
 			surfaceInert: suspended,
 			tail,
 			total: mergedTotal,
@@ -55941,7 +55978,7 @@ ${props.srcSet ?? ""}`);
 			};
 			if (result.reason === "source-no-rating") return result;
 		} else if (seasonPage.reason === "cancelled") return seasonPage;
-		const parentResult = await (getEpisodeParent?.() ?? fetchEpisodeParent(seriesId, signal));
+		const parentResult = await getEpisodeParent();
 		if (parentResult.status !== "matched") return parentResult;
 		const parentSeriesId = parentResult.parentId;
 		const parentSeasonPage = await fetchImdbHtml(episodeListUrl(parentSeriesId, season), signal);
@@ -55951,6 +55988,83 @@ ${props.srcSet ?? ""}`);
 			...parentRating,
 			seriesId: parentSeriesId
 		} : parentRating;
+	};
+	var SERIES_TITLE_TYPES = new Set(["tvSeries", "tvMiniSeries"]);
+	var fetchSeasonTitle = async (imdbId, signal) => {
+		const info = await fetchTitleInfo(imdbId, signal, true);
+		if (signal?.aborted) return {
+			errorCode: "aborted",
+			reason: "cancelled"
+		};
+		if ("errorCode" in info) return info;
+		const { seriesInfo, titleText, titleTypeId } = info.response;
+		const isSeries = titleTypeId !== null && SERIES_TITLE_TYPES.has(titleTypeId);
+		if (titleTypeId !== null && !isSeries && titleTypeId !== "tvEpisode") return {
+			errorCode: "season-type-mismatch",
+			reason: "mapping-missing",
+			title: titleText
+		};
+		const seriesId = isSeries ? imdbId : seriesInfo?.id;
+		if (!seriesId || !/^tt\d+$/u.test(seriesId) || titleTypeId === "tvEpisode" && seriesId === imdbId) return {
+			errorCode: "season-parent-missing",
+			reason: "mapping-missing",
+			title: titleText
+		};
+		return {
+			seriesId,
+			title: seriesId === imdbId ? titleText : seriesInfo?.titleText ?? titleText,
+			titleTypeId
+		};
+	};
+	var createSeasonIdentity = (imdbId, signal) => {
+		let title;
+		const getTitle = () => title ??= fetchSeasonTitle(imdbId, signal);
+		const findParent = async () => {
+			const result = await getTitle();
+			if (signal.aborted) return {
+				reason: "cancelled",
+				status: "unavailable"
+			};
+			if ("errorCode" in result && result.errorCode === "imdb-id-mismatch") return {
+				reason: "identity-conflict",
+				status: "unavailable"
+			};
+			if ("seriesId" in result && result.titleTypeId !== null) return result.titleTypeId === "tvEpisode" ? {
+				parentId: result.seriesId,
+				status: "matched"
+			} : {
+				reason: "parse-error",
+				status: "unavailable"
+			};
+			if ("errorCode" in result && result.errorCode === "season-type-mismatch") return {
+				reason: "parse-error",
+				status: "unavailable"
+			};
+			const page = await fetchEpisodeParent(imdbId, signal);
+			if (signal.aborted) return {
+				reason: "cancelled",
+				status: "unavailable"
+			};
+			if (page.status === "matched" && "seriesId" in result && page.parentId !== result.seriesId) return {
+				reason: "identity-conflict",
+				status: "unavailable"
+			};
+			return page;
+		};
+		let parent;
+		const getEpisodeParent = () => parent ??= findParent();
+		const getSeriesId = async () => {
+			const result = await getTitle();
+			if (signal.aborted) return null;
+			if ("seriesId" in result) return result.seriesId;
+			const fallback = await getEpisodeParent();
+			return fallback.status === "matched" ? fallback.parentId : null;
+		};
+		return {
+			getEpisodeParent,
+			getSeriesId,
+			getTitle
+		};
 	};
 	var API_URL = "https://www.wikidata.org/w/api.php";
 	var REQUEST_TIMEOUT$3 = 8e3;
@@ -56490,8 +56604,6 @@ ${props.srcSet ?? ""}`);
 		};
 	};
 	var imdbCache = createCache("dp:imdb-cache-v5", 2592e6);
-	var SERIES_TITLE_TYPES = new Set(["tvSeries", "tvMiniSeries"]);
-	var EPISODE_TITLE_TYPE = "tvEpisode";
 	var NON_MOVIE_TITLE_TYPES = new Set([
 		"podcastEpisode",
 		"podcastSeries",
@@ -56526,44 +56638,30 @@ ${props.srcSet ?? ""}`);
 	var publishTitleFailure = (target, failure, onOutcome) => {
 		onOutcome?.(makeDiagnostic$4(failure.reason, diagnosticStage(failure.reason), target, null, failure.errorCode));
 	};
-	var resolveSeasonSeries = (imdbId, titleInfo, onOutcome) => {
-		const { seriesInfo, titleText, titleTypeId } = titleInfo;
-		if (titleTypeId !== null && !SERIES_TITLE_TYPES.has(titleTypeId) && titleTypeId !== EPISODE_TITLE_TYPE) {
-			onOutcome?.(makeDiagnostic$4("mapping-missing", "mapping", imdbId, null, "season-type-mismatch"));
-			return null;
-		}
-		const seriesId = titleTypeId && SERIES_TITLE_TYPES.has(titleTypeId) ? imdbId : seriesInfo?.id;
-		if (!seriesId || !/^tt\d+$/u.test(seriesId) || titleTypeId === EPISODE_TITLE_TYPE && seriesId === imdbId) {
-			onOutcome?.(makeDiagnostic$4("mapping-missing", "mapping", imdbId, null, "season-parent-missing"));
-			return null;
-		}
-		return {
-			seriesId,
-			title: seriesId === imdbId ? titleText : seriesInfo?.titleText ?? titleText
-		};
-	};
-	var fetchSeasonTitleRating = async (context, cacheKey, signal, onOutcome, getSeasonTitleInfo) => {
+	var fetchSeasonTitleRating = async (context, cacheKey, signal, onOutcome, getSeasonTitle) => {
 		const { imdbId, season } = context;
-		if (!imdbId || season === null) return {
+		if (!imdbId || season === null || !getSeasonTitle) return {
 			rating: null,
 			sourceUrl: null,
 			title: null
 		};
-		const titleInfoResult = await (getSeasonTitleInfo?.() ?? fetchTitleInfo(imdbId, signal, true));
-		if ("errorCode" in titleInfoResult) {
-			publishTitleFailure(imdbId, titleInfoResult, onOutcome);
+		const target = await getSeasonTitle();
+		if ("errorCode" in target) {
+			if (target.reason === "mapping-missing") {
+				onOutcome?.(makeDiagnostic$4(target.reason, "mapping", imdbId, null, target.errorCode));
+				return {
+					rating: null,
+					sourceUrl: null,
+					title: target.title
+				};
+			}
+			publishTitleFailure(imdbId, target, onOutcome);
 			return {
 				rating: null,
 				sourceUrl: null,
 				title: null
 			};
 		}
-		const target = resolveSeasonSeries(imdbId, titleInfoResult.response, onOutcome);
-		if (!target) return {
-			rating: null,
-			sourceUrl: null,
-			title: titleInfoResult.response.titleText
-		};
 		const { seriesId, title } = target;
 		const sourceUrl = imdbSeasonUrl(seriesId, season);
 		const snapshot = context.episodeScope && readFreshImdbSeasonRating(context.episodeScope, seriesId, season);
@@ -56610,7 +56708,7 @@ ${props.srcSet ?? ""}`);
 	};
 	var resolveDirectTitleInfo = async (context, imdbId, initialInfo, signal, onOutcome) => {
 		let titleInfo = initialInfo;
-		if (context.kind === "series" && titleInfo.titleTypeId === EPISODE_TITLE_TYPE) {
+		if (context.kind === "series" && titleInfo.titleTypeId === "tvEpisode") {
 			const seriesId = titleInfo.seriesInfo?.id;
 			if (!seriesId) {
 				onOutcome?.(makeDiagnostic$4("mapping-missing", "mapping", imdbId, null, "episode-series-missing"));
@@ -56695,7 +56793,7 @@ ${props.srcSet ?? ""}`);
 			title
 		};
 	};
-	var fetchPrimaryRating = async (context, cacheKey, signal, onOutcome, getSeasonTitleInfo) => {
+	var fetchPrimaryRating = async (context, cacheKey, signal, onOutcome, getSeasonTitle) => {
 		let outcome = null;
 		const captureOutcome = (diagnostic) => {
 			outcome = diagnostic;
@@ -56710,7 +56808,7 @@ ${props.srcSet ?? ""}`);
 			outcome,
 			result: emptyResult
 		};
-		const result = context.season === null ? await fetchDirectTitleRating(context, cacheKey, signal, captureOutcome) : await fetchSeasonTitleRating(context, cacheKey, signal, captureOutcome, getSeasonTitleInfo);
+		const result = context.season === null ? await fetchDirectTitleRating(context, cacheKey, signal, captureOutcome) : await fetchSeasonTitleRating(context, cacheKey, signal, captureOutcome, getSeasonTitle);
 		return {
 			outcome,
 			result
@@ -56746,7 +56844,7 @@ ${props.srcSet ?? ""}`);
 			sourceUrl: null,
 			title: null
 		};
-		if (context.kind === "season" && season !== null) {
+		if (context.kind === "season" && season !== null && getEpisodeParent) {
 			const page = await fetchSeasonPageRating(imdbId, season, signal, getEpisodeParent);
 			if (page.status === "matched") {
 				const sourceUrl = episodeListUrl(page.seriesId, season);
@@ -56859,12 +56957,12 @@ ${props.srcSet ?? ""}`);
 		reportWikidataFailure(fallback, primary.outcome, target, onOutcome);
 		return primary.result;
 	};
-	var fetchImdbRating = async (context, signal, onOutcome, getSeasonTitleInfo, getEpisodeParent) => {
+	var fetchImdbRating = async (context, signal = new AbortController().signal, onOutcome, identity) => {
 		const target = context.imdbId ?? context.subjectId;
 		const cacheKey = cacheKeyFor(context);
 		const cached = cachedRating(target, imdbCache.get(cacheKey), onOutcome);
 		if (cached) return cached;
-		if (signal?.aborted) {
+		if (signal.aborted) {
 			onOutcome?.(makeDiagnostic$4("cancelled", "request", target, null, "aborted"));
 			return {
 				rating: null,
@@ -56872,16 +56970,17 @@ ${props.srcSet ?? ""}`);
 				title: null
 			};
 		}
-		const primary = await fetchPrimaryRating(context, cacheKey, signal, onOutcome, getSeasonTitleInfo);
+		const seasonIdentity = identity ?? (context.imdbId && context.season !== null ? createSeasonIdentity(context.imdbId, signal) : void 0);
+		const primary = await fetchPrimaryRating(context, cacheKey, signal, onOutcome, seasonIdentity?.getTitle);
 		if (primary.result.rating || primary.outcome?.reason === "cancelled") return primary.result;
-		if (signal?.aborted) {
+		if (signal.aborted) {
 			onOutcome?.(makeDiagnostic$4("cancelled", "request", target, null, "aborted"));
 			return primary.result;
 		}
-		const pageRating = await resolveImdbPageRating(context, cacheKey, signal ?? new AbortController().signal, onOutcome, getEpisodeParent);
+		const pageRating = await resolveImdbPageRating(context, cacheKey, signal, onOutcome, seasonIdentity?.getEpisodeParent);
 		if (pageRating.status !== "continue") return pageRating.result;
 		if (primary.outcome?.reason === "source-no-rating") return primary.result;
-		return resolveWikidataFallback(context, cacheKey, primary, signal ?? new AbortController().signal, onOutcome);
+		return resolveWikidataFallback(context, cacheKey, primary, signal, onOutcome);
 	};
 	var TARGET_CACHE_TTL = 2592e6;
 	var TARGET_REVALIDATION_INTERVAL = 864e5;
@@ -61325,7 +61424,7 @@ ${props.srcSet ?? ""}`);
 			unverifiedEvidence: unverified
 		});
 	};
-	var resolveEpisodes = async (context, signal, resolution, getSeasonTitleInfo, getParentContext) => {
+	var resolveEpisodes = async (context, signal, resolution, seasonIdentity, getParentContext) => {
 		const { imdbId, kind, season, seasonConflict, unsupportedEpisode } = context;
 		if (!resolution || kind === "movie" || seasonConflict || unsupportedEpisode) return;
 		const { scope, publish } = resolution;
@@ -61350,11 +61449,8 @@ ${props.srcSet ?? ""}`);
 		};
 		let imdb;
 		if (kind === "series" && imdbId) imdb = load("imdb", () => fetchImdbSingleSeasonEpisodes(imdbId, signal));
-		else if (getSeasonTitleInfo && imdbId && season !== null) imdb = load("imdb", async (onIdentity) => {
-			const info = await getSeasonTitleInfo();
-			const target = "response" in info ? resolveSeasonSeries(imdbId, info.response) : null;
-			const parent = target ? null : await getParentContext();
-			const seriesId = target?.seriesId ?? parent?.imdbId;
+		else if (seasonIdentity && season !== null) imdb = load("imdb", async (onIdentity) => {
+			const seriesId = await seasonIdentity.getSeriesId();
 			if (!seriesId || signal.aborted) return null;
 			onIdentity({
 				seriesId,
@@ -61400,41 +61496,15 @@ ${props.srcSet ?? ""}`);
 		const deadline = new AbortController();
 		const ratingSignal = AbortSignal.any([signal, deadline.signal]);
 		const timer = setTimeout(() => deadline.abort(), SOURCE_TIMEOUT_MS);
-		let seasonTitleInfo;
-		const getSeasonTitleInfo = imdbId && kind === "season" && season !== null && !seasonConflict && !unsupportedEpisode ? () => seasonTitleInfo ??= fetchTitleInfo(imdbId, ratingSignal, true) : void 0;
-		const findEpisodeParent = async (id, readTitle) => {
-			const info = await readTitle();
-			if (ratingSignal.aborted) return {
-				reason: "cancelled",
-				status: "unavailable"
-			};
-			if ("errorCode" in info && info.errorCode === "imdb-id-mismatch") return {
-				reason: "identity-conflict",
-				status: "unavailable"
-			};
-			if ("response" in info && info.response.titleTypeId !== null) {
-				if (info.response.titleTypeId !== "tvEpisode") return {
-					reason: "parse-error",
-					status: "unavailable"
-				};
-				const target = resolveSeasonSeries(id, info.response);
-				if (target) return {
-					parentId: target.seriesId,
-					status: "matched"
-				};
-			}
-			return fetchEpisodeParent(id, ratingSignal);
-		};
-		let episodeParent;
-		const getEpisodeParent = imdbId && getSeasonTitleInfo ? () => episodeParent ??= findEpisodeParent(imdbId, getSeasonTitleInfo) : void 0;
+		const identity = imdbId && kind === "season" && season !== null && !seasonConflict && !unsupportedEpisode ? createSeasonIdentity(imdbId, ratingSignal) : void 0;
 		const getParentContext = async () => {
-			const parent = await getEpisodeParent?.();
+			const parent = await identity?.getEpisodeParent();
 			return !ratingSignal.aborted && parent?.status === "matched" ? {
 				...context,
 				imdbId: parent.parentId
 			} : null;
 		};
-		const episodes = resolveEpisodes(context, ratingSignal, episodeResolution, getSeasonTitleInfo, getParentContext);
+		const episodes = resolveEpisodes(context, ratingSignal, episodeResolution, identity, getParentContext);
 		const imdb = runRatingSource(signal, async (requestSignal) => {
 			let outcome = null;
 			const rating = context.subjectId && !seasonConflict && !unsupportedEpisode ? await fetchImdbRating({
@@ -61445,7 +61515,7 @@ ${props.srcSet ?? ""}`);
 				...episodeResolution ? { episodeScope: episodeResolution.scope } : {}
 			}, requestSignal, (diagnostic) => {
 				outcome = diagnostic;
-			}, getSeasonTitleInfo, getEpisodeParent) : null;
+			}, identity) : null;
 			return sourceResult(rating, addDiagnosticEvidence(outcome ?? imdbDiagnostic(rating, context), "imdb", context));
 		}, (result) => onUpdate({
 			result,
