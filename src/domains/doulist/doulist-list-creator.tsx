@@ -44,10 +44,12 @@ const cropCover = async (image: HTMLImageElement, position: number) => {
 };
 
 const DoulistListCreator = ({
+  kind = "豆列",
   busy,
   onCancel,
   onCreate,
 }: {
+  kind?: "文集" | "豆列";
   busy: boolean;
   onCancel: () => void;
   onCreate: (title: string, cover: File | null) => Promise<void>;
@@ -86,10 +88,12 @@ const DoulistListCreator = ({
     setError("");
   };
 
+  const missingCover = kind === "文集" && !cover;
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
+    event.stopPropagation();
     const name = title.trim();
-    if (!name || submitting || busy || (cover && !imageReady)) {
+    if (!name || missingCover || submitting || busy || (cover && !imageReady)) {
       return;
     }
     setSubmitting(true);
@@ -102,7 +106,7 @@ const DoulistListCreator = ({
       await onCreate(name, avatar);
     } catch (error_) {
       setError(
-        error_ instanceof Error ? error_.message : "创建豆列失败，请重试"
+        error_ instanceof Error ? error_.message : `创建${kind}失败，请重试`
       );
       setSubmitting(false);
     }
@@ -117,12 +121,12 @@ const DoulistListCreator = ({
   return (
     <form class="atv-discussion-list-creator" onSubmit={submit}>
       <input
-        aria-label="豆列名称"
+        aria-label={`${kind}名称`}
         class="atv-discussion-collection-input"
         disabled={submitting}
         maxLength={20}
         onInput={(event) => setTitle(event.currentTarget.value)}
-        placeholder="给豆列起个名字"
+        placeholder={`给${kind}起个名字`}
         ref={titleInput}
         required
         value={title}
@@ -149,6 +153,7 @@ const DoulistListCreator = ({
           type="button"
         >
           <IconImage height="16" width="16" /> {cover ? "更换封面" : "添加封面"}
+          {missingCover && "（必填）"}
         </button>
         {cover ? (
           <button
@@ -164,7 +169,7 @@ const DoulistListCreator = ({
       {preview ? (
         <div class="atv-discussion-cover-crop">
           <img
-            alt="豆列封面裁剪预览"
+            alt={`${kind}封面裁剪预览`}
             key={preview}
             onError={() => setError("无法读取这张封面，请更换图片")}
             onLoad={(event) => {
@@ -211,11 +216,15 @@ const DoulistListCreator = ({
           aria-busy={submitting}
           class="atv-discussion-collection-primary atv-busy-btn"
           disabled={
-            !title.trim() || submitting || busy || Boolean(cover && !imageReady)
+            !title.trim() ||
+            missingCover ||
+            submitting ||
+            busy ||
+            Boolean(cover && !imageReady)
           }
           type="submit"
         >
-          <BusyButtonContent busy={submitting} busyLabel="正在创建豆列">
+          <BusyButtonContent busy={submitting} busyLabel={`正在创建${kind}`}>
             创建
           </BusyButtonContent>
         </button>
