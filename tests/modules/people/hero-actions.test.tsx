@@ -1133,6 +1133,85 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
     }
   });
 
+  it("opens the shared note studio from the self menu and previews privately before posting", async () => {
+    const { cleanup, doc } = createTestDoc(SELF_UI_HTML, "/people/184621143/");
+    const href = "https://www.douban.com/topic/create?subtype=note";
+    vi.spyOn(request, "getCk").mockReturnValue("fixture");
+    vi.spyOn(request, "gmGetResponse").mockResolvedValue({
+      status: 200,
+      finalUrl: href,
+      responseText: `<script>var __INIT_STATE__={user:{"id":"184621143"},group:null,topic:null,upload_auth_token:'fixture',is_personal:true}</script>`,
+    });
+    const post = vi.spyOn(request, "gmPostResponse").mockResolvedValue({
+      status: 200,
+      finalUrl: href,
+      responseText: '{"url":"https://www.douban.com/note/98/"}',
+    });
+    const click = (label: string) =>
+      act(() => {
+        const node = [
+          ...doc.querySelectorAll<HTMLElement>("button,label"),
+        ].find(
+          (el) =>
+            el.getAttribute("aria-label") === label ||
+            el.textContent.trim() === label
+        );
+        if (!node) {
+          throw new Error(`未找到${label}`);
+        }
+        node.click();
+      });
+    try {
+      mountPeople(doc);
+      click("新建");
+      click("写日记");
+      const title = await vi.waitFor(() => {
+        const field = doc.querySelector<HTMLTextAreaElement>(
+          '[aria-label="日记标题"]'
+        );
+        if (!field) {
+          throw new Error(doc.body.textContent.slice(-240));
+        }
+        return field;
+      });
+      act(() => {
+        title.value = "我的日记";
+        title.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => {
+        const block = doc.querySelector("[data-text-id]");
+        if (!block) {
+          throw new Error("正文");
+        }
+        block.textContent = "今天去了海边";
+        block.dispatchEvent(new InputEvent("input", { bubbles: true }));
+      });
+      click("发布设置");
+      click("仅我关注的可回复");
+      click("私密");
+      expect(doc.body.textContent).not.toContain("同步到动态");
+      click("关闭设置");
+      click("排版预览");
+      expect(doc.querySelector(".atv-rc-measure")?.textContent).toContain(
+        "今天去了海边"
+      );
+      expect(post).not.toHaveBeenCalled();
+      click("发布日记");
+      await vi.waitFor(() =>
+        expect(doc.body.textContent).toContain("发布成功")
+      );
+      expect(JSON.parse(String(post.mock.calls[0]?.[1]))).toMatchObject({
+        title: "我的日记",
+        subtype: "note",
+        accessible: "private",
+        send_status: false,
+        reply_limit: "N",
+      });
+    } finally {
+      cleanup();
+    }
+  });
+
   it("opens account settings from the self profile and switches panels with the keyboard", async () => {
     const { cleanup, doc } = createTestDoc(SELF_UI_HTML, "/people/184621143/");
     const read = vi
@@ -1613,6 +1692,8 @@ describe("PeopleHero stranger perspective & LoginModal integration", () => {
         followLabel: "关注",
       });
 
+      // The dialog can mount before its session watcher subscribes.
+      await vi.waitFor(() => expect(triggerAuth).toBeTypeOf("function"));
       // Simulate Douban login completing and setting a valid ck cookie
       const restoreFreshCookie = mockCookie(document, "ck=freshCk");
       try {

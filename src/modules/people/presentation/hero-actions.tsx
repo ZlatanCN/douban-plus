@@ -160,6 +160,7 @@ type PeopleHeroActionsProps = {
   isFollowing: boolean;
   loadingGroups: boolean;
   onOpenBlacklistModal: (trigger?: HTMLElement | null) => void;
+  onWriteNote: (trigger: HTMLElement) => void;
   onOpenSettings: (trigger: HTMLElement) => void;
   onToggleFollow: () => void;
   onToggleGroup: (groupId: string) => void;
@@ -176,6 +177,7 @@ const PeopleHeroActions = ({
   isFollowing,
   loadingGroups,
   onOpenBlacklistModal,
+  onWriteNote,
   onOpenSettings,
   onToggleFollow,
   onToggleGroup,
@@ -331,19 +333,37 @@ const PeopleHeroActions = ({
               <div class="atv-people-popover-title" role="presentation">
                 新建
               </div>
-              {identity.createEntries.map((entry) => (
-                <a
-                  class="atv-people-popover-item"
-                  href={entry.href}
-                  key={entry.label}
-                  onClick={() => setOpenPopover(null)}
-                  rel="noopener noreferrer"
-                  role="menuitem"
-                  target="_blank"
-                >
-                  {entry.label}
-                </a>
-              ))}
+              {identity.createEntries.map((entry) =>
+                URL.parse(entry.href)?.pathname === "/note/create" ? (
+                  <button
+                    key={entry.label}
+                    class="atv-people-popover-item"
+                    type="button"
+                    role="menuitem"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      setOpenPopover(null);
+                      if (createTriggerRef.current) {
+                        onWriteNote(createTriggerRef.current);
+                      }
+                    }}
+                  >
+                    {entry.label}
+                  </button>
+                ) : (
+                  <a
+                    class="atv-people-popover-item"
+                    href={entry.href}
+                    key={entry.label}
+                    onClick={() => setOpenPopover(null)}
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    target="_blank"
+                  >
+                    {entry.label}
+                  </a>
+                )
+              )}
             </div>
           ) : null}
         </div>

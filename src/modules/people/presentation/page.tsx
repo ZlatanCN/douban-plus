@@ -1,5 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 
+import { noteComposerUrl } from "@/domains/subject-discussions/compose-navigation";
+import { DiscussionComposeModal } from "@/domains/subject-discussions/studio/discussion-compose-modal";
 import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
@@ -33,6 +35,7 @@ type PeoplePageProps = {
 const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   const login = useModalRequest<LoginRequest>();
   const settings = useModalRequest<HTMLElement>();
+  const note = useModalRequest<HTMLElement>();
   const [profileRevision, setProfileRevision] = useState(0);
   const [refreshedIdentity, setRefreshedIdentity] =
     useState<PeopleIdentity | null>(null);
@@ -88,6 +91,29 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
         title={currentIdentity.name}
       />
       <PeopleNoticeToast notice={notice} onDismiss={dismiss} />
+      {isSelf && note.active && (
+        <ModalSession request={note.active}>
+          <DiscussionComposeModal
+            kind="note"
+            href={noteComposerUrl}
+            sourceId={currentIdentity.id}
+            onLoginRequired={(action, onAuthenticated) =>
+              login.handleOpen({ action, onAuthenticated })
+            }
+            onClose={() => {
+              const trigger = note.active?.value;
+              note.handleClose();
+              if (trigger) {
+                doc.defaultView?.requestAnimationFrame(() => trigger.focus());
+              }
+            }}
+            onPublished={(url) => {
+              note.handleClose();
+              doc.defaultView?.location.assign(url);
+            }}
+          />
+        </ModalSession>
+      )}
       {isSelf && settings.active ? (
         <ModalSession request={settings.active}>
           <AccountSettingsModal
@@ -111,6 +137,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           authRevision={authRevision}
           doc={doc}
           onRequireLogin={(action) => login.handleOpen({ action })}
+          onWriteNote={note.handleOpen}
           onOpenSettings={settings.handleOpen}
           profile={{ ...profile, identity: currentIdentity }}
         />
