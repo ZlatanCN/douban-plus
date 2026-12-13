@@ -3,45 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { IconImage } from "@/shared/components/common/icons";
 import { BusyButtonContent } from "@/shared/components/common/loading-spinner";
 
-const cropCover = async (image: HTMLImageElement, position: number) => {
-  const { naturalHeight: height, naturalWidth: width } = image;
-  const square = Math.min(width, height);
-  const canvas = document.createElement("canvas");
-  const size = Math.min(square, 800);
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d");
-  if (!context || !size) {
-    throw new Error("无法读取这张封面");
-  }
-  context.fillStyle = "white";
-  context.fillRect(0, 0, size, size);
-  context.drawImage(
-    image,
-    ((width - square) * position) / 100,
-    ((height - square) * position) / 100,
-    square,
-    square,
-    0,
-    0,
-    size,
-    size
-  );
-  // oxlint-disable-next-line promise/avoid-new -- canvas.toBlob reports its result through a callback.
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(
-      (value) => {
-        resolve(value);
-      },
-      "image/jpeg",
-      0.8
-    );
-  });
-  if (!blob) {
-    throw new Error("无法生成封面");
-  }
-  return new File([blob], "cover.jpg", { type: blob.type });
-};
+import { coverPosition, cropCover } from "./cover";
 
 const DoulistListCreator = ({
   kind = "豆列",
@@ -113,10 +75,11 @@ const DoulistListCreator = ({
   };
 
   const canMove = imageReady && imageSize.width !== imageSize.height;
-  const backgroundPosition =
-    imageSize.width > imageSize.height
-      ? `${position}% 50%`
-      : `50% ${position}%`;
+  const backgroundPosition = coverPosition(
+    imageSize.width,
+    imageSize.height,
+    position
+  );
 
   return (
     <form class="atv-discussion-list-creator" onSubmit={submit}>

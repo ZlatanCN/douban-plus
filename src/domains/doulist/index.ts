@@ -1,4 +1,5 @@
 export { DoulistBookmark, DoulistCollections } from "./doulist-collections";
+export { coverPosition, cropCover } from "./cover";
 export { DoulistListCreator } from "./doulist-list-creator";
 export { resolveDoulistMembership } from "./membership";
 export {
