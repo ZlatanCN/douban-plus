@@ -1,0 +1,48 @@
+.atv-people-picker button:focus-visible {
+  outline-offset: -2px;
+}
+
+.atv-people-picker-body button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.atv-people-picker.atv-info-popover {
+  overflow: hidden;
+  max-width: none;
+  margin: 0;
+  gap: 10px;
+  inline-size: min(356px, 100dvi - 24px);
+  inset: auto;
+  position-area: none;
+  position-try-fallbacks: none;
+  text-align: left;
+}
+
+.atv-people-picker::backdrop {
+  backdrop-filter: none;
+  background: transparent;
+}
+
+.atv-people-picker .atv-info-popover-header {
+  gap: 8px;
+}
+
+.atv-people-picker .atv-popover-close {
+  padding: 0;
+  margin-left: auto;
+}
+
+.atv-people-picker-body {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.atv-people-picker-body .atv-interest-modal-tag-suggestion {
+  min-height: 30px;
+  padding: 5px 11px;
+  font-size: var(--atv-type-caption);
+}

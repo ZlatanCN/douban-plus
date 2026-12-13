@@ -118,15 +118,17 @@ const assertAlbumComposer = async (ctx: AssertCtx) => {
   const desktop = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
   await modal.getByLabel("编辑照片标签").click();
-  const visible = await modal.locator(".atv-album-picker").evaluate((panel) => {
-    const box = panel.getBoundingClientRect();
-    return (
-      box.left >= 0 &&
-      box.right <= innerWidth &&
-      box.bottom <= innerHeight &&
-      box.top >= 0
-    );
-  });
+  const visible = await modal
+    .locator(".atv-people-picker")
+    .evaluate((panel) => {
+      const box = panel.getBoundingClientRect();
+      return (
+        box.left >= 0 &&
+        box.right <= innerWidth &&
+        box.bottom <= innerHeight &&
+        box.top >= 0
+      );
+    });
   record(
     ctx,
     "album narrow layout and tag picker stay within viewport",

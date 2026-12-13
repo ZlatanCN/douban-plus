@@ -184,8 +184,7 @@
   outline-offset: 2px;
 }
 
-.atv-album-options button:focus-visible,
-.atv-album-picker button:focus-visible {
+.atv-album-options button:focus-visible {
   outline-offset: -2px;
 }
 
@@ -239,50 +238,10 @@
   grid-column: 1 / -1;
 }
 
-.atv-album-tags button,
-.atv-album-picker-body button {
+.atv-album-tags button {
   max-width: 100%;
   overflow-wrap: anywhere;
   white-space: normal;
-}
-
-.atv-album-picker.atv-info-popover {
-  overflow: hidden;
-  max-width: none;
-  margin: 0;
-  gap: 10px;
-  inline-size: min(356px, 100dvi - 24px);
-  inset: auto;
-  position-area: none;
-  position-try-fallbacks: none;
-  text-align: left;
-}
-
-.atv-album-picker::backdrop {
-  backdrop-filter: none;
-  background: transparent;
-}
-
-.atv-album-picker .atv-info-popover-header {
-  gap: 8px;
-}
-
-.atv-album-picker .atv-popover-close {
-  padding: 0;
-  margin-left: auto;
-}
-
-.atv-album-picker-body {
-  overflow: auto;
-  min-height: 0;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-
-.atv-album-picker-body .atv-interest-modal-tag-suggestion {
-  min-height: 30px;
-  padding: 5px 11px;
-  font-size: var(--atv-type-caption);
 }
 
 .atv-album-hint {
