@@ -1,12 +1,12 @@
 const MAX_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
-export type SnapshotEnvelope<T> = {
+type SnapshotEnvelope<T> = {
   version: number;
   checkedAt: number;
   value: T;
 };
 
-export type SnapshotCacheOptions<T> = {
+type SnapshotCacheOptions<T> = {
   namespace: string;
   version: number;
   retentionMs: number;
@@ -16,7 +16,7 @@ export type SnapshotCacheOptions<T> = {
   isValue?: (value: unknown) => value is T;
 };
 
-export type SnapshotCache<T> = {
+type SnapshotCache<T> = {
   get: (key: string) => SnapshotEnvelope<T> | undefined;
   /** Returns true when accepted into storage or the in-memory fallback. */
   set: (key: string, value: T, checkedAt: number) => boolean;
@@ -33,7 +33,7 @@ type Entry<T> = SnapshotEnvelope<T> & {
 const sizeOf = (key: string, rawLength: number): number =>
   2 * (key.length + rawLength);
 
-export const createSnapshotCache = <T>({
+const createSnapshotCache = <T>({
   namespace,
   version,
   retentionMs,
@@ -282,3 +282,6 @@ export const createSnapshotCache = <T>({
     },
   };
 };
+
+export { createSnapshotCache };
+export type { SnapshotEnvelope, SnapshotCacheOptions, SnapshotCache };

@@ -19,7 +19,7 @@ const positionPanel = (
 };
 
 // Keep the panel inside the picker for dismissal and focus, above its scrolling body.
-export const usePanel = () => {
+const usePanel = () => {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -85,3 +85,5 @@ export const usePanel = () => {
   }, [open]);
   return { root, panel, open, setOpen, close };
 };
+
+export { usePanel };

@@ -30,6 +30,22 @@ type OxlintJsonOutput = {
 const root = process.cwd();
 
 const fixtureSources: Record<string, string> = {
+  "src/domains/exports-last.ts": [
+    "export const early = () => 1;",
+    "export * from './exports-last-ok';",
+    "export default early;",
+    "const local = () => early();",
+    "export { local };",
+  ].join("\n"),
+  "src/domains/exports-last-ok.ts": [
+    "const early = () => 1;",
+    "type Early = typeof early;",
+    "export { early };",
+    "export type { Early };",
+    "export default early;",
+  ].join("\n"),
+  "src/domains/barrel.ts": "export * from './exports-last-ok';\nexport {};",
+  "tests/exports-last.ts": "export const early = 1;\nvoid early;",
   "src/domains/click.ts": [
     "export const plain = (e) => e.button === 0 && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;",
     "export const modified = (e) => e.shiftKey || (0 !== e.button || e.altKey) || e.metaKey || e.ctrlKey;",
@@ -172,6 +188,17 @@ describe("Oxlint project rules", () => {
         return `${normalized}:${span?.line ?? 0}:${span?.column ?? 0} ${code}`;
       })
       .toSorted();
+
+  it("allows consecutive trailing exports and reports every earlier source export", () => {
+    expect(findingsFor(["exports-last"])).toStrictEqual([
+      "src/domains/example.ts:1:1 douban-plus(exports-last)",
+      "src/domains/example.ts:2:1 douban-plus(exports-last)",
+      "src/domains/example.ts:3:1 douban-plus(exports-last)",
+      "src/domains/exports-last.ts:1:1 douban-plus(exports-last)",
+      "src/domains/exports-last.ts:2:1 douban-plus(exports-last)",
+      "src/domains/exports-last.ts:3:1 douban-plus(exports-last)",
+    ]);
+  });
 
   it("keeps privileged HTTP and page imports behind their production entry points", () => {
     expect(

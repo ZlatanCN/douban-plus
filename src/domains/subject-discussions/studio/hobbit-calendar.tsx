@@ -10,7 +10,7 @@ import { IconChevron } from "@/shared/components/common/icons";
 
 import "./hobbit-calendar.css";
 
-export const isoDay = (date: Date) =>
+const isoDay = (date: Date) =>
   [
     String(date.getFullYear()).padStart(4, "0"),
     String(date.getMonth() + 1).padStart(2, "0"),
@@ -287,6 +287,8 @@ const Calendar = ({ value, onPick }: Props) => {
   );
 };
 
-export const HobbitCalendar = (props: Props) => (
+const HobbitCalendar = (props: Props) => (
   <Calendar key={props.value} {...props} />
 );
+
+export { isoDay, HobbitCalendar };

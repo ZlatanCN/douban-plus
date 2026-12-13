@@ -353,7 +353,7 @@ const CityContents = ({
     </>
   );
 };
-export const HobbitCity = ({
+const HobbitCity = ({
   inferCity,
   ck,
   userId,
@@ -441,3 +441,5 @@ export const HobbitCity = ({
     </div>
   );
 };
+
+export { HobbitCity };

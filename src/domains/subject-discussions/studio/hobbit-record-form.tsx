@@ -153,7 +153,7 @@ const inputModes: Record<string, "numeric" | "decimal" | "text"> = {
   number: "decimal",
   str: "text",
 };
-export const HobbitRecordForm = ({
+const HobbitRecordForm = ({
   userId = "",
   ck,
   id,
@@ -225,3 +225,5 @@ export const HobbitRecordForm = ({
       })}
   </div>
 );
+
+export { HobbitRecordForm };

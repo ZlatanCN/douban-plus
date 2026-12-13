@@ -1,7 +1,7 @@
 import { getOptions } from "./compose-options";
 
-export type CityScope = "province_city" | "abroad";
-export type Region = {
+type CityScope = "province_city" | "abroad";
+type Region = {
   id: string;
   name: string;
   label: string;
@@ -10,7 +10,7 @@ export type Region = {
   branch: boolean;
   group?: boolean;
 };
-export type Regions = { roots: Region[]; hot: Region[] };
+type Regions = { roots: Region[]; hot: Region[] };
 const root = "https://m.douban.com/rexxar/api/v2";
 const failure = "获取城市失败";
 const object = (v: unknown): v is Record<string, unknown> =>
@@ -36,7 +36,7 @@ const regions = (data: unknown): Region[] => {
     };
   });
 };
-export const fetchRegions = async (
+const fetchRegions = async (
   ck: string,
   scope: CityScope,
   parent: string,
@@ -62,13 +62,13 @@ export const fetchRegions = async (
   }
   return { roots: regions(data.locations), hot: [] };
 };
-export const fetchHotCities = async (ck: string, signal: AbortSignal) => {
+const fetchHotCities = async (ck: string, signal: AbortSignal) => {
   const data = await getOptions(`${root}/hot_cities`, { ck }, failure, signal);
   return regions(data.locations);
 };
 const contains = (row: Region, id: string): boolean =>
   row.id === id || row.children.some((child) => contains(child, id));
-export const resolveCity = (user: Record<string, unknown>, roots: Region[]) => {
+const resolveCity = (user: Record<string, unknown>, roots: Region[]) => {
   const loc =
     object(user.loc) && valid(user.loc.name)
       ? { name: user.loc.name, id: String(user.loc.id) }
@@ -93,18 +93,14 @@ export const resolveCity = (user: Record<string, unknown>, roots: Region[]) => {
   }
   return loc?.name ?? "";
 };
-export const fetchCityProfile = (
-  ck: string,
-  userId: string,
-  signal: AbortSignal
-) =>
+const fetchCityProfile = (ck: string, userId: string, signal: AbortSignal) =>
   getOptions(
     `${root}/user/${encodeURIComponent(userId)}`,
     { ck },
     failure,
     signal
   );
-export const searchRegions = (roots: Region[], query: string) => {
+const searchRegions = (roots: Region[], query: string) => {
   const q = query.trim().toLowerCase();
   const matches: Region[][] = [];
   const seen = new Set<string>();
@@ -138,3 +134,12 @@ export const searchRegions = (roots: Region[], query: string) => {
   }
   return matches;
 };
+
+export {
+  fetchRegions,
+  fetchHotCities,
+  resolveCity,
+  fetchCityProfile,
+  searchRegions,
+};
+export type { CityScope, Region, Regions };

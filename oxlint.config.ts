@@ -30,6 +30,10 @@ export default defineConfig({
     },
     {
       files: sourceFiles,
+      rules: { "douban-plus/exports-last": "error" },
+    },
+    {
+      files: sourceFiles,
       rules: { "douban-plus/page-module-boundaries": "error" },
     },
     {

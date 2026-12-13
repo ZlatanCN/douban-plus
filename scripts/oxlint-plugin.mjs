@@ -1,3 +1,4 @@
+import { exportsLast } from "./oxlint-rules/exports-last.mjs";
 import { htmlRendering } from "./oxlint-rules/html-rendering.mjs";
 import { nativeDialog } from "./oxlint-rules/native-dialog.mjs";
 import { pageModuleBoundaries } from "./oxlint-rules/page-module-boundaries.mjs";
@@ -77,6 +78,7 @@ export default {
   meta: { name: "douban-plus" },
   rules: {
     "no-raw-html": htmlRendering,
+    "exports-last": exportsLast,
     "page-module-boundaries": pageModuleBoundaries,
     "prefer-modal-shell": nativeDialog,
     "prefer-plain-primary-click": plainPrimaryClick,

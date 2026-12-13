@@ -10,14 +10,6 @@ import type {
 import type { SubjectShareData } from "@/modules/subject/extract/share";
 import type { InterestState } from "@/shared/components/interest-form";
 
-export type {
-  InterestFormCallbacks as ModalCallbacks,
-  InterestFormSnapshot,
-  InterestFormState,
-  InterestMarkingActions,
-  InterestState,
-} from "@/shared/components/interest-form";
-
 type Review = ReaderReview;
 type ReviewVoteCallback = ReaderReviewVoteCallback;
 type AccountActionGuard = ReaderAccountActionGuard;
@@ -427,3 +419,10 @@ export type {
   Trailer,
 };
 export { INTEREST_LABELS };
+export type {
+  InterestFormCallbacks as ModalCallbacks,
+  InterestFormSnapshot,
+  InterestFormState,
+  InterestMarkingActions,
+  InterestState,
+} from "@/shared/components/interest-form";
