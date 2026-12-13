@@ -114,16 +114,6 @@
   overflow-wrap: anywhere;
 }
 
-.atv-dc-studio .atv-rc-submodal:has(> .atv-rc-submodal-title) {
-  padding: 22px;
-  gap: 16px;
-}
-
-.atv-dc-studio .atv-rc-submodal-actions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
 .atv-dc-captcha {
   width: 100%;
   height: min(480px, 65dvh);

@@ -72,6 +72,7 @@ const ModalShell = ({
   const overlayRef = useRef<HTMLDialogElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const realOnCloseRef = useRef(onClose);
+  const requestCloseRef = useRef(onRequestClose);
   const preventCloseRef = useRef(preventClose);
   const [phase, setPhase] = useState<ModalPhase>("open");
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
@@ -84,8 +85,9 @@ const ModalShell = ({
 
   useLayoutEffect(() => {
     realOnCloseRef.current = onClose;
+    requestCloseRef.current = onRequestClose;
     preventCloseRef.current = preventClose;
-  }, [onClose, preventClose]);
+  }, [onClose, onRequestClose, preventClose]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia?.(reducedMotionQuery);
@@ -229,10 +231,10 @@ const ModalShell = ({
   }, [cssDrawer, focusSurface]);
 
   const requestClose = useCallback(() => {
-    if (!onRequestClose?.()) {
+    if (!requestCloseRef.current?.()) {
       handleClose();
     }
-  }, [handleClose, onRequestClose]);
+  }, [handleClose]);
 
   useModalAccessibility({
     ...(cssDrawer ? { initialFocus: "native" } : {}),

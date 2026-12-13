@@ -39,6 +39,7 @@ import {
   LoadingSpinner,
 } from "@/shared/components/common/loading-spinner";
 import { ModalShell } from "@/shared/components/modal";
+import { DraftConfirmation } from "@/shared/components/modal/draft-confirmation";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
 
 import { useDiscussionDrafts } from "./discussion-drafts";
@@ -277,66 +278,20 @@ type StudioProps = {
   onPublished: (url: string) => void;
   registerGuard: (handler: () => boolean) => void;
 };
-const DraftConfirmation = ({
-  blocked,
-  leave,
-  onCancel,
-  onDiscard,
-  onSave,
-  saving,
-}: {
-  blocked: boolean;
-  leave: boolean;
-  onCancel: () => void;
-  onDiscard: () => void;
-  onSave: () => Promise<void>;
-  saving: boolean;
-}) => (
-  <section
-    aria-label="确认草稿操作"
+const draftMessages = {
+  leave: {
+    title: "关闭前保存草稿？",
+    hint: "放弃更改会移除本地草稿，豆瓣草稿箱中的内容会保留。",
+    discardLabel: "放弃更改",
+    saveLabel: "保存并关闭",
+  },
+  clear: {
+    title: "清空当前草稿？",
+    hint: "标题、正文和发布设置都会重置。",
+    discardLabel: "清空",
+  },
+};
 
-    class="atv-rc-submodal"
-  >
-    <h3 class="atv-rc-submodal-title">
-      {leave ? "关闭前保存草稿？" : "清空当前草稿？"}
-    </h3>
-    <p class="atv-rc-submodal-hint">
-      {leave
-        ? "放弃更改会移除本地草稿，豆瓣草稿箱中的内容会保留。"
-        : "标题、正文和发布设置都会重置。"}
-    </p>
-    <div class="atv-rc-submodal-actions">
-      <button
-        class="atv-rc-btn-ghost"
-        disabled={blocked}
-        onClick={onCancel}
-        type="button"
-      >
-        继续编辑
-      </button>
-      <button
-        class="atv-rc-btn-ghost is-danger"
-        disabled={blocked}
-        onClick={onDiscard}
-        type="button"
-      >
-        {leave ? "放弃更改" : "清空"}
-      </button>
-      {leave && (
-        <button
-          class="atv-rc-btn-primary"
-          disabled={blocked}
-          onClick={onSave}
-          type="button"
-        >
-          <BusyButtonContent busy={saving} busyLabel="正在保存">
-            保存并关闭
-          </BusyButtonContent>
-        </button>
-      )}
-    </div>
-  </section>
-);
 const InsertDialog = ({
   model,
 }: {
@@ -857,7 +812,7 @@ const DiscussionStudio = ({
         <div class="atv-rc-submodal-scrim">
           <DraftConfirmation
             blocked={blocked}
-            leave={panel === "leave"}
+            {...draftMessages[panel]}
             onCancel={() => setPanel(undefined)}
             onDiscard={() => {
               if (panel === "leave") {
