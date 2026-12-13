@@ -685,7 +685,7 @@ describe("PeopleHero self perspective interactions", () => {
       entries: [
         ["写日记", "BUTTON", false],
         ["发照片 / 相册", "BUTTON", false],
-        ["创建豆列", "A", true],
+        ["创建豆列", "BUTTON", false],
       ],
     });
     act(() => {

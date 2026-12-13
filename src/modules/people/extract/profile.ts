@@ -178,12 +178,6 @@ const extractDoulists = (doc: Document): PeopleDoulistsSection | null => {
 
   return {
     ...counts,
-    createHref: toSafeHttpUrl(
-      sectionEl
-        .querySelector<HTMLAnchorElement>('a[href*="/doulist/new"]')
-        ?.getAttribute("href"),
-      doc.baseURI
-    ),
     items,
   };
 };

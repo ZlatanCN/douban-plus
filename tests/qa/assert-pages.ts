@@ -1,4 +1,5 @@
 import { assertAlbumComposer } from "./assert-album";
+import { assertDoulistCreate } from "./assert-doulist-create";
 import {
   ROOT_SEL,
   record,
@@ -202,6 +203,7 @@ const assertPeoplePage = async (ctx: AssertCtx): Promise<void> => {
 
   if (ctx.mode === "fixture") {
     await assertAlbumComposer(ctx);
+    await assertDoulistCreate(ctx);
   }
   await assertNoHorizontalOverflow(ctx, "desktop");
 };

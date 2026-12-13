@@ -1,3 +1,4 @@
+import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -16,6 +17,39 @@ import * as requestModule from "@/shared/utils/request";
 
 import { createTestDoc } from "../../helpers/doc";
 import { renderIntoRoot } from "../../helpers/render";
+
+vi.mock(import("@/modules/people/doulist-create/transport"), () => ({
+  readDoulistTitle: () => Promise.resolve(""),
+}));
+const resumeCreation = vi.fn<() => void>();
+
+vi.mock(import("@/modules/people/doulist-create/modal"), () => ({
+  DoulistCreateModal: ({
+    onClose,
+    onCreated,
+    onLogin,
+  }: {
+    onClose: () => void;
+    onCreated: (item: { id: string; title: string }) => void;
+    onLogin: (resume: () => void) => void;
+  }) => (
+    <div data-create-modal>
+      <input />
+      <button type="button" onClick={onClose}>
+        取消
+      </button>
+      <button type="button" onClick={() => onLogin(resumeCreation)}>
+        登录
+      </button>
+      <button
+        type="button"
+        onClick={() => onCreated({ id: "42", title: "新片单" })}
+      >
+        创建
+      </button>
+    </div>
+  ),
+}));
 
 const makeReviews = (
   overrides: Partial<PeopleReviewsSection> = {}
@@ -73,7 +107,6 @@ const makeNotes = (
 const makeDoulists = (
   overrides: Partial<PeopleDoulistsSection> = {}
 ): PeopleDoulistsSection => ({
-  createHref: null,
   createdCount: 12,
   createdHref: "https://www.douban.com/people/BloodzBoi/doulists/",
   followedCount: 2,
@@ -159,7 +192,7 @@ describe("people DoulistsSection", () => {
 
   it("renders bound archival folders on a shelf ledge with index tabs, previews, and colophon", () => {
     const root = renderIntoRoot(
-      <DoulistsSection createHref={null} doulists={makeDoulists()} />
+      <DoulistsSection onCreate={null} doulists={makeDoulists()} />
     );
 
     const binders = [
@@ -205,27 +238,23 @@ describe("people DoulistsSection", () => {
     });
   });
 
-  it("renders pure icon + create doulist link only on self perspective and hides 0-item doulists section & nav anchor on PeoplePage", () => {
+  it("hides the create action for visitors and omits empty sections from navigation", () => {
     const { cleanup, doc } = createTestDoc("<div></div>", "/people/184621143/");
-    const selfRoot = renderIntoRoot(
-      <DoulistsSection
-        createHref="https://www.douban.com/doulist/new"
-        doulists={makeDoulists({
-          createHref: "https://www.douban.com/doulist/new",
+    const visitor = renderIntoRoot(
+      <PeoplePage
+        doc={doc}
+        profile={makeMinimalProfile({
+          identity: {
+            ...makeMinimalProfile().identity,
+            perspective: "stranger",
+          },
+          doulists: makeDoulists(),
         })}
       />
     );
-
-    const createLink = selfRoot.querySelector<HTMLAnchorElement>(
-      'a.atv-people-icon-btn[aria-label="创建豆列"]'
-    );
-    expect({
-      href: createLink?.getAttribute("href"),
-      textContent: createLink?.textContent.trim(),
-    }).toStrictEqual({
-      href: "https://www.douban.com/doulist/new",
-      textContent: "",
-    });
+    expect(
+      visitor.querySelector('[aria-label="创建豆列"], [aria-label="新建"]')
+    ).toBeNull();
 
     const emptyDoulistPage = renderIntoRoot(
       <PeoplePage
@@ -246,6 +275,98 @@ describe("people DoulistsSection", () => {
     });
 
     cleanup();
+  });
+});
+
+const mount = (doulists: PeopleDoulistsSection | null) => {
+  const root = renderIntoRoot(
+    <PeoplePage doc={document} profile={makeMinimalProfile({ doulists })} />
+  );
+  document.body.append(root);
+  return root;
+};
+
+const click = (root: HTMLElement, selector: string) => {
+  const button = root.querySelector<HTMLButtonElement>(selector);
+  if (!button) {
+    throw new Error(`Missing ${selector}`);
+  }
+  act(() => button.click());
+  return button;
+};
+
+describe("PeoplePage doulist creation", () => {
+  afterEach(() => {
+    for (const root of document.body.children) {
+      render(null, root);
+    }
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("creates the first section, navigation and notice and restores the menu trigger", async () => {
+    const root = mount(null);
+    const trigger = click(root, '[aria-label="新建"]');
+    click(root, '[role="menuitem"]');
+    expect(root.querySelector('[role="menu"]')).toBeNull();
+    click(root, "[data-create-modal] button:last-child");
+    expect(root.querySelector("[data-create-modal]")).toBeNull();
+    expect(root.textContent).toContain("豆列已创建");
+    expect(
+      root.querySelector('.atv-stickynav a[href="#atv-people-doulist"]')
+    ).toBeTruthy();
+    expect(
+      root.querySelector(".atv-people-folio-binder")?.getAttribute("href")
+    ).toBe("https://www.douban.com/doulist/42/");
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it("prepends once, keeps existing counts and restores the section button on cancel", async () => {
+    const root = mount(makeDoulists());
+    const selector = 'button[aria-label="创建豆列"]';
+    const trigger = click(root, selector);
+    expect(trigger.textContent.trim()).toBe("");
+    click(root, "[data-create-modal] button");
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+    expect(root.textContent).not.toContain("豆列已创建");
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      click(root, selector);
+      click(root, "[data-create-modal] button:last-child");
+    }
+    expect(root.textContent).toContain("创建 13 · 关注 2");
+    expect(
+      [...root.querySelectorAll(".atv-people-folio-title")].map(
+        (node) => node.textContent
+      )
+    ).toStrictEqual([
+      "新片单",
+      ...makeDoulists().items.map((item) => item.title),
+    ]);
+  });
+
+  it("keeps the draft mounted through login and resumes creation", async () => {
+    let authenticate: (() => void) | undefined;
+    vi.spyOn(loginSessionModule, "watchLoginSession").mockImplementation(
+      (_doc, onAuthenticated) => {
+        authenticate = onAuthenticated;
+        return () => {};
+      }
+    );
+    const root = mount(makeDoulists());
+    click(root, 'button[aria-label="创建豆列"]');
+    const draft = root.querySelector<HTMLInputElement>(
+      "[data-create-modal] input"
+    );
+    if (!draft) {
+      throw new Error("Missing draft");
+    }
+    draft.value = "草稿";
+    click(root, "[data-create-modal] button + button");
+    await vi.waitFor(() => expect(authenticate).toBeDefined());
+    act(() => authenticate?.());
+    expect(root.querySelector("[data-create-modal] input")).toBe(draft);
+    expect(draft.value).toBe("草稿");
+    expect(resumeCreation).toHaveBeenCalledOnce();
   });
 });
 

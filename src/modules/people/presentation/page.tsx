@@ -13,7 +13,13 @@ import {
   fetchPeopleIdentity,
   resolvePeopleCk,
 } from "../api/hero-actions";
-import type { PeopleIdentity, PeopleProfile } from "../domain";
+import type {
+  PeopleDoulistsSection,
+  PeopleIdentity,
+  PeopleProfile,
+} from "../domain";
+import { DoulistCreateModal } from "../doulist-create/modal";
+import { readDoulistTitle } from "../doulist-create/transport";
 import { extractIdentity } from "../extract/identity";
 import { extractArchives } from "../extract/profile";
 import {
@@ -39,11 +45,56 @@ type PeoplePageProps = {
   profile: PeopleProfile;
 };
 
+const prependDoulist = (
+  current: PeopleDoulistsSection | null,
+  owner: string,
+  { id, title }: { id: string; title: string }
+): PeopleDoulistsSection => {
+  const items = current?.items ?? [];
+  const existing = items.find((item) => item.id === id);
+  return {
+    createdCount: (current?.createdCount ?? items.length) + (existing ? 0 : 1),
+    createdHref:
+      current?.createdHref ??
+      `https://www.douban.com/people/${owner}/doulists/`,
+    followedCount: current?.followedCount ?? null,
+    followedHref: current?.followedHref ?? null,
+    items: [
+      {
+        count: 0,
+        countUnit: null,
+        preview: [],
+        updatedAt: null,
+        ...existing,
+        href: `https://www.douban.com/doulist/${id}/`,
+        id,
+        title,
+      },
+      ...items.filter((item) => item.id !== id),
+    ],
+  };
+};
+
+const restoreCreateFocus = (trigger?: HTMLElement) => {
+  if (!trigger) {
+    return;
+  }
+  const doc = trigger.ownerDocument;
+  doc.defaultView?.requestAnimationFrame(() => {
+    // A newer editor or menu may have already taken focus during the exit animation.
+    if (!doc.activeElement || doc.activeElement === doc.body) {
+      trigger.focus({ preventScroll: true });
+    }
+  });
+};
+
 const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   const login = useModalRequest<LoginRequest>();
   const settings = useModalRequest<HTMLElement>();
   const note = useModalRequest<HTMLElement>();
   const album = useModalRequest<HTMLElement>();
+  const doulist = useModalRequest<HTMLElement>();
+  const [doulists, setDoulists] = useState(profile.doulists);
   const [albumRevision, setAlbumRevision] = useState(0);
   const [archives, setArchives] = useState(profile.archives);
   const [profileRevision, setProfileRevision] = useState(0);
@@ -116,16 +167,36 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   }, [albumRevision, baseIdentity.id]);
   const [authRevision, setAuthRevision] = useState(0);
   const { dismiss, notice, notify } = usePeopleNotice();
-  const renderSections = getPeopleRenderSections({ ...profile, archives });
+  const renderSections = getPeopleRenderSections({
+    ...profile,
+    archives,
+    doulists,
+  });
   const navSections = getPeopleNavSections(renderSections);
   const isSelf = profile.identity.perspective === "self";
-  const doulistCreateHref = isSelf
-    ? (profile.doulists?.createHref ??
-      profile.identity.createEntries.find((entry) =>
-        entry.href.includes("/doulist/new")
-      )?.href ??
-      null)
-    : null;
+  const closeDoulist = () => {
+    const trigger = doulist.active?.value;
+    doulist.handleClose();
+    restoreCreateFocus(trigger);
+  };
+  const finishDoulist = async (item: { id: string; title: string }) => {
+    setDoulists((current) => prependDoulist(current, baseIdentity.id, item));
+    closeDoulist();
+    notify("豆列已创建");
+    const title = await readDoulistTitle(item.id);
+    if (!title || title === item.title) {
+      return;
+    }
+    setDoulists(
+      (current) =>
+        current && {
+          ...current,
+          items: current.items.map((list) =>
+            list.id === item.id ? { ...list, title } : list
+          ),
+        }
+    );
+  };
   const canVoteReview = () => Boolean(resolvePeopleCk(profile.identity.ck));
   const isAuthenticated = Boolean(
     authRevision > 0 || resolvePeopleCk(profile.identity.ck)
@@ -147,17 +218,24 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           onClose={() => {
             const trigger = album.active?.value;
             album.handleClose();
-            if (trigger) {
-              doc.defaultView?.requestAnimationFrame(() =>
-                trigger.focus({ preventScroll: true })
-              );
-            }
+            restoreCreateFocus(trigger);
           }}
           onLogin={(onAuthenticated) =>
             login.handleOpen({ action: "发照片", onAuthenticated })
           }
           onSaved={() => setAlbumRevision((value) => value + 1)}
         />
+      )}
+      {isSelf && doulist.active && (
+        <ModalSession request={doulist.active}>
+          <DoulistCreateModal
+            onClose={closeDoulist}
+            onCreated={finishDoulist}
+            onLogin={(onAuthenticated) =>
+              login.handleOpen({ action: "创建豆列", onAuthenticated })
+            }
+          />
+        </ModalSession>
       )}
       {isSelf && note.active && (
         <ModalSession request={note.active}>
@@ -207,8 +285,9 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           onRequireLogin={(action) => login.handleOpen({ action })}
           onWriteNote={note.handleOpen}
           onUploadPhotos={album.handleOpen}
+          onCreateDoulist={doulist.handleOpen}
           onOpenSettings={settings.handleOpen}
-          profile={{ ...profile, identity: currentIdentity }}
+          profile={{ ...profile, doulists, identity: currentIdentity }}
         />
         {renderSections.map((section) => {
           if (section.kind === "common") {
@@ -226,7 +305,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           if (section.kind === "doulist") {
             return (
               <DoulistsSection
-                createHref={doulistCreateHref}
+                onCreate={isSelf ? doulist.handleOpen : null}
                 doulists={section.doulists}
                 key={section.id}
               />

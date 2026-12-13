@@ -17,27 +17,27 @@ const formatDoulistHeadingMeta = (doulists: PeopleDoulistsSection): string => {
 };
 
 type DoulistsSectionProps = {
-  createHref: string | null;
+  onCreate: ((trigger: HTMLElement) => void) | null;
   doulists: PeopleDoulistsSection;
 };
 
-const DoulistsSection = ({ createHref, doulists }: DoulistsSectionProps) => {
+const DoulistsSection = ({ onCreate, doulists }: DoulistsSectionProps) => {
   const moreHref = doulists.createdHref ?? doulists.followedHref;
 
   return (
     <Section
       actions={
-        createHref ? (
-          <a
+        onCreate ? (
+          <button
+            aria-haspopup="dialog"
             aria-label="创建豆列"
             class="atv-people-icon-btn"
-            href={createHref}
-            rel="noopener noreferrer"
-            target="_blank"
+            onClick={(event) => onCreate(event.currentTarget)}
+            type="button"
             title="创建豆列"
           >
             <IconPlus />
-          </a>
+          </button>
         ) : undefined
       }
       headingMeta={formatDoulistHeadingMeta(doulists)}

@@ -371,6 +371,7 @@ type PeopleHeroProps = {
   onRequireLogin?: (action: string) => void;
   onWriteNote?: (trigger: HTMLElement) => void;
   onUploadPhotos?: (trigger: HTMLElement) => void;
+  onCreateDoulist?: (trigger: HTMLElement) => void;
   onOpenSettings?: (trigger: HTMLElement) => void;
   profile: PeopleProfile;
 };
@@ -381,6 +382,7 @@ const PeopleHero = ({
   onRequireLogin,
   onWriteNote,
   onUploadPhotos,
+  onCreateDoulist,
   onOpenSettings,
   profile,
 }: PeopleHeroProps) => {
@@ -495,6 +497,7 @@ const PeopleHero = ({
             onOpenBlacklistModal={state.handleOpenBlacklistModal}
             onWriteNote={(trigger) => onWriteNote?.(trigger)}
             onUploadPhotos={(trigger) => onUploadPhotos?.(trigger)}
+            onCreateDoulist={(trigger) => onCreateDoulist?.(trigger)}
             onOpenSettings={(trigger) => onOpenSettings?.(trigger)}
             onToggleFollow={state.handleToggleFollow}
             onToggleGroup={state.handleToggleGroup}

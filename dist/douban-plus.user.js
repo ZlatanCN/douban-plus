@@ -16952,7 +16952,6 @@ ${props.srcSet ?? ""}`);
 		if (items.length === 0 && (counts.createdCount ?? 0) === 0 && (counts.followedCount ?? 0) === 0) return null;
 		return {
 			...counts,
-			createHref: toSafeHttpUrl(sectionEl.querySelector("a[href*=\"/doulist/new\"]")?.getAttribute("href"), doc.baseURI),
 			items
 		};
 	};
@@ -23200,11 +23199,11 @@ ${props.srcSet ?? ""}`);
 			]
 		}, "discussion-blocks"))] });
 	};
-	var cropCover = async (image, position) => {
+	var cropCover = async (image, position, format = "jpeg") => {
 		const { naturalHeight: height, naturalWidth: width } = image;
 		const square = Math.min(width, height);
 		const canvas = document.createElement("canvas");
-		const size = Math.min(square, 800);
+		const size = format === "png" ? 320 : Math.min(square, 800);
 		canvas.width = size;
 		canvas.height = size;
 		const context = canvas.getContext("2d");
@@ -23215,11 +23214,12 @@ ${props.srcSet ?? ""}`);
 		const blob = await new Promise((resolve) => {
 			canvas.toBlob((value) => {
 				resolve(value);
-			}, "image/jpeg", .8);
+			}, `image/${format}`, .8);
 		});
 		if (!blob) throw new Error("无法生成封面");
-		return new File([blob], "cover.jpg", { type: blob.type });
+		return new File([blob], format === "png" ? "image.png" : "cover.jpg", { type: blob.type });
 	};
+	var coverPosition = (width, height, position) => width > height ? `${position}% 50%` : `50% ${position}%`;
 	var DoulistListCreator = ({ kind = "豆列", busy, onCancel, onCreate }) => {
 		const [title, setTitle] = d("");
 		const [cover, setCover] = d(null);
@@ -23271,7 +23271,7 @@ ${props.srcSet ?? ""}`);
 			}
 		};
 		const canMove = imageReady && imageSize.width !== imageSize.height;
-		const backgroundPosition = imageSize.width > imageSize.height ? `${position}% 50%` : `50% ${position}%`;
+		const backgroundPosition = coverPosition(imageSize.width, imageSize.height, position);
 		return a("form", {
 			class: "atv-discussion-list-creator",
 			onSubmit: submit,
@@ -23651,13 +23651,13 @@ ${props.srcSet ?? ""}`);
 	};
 	var HobbitCalendar = (props) => a(Calendar, { ...props }, props.value);
 	var root = "https://m.douban.com/rexxar/api/v2";
-	var failure$1 = "获取城市失败";
+	var failure$2 = "获取城市失败";
 	var object = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 	var valid = (v) => typeof v === "string" && Boolean(v.trim());
 	var regions = (data) => {
-		if (!Array.isArray(data)) throw new TypeError(failure$1);
+		if (!Array.isArray(data)) throw new TypeError(failure$2);
 		return data.map((row) => {
-			if (!object(row) || !valid(row.name) || !/^\d+$/u.test(String(row.id))) throw new Error(failure$1);
+			if (!object(row) || !valid(row.name) || !/^\d+$/u.test(String(row.id))) throw new Error(failure$2);
 			const children = regions(row.children ?? []);
 			return {
 				id: String(row.id),
@@ -23680,7 +23680,7 @@ ${props.srcSet ?? ""}`);
 			scope,
 			is_new: "1",
 			...parent ? { parent_loc_id: parent } : {}
-		}, failure$1, signal);
+		}, failure$2, signal);
 		if (scope === "abroad" && !parent && object(data.continents)) return {
 			roots: Object.entries(data.continents).map(([name, entry]) => ({
 				id: name,
@@ -23699,7 +23699,7 @@ ${props.srcSet ?? ""}`);
 		};
 	};
 	var fetchHotCities = async (ck, signal) => {
-		return regions((await getOptions(`${root}/hot_cities`, { ck }, failure$1, signal)).locations);
+		return regions((await getOptions(`${root}/hot_cities`, { ck }, failure$2, signal)).locations);
 	};
 	var contains = (row, id) => row.id === id || row.children.some((child) => contains(child, id));
 	var resolveCity = (user, roots) => {
@@ -23719,7 +23719,7 @@ ${props.srcSet ?? ""}`);
 		if (match && (!loc || !contains(match, loc.id))) return match.name;
 		return loc?.name ?? "";
 	};
-	var fetchCityProfile = (ck, userId, signal) => getOptions(`${root}/user/${encodeURIComponent(userId)}`, { ck }, failure$1, signal);
+	var fetchCityProfile = (ck, userId, signal) => getOptions(`${root}/user/${encodeURIComponent(userId)}`, { ck }, failure$2, signal);
 	var searchRegions = (roots, query) => {
 		const q = query.trim().toLowerCase();
 		const matches = [];
@@ -26838,15 +26838,101 @@ ${props.srcSet ?? ""}`);
 	var normalizeInterestTags = (value) => {
 		return [...new Set((typeof value === "string" ? [value] : value).filter((item) => typeof item === "string").flatMap((item) => item.trim().split(/\s+/u)).filter(Boolean))];
 	};
-	_css(".atv-loading-spinner{--atv-loading-size:26px;--atv-loading-stroke:2px;--atv-loading-speed:1s;--atv-loading-delay:.12s;width:var(--atv-loading-size);height:var(--atv-loading-size);animation:atv-fadein var(--atv-duration-press) var(--atv-ease-out) var(--atv-loading-delay) both, atv-loading-turn var(--atv-loading-speed) linear infinite;background:conic-gradient(transparent 15%, var(--atv-accent-border) 56%, var(--atv-accent-bright) 99%, transparent 99%);-webkit-mask-image:radial-gradient(farthest-side, transparent calc(100% - var(--atv-loading-stroke) - .5px), #000 calc(100% - var(--atv-loading-stroke)) calc(100% - .5px), transparent 100%);mask-image:radial-gradient(farthest-side, transparent calc(100% - var(--atv-loading-stroke) - .5px), #000 calc(100% - var(--atv-loading-stroke)) calc(100% - .5px), transparent 100%);pointer-events:none;border-radius:50%;flex:none;display:block}.atv-loading-spinner[data-size=inline]{--atv-loading-size:16px;--atv-loading-stroke:1.5px;--atv-loading-speed:.8s}.atv-loading-spinner[data-size=media]{--atv-loading-size:32px;--atv-loading-delay:.18s}.atv-loading-spinner[data-tone=current]{background:conic-gradient(transparent 15%, color-mix(in srgb, currentcolor 32%, transparent) 56%, currentcolor 99%, transparent 99%)}.atv-busy-btn{position:relative}button.atv-busy-btn[aria-busy=true]:disabled{cursor:progress;opacity:1}.atv-busy-btn-label{justify-content:center;align-items:center;gap:inherit;transition:opacity var(--atv-duration-press) var(--atv-ease-out);display:inline-flex}.atv-busy-btn[aria-busy=true] .atv-busy-btn-label{opacity:0}.atv-busy-btn-indicator{pointer-events:none;place-items:center;display:grid;position:absolute;inset:0}.atv-busy-btn .atv-loading-spinner{--atv-loading-delay:80ms}.atv-skeleton-block{border-radius:var(--atv-radius-xs);background:var(--atv-bg-elevated)}.atv-progress-rail{position:relative;overflow-x:clip}.atv-progress-rail:before{z-index:3;background:linear-gradient(90deg, transparent 0%, var(--atv-accent) 25%, var(--atv-accent-bright) 50%, var(--atv-accent) 75%, transparent 100%);content:\"\";opacity:0;pointer-events:none;height:2px;transition:opacity var(--atv-duration-feedback) var(--atv-ease-out);position:absolute;inset:0 0 auto;transform:translate(-100%)}.atv-progress-rail.is-loading:before{animation:atv-progress-glide 1.35s var(--atv-ease-in-out) .12s infinite;opacity:1}@media (prefers-reduced-motion:no-preference){.atv-skeleton-block{animation:atv-fadein var(--atv-duration-press) var(--atv-ease-out) .12s both, atv-skeleton-breath 1.5s var(--atv-ease-in-out) .24s 3}}@keyframes atv-loading-turn{to{transform:rotate(1turn)}}@keyframes atv-skeleton-breath{50%{opacity:.52}}@keyframes atv-progress-glide{0%{transform:translate(-100%)}to{transform:translate(100%)}}@media (prefers-reduced-motion:reduce){.atv-loading-spinner{border:var(--atv-loading-stroke) solid color-mix(in srgb, var(--atv-accent-bright) 60%, transparent);animation:atv-fadein var(--atv-duration-press) var(--atv-ease-out) var(--atv-loading-delay) both;background:0 0;-webkit-mask-image:none;mask-image:none}.atv-loading-spinner[data-tone=current]{border-color:color-mix(in srgb, currentcolor 65%, transparent)}.atv-busy-btn-label{transition:none}.atv-progress-rail.is-loading:before{background:var(--atv-accent-bright);animation:none;transform:none}}@media (forced-colors:active){.atv-loading-spinner{border:var(--atv-loading-stroke) solid transparent;forced-color-adjust:none;background:0 0;border-top-color:canvastext;-webkit-mask-image:none;mask-image:none}}");
 	_css(".atv-popover-surface{border:1px solid var(--atv-border-medium);border-radius:var(--atv-radius-lg);-webkit-backdrop-filter:blur(28px)saturate(1.2);backdrop-filter:blur(28px)saturate(1.2);background:var(--atv-bg-card);box-shadow:var(--atv-shadow-popover);color:var(--atv-text-primary);padding:14px}.atv-popover-close{border:1px solid var(--atv-border-subtle);appearance:none;background:var(--atv-bg-elevated);width:28px;height:28px;color:var(--atv-text-secondary);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--atv-duration-press) var(--atv-ease-out), background var(--atv-duration-hover) var(--atv-ease-out), color var(--atv-duration-hover) var(--atv-ease-out);border-radius:50%;place-items:center;display:grid}.atv-popover-close:active{transform:scale(.94)}.atv-popover-close:focus-visible{outline:2px solid var(--atv-accent-outline);outline-offset:2px}.atv-info-popover-trigger{appearance:none;min-height:28px;color:var(--atv-accent-bright);cursor:pointer;font:inherit;font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-semibold);letter-spacing:.02em;background:0 0;border:none;align-items:center;gap:6px;padding:0;display:inline-flex}.atv-info-popover-trigger:focus-visible,.atv-info-popover-body:focus-visible{border-radius:var(--atv-radius-sm);outline:2px solid var(--atv-accent-outline);outline-offset:3px}.atv-info-popover{box-sizing:border-box;overscroll-behavior:contain;flex-direction:column;gap:12px;max-block-size:min(420px,100dvb - 24px);inline-size:min(480px,100dvi - 24px);position:fixed}.atv-info-popover:popover-open{display:flex}@supports (position-area:bottom span-right){.atv-info-popover{position-area:bottom span-right;position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline;position-try-order:most-height;max-block-size:min(420px,100% - 20px);margin:8px 0;inset:auto}}.atv-info-popover-header{justify-content:space-between;align-items:center;gap:12px;display:flex}.atv-info-popover-header h2{color:var(--atv-text-emphasis);font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-semibold);margin:0}.atv-info-popover-body{color:var(--atv-text-secondary);font-size:var(--atv-type-body);line-height:var(--atv-line-height-body-loose);overflow-wrap:break-word;overscroll-behavior:contain;white-space:pre-wrap;min-block-size:0;overflow:auto}.atv-info-popover-body>p{margin:0}@media (prefers-reduced-motion:no-preference){.atv-info-popover:popover-open{animation:atv-info-popover-in var(--atv-duration-feedback) var(--atv-ease-out) both}}@keyframes atv-info-popover-in{0%{opacity:0}}@media (hover:hover) and (pointer:fine){.atv-info-popover-trigger:hover{color:var(--atv-accent)}.atv-popover-close:hover{border-color:var(--atv-border-medium);background:var(--atv-bg-hover-strong);color:var(--atv-text-primary)}}");
+	_css(".atv-people-picker button:focus-visible{outline-offset:-2px}.atv-people-picker-body button{overflow-wrap:anywhere;white-space:normal;max-width:100%}.atv-people-picker.atv-info-popover{max-width:none;position-area:none;position-try-fallbacks:none;text-align:left;gap:10px;inline-size:min(356px,100dvi - 24px);margin:0;inset:auto;overflow:hidden}.atv-people-picker::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:0 0}.atv-people-picker .atv-info-popover-header{gap:8px}.atv-people-picker .atv-popover-close{margin-left:auto;padding:0}.atv-people-picker-body{overscroll-behavior:contain;scrollbar-width:thin;min-height:0;overflow:auto}.atv-people-picker-body .atv-interest-modal-tag-suggestion{min-height:30px;font-size:var(--atv-type-caption);padding:5px 11px}");
+	var Picker = ({ title, count, anchor, close, children }) => {
+		const ref = T(null);
+		const heading = P();
+		const dismiss = b(() => {
+			close();
+			anchor.focus({ preventScroll: true });
+		}, [anchor, close]);
+		F(() => {
+			const panel = ref.current;
+			const doc = anchor.ownerDocument;
+			const view = doc.defaultView;
+			if (!panel || !view) return;
+			panel.showPopover();
+			const position = () => {
+				const rect = anchor.getBoundingClientRect();
+				const above = rect.top - 20;
+				const below = view.innerHeight - rect.bottom - 20;
+				const up = below < Math.min(420, panel.scrollHeight + 2) && above > below;
+				panel.style.maxHeight = `${Math.min(420, Math.max(0, up ? above : below))}px`;
+				panel.style.left = `${Math.max(12, Math.min(rect.right, view.innerWidth - 12) - panel.offsetWidth)}px`;
+				panel.style.top = `${up ? rect.top - panel.offsetHeight - 8 : rect.bottom + 8}px`;
+			};
+			const outside = (event) => {
+				const path = event.composedPath();
+				if (!path.includes(panel) && !path.includes(anchor)) close();
+			};
+			const escape = (event) => {
+				if (event.key !== "Escape" || event.isComposing) return;
+				event.preventDefault();
+				event.stopPropagation();
+				dismiss();
+			};
+			position();
+			panel.querySelector("input")?.focus({ preventScroll: true });
+			const observer = new ResizeObserver(position);
+			observer.observe(panel);
+			observer.observe(anchor);
+			doc.addEventListener("pointerdown", outside, true);
+			doc.addEventListener("focusin", outside, true);
+			doc.addEventListener("keydown", escape, true);
+			view.addEventListener("resize", position);
+			doc.addEventListener("scroll", position, true);
+			return () => {
+				observer.disconnect();
+				doc.removeEventListener("pointerdown", outside, true);
+				doc.removeEventListener("focusin", outside, true);
+				doc.removeEventListener("keydown", escape, true);
+				view.removeEventListener("resize", position);
+				doc.removeEventListener("scroll", position, true);
+			};
+		}, [
+			anchor,
+			close,
+			dismiss
+		]);
+		return a("dialog", {
+			ref,
+			popover: "manual",
+			"aria-labelledby": heading,
+			class: "atv-popover-surface atv-info-popover atv-people-picker",
+			children: [a("div", {
+				class: "atv-info-popover-header",
+				children: [
+					a("h2", {
+						id: heading,
+						children: title
+					}),
+					a("small", {
+						"aria-live": "polite",
+						children: count
+					}),
+					a("button", {
+						type: "button",
+						class: "atv-popover-close",
+						"aria-label": `收起${title}`,
+						onClick: dismiss,
+						children: a(IconClose, { size: 14 })
+					})
+				]
+			}), a("div", {
+				class: "atv-people-picker-body",
+				children
+			})]
+		});
+	};
+	_css(".atv-loading-spinner{--atv-loading-size:26px;--atv-loading-stroke:2px;--atv-loading-speed:1s;--atv-loading-delay:.12s;width:var(--atv-loading-size);height:var(--atv-loading-size);animation:atv-fadein var(--atv-duration-press) var(--atv-ease-out) var(--atv-loading-delay) both, atv-loading-turn var(--atv-loading-speed) linear infinite;background:conic-gradient(transparent 15%, var(--atv-accent-border) 56%, var(--atv-accent-bright) 99%, transparent 99%);-webkit-mask-image:radial-gradient(farthest-side, transparent calc(100% - var(--atv-loading-stroke) - .5px), #000 calc(100% - var(--atv-loading-stroke)) calc(100% - .5px), transparent 100%);mask-image:radial-gradient(farthest-side, transparent calc(100% - var(--atv-loading-stroke) - .5px), #000 calc(100% - var(--atv-loading-stroke)) calc(100% - .5px), transparent 100%);pointer-events:none;border-radius:50%;flex:none;display:block}.atv-loading-spinner[data-size=inline]{--atv-loading-size:16px;--atv-loading-stroke:1.5px;--atv-loading-speed:.8s}.atv-loading-spinner[data-size=media]{--atv-loading-size:32px;--atv-loading-delay:.18s}.atv-loading-spinner[data-tone=current]{background:conic-gradient(transparent 15%, color-mix(in srgb, currentcolor 32%, transparent) 56%, currentcolor 99%, transparent 99%)}.atv-busy-btn{position:relative}button.atv-busy-btn[aria-busy=true]:disabled{cursor:progress;opacity:1}.atv-busy-btn-label{justify-content:center;align-items:center;gap:inherit;transition:opacity var(--atv-duration-press) var(--atv-ease-out);display:inline-flex}.atv-busy-btn[aria-busy=true] .atv-busy-btn-label{opacity:0}.atv-busy-btn-indicator{pointer-events:none;place-items:center;display:grid;position:absolute;inset:0}.atv-busy-btn .atv-loading-spinner{--atv-loading-delay:80ms}.atv-skeleton-block{border-radius:var(--atv-radius-xs);background:var(--atv-bg-elevated)}.atv-progress-rail{position:relative;overflow-x:clip}.atv-progress-rail:before{z-index:3;background:linear-gradient(90deg, transparent 0%, var(--atv-accent) 25%, var(--atv-accent-bright) 50%, var(--atv-accent) 75%, transparent 100%);content:\"\";opacity:0;pointer-events:none;height:2px;transition:opacity var(--atv-duration-feedback) var(--atv-ease-out);position:absolute;inset:0 0 auto;transform:translate(-100%)}.atv-progress-rail.is-loading:before{animation:atv-progress-glide 1.35s var(--atv-ease-in-out) .12s infinite;opacity:1}@media (prefers-reduced-motion:no-preference){.atv-skeleton-block{animation:atv-fadein var(--atv-duration-press) var(--atv-ease-out) .12s both, atv-skeleton-breath 1.5s var(--atv-ease-in-out) .24s 3}}@keyframes atv-loading-turn{to{transform:rotate(1turn)}}@keyframes atv-skeleton-breath{50%{opacity:.52}}@keyframes atv-progress-glide{0%{transform:translate(-100%)}to{transform:translate(100%)}}@media (prefers-reduced-motion:reduce){.atv-loading-spinner{border:var(--atv-loading-stroke) solid color-mix(in srgb, var(--atv-accent-bright) 60%, transparent);animation:atv-fadein var(--atv-duration-press) var(--atv-ease-out) var(--atv-loading-delay) both;background:0 0;-webkit-mask-image:none;mask-image:none}.atv-loading-spinner[data-tone=current]{border-color:color-mix(in srgb, currentcolor 65%, transparent)}.atv-busy-btn-label{transition:none}.atv-progress-rail.is-loading:before{background:var(--atv-accent-bright);animation:none;transform:none}}@media (forced-colors:active){.atv-loading-spinner{border:var(--atv-loading-stroke) solid transparent;forced-color-adjust:none;background:0 0;border-top-color:canvastext;-webkit-mask-image:none;mask-image:none}}");
 	var AlbumLoginError = class extends Error {
 		constructor() {
 			super("请登录豆瓣后重试");
 			this.name = "AlbumLoginError";
 		}
 	};
-	var page = "https://www.douban.com/photos/album/upload";
+	var page$1 = "https://www.douban.com/photos/album/upload";
 	var readResponse$1 = async (response) => {
 		if (response.status === 401 || isDoubanLoginUrl(response.url)) throw new AlbumLoginError();
 		const text = await response.text();
@@ -26854,8 +26940,8 @@ ${props.srcSet ?? ""}`);
 		return text;
 	};
 	var endpoint = (value) => {
-		const url = new URL(value, page);
-		if (!value || url.origin !== new URL(page).origin) throw new Error("相册请求地址异常");
+		const url = new URL(value, page$1);
+		if (!value || url.origin !== new URL(page$1).origin) throw new Error("相册请求地址异常");
 		return url.href;
 	};
 	var setting = (script, name) => {
@@ -26888,11 +26974,11 @@ ${props.srcSet ?? ""}`);
 		return safeText(paragraph).replaceAll(/\s*\n\s*/gu, "\n");
 	}).join("\n");
 	var loadAlbumSession = async (signal) => {
-		const doc = parseHtml$1(await readResponse$1(await fetch(page, {
+		const doc = parseHtml$1(await readResponse$1(await fetch(page$1, {
 			signal,
 			credentials: "same-origin"
 		})));
-		if (hasDoubanLoginForm(doc, page)) throw new AlbumLoginError();
+		if (hasDoubanLoginForm(doc, page$1)) throw new AlbumLoginError();
 		const form = doc.querySelector("form#uploader-form");
 		const photoTemplate = doc.querySelector("#pic-slot-edit")?.innerHTML;
 		const ck = getCk() || form?.querySelector("input[name=\"ck\"]")?.value;
@@ -26913,7 +26999,7 @@ ${props.srcSet ?? ""}`);
 	var checkResult = (text) => {
 		if (text.trimStart().startsWith("<")) {
 			const doc = parseHtml$1(text);
-			if (hasDoubanLoginForm(doc, page)) throw new AlbumLoginError();
+			if (hasDoubanLoginForm(doc, page$1)) throw new AlbumLoginError();
 			const message = safeText(doc.querySelector("#uploader-form .error"));
 			if (message) throw new Error(message);
 			return;
@@ -27056,7 +27142,7 @@ ${props.srcSet ?? ""}`);
 		const form = session.form.cloneNode(true);
 		for (const radio of form.querySelectorAll("input[name=\"album\"]")) radio.remove();
 		if (form.method.toLowerCase() !== "post") throw new Error("无法读取相册保存设置");
-		const action = endpoint(form.getAttribute("action") || page);
+		const action = endpoint(form.getAttribute("action") || page$1);
 		const draft = preparePhotos(session, form, input.photos);
 		const body = formFields(form, input);
 		await postDraft(session.autosaveUrl, draft);
@@ -27094,91 +27180,6 @@ ${props.srcSet ?? ""}`);
 			id: tag.name,
 			name: tag.name
 		}] : []);
-	};
-	var Picker = ({ title, count, anchor, close, children }) => {
-		const ref = T(null);
-		const heading = P();
-		const dismiss = b(() => {
-			close();
-			anchor.focus({ preventScroll: true });
-		}, [anchor, close]);
-		F(() => {
-			const panel = ref.current;
-			const doc = anchor.ownerDocument;
-			const view = doc.defaultView;
-			if (!panel || !view) return;
-			panel.showPopover();
-			const position = () => {
-				const rect = anchor.getBoundingClientRect();
-				const above = rect.top - 20;
-				const below = view.innerHeight - rect.bottom - 20;
-				const up = below < Math.min(420, panel.scrollHeight + 2) && above > below;
-				panel.style.maxHeight = `${Math.min(420, Math.max(0, up ? above : below))}px`;
-				panel.style.left = `${Math.max(12, Math.min(rect.right, view.innerWidth - 12) - panel.offsetWidth)}px`;
-				panel.style.top = `${up ? rect.top - panel.offsetHeight - 8 : rect.bottom + 8}px`;
-			};
-			const outside = (event) => {
-				const path = event.composedPath();
-				if (!path.includes(panel) && !path.includes(anchor)) close();
-			};
-			const escape = (event) => {
-				if (event.key !== "Escape" || event.isComposing) return;
-				event.preventDefault();
-				event.stopPropagation();
-				dismiss();
-			};
-			position();
-			panel.querySelector("input")?.focus({ preventScroll: true });
-			const observer = new ResizeObserver(position);
-			observer.observe(panel);
-			observer.observe(anchor);
-			doc.addEventListener("pointerdown", outside, true);
-			doc.addEventListener("focusin", outside, true);
-			doc.addEventListener("keydown", escape, true);
-			view.addEventListener("resize", position);
-			doc.addEventListener("scroll", position, true);
-			return () => {
-				observer.disconnect();
-				doc.removeEventListener("pointerdown", outside, true);
-				doc.removeEventListener("focusin", outside, true);
-				doc.removeEventListener("keydown", escape, true);
-				view.removeEventListener("resize", position);
-				doc.removeEventListener("scroll", position, true);
-			};
-		}, [
-			anchor,
-			close,
-			dismiss
-		]);
-		return a("dialog", {
-			ref,
-			popover: "manual",
-			"aria-labelledby": heading,
-			class: "atv-popover-surface atv-info-popover atv-album-picker",
-			children: [a("div", {
-				class: "atv-info-popover-header",
-				children: [
-					a("h2", {
-						id: heading,
-						children: title
-					}),
-					a("small", {
-						"aria-live": "polite",
-						children: count
-					}),
-					a("button", {
-						type: "button",
-						class: "atv-popover-close",
-						"aria-label": `收起${title}`,
-						onClick: dismiss,
-						children: a(IconClose, { size: 14 })
-					})
-				]
-			}), a("div", {
-				class: "atv-album-picker-body",
-				children
-			})]
-		});
 	};
 	var TagIcon = () => a("svg", {
 		"aria-hidden": "true",
@@ -27473,7 +27474,7 @@ ${props.srcSet ?? ""}`);
 	});
 	_css(".atv-drawer-select{align-items:center;min-width:0;display:grid}.atv-drawer-select select,.atv-drawer-select svg{grid-area:1/1}.atv-drawer-select select{border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-sm);appearance:none;background:var(--atv-bg-elevated);min-width:0;max-width:126px;min-height:34px;color:var(--atv-text-secondary);--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;cursor:pointer;font:inherit;font-size:var(--atv-type-caption);text-overflow:ellipsis;padding-inline:9px 25px}.atv-drawer-select select[data-active]{border-color:var(--atv-accent-border);color:var(--atv-accent-bright)}.atv-drawer-select select:disabled{cursor:default;opacity:.58}.atv-drawer-select select:focus-visible{outline:2px solid var(--atv-accent-bright);outline-offset:2px}.atv-drawer-select svg{width:15px;height:15px;color:var(--atv-text-tertiary);pointer-events:none;justify-self:end;margin-inline-end:7px}");
 	_css(".atv-interest-modal{z-index:10000;-webkit-backdrop-filter:blur(18px)saturate(1.15);backdrop-filter:blur(18px)saturate(1.15);background:var(--atv-scrim-overlay);overscroll-behavior:contain;border:none;justify-content:center;align-items:center;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:24px;display:flex;position:fixed;inset:0}.atv-interest-modal :where(button){appearance:none;box-shadow:none;line-height:inherit;-webkit-tap-highlight-color:transparent;text-shadow:none;margin:0}.atv-interest-modal-inner{border:1px solid var(--atv-border-medium);border-radius:var(--atv-radius-xl);background:var(--atv-bg-secondary);width:min(484px,100%);max-height:min(88dvh,780px);box-shadow:var(--atv-shadow-modal);--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;grid-template-rows:auto minmax(0,1fr) auto;display:grid;position:relative;overflow:hidden}.atv-interest-modal-inner:before{z-index:0;background:radial-gradient(120% 100% at 16% 0%, color-mix(in srgb, var(--atv-accent-bright) 8%, transparent), transparent 64%);content:\"\";pointer-events:none;height:220px;position:absolute;top:0;left:0;right:0}.atv-interest-modal-header{z-index:1;border-block-end:1px solid var(--atv-border-subtle);grid-template-columns:50px minmax(0,1fr) 38px;align-items:start;gap:14px;padding:16px 20px 14px 22px;display:grid;position:relative}.atv-interest-modal-poster{border-radius:var(--atv-radius-sm);aspect-ratio:2/3;background:var(--atv-bg-tertiary);object-fit:cover;outline:1px solid var(--atv-artwork-outline);outline-offset:-1px;width:50px;height:auto;display:block;box-shadow:0 8px 20px #00000073}.atv-interest-modal-header-copy{grid-column:2;min-width:0;padding-top:2px}.atv-interest-modal-header-copy:first-child{grid-column:1/3}.atv-interest-modal-eyebrow{color:var(--atv-text-tertiary);font-size:var(--atv-type-micro);font-weight:var(--atv-font-weight-semibold);letter-spacing:.14em;margin:0 0 5px}.atv-interest-modal h2.atv-interest-modal-title{color:var(--atv-text-primary);font-size:var(--atv-type-title-lg);font-weight:var(--atv-font-weight-semibold);letter-spacing:-.01em;text-overflow:ellipsis;white-space:nowrap;background:0 0;border:0;margin:0;padding:0;line-height:1.3;overflow:hidden}.atv-interest-modal-meta{color:var(--atv-text-tertiary);font-size:var(--atv-type-caption-sm);font-variant-numeric:tabular-nums;letter-spacing:.01em;margin:5px 0 0}.atv-modal-close.atv-interest-modal-close{z-index:auto;border-color:var(--atv-border-subtle);background:var(--atv-bg-elevated);grid-column:3;width:38px;height:38px;position:static}@media (hover:hover) and (pointer:fine){.atv-modal-close.atv-interest-modal-close:hover{background:var(--atv-bg-hover-strong)}}.atv-modal-close.atv-interest-modal-close:active{background:var(--atv-bg-hover-strong);transform:scale(.94)}.atv-interest-modal-body{z-index:1;overscroll-behavior:contain;scrollbar-color:var(--atv-border-strong) transparent;scrollbar-width:thin;min-height:0;padding:14px 22px 12px;scroll-padding-block-end:26px;position:relative;overflow-y:auto}.atv-interest-modal-body[data-at-end=false]{-webkit-mask-image:linear-gradient(to bottom, var(--atv-text-primary) calc(100% - 26px), transparent);mask-image:linear-gradient(to bottom, var(--atv-text-primary) calc(100% - 26px), transparent)}.atv-interest-modal-field-header{color:var(--atv-text-secondary);font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-semibold);letter-spacing:.01em;justify-content:space-between;align-items:baseline;margin:0 0 9px;display:flex}.atv-interest-modal-field-header>:where(span:last-child){color:var(--atv-text-tertiary);font-size:var(--atv-type-micro);font-variant-numeric:tabular-nums;font-weight:var(--atv-font-weight-medium);letter-spacing:.02em}.atv-interest-modal-status{border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-md);grid-template-columns:repeat(var(--atv-interest-status-count), minmax(0, 1fr));background:#00000038;gap:2px;min-width:0;margin:0;padding:3px;display:grid;position:relative}.atv-interest-modal-status-thumb{width:calc((100% - 6px - (var(--atv-interest-status-count) - 1) * 2px) / var(--atv-interest-status-count));box-sizing:border-box;border:1px solid var(--atv-border-medium);background:var(--atv-bg-hover-strong);pointer-events:none;transform:translateX(calc(var(--atv-interest-status-index) * (100% + 2px)));transition:transform var(--atv-duration-feedback) var(--atv-ease-out);border-radius:9px;position:absolute;top:3px;bottom:3px;left:3px}.atv-interest-modal-status-btn{z-index:1;height:38px;color:var(--atv-text-tertiary);cursor:pointer;font:inherit;font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-semibold);transition:color var(--atv-duration-feedback) var(--atv-ease-out), transform var(--atv-duration-press) var(--atv-ease-out);background:0 0;border:0;border-radius:9px;justify-content:center;align-items:center;gap:7px;padding:0 10px;display:inline-flex;position:relative}.atv-interest-modal-status-btn svg{opacity:.85;width:14px;height:14px}.atv-interest-modal-status-btn:hover{color:var(--atv-text-secondary)}.atv-interest-modal-status-btn:active{transform:scale(.98)}.atv-interest-modal-status-btn.is-active{color:var(--atv-text-primary)}.atv-interest-modal-status-btn.is-active svg{color:var(--atv-accent-bright);opacity:1}.atv-interest-modal-rating-clear{color:var(--atv-text-tertiary);cursor:pointer;font:inherit;font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-medium);letter-spacing:.01em;transition:color var(--atv-duration-hover) var(--atv-ease-out);background:0 0;border:0;padding:0}.atv-interest-modal-rating-clear:hover{color:var(--atv-accent-bright)}.atv-interest-modal-rating{border:0;margin:0;padding:16px 0 2px}.atv-interest-modal-stars{align-items:center;gap:7px;margin-inline-start:-6px;display:flex}.atv-interest-modal-star{width:36px;height:36px;color:var(--atv-rating-empty);cursor:pointer;transition:color var(--atv-duration-feedback) var(--atv-ease-out), transform var(--atv-duration-hover) var(--atv-ease-out);background:0 0;border:0;border-radius:8px;place-items:center;padding:0;display:grid}.atv-interest-modal-star svg{width:30px;height:30px}.atv-interest-modal-star.is-full{color:var(--atv-rating-gold)}.atv-interest-modal-star:hover{transform:scale(1.12)}.atv-interest-modal-rating-word{color:var(--atv-rating-gold);font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-semibold);letter-spacing:.06em;opacity:0;transition:opacity var(--atv-duration-feedback) var(--atv-ease-out);order:1;margin-inline-start:auto}.atv-interest-modal-rating-word.is-visible{opacity:1}.atv-interest-modal-tags{padding-top:16px}.atv-interest-modal-tag-field{border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-md);min-height:44px;transition:border-color var(--atv-duration-feedback) var(--atv-ease-out), box-shadow var(--atv-duration-feedback) var(--atv-ease-out);background:#0000002e;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 9px;display:flex}.atv-interest-modal-tag-field:focus-within{border-color:var(--atv-border-medium)}.atv-interest-modal-tag-field:has(.atv-interest-modal-tag-input:focus-visible){border-color:var(--atv-accent-border-strong);box-shadow:0 0 0 1px var(--atv-accent-active)}.atv-interest-modal-tag{border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-pill);background:var(--atv-bg-elevated);min-height:26px;color:var(--atv-text-secondary);cursor:pointer;font:inherit;font-size:var(--atv-type-caption-sm);transition:border-color var(--atv-duration-feedback) var(--atv-ease-out), background var(--atv-duration-feedback) var(--atv-ease-out), color var(--atv-duration-feedback) var(--atv-ease-out);align-items:center;gap:6px;padding:3px 9px;line-height:1;display:inline-flex}.atv-interest-modal-tag.is-current{border-color:var(--atv-accent-border);background:var(--atv-accent-active);color:color-mix(in srgb, var(--atv-accent-bright) 30%, var(--atv-text-primary))}.atv-interest-modal-tag i{color:currentColor;opacity:.45;transition:opacity var(--atv-duration-hover) var(--atv-ease-out);font-size:10px;font-style:normal}.atv-interest-modal-tag:hover i{opacity:1}.atv-interest-modal-tag-input{min-width:96px;color:var(--atv-text-primary);font:inherit;font-size:var(--atv-type-caption);background:0 0;border:0;outline:0;flex:96px;padding:4px 2px}.atv-interest-modal-tag-input::placeholder{color:var(--atv-text-tertiary)}.atv-interest-modal-suggest{color:var(--atv-text-tertiary);font-size:var(--atv-type-micro);gap:7px;margin-top:11px;display:grid}.atv-interest-modal-suggest-row{grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;display:grid}.atv-interest-modal-suggest-row>span{letter-spacing:.06em}.atv-interest-modal-suggest-row>div{flex-wrap:wrap;gap:5px;display:flex}.atv-interest-modal-tag-suggestion{border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-pill);min-height:24px;color:var(--atv-text-tertiary);cursor:pointer;font:inherit;font-size:var(--atv-type-micro);transition:border-color var(--atv-duration-feedback) var(--atv-ease-out), color var(--atv-duration-feedback) var(--atv-ease-out), background var(--atv-duration-feedback) var(--atv-ease-out);background:0 0;align-items:center;padding:2px 9px;line-height:1;display:inline-flex}.atv-interest-modal-tag-suggestion:hover{border-color:var(--atv-border-medium);color:var(--atv-text-secondary)}.atv-interest-modal-tag-suggestion.is-selected{border-color:var(--atv-accent-border);background:var(--atv-accent-hover);color:var(--atv-accent-bright)}.atv-interest-modal-tag-skeleton{border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-md);background:#0000002e;align-items:center;gap:8px;height:44px;padding:0 12px;display:flex}.atv-interest-modal-tag-skeleton span{border-radius:var(--atv-radius-pill);background:var(--atv-bg-hover-strong);height:22px;display:block}.atv-interest-modal-tag-skeleton span:first-child{width:64px}.atv-interest-modal-tag-skeleton span:nth-child(2){width:48px}.atv-interest-modal-tag-skeleton span:nth-child(3){width:76px}.atv-interest-modal-source-error{border:1px solid color-mix(in srgb, var(--atv-danger) 22%, transparent);border-radius:var(--atv-radius-md);background:color-mix(in srgb, var(--atv-danger) 8%, transparent);min-height:44px;color:var(--atv-text-secondary);font-size:var(--atv-type-caption-sm);justify-content:space-between;align-items:center;gap:12px;padding:0 12px;display:flex}.atv-interest-modal-source-error button{color:var(--atv-accent-bright);cursor:pointer;font:inherit;font-size:var(--atv-type-caption-sm);font-weight:var(--atv-font-weight-semibold);background:0 0;border:0;padding:0}.atv-interest-modal-comment-block{padding-top:16px}.atv-interest-modal-comment{box-sizing:border-box;border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-md);width:100%;min-height:76px;color:var(--atv-text-primary);font-family:inherit;font-size:var(--atv-type-body-sm);resize:none;transition:border-color var(--atv-duration-feedback) var(--atv-ease-out), box-shadow var(--atv-duration-feedback) var(--atv-ease-out);background:#0000002e;padding:11px 13px;line-height:1.6;display:block}.atv-interest-modal-comment::placeholder{color:var(--atv-text-tertiary)}.atv-interest-modal-comment:focus{border-color:var(--atv-accent-border-strong);box-shadow:0 0 0 1px var(--atv-accent-active);outline:none}.atv-interest-modal-comment-count.is-warning{color:var(--atv-rating-gold)}.atv-interest-modal-comment-count.is-limit{color:var(--atv-danger)}.atv-interest-modal-visibility{border:0;margin:18px 0 0;padding:0}.atv-interest-modal-visibility legend{width:100%;color:var(--atv-text-secondary);font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-semibold);margin-block-end:8px;padding:0}.atv-interest-modal-visibility-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;display:grid}.atv-interest-modal-visibility-card{border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-md);color:var(--atv-text-secondary);cursor:pointer;font:inherit;text-align:start;transition:border-color var(--atv-duration-feedback) var(--atv-ease-out), background var(--atv-duration-feedback) var(--atv-ease-out), color var(--atv-duration-feedback) var(--atv-ease-out);background:#0000002e;align-content:center;gap:3px;padding:10px 12px;display:grid;position:relative}.atv-interest-modal-visibility-card:hover{border-color:var(--atv-border-medium)}.atv-interest-modal-visibility-card:has(:checked){border-color:var(--atv-accent-border);background:var(--atv-accent-hover);color:var(--atv-text-primary)}.atv-interest-modal-visibility-card:has(:checked):after{background:var(--atv-accent-bright);content:\"\";border-radius:50%;width:6px;height:6px;position:absolute;top:10px;right:10px}.atv-interest-modal-visibility-card strong{font-size:var(--atv-type-caption);font-weight:var(--atv-font-weight-semibold);align-items:center;gap:7px;display:flex}.atv-interest-modal-visibility-card strong svg{opacity:.8;width:14px;height:14px}.atv-interest-modal-visibility-card small{color:var(--atv-text-tertiary);font-size:var(--atv-type-micro);letter-spacing:.01em}.atv-interest-modal-switch{color:var(--atv-text-secondary);cursor:pointer;font-size:var(--atv-type-caption);justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 0;display:flex}.atv-interest-modal-switch-track-skeleton{border-radius:var(--atv-radius-pill);flex:none;width:34px;height:20px;display:block}.atv-interest-modal-switch-text-skeleton{width:132px;height:14px;display:block}.atv-interest-modal-switch input{opacity:0;width:1px;height:1px;position:absolute}.atv-interest-modal-switch-track{border-radius:var(--atv-radius-pill);background:var(--atv-bg-hover-strong);width:34px;height:20px;transition:background var(--atv-duration-feedback) var(--atv-ease-out);flex:none;display:block;position:relative}.atv-interest-modal-switch-track:after{background:var(--atv-text-emphasis);content:\"\";width:16px;height:16px;transition:transform var(--atv-duration-feedback) var(--atv-ease-out);border-radius:50%;position:absolute;top:2px;left:2px}.atv-interest-modal-switch input:checked+.atv-interest-modal-switch-track{background:var(--atv-accent)}.atv-interest-modal-switch input:checked+.atv-interest-modal-switch-track:after{background:var(--atv-text-on-accent);transform:translate(14px)}.atv-interest-modal-switch input:focus-visible+.atv-interest-modal-switch-track{outline:2px solid var(--atv-accent-bright);outline-offset:2px}.atv-interest-modal-visibility-card:has(:focus-visible){outline:2px solid var(--atv-accent-bright);outline-offset:2px}.atv-interest-modal-footer{z-index:2;background:var(--atv-bg-secondary);border-block-start:1px solid var(--atv-border-subtle);grid-template-columns:auto minmax(0,1fr) 128px;align-items:center;gap:8px;padding:10px 20px 12px;display:grid;position:relative}.atv-interest-modal-footer-text-button,.atv-interest-modal-footer-primary{border-radius:var(--atv-radius-md);cursor:pointer;height:44px;font:inherit;font-size:var(--atv-type-caption-sm);font-weight:var(--atv-font-weight-semibold);transition:background var(--atv-duration-feedback) var(--atv-ease-out), color var(--atv-duration-feedback) var(--atv-ease-out), transform var(--atv-duration-press) var(--atv-ease-out);border:0;justify-content:center;align-items:center;padding:0 4px;display:inline-flex}.atv-interest-modal-footer-text-button{color:var(--atv-text-secondary);background:0 0;grid-column:1}.atv-interest-modal-footer-text-button:hover:enabled{color:var(--atv-text-primary)}.atv-interest-modal-remove:hover:enabled{color:var(--atv-danger)}.atv-interest-modal-footer-primary{background:var(--atv-accent);color:var(--atv-text-on-accent);font-size:var(--atv-type-body-sm);grid-column:3;position:relative}.atv-interest-modal-footer-primary:hover:enabled{background:var(--atv-accent-bright)}.atv-interest-modal-footer-primary.is-danger{background:color-mix(in srgb, var(--atv-danger) 16%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--atv-danger) 38%, transparent);color:color-mix(in srgb, var(--atv-danger) 52%, var(--atv-text-primary))}.atv-interest-modal-footer-primary.is-danger:hover:enabled{background:color-mix(in srgb, var(--atv-danger) 24%, transparent)}.atv-interest-modal-footer-primary:active:enabled,.atv-interest-modal-footer-text-button:active:enabled{transform:scale(.98)}.atv-interest-modal-footer button:disabled:not([aria-busy=true]){cursor:not-allowed;opacity:.55}.atv-interest-modal-footer .atv-busy-btn[aria-busy=true] .atv-busy-btn-label{transition:none}.atv-interest-modal-footer .atv-busy-btn .atv-loading-spinner{--atv-loading-delay:0s;--atv-loading-size:18px;--atv-loading-stroke:2px;--atv-loading-speed:.7s}.atv-interest-modal-footer-message{max-height:44px;color:var(--atv-text-secondary);font-size:var(--atv-type-caption-sm);overflow-wrap:anywhere;grid-column:2;align-self:center;overflow:auto}.atv-interest-modal-error{color:var(--atv-danger);margin:0}.atv-interest-modal-inner:has(.atv-busy-btn[aria-busy=true]) .atv-interest-modal-body{opacity:.5;pointer-events:none}.atv-interest-modal button:focus-visible,.atv-interest-modal input:focus-visible,.atv-interest-modal textarea:focus-visible{outline:2px solid var(--atv-accent-bright);outline-offset:2px}.atv-interest-modal .atv-interest-modal-tag-input:focus-visible,.atv-interest-modal .atv-interest-modal-comment:focus-visible{outline:none}@media (width<=768px){.atv-interest-modal{align-items:flex-end;padding:0}.atv-interest-modal-inner{border-radius:22px 22px 0 0;width:100%;max-height:92dvh}.atv-interest-modal-inner:after{z-index:3;border-radius:var(--atv-radius-pill);background:var(--atv-border-strong);content:\"\";pointer-events:none;width:34px;height:4px;position:absolute;top:7px;left:50%;transform:translate(-50%)}.atv-interest-modal-footer{padding-bottom:max(16px, env(safe-area-inset-bottom))}}@media (height<=360px){.atv-interest-modal-inner{display:block;overflow:auto}.atv-interest-modal-body{overflow:visible}}@media (prefers-reduced-motion:reduce){.atv-interest-modal-star:hover,.atv-modal-close.atv-interest-modal-close:active,.atv-interest-modal-footer-primary:active:enabled,.atv-interest-modal-status-btn:active,.atv-interest-modal-footer-text-button:active:enabled{transition:none;transform:none}.atv-interest-modal-status-thumb,.atv-interest-modal-switch-track:after{transition:none}}@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.atv-interest-modal{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--atv-scrim-overlay-solid)}}@media (hover:none) and (pointer:coarse){.atv-interest-modal-comment,.atv-interest-modal-tag-input{font-size:var(--atv-type-body-lg)}}");
-	_css(".atv-album-settings{border-left:1px solid var(--atv-border-subtle);background:var(--atv-bg-secondary);min-width:0;min-height:0;color:var(--atv-text-secondary);font-size:var(--atv-type-caption);overscroll-behavior:contain;scrollbar-width:thin;padding:20px 24px;overflow:auto}.atv-album-settings fieldset{border:0;min-width:0;margin:0;padding:0}.atv-album-consent,.atv-album-settings small,.atv-album-hint,.atv-album-statement{color:var(--atv-text-tertiary);font-size:var(--atv-type-caption-sm)}.atv-album-tabs{border-radius:var(--atv-radius-md);background:var(--atv-bg-primary);margin-bottom:18px;padding:3px;display:flex}.atv-album-tabs button,.atv-album-options button,.atv-album-channel,.atv-album-statement{border-radius:var(--atv-radius-sm);cursor:pointer;min-height:34px;transition:background-color var(--atv-duration-hover) var(--atv-ease-out), color var(--atv-duration-hover) var(--atv-ease-out);background:0 0;border:0;padding:0 10px}.atv-album-tabs button,.atv-album-options button,.atv-album-channel{color:inherit;font:inherit}.atv-album-tabs button{flex:1}.atv-album-tabs button[aria-pressed=true]{background:var(--atv-bg-tertiary);color:var(--atv-text-primary);font-weight:var(--atv-font-weight-medium)}.atv-album-options{overscroll-behavior:contain;scrollbar-width:thin;gap:4px;max-height:260px;margin:12px 0;display:grid;overflow:auto}.atv-album-options button{overflow-wrap:anywhere;text-align:left}.atv-album-options button[aria-pressed=true]{background:var(--atv-accent-active);box-shadow:inset 0 0 0 1px var(--atv-accent-border-strong);color:var(--atv-text-primary)}.atv-album-field{margin:14px 0;display:block}.atv-album-field>span,.atv-album-row{align-items:center;gap:10px;display:flex}.atv-album-field>span{font-weight:var(--atv-font-weight-medium);margin-bottom:7px}.atv-album-field small:last-child,.atv-album-channel>span{font-variant-numeric:tabular-nums;margin-left:auto}.atv-album-box{box-sizing:border-box;border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-sm);background:var(--atv-bg-hover);width:100%;color:var(--atv-text-emphasis);font:inherit;resize:none;transition:border-color var(--atv-duration-hover) var(--atv-ease-out);padding:10px 12px;line-height:1.5;display:block}.atv-album-box::placeholder{color:var(--atv-text-tertiary)}.atv-album-field textarea{height:70px}.atv-album-settings .atv-album-row{justify-content:space-between;width:100%;min-height:44px;padding:0 2px}.atv-album-row .atv-drawer-select select{max-width:100%;min-height:30px}.atv-album-channel>span{max-width:55%;color:var(--atv-text-emphasis);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.atv-album-channel>svg{width:12px;height:12px;color:var(--atv-text-tertiary);transform:rotate(-90deg)}.atv-album-channel+.atv-album-row{border-top:1px solid var(--atv-border-subtle);margin-top:10px}.atv-album-statement{min-height:26px;color:var(--atv-text-secondary);white-space:nowrap;padding:0;scroll-margin-top:56px}.atv-album-settings :is(button,input:not(.atv-interest-modal-tag-input),textarea,select):focus-visible{outline:2px solid var(--atv-text-emphasis);outline-offset:2px}.atv-album-options button:focus-visible,.atv-album-picker button:focus-visible{outline-offset:-2px}.atv-album-settings button:disabled{cursor:default;opacity:.5}.atv-album-details{border:0;border-top:1px solid var(--atv-border-subtle);min-width:0;color:var(--atv-text-tertiary);flex:none;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:10px;margin:0;padding:10px 0 0;display:grid}.atv-album-details>svg{margin:9px 0 0 2px}.atv-album-details textarea{box-sizing:border-box;height:60px;color:var(--atv-text-secondary);font:inherit;font-size:var(--atv-type-body-sm);resize:none;background:0 0;border:0;padding:6px 4px}.atv-album-tag-trigger{align-items:center;gap:6px;display:flex}.atv-album-tags{flex-wrap:wrap;grid-column:1/-1;align-items:center;gap:6px;margin-top:8px;display:flex}.atv-album-tags button,.atv-album-picker-body button{overflow-wrap:anywhere;white-space:normal;max-width:100%}.atv-album-picker.atv-info-popover{max-width:none;position-area:none;position-try-fallbacks:none;text-align:left;gap:10px;inline-size:min(356px,100dvi - 24px);margin:0;inset:auto;overflow:hidden}.atv-album-picker::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:0 0}.atv-album-picker .atv-info-popover-header{gap:8px}.atv-album-picker .atv-popover-close{margin-left:auto;padding:0}.atv-album-picker-body{overscroll-behavior:contain;scrollbar-width:thin;min-height:0;overflow:auto}.atv-album-picker-body .atv-interest-modal-tag-suggestion{min-height:30px;font-size:var(--atv-type-caption);padding:5px 11px}.atv-album-hint{margin:12px 0 0;display:block}.atv-album-hint[data-error=true]{color:var(--atv-danger)}.atv-album-declaration{color:var(--atv-text-secondary);font-size:var(--atv-type-caption);overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0 0;line-height:1.7}@media (hover:hover){.atv-album-box:hover{border-color:var(--atv-border-medium)}.atv-album-options button[aria-pressed=false]:hover,.atv-album-tabs button[aria-pressed=false]:enabled:hover{background:var(--atv-bg-hover-strong)}.atv-album-channel:hover,.atv-album-statement:hover{color:var(--atv-text-primary)}}@media (height<=770px){.atv-album-settings{padding-block:14px}.atv-album-settings .atv-album-row{min-height:38px}.atv-album-tabs{margin-bottom:10px}.atv-album-field{margin:10px 0}}@media (width<=690px){.atv-album-settings{border-top:1px solid var(--atv-border-subtle);border-left:0;padding:16px;overflow:visible}}");
+	_css(".atv-album-settings{border-left:1px solid var(--atv-border-subtle);background:var(--atv-bg-secondary);min-width:0;min-height:0;color:var(--atv-text-secondary);font-size:var(--atv-type-caption);overscroll-behavior:contain;scrollbar-width:thin;padding:20px 24px;overflow:auto}.atv-album-settings fieldset{border:0;min-width:0;margin:0;padding:0}.atv-album-consent,.atv-album-settings small,.atv-album-hint,.atv-album-statement{color:var(--atv-text-tertiary);font-size:var(--atv-type-caption-sm)}.atv-album-tabs{border-radius:var(--atv-radius-md);background:var(--atv-bg-primary);margin-bottom:18px;padding:3px;display:flex}.atv-album-tabs button,.atv-album-options button,.atv-album-channel,.atv-album-statement{border-radius:var(--atv-radius-sm);cursor:pointer;min-height:34px;transition:background-color var(--atv-duration-hover) var(--atv-ease-out), color var(--atv-duration-hover) var(--atv-ease-out);background:0 0;border:0;padding:0 10px}.atv-album-tabs button,.atv-album-options button,.atv-album-channel{color:inherit;font:inherit}.atv-album-tabs button{flex:1}.atv-album-tabs button[aria-pressed=true]{background:var(--atv-bg-tertiary);color:var(--atv-text-primary);font-weight:var(--atv-font-weight-medium)}.atv-album-options{overscroll-behavior:contain;scrollbar-width:thin;gap:4px;max-height:260px;margin:12px 0;display:grid;overflow:auto}.atv-album-options button{overflow-wrap:anywhere;text-align:left}.atv-album-options button[aria-pressed=true]{background:var(--atv-accent-active);box-shadow:inset 0 0 0 1px var(--atv-accent-border-strong);color:var(--atv-text-primary)}.atv-album-field{margin:14px 0;display:block}.atv-album-field>span,.atv-album-row{align-items:center;gap:10px;display:flex}.atv-album-field>span{font-weight:var(--atv-font-weight-medium);margin-bottom:7px}.atv-album-field small:last-child,.atv-album-channel>span{font-variant-numeric:tabular-nums;margin-left:auto}.atv-album-box{box-sizing:border-box;border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-sm);background:var(--atv-bg-hover);width:100%;color:var(--atv-text-emphasis);font:inherit;resize:none;transition:border-color var(--atv-duration-hover) var(--atv-ease-out);padding:10px 12px;line-height:1.5;display:block}.atv-album-box::placeholder{color:var(--atv-text-tertiary)}.atv-album-field textarea{height:70px}.atv-album-settings .atv-album-row{justify-content:space-between;width:100%;min-height:44px;padding:0 2px}.atv-album-row .atv-drawer-select select{max-width:100%;min-height:30px}.atv-album-channel>span{max-width:55%;color:var(--atv-text-emphasis);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.atv-album-channel>svg{width:12px;height:12px;color:var(--atv-text-tertiary);transform:rotate(-90deg)}.atv-album-channel+.atv-album-row{border-top:1px solid var(--atv-border-subtle);margin-top:10px}.atv-album-statement{min-height:26px;color:var(--atv-text-secondary);white-space:nowrap;padding:0;scroll-margin-top:56px}.atv-album-settings :is(button,input:not(.atv-interest-modal-tag-input),textarea,select):focus-visible{outline:2px solid var(--atv-text-emphasis);outline-offset:2px}.atv-album-options button:focus-visible{outline-offset:-2px}.atv-album-settings button:disabled{cursor:default;opacity:.5}.atv-album-details{border:0;border-top:1px solid var(--atv-border-subtle);min-width:0;color:var(--atv-text-tertiary);flex:none;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:10px;margin:0;padding:10px 0 0;display:grid}.atv-album-details>svg{margin:9px 0 0 2px}.atv-album-details textarea{box-sizing:border-box;height:60px;color:var(--atv-text-secondary);font:inherit;font-size:var(--atv-type-body-sm);resize:none;background:0 0;border:0;padding:6px 4px}.atv-album-tag-trigger{align-items:center;gap:6px;display:flex}.atv-album-tags{flex-wrap:wrap;grid-column:1/-1;align-items:center;gap:6px;margin-top:8px;display:flex}.atv-album-tags button{overflow-wrap:anywhere;white-space:normal;max-width:100%}.atv-album-hint{margin:12px 0 0;display:block}.atv-album-hint[data-error=true]{color:var(--atv-danger)}.atv-album-declaration{color:var(--atv-text-secondary);font-size:var(--atv-type-caption);overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0 0;line-height:1.7}@media (hover:hover){.atv-album-box:hover{border-color:var(--atv-border-medium)}.atv-album-options button[aria-pressed=false]:hover,.atv-album-tabs button[aria-pressed=false]:enabled:hover{background:var(--atv-bg-hover-strong)}.atv-album-channel:hover,.atv-album-statement:hover{color:var(--atv-text-primary)}}@media (height<=770px){.atv-album-settings{padding-block:14px}.atv-album-settings .atv-album-row{min-height:38px}.atv-album-tabs{margin-bottom:10px}.atv-album-field{margin:10px 0}}@media (width<=690px){.atv-album-settings{border-top:1px solid var(--atv-border-subtle);border-left:0;padding:16px;overflow:visible}}");
 	var Switch = ({ label, checked, disabled, onToggle }) => a("label", {
 		class: "atv-album-row atv-interest-modal-switch",
 		children: [
@@ -28452,6 +28453,1257 @@ ${props.srcSet ?? ""}`);
 				}
 			})
 		});
+	};
+	_css("dialog.atv-modal-overlay:not([open]){display:none}.atv-modal-overlay{z-index:10000;-webkit-backdrop-filter:blur(16px)saturate(1.15);backdrop-filter:blur(16px)saturate(1.15);background:var(--atv-scrim-overlay);overscroll-behavior:contain;border:none;justify-content:center;align-items:center;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;display:flex;position:fixed;inset:0}.atv-article-image-preview{cursor:zoom-in}.atv-article-image-preview:focus-visible{outline:2px solid var(--atv-accent-outline);outline-offset:2px}.atv-modal-img{border-radius:var(--atv-radius-lg);max-width:90vw;max-height:90dvh;box-shadow:var(--atv-shadow-lightbox);object-fit:contain;transition:opacity var(--atv-duration-feedback) var(--atv-ease-out)}.atv-image-modal-frame{place-items:center;max-width:90vw;max-height:90dvh;display:grid;position:relative}.atv-image-modal-frame>.atv-modal-img,.atv-image-modal-frame>.atv-modal-preview,.atv-image-modal-frame>.atv-image-modal-loading{grid-area:1/1}.atv-modal-preview{border-radius:var(--atv-radius-lg);max-width:90vw;max-height:90dvh;box-shadow:var(--atv-shadow-lightbox);object-fit:contain;transition:filter var(--atv-duration-feedback) var(--atv-ease-out), opacity var(--atv-duration-feedback) var(--atv-ease-out), transform var(--atv-duration-feedback) var(--atv-ease-out)}.atv-image-modal-frame.is-loading>.atv-modal-preview{filter:blur(10px)saturate(.82);opacity:.72;transform:scale(1.02)}.atv-image-modal-frame.is-loading>.atv-modal-img{opacity:0}.atv-image-modal-frame.is-preview>.atv-modal-img,.atv-image-modal-frame.is-loaded>.atv-modal-preview{opacity:0;pointer-events:none}.atv-image-modal-loading{z-index:1;color:var(--atv-text-primary);font-size:var(--atv-type-body-sm);text-shadow:0 1px 8px #000000a6;flex-direction:column;align-items:center;gap:10px;display:flex}.atv-modal-accent-bar{z-index:1;background:linear-gradient(to right, transparent, var(--atv-accent) 15%, var(--atv-accent) 85%, transparent);opacity:1;height:3px;position:absolute;top:0;left:0;right:0}.atv-modal-close{z-index:10001;position:fixed;top:24px;right:24px}.atv-modal-icon-button,.atv-modal-close{appearance:none;background:var(--atv-bg-hover);width:32px;height:32px;color:var(--atv-text-secondary);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform var(--atv-duration-press) var(--atv-ease-out), color var(--atv-duration-feedback) var(--atv-ease-out), background var(--atv-duration-feedback) var(--atv-ease-out), border-color var(--atv-duration-feedback) var(--atv-ease-out);border:1px solid #0000;border-radius:50%;justify-content:center;align-items:center;padding:0;display:flex}.atv-modal-comment-toolbar{flex:none;align-items:center;gap:8px;display:flex}.atv-modal-comment-toolbar .atv-modal-icon-button:has(.atv-modal-comment-count){border-radius:var(--atv-radius-pill);gap:5px;width:auto;padding-inline:9px 10px}.atv-drawer-total{color:var(--atv-text-tertiary);font-size:var(--atv-type-caption);font-variant-numeric:tabular-nums;font-weight:var(--atv-font-weight-medium);letter-spacing:normal}.atv-modal-comment-count{font-size:var(--atv-type-caption-sm);font-variant-numeric:tabular-nums;font-weight:var(--atv-font-weight-semibold);line-height:1}.atv-modal-comment-toolbar>.atv-modal-close{position:static}.atv-modal-comment-toolbar .atv-modal-icon-button[aria-expanded=true]{background:var(--atv-bg-hover-strong);color:var(--atv-text-primary)}.atv-modal-close.atv-image-modal-close{z-index:2;position:absolute;top:12px;right:12px}@media (hover:hover) and (pointer:fine){.atv-modal-icon-button:hover,.atv-modal-close:hover{background:var(--atv-bg-hover-strong);color:var(--atv-text-primary);border-color:#0000}}.atv-modal-icon-button:active,.atv-modal-close:active{background:var(--atv-bg-hover-strong);transform:scale(.97)}.atv-modal-icon-button:focus-visible,.atv-modal-close:focus-visible{outline:2px solid var(--atv-accent-bright);outline-offset:2px}.atv-modal-icon-button svg,.atv-modal-close svg{width:16px;height:16px;display:block}@media (prefers-reduced-motion:reduce){.atv-modal-img,.atv-modal-preview,.atv-modal-icon-button,.atv-modal-close{transition:none}}");
+	var presets = "电影 音乐 读书 时尚 艺术 人文 建筑 设计 摄影 自然 历史 科学 健康 体育 教育 旅行 居家 美食 宠物 娱乐 趣味 财经 动漫 成长 情感 美女 同性 创意 科技 星座 时事 言论 汽车 自我管理".split(" ");
+	var validTag = (tag) => /^[\u3400-\u4DB5\u4E00-\u9FCBA-Za-z0-9]+$/u.test(tag) && tag.replaceAll(/[^A-Za-z0-9]/gu, "xx").length <= 8;
+	var Categories = ({ anchor, close, tags, change }) => {
+		const [text, setText] = d("");
+		const [error, setError] = d("");
+		const add = () => {
+			const names = text.split(/[,，]/u).map((t) => t.trim()).filter(Boolean);
+			if (!names.length || !names.every(validTag)) {
+				setError("仅限中文、字母和数字，最多 4 个汉字或 8 个字母、数字");
+				return;
+			}
+			const next = [...new Set([...tags, ...names])];
+			if (next.length > 4) {
+				setError("最多选择 4 个分类");
+				return;
+			}
+			change(next);
+			setText("");
+			setError("");
+		};
+		return a(Picker, {
+			anchor,
+			close,
+			title: "选择分类",
+			count: `${tags.length} / 4`,
+			children: [
+				a("div", {
+					class: "atv-interest-modal-tag-field",
+					children: [a("input", {
+						class: "atv-interest-modal-tag-input",
+						"aria-label": "自定义分类",
+						placeholder: "自定义分类，多个用逗号分隔",
+						value: text,
+						onInput: (e) => {
+							setText(e.currentTarget.value);
+							setError("");
+						},
+						onKeyDown: (e) => {
+							if (e.key === "Enter" && !e.isComposing) {
+								e.preventDefault();
+								add();
+							}
+						}
+					}), a("button", {
+						type: "button",
+						class: "atv-modal-icon-button",
+						disabled: !text.trim(),
+						"aria-label": "添加分类",
+						onClick: add,
+						children: a(IconPlus$1, {})
+					})]
+				}),
+				error && a("small", {
+					role: "alert",
+					children: error
+				}),
+				a("div", {
+					class: "atv-dl-choices",
+					children: [...tags.filter((t) => !presets.includes(t)), ...presets].map((tag) => {
+						const selected = tags.includes(tag);
+						return a("button", {
+							type: "button",
+							class: `atv-interest-modal-tag-suggestion ${selected ? "is-selected" : ""}`,
+							"aria-pressed": selected,
+							disabled: tags.length === 4 && !selected,
+							onClick: () => {
+								setError("");
+								change(selected ? tags.filter((t) => t !== tag) : [...tags, tag]);
+							},
+							children: tag
+						}, tag);
+					})
+				})
+			]
+		});
+	};
+	var resolveDoulistMembership = (memberships, complete) => {
+		if (memberships.includes(true)) return true;
+		if (complete && memberships.every((membership) => membership === false)) return false;
+	};
+	var safePhotoImageUrl = (value, baseHref) => {
+		try {
+			const url = new URL(value, baseHref);
+			return url.protocol === "https:" && url.hostname.endsWith(".doubanio.com") ? url.href : "";
+		} catch {
+			return "";
+		}
+	};
+	var safePersonHref = (value, baseHref) => {
+		try {
+			const url = new URL(value, baseHref);
+			return url.protocol === "https:" && url.hostname === "www.douban.com" ? url.href : "";
+		} catch {
+			return "";
+		}
+	};
+	var safeLoginHref = (value, baseHref) => {
+		try {
+			const url = new URL(value, baseHref);
+			return url.protocol === "https:" && (url.hostname === "accounts.douban.com" || url.hostname === "www.douban.com") && /login/u.test(url.pathname) ? url.href : "";
+		} catch {
+			return "";
+		}
+	};
+	var commentImages = (scope, baseHref) => {
+		const quote = scope.closest(".reply-quote");
+		return [...new Set($$(".cmt-img img:not(.loading), .reply-content .image-wrapper img:not(.loading)", scope).filter((image) => image.closest(".reply-quote") === quote).map((image) => safePhotoImageUrl(image.dataset.orig || image.getAttribute("src") || "", baseHref)).filter((src) => src && !/\/loading\.gif(?:[?#]|$)/iu.test(src)))];
+	};
+	var quoteText = (reply) => {
+		const full = reply.querySelector(".all")?.cloneNode(true);
+		if (full instanceof Element) for (const control of full.querySelectorAll(".cmt-img-wrapper, .cmt-img, .image-wrapper, .view-raw, .expaned")) control.remove();
+		return safeText(full) || safeText(reply.querySelector(".short"));
+	};
+	var commentRepliesFromElement = (item, baseHref) => $$(".reply-quote", item).flatMap((reply) => {
+		const authorAnchor = reply.querySelector(".pubdate a[href]");
+		const content = quoteText(reply);
+		const images = commentImages(reply, baseHref);
+		if (!content && !images.length) return [];
+		return [{
+			author: safeText(authorAnchor) || "豆瓣用户",
+			authorHref: authorAnchor ? safePersonHref(authorAnchor.href, baseHref) : "",
+			content,
+			...images.length ? { images } : {}
+		}];
+	});
+	var commentsFromDocument = (doc, baseHref, start) => $$("#comments > .comment-item", doc).flatMap((item) => {
+		const author = item.querySelector(".content > .author a[href*='/people/'], .reply-doc h4 a[href*='/people/']");
+		const authorName = safeText(author) || "豆瓣用户";
+		const content = $$(".content > p, .reply-content .markdown > p", item).filter((paragraph) => !paragraph.closest(".reply-quote")).map(safeText).filter(Boolean).join("\n");
+		const images = commentImages(item, baseHref);
+		if (!content && !images.length) return [];
+		const avatar = item.querySelector(".pic img[src], .user-face img[src]");
+		const id = item.dataset.cid || item.id;
+		const voteControl = item.querySelector(".op-lnks .comment-vote, .operation-div .comment-vote.lnk-reaction");
+		const voteText = safeText(voteControl);
+		const vote = voteControl ? {
+			count: Number(voteText.match(/\d[\d,]*/u)?.[0]?.replaceAll(",", "")) || 0,
+			liked: voteText.startsWith("已赞")
+		} : void 0;
+		return [{
+			author: authorName,
+			authorHref: author ? safePersonHref(author.href, baseHref) : "",
+			avatarSrc: avatar ? safePhotoImageUrl(avatar.getAttribute("src") || "", baseHref) : "",
+			content,
+			id,
+			...images.length ? { images } : {},
+			replies: commentRepliesFromElement(item, baseHref),
+			start,
+			time: safeText(item.querySelector(".content > .author span, .reply-doc .pubtime")),
+			...vote ? { vote } : {}
+		}];
+	});
+	var commentFormFromDocument = (doc, pageUrl) => {
+		const form = doc.querySelector("form[name='comment_form']");
+		if (!form) return null;
+		const actionHref = form.getAttribute("action") || "";
+		const ck = form.querySelector("input[name='ck']")?.value;
+		const base = new URL(pageUrl);
+		base.pathname = `${base.pathname.replace(/\/$/u, "")}/`;
+		const action = URL.parse(actionHref, base);
+		const expectedPath = `${pageUrl.pathname.replace(/\/$/u, "")}/add_comment`;
+		if (action?.origin !== pageUrl.origin || action.pathname !== expectedPath || !ck) return null;
+		const image = form.querySelector("input[type='file'][name='img']");
+		const broadcast = form.querySelector("input[type='checkbox'][name='sync_to_mb']");
+		return {
+			action: action.href,
+			ck,
+			...image && !image.disabled ? { imageAccept: image.accept || "image/*" } : {},
+			kind: "legacy",
+			pageHref: pageUrl.href,
+			start: form.querySelector("input[name='start']")?.value || "0",
+			...broadcast && !broadcast.disabled ? { syncToBroadcast: broadcast.checked } : {}
+		};
+	};
+	var paginationFromDocument = (doc, pageUrl, commentCount) => {
+		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
+		const pageHrefs = new Map([[currentStart, pageUrl.href]]);
+		for (const link of $$(".paginator a[href]", doc)) {
+			const target = URL.parse(link.getAttribute("href") || "", pageUrl);
+			if (!target || target.origin !== pageUrl.origin || target.pathname.replace(/\/$/u, "") !== pageUrl.pathname.replace(/\/$/u, "")) continue;
+			const start = Number(target.searchParams.get("start") || "0");
+			if (Number.isSafeInteger(start) && start >= 0) pageHrefs.set(start, target.href);
+		}
+		const starts = [...pageHrefs.keys()].toSorted((left, right) => left - right);
+		const lastStart = Math.max(...starts);
+		const nextStarts = starts.filter((start) => start > currentStart);
+		const nextStart = nextStarts.length ? Math.min(...nextStarts) : null;
+		return {
+			lastPageHref: pageHrefs.get(lastStart) || pageUrl.href,
+			nextPageHref: nextStart === null ? "" : pageHrefs.get(nextStart) || "",
+			pageCount: starts.length,
+			pageNumber: Math.max(1, starts.indexOf(currentStart) + 1),
+			totalComments: currentStart === lastStart ? currentStart + commentCount : null
+		};
+	};
+	var extractLegacyResponses = (doc, pageUrl) => {
+		const loginLink = $$("#add_comment a[href]", doc).find((link) => safeLoginHref(link.href, pageUrl.href) !== "");
+		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
+		const comments = commentsFromDocument(doc, pageUrl.href, currentStart);
+		return {
+			commentForm: commentFormFromDocument(doc, pageUrl),
+			comments,
+			loginHref: loginLink ? safeLoginHref(loginLink.href, pageUrl.href) : "",
+			pageHref: pageUrl.href,
+			pagination: paginationFromDocument(doc, pageUrl, comments.length)
+		};
+	};
+	var MediaResponseLoginRequiredError = class extends Error {
+		constructor() {
+			super("请先登录豆瓣，再发表回应");
+			this.name = "MediaResponseLoginRequiredError";
+		}
+	};
+	var serverMessage = (html) => {
+		return new DOMParser().parseFromString(html, "text/html").querySelector("#add_comment .error, #add_comment .message, #wrapper .error, #wrapper .message, #content .error")?.textContent?.trim() || "";
+	};
+	var legacyResponseBody = (form, value, syncToBroadcast, replyTo, multipart, image) => {
+		const body = multipart || image ? new FormData() : new URLSearchParams();
+		body.set("ck", form.ck);
+		body.set("rv_comment", value);
+		body.set("start", replyTo ? String(replyTo.start) : form.start);
+		if (replyTo) body.set("ref_cid", replyTo.cid);
+		if (syncToBroadcast) body.set("sync_to_mb", "on");
+		if (image && body instanceof FormData) body.set("img", image);
+		return body;
+	};
+	var postLegacyResponse = async (doc, form, value, syncToBroadcast, replyTo, { image, multipart = false } = {}) => {
+		const view = doc.defaultView;
+		if (!view) throw new Error("无法访问豆瓣页面");
+		const body = legacyResponseBody(form, value, syncToBroadcast, replyTo, multipart, image);
+		const result = new URL(form.action).origin === view.location.origin ? await view.fetch(form.action, {
+			body,
+			credentials: "same-origin",
+			method: "POST",
+			referrer: form.pageHref
+		}).then(async (response) => ({
+			finalUrl: response.url,
+			responseText: await response.text(),
+			status: response.status
+		})) : await gmPostResponse(form.action, body instanceof URLSearchParams ? body.toString() : body, form.pageHref);
+		const responseUrl = new URL(result.finalUrl || form.action);
+		if (responseUrl.hostname === "accounts.douban.com" || /\/passport\/login/u.test(responseUrl.pathname)) throw new MediaResponseLoginRequiredError();
+		if (result.status < 200 || result.status >= 300) throw new Error(`回应发送失败（HTTP ${result.status}）`);
+		const responseHtml = result.responseText;
+		const expectedPath = new URL(form.pageHref).pathname.replace(/\/$/u, "");
+		const responsePage = responseUrl.origin === new URL(form.pageHref).origin && responseUrl.pathname.replace(/\/$/u, "") === expectedPath ? responseUrl : null;
+		if (!responsePage) {
+			const message = serverMessage(responseHtml);
+			if (/登录|未登录/u.test(message)) throw new MediaResponseLoginRequiredError();
+			throw new Error(message || "豆瓣暂时没有接受这条回应，请检查后重试");
+		}
+		return {
+			html: responseHtml,
+			url: responsePage
+		};
+	};
+	var responseContent = (value) => value.trim().replaceAll(/\s+/gu, " ");
+	var reconcileLegacyResponseTotal = (previous, incoming, visibleCount) => previous === null && incoming === null ? null : Math.max(previous ?? 0, incoming ?? 0, visibleCount);
+	var mergeLegacyResponsePagination = (current, incoming, visibleCount) => ({
+		...incoming,
+		totalComments: reconcileLegacyResponseTotal(current.totalComments, incoming.totalComments, visibleCount)
+	});
+	var applyConfirmedLegacyResponse = (current, { comment, totalComments }) => {
+		const comments = current.comments.some(({ id }) => id === comment.id) ? current.comments : [...current.comments, comment];
+		const previousTotal = current.pagination.totalComments;
+		const added = comments.length - current.comments.length;
+		return {
+			...current,
+			comments,
+			pagination: mergeLegacyResponsePagination(current.pagination, {
+				...current.pagination,
+				totalComments: totalComments ?? (previousTotal === null ? null : previousTotal + added)
+			}, comments.length)
+		};
+	};
+	var recentResponseAuthor = (doc) => safeText(doc.querySelector("#db-global-nav .nav-user-account > .bn-more")).replace(/的账号$/u, "").trim();
+	var hasRecentResponseTime = (time, sentAt) => {
+		const localTime = time.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/u)?.[0];
+		if (!localTime) return false;
+		const published = Date.parse(`${localTime.replace(" ", "T")}+08:00`);
+		return published >= Math.floor(sentAt / 1e3) * 1e3 && published <= Date.now() + 1e3;
+	};
+	var confirmLegacyResponse = async (doc, current, form, value, syncToBroadcast, replyTo, readPage, { image = null, multipart = false, signal } = {}) => {
+		const sentAt = Date.now();
+		const { html, url } = await postLegacyResponse(doc, form, value, syncToBroadcast, replyTo, {
+			image,
+			multipart
+		});
+		signal?.throwIfAborted();
+		const docPage = new DOMParser().parseFromString(html, "text/html");
+		const responses = extractLegacyResponses(docPage, url);
+		const postedId = url.hash.match(/^#c?(?<id>\d+)$/u)?.groups?.id;
+		const knownIds = new Set(current.comments.map(({ id }) => id));
+		const account = recentResponseAuthor(docPage) || recentResponseAuthor(doc);
+		const expectedContent = responseContent(value);
+		const findPosted = (page) => {
+			const { totalComments } = page.pagination;
+			const matches = page.comments.filter((comment) => {
+				if (!comment.id || knownIds.has(comment.id) || responseContent(comment.content) !== expectedContent || image && !comment.images?.length) return false;
+				if (postedId) return comment.id === postedId;
+				return Boolean(account) && comment.author === account && hasRecentResponseTime(comment.time, sentAt) && (replyTo ? comment.replies.some(({ author, content }) => author === replyTo.author && responseContent(content) === responseContent(replyTo.content)) : comment.replies.length === 0);
+			});
+			const [comment] = matches;
+			return comment && matches.length === 1 ? {
+				comment,
+				totalComments
+			} : null;
+		};
+		const posted = findPosted(responses);
+		if (posted) return posted;
+		try {
+			const refreshed = await readPage(responses.pagination.lastPageHref);
+			signal?.throwIfAborted();
+			const confirmed = findPosted(refreshed);
+			if (confirmed) return confirmed;
+		} catch (error) {
+			if (signal?.aborted || error instanceof MediaResponseLoginRequiredError) throw error;
+		}
+		throw new Error("未能确认回应是否发送成功。请在豆瓣核对后再发送。");
+	};
+	var appendUniqueLegacyComments = (existing, incoming) => {
+		const knownIds = new Set(existing.map((comment) => comment.id).filter(Boolean));
+		const appended = incoming.filter((comment) => {
+			if (!comment.id) return true;
+			if (knownIds.has(comment.id)) return false;
+			knownIds.add(comment.id);
+			return true;
+		});
+		return [...existing, ...appended];
+	};
+	var toDoulistItem = (list) => ({
+		id: String(list.id),
+		is_collected: list.is_collected,
+		title: list.title,
+		...list.cover_url ? { cover: safePhotoImageUrl(list.cover_url, "https://www.douban.com/") } : {}
+	});
+	var rexxarApi = async (resource, errorMessage, body, headers) => {
+		const response = await fetch(`https://m.douban.com/rexxar/api/v2/${resource}`, {
+			credentials: "include",
+			...body ? {
+				body,
+				method: "POST"
+			} : {},
+			headers: {
+				Accept: "application/json, text/plain, */*",
+				...headers
+			},
+			referrerPolicy: "unsafe-url"
+		});
+		const payload = await response.json();
+		if (!response.ok || typeof payload?.code === "number" && payload.code !== 0) throw new Error(errorMessage);
+		return payload;
+	};
+	var setRexxarReaction = async (apiPath, liked) => {
+		const result = await rexxarApi(`${apiPath}/react`, "点赞失败，请重试", new URLSearchParams({
+			ck: getCk(),
+			reaction_type: liked ? "1" : "0"
+		}));
+		if (result.reaction_type !== 0 && result.reaction_type !== 1) throw new Error("豆瓣没有确认点赞状态");
+		return result.reaction_type === 1;
+	};
+	var readRexxarDoulists = async (apiPath, start) => {
+		const result = await rexxarApi(`${apiPath}/available_doulists?${new URLSearchParams({
+			ck: getCk(),
+			count: "10",
+			start: String(start)
+		})}`, "无法加载豆列，请重试");
+		const nextStart = start + result.doulists.length;
+		return {
+			lists: result.doulists.filter((list) => String(list.id) !== "0").map(toDoulistItem),
+			nextStart: nextStart > start && nextStart < result.total ? nextStart : null
+		};
+	};
+	var createRexxarDoulist = async (title, cover) => {
+		const fields = {
+			desc: "",
+			is_private: "false",
+			title,
+			type: ""
+		};
+		const body = cover ? new FormData() : new URLSearchParams(fields);
+		if (cover && body instanceof FormData) {
+			for (const [key, value] of Object.entries(fields)) body.set(key, value);
+			body.set("avatar", cover);
+		} else body.set("avatar", "");
+		const result = await rexxarApi("doulist/create", "创建豆列失败，请重试", body, { "X-CSRF-TOKEN": getCk() });
+		if (!result?.id || String(result.id) === "0") throw new Error("豆瓣没有返回新豆列");
+		return toDoulistItem({
+			...result,
+			id: result.id,
+			is_collected: false,
+			title: result.title || title
+		});
+	};
+	var setRexxarCollection = async (apiPath, list, reason) => {
+		const body = list.is_collected ? new URLSearchParams() : new FormData();
+		body.set("doulist_id", list.id);
+		if (!list.is_collected && reason) body.set("comment", reason);
+		return (await rexxarApi(`${apiPath}/${list.is_collected ? "uncollect" : "collect"}`, "收藏操作失败，请重试", body, { "X-CSRF-TOKEN": getCk() })).is_collected;
+	};
+	var DoulistBookmark = ({ collected }) => a("svg", {
+		"aria-hidden": "true",
+		fill: collected ? "currentColor" : "none",
+		height: "16",
+		viewBox: "0 0 24 24",
+		width: "16",
+		children: a("path", {
+			d: "M6 4h12v16l-6-4-6 4z",
+			stroke: "currentColor",
+			"stroke-linejoin": "round",
+			"stroke-width": "1.75"
+		})
+	});
+	var DoulistCollections = ({ apiPath, collected, count, onChange }) => {
+		const titleId = P();
+		const trigger = T(null);
+		const details = T(null);
+		const [lists, setLists] = d([]);
+		const [nextStart, setNextStart] = d(0);
+		const [loading, setLoading] = d(false);
+		const [listError, setListError] = d(false);
+		const [saving, setSaving] = d(false);
+		const [creating, setCreating] = d(false);
+		const [selectedId, setSelectedId] = d("");
+		const [reason, setReason] = d("");
+		const [saveError, setSaveError] = d("");
+		const selected = lists.find((list) => list.id === selectedId);
+		const saveLabel = selected?.is_collected ? "移出豆列" : "确定";
+		const summaryLabel = (() => {
+			const base = collected ? "已收藏，管理豆列" : "收藏到豆列";
+			return typeof count === "number" ? `${base}（${count}）` : base;
+		})();
+		const resetDraft = () => {
+			setSelectedId("");
+			setCreating(false);
+			setReason("");
+			setSaveError("");
+		};
+		const closePanel = () => {
+			if (details.current) {
+				details.current.open = false;
+				resetDraft();
+				trigger.current?.focus();
+			}
+		};
+		const loadLists = async () => {
+			if (nextStart === null || loading) return;
+			setLoading(true);
+			setListError(false);
+			try {
+				const page = await readRexxarDoulists(apiPath, nextStart);
+				setLists((current) => {
+					const ids = new Set(current.map((list) => list.id));
+					return [...current, ...page.lists.filter((list) => !ids.has(list.id))];
+				});
+				setNextStart(page.nextStart);
+			} catch {
+				setListError(true);
+			}
+			setLoading(false);
+		};
+		const createList = async (title, cover) => {
+			setSaving(true);
+			try {
+				const list = await createRexxarDoulist(title, cover);
+				setLists((current) => [list, ...current.filter(({ id }) => id !== list.id)]);
+				setSelectedId(list.id);
+				setReason("");
+				setCreating(false);
+			} catch (error_) {
+				setSaving(false);
+				throw error_;
+			}
+			setSaving(false);
+		};
+		const saveSelection = async () => {
+			if (!selected || saving) return;
+			const isCollected = !selected.is_collected;
+			const updateList = (value) => {
+				setLists((current) => current.map((list) => list.id === selected.id ? {
+					...list,
+					is_collected: value
+				} : list));
+			};
+			const nextCollected = resolveDoulistMembership(lists.map((list) => list.id === selected.id ? isCollected : list.is_collected), nextStart === null);
+			setSaving(true);
+			setSaveError("");
+			onChange(nextCollected ?? collected);
+			try {
+				const confirmed = await setRexxarCollection(apiPath, selected, reason.trim());
+				if (typeof confirmed === "boolean") onChange(confirmed);
+				updateList(isCollected);
+				closePanel();
+			} catch {
+				onChange(collected);
+				setSaveError("保存失败，请重试");
+			}
+			setSaving(false);
+		};
+		return a("details", {
+			class: "atv-discussion-collections",
+			onKeyDown: (event) => {
+				if (event.key === "Escape" && details.current?.open) {
+					event.stopPropagation();
+					if (!saving) closePanel();
+				}
+			},
+			onToggle: (event) => {
+				if (event.currentTarget.open && nextStart === 0 && !listError) return loadLists();
+				if (!event.currentTarget.open) resetDraft();
+			},
+			ref: details,
+			children: [a("summary", {
+				"aria-label": summaryLabel,
+				class: `atv-social-action${typeof count === "number" ? " atv-discussion-like" : ""}${collected ? " is-liked" : ""}`,
+				onClick: (event) => {
+					if (saving) event.preventDefault();
+				},
+				ref: trigger,
+				title: summaryLabel,
+				children: [a(DoulistBookmark, { collected }), typeof count === "number" ? a("span", {
+					"aria-hidden": "true",
+					class: "atv-social-action-count",
+					children: count
+				}) : null]
+			}), a("section", {
+				"aria-labelledby": titleId,
+				class: "atv-discussion-collection-panel",
+				children: [
+					a("header", {
+						class: "atv-discussion-collection-heading",
+						children: [
+							a("span", {
+								class: "atv-discussion-collection-mark",
+								children: a(DoulistBookmark, { collected })
+							}),
+							a("h3", {
+								id: titleId,
+								children: creating ? "新建豆列" : "收藏到豆列"
+							}),
+							a("button", {
+								"aria-label": "关闭豆列面板",
+								class: "atv-discussion-collection-close",
+								disabled: saving,
+								onClick: closePanel,
+								type: "button",
+								children: a(IconClose, { size: 15 })
+							})
+						]
+					}),
+					a("div", {
+						class: "atv-discussion-collection-body",
+						children: creating ? a(DoulistListCreator, {
+							busy: saving,
+							onCancel: () => setCreating(false),
+							onCreate: createList
+						}) : a($$1, { children: [
+							a("button", {
+								class: "atv-discussion-collection-new",
+								disabled: saving,
+								onClick: () => setCreating(true),
+								type: "button",
+								children: [a("span", {
+									"aria-hidden": "true",
+									children: "+"
+								}), " 新建豆列"]
+							}),
+							lists.length ? a("ul", { children: lists.map((list) => a("li", { children: [a("button", {
+								"aria-pressed": list.id === selectedId,
+								disabled: saving,
+								onClick: () => {
+									setSelectedId(list.id === selectedId ? "" : list.id);
+									setReason("");
+									setSaveError("");
+								},
+								type: "button",
+								children: [
+									list.cover ? a(SafeImage, {
+										alt: "",
+										className: "atv-discussion-collection-cover",
+										fallback: null,
+										src: list.cover
+									}) : null,
+									a("span", {
+										class: "atv-discussion-collection-title",
+										children: list.title
+									}),
+									list.is_collected ? a("span", {
+										class: "atv-discussion-collection-saved",
+										children: "已收藏"
+									}) : null,
+									a("span", {
+										"aria-hidden": "true",
+										class: "atv-discussion-collection-check",
+										children: list.id === selectedId ? a(IconCheck, {}) : null
+									})
+								]
+							}), list.id === selectedId && !list.is_collected ? a("textarea", {
+								"aria-label": "收藏理由（选填）",
+								class: "atv-discussion-collection-input",
+								disabled: saving,
+								onInput: (event) => setReason(event.currentTarget.value),
+								placeholder: "收藏理由（选填）",
+								rows: 2,
+								value: reason
+							}) : null] }, list.id)) }) : null,
+							nextStart === null && !lists.length ? a("p", {
+								class: "atv-discussion-collection-empty",
+								children: "还没有可用的豆列"
+							}) : null,
+							lists.length === 0 && (loading || nextStart === 0 && !listError) ? a("div", {
+								"aria-busy": "true",
+								class: "atv-discussion-collection-skeleton",
+								children: [a("output", {
+									class: "atv-sr-only",
+									children: "正在加载豆列"
+								}), [0, 1].map((row) => a("div", {
+									"aria-hidden": "true",
+									class: "atv-discussion-collection-skeleton-row",
+									children: [a("span", { class: "atv-skeleton-block atv-discussion-collection-skeleton-line" }), a("span", { class: "atv-skeleton-block atv-discussion-collection-skeleton-check" })]
+								}, row))]
+							}) : null,
+							lists.length > 0 && (loading || nextStart === 0 && !listError) ? a("output", {
+								class: "atv-discussion-collection-status",
+								children: [a(LoadingSpinner, { size: "inline" }), a("span", {
+									class: "atv-sr-only",
+									children: "正在加载更多豆列"
+								})]
+							}) : null,
+							nextStart !== null && !loading && (listError || nextStart > 0) ? a("button", {
+								class: "atv-discussion-collection-secondary",
+								disabled: saving,
+								onClick: loadLists,
+								type: "button",
+								children: listError ? "加载失败，重试" : "加载更多豆列"
+							}) : null,
+							saveError ? a("output", {
+								class: "atv-discussion-collection-error",
+								children: saveError
+							}) : null
+						] })
+					}),
+					creating ? null : a("footer", {
+						class: "atv-discussion-collection-buttons",
+						children: [a("button", {
+							class: "atv-discussion-collection-secondary",
+							disabled: saving,
+							onClick: closePanel,
+							type: "button",
+							children: "取消"
+						}), a("button", {
+							"aria-busy": saving,
+							class: "atv-discussion-collection-primary atv-busy-btn",
+							disabled: !selected || saving,
+							onClick: saveSelection,
+							type: "button",
+							children: a(BusyButtonContent, {
+								busy: saving,
+								busyLabel: "正在保存豆列收藏",
+								children: saveLabel
+							})
+						})]
+					})
+				]
+			})]
+		});
+	};
+	var DOULIST_PAGE_SIZE = 20;
+	var NativeDoulistLoginRequiredError = class extends Error {
+		name = "NativeDoulistLoginRequiredError";
+	};
+	var readDoulistJson = async (path, parameters, method = "GET", signal) => {
+		const params = new URLSearchParams(parameters);
+		const posting = method === "POST";
+		if (posting) params.set("ck", getCk());
+		const response = await fetch(posting ? path : `${path}?${params}`, {
+			...posting ? { body: params } : {},
+			...signal ? { signal } : {},
+			headers: { "X-Requested-With": "XMLHttpRequest" },
+			method
+		});
+		if (response.status === 401 || response.status === 403) throw new NativeDoulistLoginRequiredError("请先登录豆瓣");
+		if (!response.ok) throw new Error("豆瓣暂时无法处理请求");
+		const result = await response.json();
+		if (result.r !== 0) throw new Error("豆瓣暂时无法处理请求");
+		return result;
+	};
+	var readNativeDoulists = async ({ id, query, signal, start, tkind }) => {
+		const pagination = {
+			limit: String(DOULIST_PAGE_SIZE),
+			start: String(start)
+		};
+		const result = query ? await readDoulistJson("/j/doulist/search_user_doulists", {
+			...pagination,
+			category: "",
+			q: query,
+			tid: id,
+			tkind
+		}, "GET", signal) : await readDoulistJson("/j/doulist/cat", {
+			...pagination,
+			tid: id,
+			tkind
+		}, "GET", signal);
+		const rows = result.doulist ?? result.doulists ?? [];
+		const nextStart = start + rows.length;
+		return {
+			...result.comment === void 0 ? {} : { comment: result.comment },
+			lists: rows.map((row) => ({
+				...row.is_collected === void 0 ? {} : { collected: row.is_collected },
+				...typeof row.count === "string" && row.count ? { count: row.count } : {},
+				id: String(row.id),
+				name: row.name,
+				private: row.is_private === true,
+				readOnly: row.is_syncing_from_note === true
+			})),
+			nextStart: (result.total === void 0 ? rows.length === DOULIST_PAGE_SIZE : nextStart < result.total && rows.length > 0) ? nextStart : null
+		};
+	};
+	var createNativeDoulist = async (title, isPrivate) => {
+		const result = await readDoulistJson("/j/doulist/add", {
+			is_private: String(isPrivate),
+			title
+		}, "POST");
+		return {
+			collected: false,
+			id: String(result.id),
+			name: result.name || title,
+			private: isPrivate,
+			readOnly: false
+		};
+	};
+	var setNativeDoulistCollection = async ({ collect, comment, id, listId, tkind }) => {
+		await readDoulistJson(`/j/doulist/${encodeURIComponent(listId)}/${collect ? "additem" : "removeitem"}`, collect ? {
+			comment,
+			sid: id,
+			skind: tkind
+		} : {
+			tid: id,
+			tkind
+		}, "POST");
+	};
+	var useNativeDoulists = ({ id, query, tkind }) => {
+		const [result, setResult] = d();
+		const [request, setRequest] = d({
+			query,
+			retry: 0,
+			start: 0
+		});
+		const [status, setStatus] = d("loading");
+		const [error, setError] = d(null);
+		const active = result?.query === query ? result : void 0;
+		const start = request.query === query ? request.start : 0;
+		A(() => {
+			const controller = new AbortController();
+			setStatus("loading");
+			setError(null);
+			const timeout = window.setTimeout(async () => {
+				try {
+					const page = await readNativeDoulists({
+						id,
+						query,
+						signal: controller.signal,
+						start,
+						tkind
+					});
+					if (controller.signal.aborted) return;
+					setResult((previous) => {
+						const preceding = start > 0 && previous?.query === query && previous.next === start ? previous : void 0;
+						return {
+							...page.comment === void 0 ? {} : { comment: page.comment },
+							next: page.nextStart,
+							query,
+							rows: preceding ? [...preceding.rows, ...page.lists] : page.lists,
+							startsAtFirstPage: start === 0 || Boolean(preceding?.startsAtFirstPage)
+						};
+					});
+					setStatus("ready");
+				} catch (error_) {
+					if (controller.signal.aborted) return;
+					setError(error_);
+					setStatus("error");
+				}
+			}, query && start === 0 ? 220 : 0);
+			return () => {
+				window.clearTimeout(timeout);
+				controller.abort();
+			};
+		}, [
+			id,
+			query,
+			request.retry,
+			start,
+			tkind
+		]);
+		return {
+			active,
+			error,
+			load: (offset) => {
+				setStatus("loading");
+				setError(null);
+				setRequest((previous) => ({
+					query,
+					retry: previous.retry + 1,
+					start: offset
+				}));
+			},
+			start,
+			status: active || status === "error" ? status : "loading"
+		};
+	};
+	_css(".atv-doulist-cover{text-align:center;flex-direction:column;justify-content:center;align-items:center;gap:16px;min-width:0;padding:26px;display:flex}.atv-doulist-cover small,.atv-doulist-cover label{color:var(--atv-text-tertiary);font-size:var(--atv-type-caption-sm)}.atv-doulist-cover-square{aspect-ratio:1;flex:none;width:100%;position:relative}.atv-doulist-cover-art{border:1px dashed var(--atv-border-strong);border-radius:var(--atv-radius-md);background:var(--atv-bg-hover);width:100%;height:100%;color:var(--atv-text-secondary);cursor:pointer;font-size:var(--atv-type-body);flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:0;display:flex;position:absolute;inset:0;overflow:hidden}.atv-doulist-cover-art:has(img){border:0}.atv-doulist-cover-art img{object-fit:cover;width:100%;height:100%;position:absolute;inset:0}.atv-doulist-cover-actions{gap:4px;display:flex;position:absolute;top:7px;right:7px}.atv-doulist-cover-actions button{border:1px solid var(--atv-border-medium);border-radius:var(--atv-radius-pill);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:var(--atv-bg-nav);width:26px;height:26px;color:var(--atv-text-emphasis);cursor:pointer;place-items:center;padding:0;display:grid}.atv-doulist-cover label,.atv-doulist-cover [role=alert]{color:var(--atv-text-secondary)}.atv-doulist-cover label{align-items:center;gap:14px;width:100%;display:flex}.atv-doulist-cover input[type=range]{min-width:0;height:4px;accent-color:var(--atv-text-primary);cursor:pointer;flex:1}.atv-doulist-cover :disabled{cursor:default}@media (hover:hover){.atv-doulist-cover-art:enabled:hover{background:var(--atv-bg-elevated)}.atv-doulist-cover-actions button:enabled:hover{background:var(--atv-bg-nav-solid);color:var(--atv-text-primary)}}@media (width<=660px){.atv-doulist-cover{gap:10px;padding:16px}.atv-doulist-cover-square{max-width:174px}.atv-doulist-cover label{max-width:190px}}");
+	var DoulistCover = ({ disabled, onChange, onBusy }) => {
+		const input = T(null);
+		const image = T(null);
+		const revision = T(0);
+		const cropTimer = T(void 0);
+		const [preview, setPreview] = d("");
+		const [error, setError] = d("");
+		const [position, setPosition] = d(50);
+		const [size, setSize] = d(null);
+		F(() => () => {
+			revision.current += 1;
+			window.clearTimeout(cropTimer.current);
+			if (preview) URL.revokeObjectURL(preview);
+		}, [preview]);
+		const invalidate = () => {
+			revision.current += 1;
+		};
+		const select = (file) => {
+			if (disabled) return;
+			invalidate();
+			onBusy(Boolean(file));
+			onChange(null);
+			setPosition(50);
+			setSize(null);
+			setError("");
+			try {
+				if (file?.type && !file.type.startsWith("image/")) {
+					setError("请选择图片文件");
+					setPreview("");
+					return;
+				}
+				setPreview(file ? URL.createObjectURL(file) : "");
+			} catch {
+				setPreview("");
+				setError("无法读取这张图片");
+			}
+		};
+		const crop = async (source, next) => {
+			invalidate();
+			const { current } = revision;
+			try {
+				const file = await cropCover(source, next, "png");
+				if (revision.current !== current) return;
+				onChange(file);
+				onBusy(false);
+			} catch {
+				if (revision.current !== current) return;
+				onChange(null);
+				setPreview("");
+				setError("无法生成封面");
+			}
+		};
+		const move = (next) => {
+			const source = image.current;
+			if (!source || disabled) return;
+			invalidate();
+			onBusy(true);
+			setPosition(next);
+			window.clearTimeout(cropTimer.current);
+			cropTimer.current = window.setTimeout(() => {
+				crop(source, next);
+			}, 120);
+		};
+		const choose = () => input.current?.click();
+		const selected = Boolean(preview || error);
+		return a("section", {
+			class: "atv-doulist-cover",
+			onDragOver: (event) => event.preventDefault(),
+			onDrop: (event) => {
+				event.preventDefault();
+				const file = event.dataTransfer?.files[0];
+				if (file) select(file);
+			},
+			children: [
+				a("input", {
+					accept: "image/*",
+					disabled,
+					hidden: true,
+					onChange: (event) => {
+						const file = event.currentTarget.files?.[0];
+						event.currentTarget.value = "";
+						if (file) select(file);
+					},
+					ref: input,
+					type: "file"
+				}),
+				a("div", {
+					class: "atv-doulist-cover-square",
+					children: [
+						a("button", {
+							"aria-label": selected ? "更换封面" : "上传封面",
+							class: "atv-doulist-cover-art",
+							disabled,
+							onClick: choose,
+							type: "button",
+							children: preview ? a($$1, { children: a("img", {
+								alt: "豆列封面裁剪预览",
+								onError: (event) => {
+									if (event.currentTarget !== image.current) return;
+									invalidate();
+									onBusy(true);
+									onChange(null);
+									setPreview("");
+									setError("无法读取这张图片");
+								},
+								onLoad: (event) => {
+									const source = event.currentTarget;
+									if (source !== image.current) return;
+									setSize({
+										width: source.naturalWidth,
+										height: source.naturalHeight
+									});
+									crop(source, position);
+								},
+								ref: image,
+								src: preview,
+								style: { objectPosition: size ? coverPosition(size.width, size.height, position) : "center" }
+							}, preview) }) : a($$1, { children: [
+								a(IconImage$1, {
+									height: 32,
+									width: 32
+								}),
+								a("span", { children: error ? "更换封面" : "添加封面" }),
+								a("small", { children: error ? "请更换图片或移除封面" : "可选，支持拖放" })
+							] })
+						}),
+						preview && !size && a(LoadingSpinner, { size: "media" }),
+						selected && a("div", {
+							class: "atv-doulist-cover-actions",
+							children: [a("button", {
+								"aria-label": "更换图片",
+								disabled,
+								onClick: choose,
+								title: "更换封面",
+								type: "button",
+								children: a(IconUpload, {})
+							}), a("button", {
+								"aria-label": "移除封面",
+								disabled,
+								onClick: () => select(null),
+								title: "移除封面",
+								type: "button",
+								children: a(IconClose, { size: 16 })
+							})]
+						})
+					]
+				}),
+				error && a("small", {
+					role: "alert",
+					children: error
+				}),
+				preview && size && size.width !== size.height && a("label", { children: ["裁剪位置", a("input", {
+					"aria-label": "裁剪位置",
+					disabled,
+					max: "100",
+					min: "0",
+					onInput: (event) => move(event.currentTarget.valueAsNumber),
+					type: "range",
+					value: position
+				})] }),
+				!error && (!size || size.width === size.height) && a("small", { children: preview ? "正方形封面" : "不添加封面也可以创建" })
+			]
+		});
+	};
+	var DoulistLoginError = class extends Error {
+		constructor() {
+			super("请登录豆瓣后重试");
+			this.name = "DoulistLoginError";
+		}
+	};
+	var page = "https://www.douban.com/doulist/new";
+	var failure$1 = "无法确认创建结果，请先检查主页豆列";
+	var readDoulistTitle = async (id) => {
+		const href = `https://www.douban.com/doulist/${id}/`;
+		try {
+			const response = await fetch(href, {
+				credentials: "same-origin",
+				redirect: "error",
+				signal: AbortSignal.timeout(2500)
+			});
+			if (response.ok) return safeText(parseHtml$1(await response.text()).querySelector("h1 span"));
+		} catch {
+			return "";
+		}
+		return "";
+	};
+	var createDoulist = async (draft) => {
+		const ck = getCk();
+		if (!ck) throw new DoulistLoginError();
+		const data = new FormData();
+		const title = draft.title.trim();
+		data.set("ck", ck);
+		data.set("category", "");
+		data.set("dl_title", title);
+		data.set("dl_about", draft.about);
+		for (const tag of draft.tags) data.append("dl_tags", tag);
+		data.set("dl_private", String(draft.private));
+		if (draft.cover) data.set("dl_avatar", draft.cover);
+		data.set("dl_submit", "创建豆列");
+		const response = await fetch(page, {
+			method: "POST",
+			body: data,
+			credentials: "same-origin",
+			signal: AbortSignal.timeout(3e4)
+		});
+		if (response.status === 401 || isDoubanLoginUrl(response.url)) throw new DoulistLoginError();
+		const text = await response.text();
+		if (text.trimStart().startsWith("<")) {
+			if (hasDoubanLoginForm(parseHtml$1(text), page)) throw new DoulistLoginError();
+			throw new Error(failure$1);
+		}
+		const result = JSON.parse(text);
+		if (!isRecord$2(result)) throw new Error(failure$1);
+		if (response.status !== 200 || result.r || typeof result.data !== "string") throw new Error(typeof result.msg === "string" && result.msg ? result.msg : failure$1);
+		const url = new URL(result.data, page);
+		const id = url.pathname.match(/^\/doulist\/(?<id>\d+)\/?$/u)?.groups?.id;
+		if (url.origin !== new URL(page).origin || !id) throw new Error(failure$1);
+		return {
+			id,
+			title
+		};
+	};
+	_css(".atv-dl-create{border-radius:var(--atv-radius-lg);background:var(--atv-bg-card);width:min(790px,94vw);max-height:calc(100dvh - 48px);box-shadow:var(--atv-shadow-modal);color:var(--atv-text-primary);font:var(--atv-type-body-sm)/1.55 var(--atv-font-sans);font-variant-numeric:tabular-nums;flex-direction:column;display:flex;overflow:hidden}.atv-dl-discard{width:min(460px,100vw - 32px)}.atv-dl-create:focus,.atv-dl-discard:focus{outline:none}.atv-dl-create :is(button,input:not(.atv-interest-modal-tag-input),textarea,select):focus-visible{outline:2px solid var(--atv-accent-outline);outline-offset:2px}.atv-dl-create button:disabled{cursor:default;opacity:.5}.atv-dl-create header,.atv-dl-create footer,.atv-dl-fields>label>span,.atv-dl-row,.atv-dl-tags{justify-content:space-between;align-items:center;gap:10px;display:flex}.atv-dl-create header,.atv-dl-create footer{flex:none;padding:0 22px 0 26px}.atv-dl-create header{border-bottom:1px solid var(--atv-border-subtle);min-height:64px}.atv-dl-create header h2{color:var(--atv-text-primary);font-size:var(--atv-type-title-md);font-weight:var(--atv-font-weight-semibold);margin:0;line-height:1.4}.atv-dl-create header .atv-modal-close{position:static}.atv-dl-create form{flex-direction:column;min-height:0;margin:0;display:flex}.atv-dl-create fieldset{overscroll-behavior:contain;scrollbar-width:thin;border:0;min-width:0;min-height:0;margin:0;padding:0;overflow:auto}.atv-dl-body{grid-template-columns:40% 60%;display:grid}.atv-dl-fields{background:var(--atv-bg-secondary);border-inline-start:1px solid var(--atv-border-subtle);min-width:0;color:var(--atv-text-secondary);font-size:var(--atv-type-caption);padding:24px 26px}.atv-dl-fields>label{margin-bottom:18px;display:block}.atv-dl-fields>label>span{font-weight:var(--atv-font-weight-medium);margin-bottom:7px}.atv-dl-fields small{color:var(--atv-text-tertiary);font-size:var(--atv-type-caption-sm)}.atv-dl-fields>label :is(input,textarea){box-sizing:border-box;border:1px solid var(--atv-border-subtle);border-radius:var(--atv-radius-sm);background:var(--atv-bg-hover);width:100%;color:var(--atv-text-emphasis);font:var(--atv-type-body-sm)/1.5 var(--atv-font-sans);resize:none;transition:border-color var(--atv-duration-hover) var(--atv-ease-out);padding:10px 12px;display:block}.atv-dl-fields>label :is(input,textarea)::placeholder{color:var(--atv-text-tertiary)}.atv-dl-fields>label :is(input,textarea):hover{border-color:var(--atv-border-medium)}.atv-dl-fields textarea{height:82px}.atv-dl-row{border-top:1px solid var(--atv-border-subtle);min-height:52px}.atv-dl-row>span{flex:none}.atv-dl-tags{cursor:pointer;background:0 0;border:0;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-height:42px;padding:8px 0}.atv-dl-tags svg{color:var(--atv-text-tertiary);margin:0 8px}.atv-dl-tags[aria-expanded=true] svg{transform:rotate(180deg)}.atv-dl-tags:hover .atv-interest-modal-tag{background:var(--atv-bg-hover-strong)}.atv-dl-choices{flex-wrap:wrap;gap:7px;margin-top:14px;display:flex}.atv-dl-choices button.atv-interest-modal-tag-suggestion{min-height:28px;font-size:var(--atv-type-caption-sm)}.atv-dl-create .atv-people-picker-body{padding:2px}.atv-dl-create .atv-modal-icon-button{width:26px;height:26px}.atv-dl-create .atv-interest-modal-tag-input{font-size:var(--atv-type-caption)}.atv-dl-create .atv-people-picker-body small{margin-top:8px;display:block}.atv-dl-create footer{border-top:1px solid var(--atv-border-subtle);background:var(--atv-bg-secondary);min-height:68px}.atv-dl-create footer output{min-width:0;max-height:76px;font-size:var(--atv-type-caption);overflow-wrap:anywhere;flex:1;overflow:auto}.atv-dl-create footer button{min-width:86px;height:40px}.atv-dl-create .atv-interest-modal-footer-primary{min-width:108px}.atv-dl-create [role=alert]{color:var(--atv-danger)}@media (width<=660px){.atv-dl-body{display:block}.atv-dl-fields{border:0;padding:16px}.atv-dl-fields textarea{height:62px}.atv-dl-row{min-height:46px}.atv-dl-create header,.atv-dl-create footer{min-height:56px;padding:0 15px}.atv-dl-create .atv-interest-modal-footer-primary{min-width:76px}.atv-dl-create .atv-interest-modal-footer-text-button{min-width:48px}.atv-dl-fields>label{margin-bottom:12px}}");
+	var empty = {
+		title: "",
+		about: "",
+		tags: [],
+		private: false,
+		cover: null
+	};
+	var DoulistCreateModal = ({ onClose, onCreated, onLogin }) => {
+		const [draft, setDraft] = d(empty);
+		const [coverPending, setCoverPending] = d(false);
+		const [busy, setBusy] = d(false);
+		const [error, setError] = d("");
+		const [confirm, setConfirm] = d(false);
+		const titleInput = T(null);
+		A(() => {
+			const input = titleInput.current;
+			if (input && input.ownerDocument.activeElement === input.form?.parentElement) input.focus({ preventScroll: true });
+		}, []);
+		const resume = () => {
+			setConfirm(false);
+			requestAnimationFrame(() => titleInput.current?.focus({ preventScroll: true }));
+		};
+		const [anchor, setAnchor] = d(null);
+		const closePicker = b(() => setAnchor(null), []);
+		const created = T(null);
+		const sending = T(false);
+		const update = (fields) => {
+			setDraft((prev) => ({
+				...prev,
+				...fields
+			}));
+			setError("");
+		};
+		const request = () => {
+			if (anchor) {
+				closePicker();
+				return true;
+			}
+			if (sending.current) return true;
+			if (draft.title || draft.about || draft.tags.length || draft.private || draft.cover || coverPending) {
+				setConfirm(true);
+				return true;
+			}
+			return false;
+		};
+		const invalid = !draft.title.trim() || draft.title.length > 255 || coverPending;
+		const submit = async (close) => {
+			if (invalid || anchor || sending.current || confirm) return;
+			sending.current = true;
+			setBusy(true);
+			setError("");
+			try {
+				const result = await createDoulist(draft);
+				created.current = result;
+			} catch (error_) {
+				sending.current = false;
+				setBusy(false);
+				if (error_ instanceof DoulistLoginError) {
+					setError("请登录豆瓣后重试");
+					onLogin(() => setError(""));
+					return;
+				}
+				setError(error_ instanceof Error && error_.name === "Error" ? error_.message : "无法确认创建结果，请先检查主页豆列");
+				return;
+			}
+			close();
+		};
+		return a(ModalShell, {
+			id: "atv-doulist-create",
+			ariaLabel: "创建豆列",
+			className: "atv-modal-overlay",
+			surfaceClassName: "atv-dl-create",
+			onClose: () => created.current ? onCreated(created.current) : onClose(),
+			onRequestClose: request,
+			surfaceInert: confirm,
+			overlayContent: confirm ? a(ModalShell, {
+				id: "atv-doulist-discard",
+				ariaLabel: "放弃创建",
+				className: "atv-modal-overlay",
+				surfaceClassName: "atv-dl-discard",
+				onClose: resume,
+				children: a(DraftConfirmation, {
+					title: "放弃创建豆列？",
+					hint: "已填写的内容和封面将被清除。",
+					blocked: false,
+					onCancel: resume,
+					discardLabel: "放弃创建",
+					onDiscard: onClose
+				})
+			}) : null,
+			children: a(CreateForm, {
+				busy,
+				error,
+				invalid,
+				request,
+				submit,
+				children: [a(DoulistCover, {
+					disabled: busy,
+					onBusy: setCoverPending,
+					onChange: (cover) => update({ cover })
+				}), a("section", {
+					class: "atv-dl-fields",
+					children: [
+						a("label", { children: [
+							a("span", { children: ["豆列名称", a("small", { children: [draft.title.length, " / 255"] })] }),
+							a("input", {
+								ref: titleInput,
+								"aria-label": "豆列名称",
+								placeholder: "给豆列起个名字",
+								required: true,
+								maxLength: 255,
+								value: draft.title,
+								onInput: (e) => update({ title: e.currentTarget.value })
+							}),
+							draft.title.length > 255 && a("small", {
+								role: "alert",
+								children: "名称不能超过 255 个字符"
+							})
+						] }),
+						a("label", { children: [a("span", { children: "简介" }), a("textarea", {
+							placeholder: "介绍一下这个豆列…",
+							value: draft.about,
+							onInput: (e) => update({ about: e.currentTarget.value })
+						})] }),
+						a("div", {
+							class: "atv-dl-row",
+							children: [a("span", { children: "分类" }), a("button", {
+								class: "atv-dl-tags",
+								type: "button",
+								"aria-label": "选择分类",
+								"aria-haspopup": "dialog",
+								"aria-expanded": !!anchor,
+								onClick: (e) => setAnchor(anchor ? null : e.currentTarget),
+								children: [draft.tags.length ? draft.tags.map((t) => a("span", {
+									class: "atv-interest-modal-tag",
+									children: t
+								}, t)) : a("small", { children: "最多选择 4 个" }), a(IconChevron, {})]
+							})]
+						}),
+						anchor && a(Categories, {
+							anchor,
+							tags: draft.tags,
+							close: closePicker,
+							change: (tags) => update({ tags })
+						}),
+						a("div", {
+							class: "atv-dl-row",
+							children: [a("span", { children: "浏览权限" }), a(DrawerSelect, {
+								label: "浏览权限",
+								value: String(draft.private),
+								active: false,
+								onChange: (value) => update({ private: value === "true" }),
+								children: [a("option", {
+									value: "false",
+									children: "所有人可见"
+								}), a("option", {
+									value: "true",
+									children: "仅自己可见"
+								})]
+							})]
+						})
+					]
+				})]
+			})
+		});
+	};
+	var CreateForm = ({ children, busy, error, invalid, request, submit }) => {
+		const close = useModalClose();
+		const leave = () => {
+			if (!request()) close();
+		};
+		return a($$1, { children: [a("header", { children: [a("h2", { children: "创建豆列" }), a(ModalCloseButton, {
+			ariaLabel: "关闭",
+			disabled: busy,
+			onClick: leave
+		})] }), a("form", {
+			onSubmit: (e) => {
+				e.preventDefault();
+				submit(close);
+			},
+			children: [a("fieldset", {
+				disabled: busy,
+				children: a("div", {
+					class: "atv-dl-body",
+					children
+				})
+			}), a("footer", { children: [
+				a("output", { children: [error && a("span", {
+					role: "alert",
+					children: error
+				}), busy && a("span", {
+					class: "atv-sr-only",
+					children: "正在创建豆列"
+				})] }),
+				a("button", {
+					type: "button",
+					class: "atv-interest-modal-footer-text-button",
+					disabled: busy,
+					onClick: leave,
+					children: "取消"
+				}),
+				a("button", {
+					type: "submit",
+					class: "atv-interest-modal-footer-primary atv-busy-btn",
+					"aria-busy": busy,
+					"aria-label": busy ? "正在创建豆列" : void 0,
+					disabled: busy || invalid,
+					children: a(BusyButtonContent, {
+						busy,
+						busyLabel: "正在创建豆列",
+						children: error ? "重试" : "创建"
+					})
+				})
+			] })]
+		})] });
 	};
 	var SHELF_SECTION_IDS = {
 		book: "atv-people-book",
@@ -32845,7 +34097,7 @@ ${props.srcSet ?? ""}`);
 		}) });
 	};
 	var POPOVER_MENU_ITEM_SELECTOR = "[role=\"menuitem\"]:not([disabled]), [role=\"menuitemcheckbox\"]:not([disabled])";
-	var PeopleHeroActions = ({ doc, followGroups, identity, isBlocked, isFollowing, loadingGroups, onOpenBlacklistModal, onWriteNote, onUploadPhotos, onOpenSettings, onToggleFollow, onToggleGroup, pendingBlacklist, pendingFollow, pendingGroupIds }) => {
+	var PeopleHeroActions = ({ doc, followGroups, identity, isBlocked, isFollowing, loadingGroups, onOpenBlacklistModal, onWriteNote, onUploadPhotos, onCreateDoulist, onOpenSettings, onToggleFollow, onToggleGroup, pendingBlacklist, pendingFollow, pendingGroupIds }) => {
 		const [openPopover, setOpenPopover] = d(null);
 		const actionsRef = T(null);
 		const createTriggerRef = T(null);
@@ -32957,7 +34209,8 @@ ${props.srcSet ?? ""}`);
 						const open = new Map([
 							["/note/create", onWriteNote],
 							["/photos/album/upload", onUploadPhotos],
-							["/photos/album/add", onUploadPhotos]
+							["/photos/album/add", onUploadPhotos],
+							["/doulist/new", onCreateDoulist]
 						]).get(path ?? "");
 						return open ? a("button", {
 							class: "atv-people-popover-item",
@@ -33104,15 +34357,15 @@ ${props.srcSet ?? ""}`);
 		if (doulists.followedCount !== null) return `关注 ${doulists.followedCount}`;
 		return String(doulists.items.length);
 	};
-	var DoulistsSection = ({ createHref, doulists }) => {
+	var DoulistsSection = ({ onCreate, doulists }) => {
 		const moreHref = doulists.createdHref ?? doulists.followedHref;
 		return a(Section, {
-			actions: createHref ? a("a", {
+			actions: onCreate ? a("button", {
+				"aria-haspopup": "dialog",
 				"aria-label": "创建豆列",
 				class: "atv-people-icon-btn",
-				href: createHref,
-				rel: "noopener noreferrer",
-				target: "_blank",
+				onClick: (event) => onCreate(event.currentTarget),
+				type: "button",
 				title: "创建豆列",
 				children: a(IconPlus, {})
 			}) : void 0,
@@ -33875,7 +35128,7 @@ ${props.srcSet ?? ""}`);
 			}) : null]
 		});
 	};
-	var PeopleHero = ({ authRevision = 0, doc, onRequireLogin, onWriteNote, onUploadPhotos, onOpenSettings, profile }) => {
+	var PeopleHero = ({ authRevision = 0, doc, onRequireLogin, onWriteNote, onUploadPhotos, onCreateDoulist, onOpenSettings, profile }) => {
 		const { identity } = profile;
 		const isSelf = identity.perspective === "self";
 		const ambientCovers = selectAmbientCovers(profile);
@@ -33975,6 +35228,7 @@ ${props.srcSet ?? ""}`);
 								onOpenBlacklistModal: state.handleOpenBlacklistModal,
 								onWriteNote: (trigger) => onWriteNote?.(trigger),
 								onUploadPhotos: (trigger) => onUploadPhotos?.(trigger),
+								onCreateDoulist: (trigger) => onCreateDoulist?.(trigger),
 								onOpenSettings: (trigger) => onOpenSettings?.(trigger),
 								onToggleFollow: state.handleToggleFollow,
 								onToggleGroup: state.handleToggleGroup,
@@ -34606,256 +35860,6 @@ ${props.srcSet ?? ""}`);
 			})
 		});
 	};
-	var safePhotoImageUrl = (value, baseHref) => {
-		try {
-			const url = new URL(value, baseHref);
-			return url.protocol === "https:" && url.hostname.endsWith(".doubanio.com") ? url.href : "";
-		} catch {
-			return "";
-		}
-	};
-	var safePersonHref = (value, baseHref) => {
-		try {
-			const url = new URL(value, baseHref);
-			return url.protocol === "https:" && url.hostname === "www.douban.com" ? url.href : "";
-		} catch {
-			return "";
-		}
-	};
-	var safeLoginHref = (value, baseHref) => {
-		try {
-			const url = new URL(value, baseHref);
-			return url.protocol === "https:" && (url.hostname === "accounts.douban.com" || url.hostname === "www.douban.com") && /login/u.test(url.pathname) ? url.href : "";
-		} catch {
-			return "";
-		}
-	};
-	var commentImages = (scope, baseHref) => {
-		const quote = scope.closest(".reply-quote");
-		return [...new Set($$(".cmt-img img:not(.loading), .reply-content .image-wrapper img:not(.loading)", scope).filter((image) => image.closest(".reply-quote") === quote).map((image) => safePhotoImageUrl(image.dataset.orig || image.getAttribute("src") || "", baseHref)).filter((src) => src && !/\/loading\.gif(?:[?#]|$)/iu.test(src)))];
-	};
-	var quoteText = (reply) => {
-		const full = reply.querySelector(".all")?.cloneNode(true);
-		if (full instanceof Element) for (const control of full.querySelectorAll(".cmt-img-wrapper, .cmt-img, .image-wrapper, .view-raw, .expaned")) control.remove();
-		return safeText(full) || safeText(reply.querySelector(".short"));
-	};
-	var commentRepliesFromElement = (item, baseHref) => $$(".reply-quote", item).flatMap((reply) => {
-		const authorAnchor = reply.querySelector(".pubdate a[href]");
-		const content = quoteText(reply);
-		const images = commentImages(reply, baseHref);
-		if (!content && !images.length) return [];
-		return [{
-			author: safeText(authorAnchor) || "豆瓣用户",
-			authorHref: authorAnchor ? safePersonHref(authorAnchor.href, baseHref) : "",
-			content,
-			...images.length ? { images } : {}
-		}];
-	});
-	var commentsFromDocument = (doc, baseHref, start) => $$("#comments > .comment-item", doc).flatMap((item) => {
-		const author = item.querySelector(".content > .author a[href*='/people/'], .reply-doc h4 a[href*='/people/']");
-		const authorName = safeText(author) || "豆瓣用户";
-		const content = $$(".content > p, .reply-content .markdown > p", item).filter((paragraph) => !paragraph.closest(".reply-quote")).map(safeText).filter(Boolean).join("\n");
-		const images = commentImages(item, baseHref);
-		if (!content && !images.length) return [];
-		const avatar = item.querySelector(".pic img[src], .user-face img[src]");
-		const id = item.dataset.cid || item.id;
-		const voteControl = item.querySelector(".op-lnks .comment-vote, .operation-div .comment-vote.lnk-reaction");
-		const voteText = safeText(voteControl);
-		const vote = voteControl ? {
-			count: Number(voteText.match(/\d[\d,]*/u)?.[0]?.replaceAll(",", "")) || 0,
-			liked: voteText.startsWith("已赞")
-		} : void 0;
-		return [{
-			author: authorName,
-			authorHref: author ? safePersonHref(author.href, baseHref) : "",
-			avatarSrc: avatar ? safePhotoImageUrl(avatar.getAttribute("src") || "", baseHref) : "",
-			content,
-			id,
-			...images.length ? { images } : {},
-			replies: commentRepliesFromElement(item, baseHref),
-			start,
-			time: safeText(item.querySelector(".content > .author span, .reply-doc .pubtime")),
-			...vote ? { vote } : {}
-		}];
-	});
-	var commentFormFromDocument = (doc, pageUrl) => {
-		const form = doc.querySelector("form[name='comment_form']");
-		if (!form) return null;
-		const actionHref = form.getAttribute("action") || "";
-		const ck = form.querySelector("input[name='ck']")?.value;
-		const base = new URL(pageUrl);
-		base.pathname = `${base.pathname.replace(/\/$/u, "")}/`;
-		const action = URL.parse(actionHref, base);
-		const expectedPath = `${pageUrl.pathname.replace(/\/$/u, "")}/add_comment`;
-		if (action?.origin !== pageUrl.origin || action.pathname !== expectedPath || !ck) return null;
-		const image = form.querySelector("input[type='file'][name='img']");
-		const broadcast = form.querySelector("input[type='checkbox'][name='sync_to_mb']");
-		return {
-			action: action.href,
-			ck,
-			...image && !image.disabled ? { imageAccept: image.accept || "image/*" } : {},
-			kind: "legacy",
-			pageHref: pageUrl.href,
-			start: form.querySelector("input[name='start']")?.value || "0",
-			...broadcast && !broadcast.disabled ? { syncToBroadcast: broadcast.checked } : {}
-		};
-	};
-	var paginationFromDocument = (doc, pageUrl, commentCount) => {
-		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
-		const pageHrefs = new Map([[currentStart, pageUrl.href]]);
-		for (const link of $$(".paginator a[href]", doc)) {
-			const target = URL.parse(link.getAttribute("href") || "", pageUrl);
-			if (!target || target.origin !== pageUrl.origin || target.pathname.replace(/\/$/u, "") !== pageUrl.pathname.replace(/\/$/u, "")) continue;
-			const start = Number(target.searchParams.get("start") || "0");
-			if (Number.isSafeInteger(start) && start >= 0) pageHrefs.set(start, target.href);
-		}
-		const starts = [...pageHrefs.keys()].toSorted((left, right) => left - right);
-		const lastStart = Math.max(...starts);
-		const nextStarts = starts.filter((start) => start > currentStart);
-		const nextStart = nextStarts.length ? Math.min(...nextStarts) : null;
-		return {
-			lastPageHref: pageHrefs.get(lastStart) || pageUrl.href,
-			nextPageHref: nextStart === null ? "" : pageHrefs.get(nextStart) || "",
-			pageCount: starts.length,
-			pageNumber: Math.max(1, starts.indexOf(currentStart) + 1),
-			totalComments: currentStart === lastStart ? currentStart + commentCount : null
-		};
-	};
-	var extractLegacyResponses = (doc, pageUrl) => {
-		const loginLink = $$("#add_comment a[href]", doc).find((link) => safeLoginHref(link.href, pageUrl.href) !== "");
-		const currentStart = Number(pageUrl.searchParams.get("start") || "0");
-		const comments = commentsFromDocument(doc, pageUrl.href, currentStart);
-		return {
-			commentForm: commentFormFromDocument(doc, pageUrl),
-			comments,
-			loginHref: loginLink ? safeLoginHref(loginLink.href, pageUrl.href) : "",
-			pageHref: pageUrl.href,
-			pagination: paginationFromDocument(doc, pageUrl, comments.length)
-		};
-	};
-	var MediaResponseLoginRequiredError = class extends Error {
-		constructor() {
-			super("请先登录豆瓣，再发表回应");
-			this.name = "MediaResponseLoginRequiredError";
-		}
-	};
-	var serverMessage = (html) => {
-		return new DOMParser().parseFromString(html, "text/html").querySelector("#add_comment .error, #add_comment .message, #wrapper .error, #wrapper .message, #content .error")?.textContent?.trim() || "";
-	};
-	var legacyResponseBody = (form, value, syncToBroadcast, replyTo, multipart, image) => {
-		const body = multipart || image ? new FormData() : new URLSearchParams();
-		body.set("ck", form.ck);
-		body.set("rv_comment", value);
-		body.set("start", replyTo ? String(replyTo.start) : form.start);
-		if (replyTo) body.set("ref_cid", replyTo.cid);
-		if (syncToBroadcast) body.set("sync_to_mb", "on");
-		if (image && body instanceof FormData) body.set("img", image);
-		return body;
-	};
-	var postLegacyResponse = async (doc, form, value, syncToBroadcast, replyTo, { image, multipart = false } = {}) => {
-		const view = doc.defaultView;
-		if (!view) throw new Error("无法访问豆瓣页面");
-		const body = legacyResponseBody(form, value, syncToBroadcast, replyTo, multipart, image);
-		const result = new URL(form.action).origin === view.location.origin ? await view.fetch(form.action, {
-			body,
-			credentials: "same-origin",
-			method: "POST",
-			referrer: form.pageHref
-		}).then(async (response) => ({
-			finalUrl: response.url,
-			responseText: await response.text(),
-			status: response.status
-		})) : await gmPostResponse(form.action, body instanceof URLSearchParams ? body.toString() : body, form.pageHref);
-		const responseUrl = new URL(result.finalUrl || form.action);
-		if (responseUrl.hostname === "accounts.douban.com" || /\/passport\/login/u.test(responseUrl.pathname)) throw new MediaResponseLoginRequiredError();
-		if (result.status < 200 || result.status >= 300) throw new Error(`回应发送失败（HTTP ${result.status}）`);
-		const responseHtml = result.responseText;
-		const expectedPath = new URL(form.pageHref).pathname.replace(/\/$/u, "");
-		const responsePage = responseUrl.origin === new URL(form.pageHref).origin && responseUrl.pathname.replace(/\/$/u, "") === expectedPath ? responseUrl : null;
-		if (!responsePage) {
-			const message = serverMessage(responseHtml);
-			if (/登录|未登录/u.test(message)) throw new MediaResponseLoginRequiredError();
-			throw new Error(message || "豆瓣暂时没有接受这条回应，请检查后重试");
-		}
-		return {
-			html: responseHtml,
-			url: responsePage
-		};
-	};
-	var responseContent = (value) => value.trim().replaceAll(/\s+/gu, " ");
-	var reconcileLegacyResponseTotal = (previous, incoming, visibleCount) => previous === null && incoming === null ? null : Math.max(previous ?? 0, incoming ?? 0, visibleCount);
-	var mergeLegacyResponsePagination = (current, incoming, visibleCount) => ({
-		...incoming,
-		totalComments: reconcileLegacyResponseTotal(current.totalComments, incoming.totalComments, visibleCount)
-	});
-	var applyConfirmedLegacyResponse = (current, { comment, totalComments }) => {
-		const comments = current.comments.some(({ id }) => id === comment.id) ? current.comments : [...current.comments, comment];
-		const previousTotal = current.pagination.totalComments;
-		const added = comments.length - current.comments.length;
-		return {
-			...current,
-			comments,
-			pagination: mergeLegacyResponsePagination(current.pagination, {
-				...current.pagination,
-				totalComments: totalComments ?? (previousTotal === null ? null : previousTotal + added)
-			}, comments.length)
-		};
-	};
-	var recentResponseAuthor = (doc) => safeText(doc.querySelector("#db-global-nav .nav-user-account > .bn-more")).replace(/的账号$/u, "").trim();
-	var hasRecentResponseTime = (time, sentAt) => {
-		const localTime = time.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/u)?.[0];
-		if (!localTime) return false;
-		const published = Date.parse(`${localTime.replace(" ", "T")}+08:00`);
-		return published >= Math.floor(sentAt / 1e3) * 1e3 && published <= Date.now() + 1e3;
-	};
-	var confirmLegacyResponse = async (doc, current, form, value, syncToBroadcast, replyTo, readPage, { image = null, multipart = false, signal } = {}) => {
-		const sentAt = Date.now();
-		const { html, url } = await postLegacyResponse(doc, form, value, syncToBroadcast, replyTo, {
-			image,
-			multipart
-		});
-		signal?.throwIfAborted();
-		const docPage = new DOMParser().parseFromString(html, "text/html");
-		const responses = extractLegacyResponses(docPage, url);
-		const postedId = url.hash.match(/^#c?(?<id>\d+)$/u)?.groups?.id;
-		const knownIds = new Set(current.comments.map(({ id }) => id));
-		const account = recentResponseAuthor(docPage) || recentResponseAuthor(doc);
-		const expectedContent = responseContent(value);
-		const findPosted = (page) => {
-			const { totalComments } = page.pagination;
-			const matches = page.comments.filter((comment) => {
-				if (!comment.id || knownIds.has(comment.id) || responseContent(comment.content) !== expectedContent || image && !comment.images?.length) return false;
-				if (postedId) return comment.id === postedId;
-				return Boolean(account) && comment.author === account && hasRecentResponseTime(comment.time, sentAt) && (replyTo ? comment.replies.some(({ author, content }) => author === replyTo.author && responseContent(content) === responseContent(replyTo.content)) : comment.replies.length === 0);
-			});
-			const [comment] = matches;
-			return comment && matches.length === 1 ? {
-				comment,
-				totalComments
-			} : null;
-		};
-		const posted = findPosted(responses);
-		if (posted) return posted;
-		try {
-			const refreshed = await readPage(responses.pagination.lastPageHref);
-			signal?.throwIfAborted();
-			const confirmed = findPosted(refreshed);
-			if (confirmed) return confirmed;
-		} catch (error) {
-			if (signal?.aborted || error instanceof MediaResponseLoginRequiredError) throw error;
-		}
-		throw new Error("未能确认回应是否发送成功。请在豆瓣核对后再发送。");
-	};
-	var appendUniqueLegacyComments = (existing, incoming) => {
-		const knownIds = new Set(existing.map((comment) => comment.id).filter(Boolean));
-		const appended = incoming.filter((comment) => {
-			if (!comment.id) return true;
-			if (knownIds.has(comment.id)) return false;
-			knownIds.add(comment.id);
-			return true;
-		});
-		return [...existing, ...appended];
-	};
 	var DOUBAN_MAIN_ORIGIN$1 = "https://www.douban.com";
 	var NOTE_PATH_RE = /^\/note\/(?<id>\d+)\/?$/u;
 	var extractNoteId = (href, baseHref) => {
@@ -35042,490 +36046,6 @@ ${props.srcSet ?? ""}`);
 			text: trimmed
 		}).toString(), detail.pageHref, { "X-Requested-With": "XMLHttpRequest" });
 		if (URL.parse(response.finalUrl)?.pathname.includes("/accounts/login")) throw new Error("请先登录豆瓣账号");
-	};
-	var resolveDoulistMembership = (memberships, complete) => {
-		if (memberships.includes(true)) return true;
-		if (complete && memberships.every((membership) => membership === false)) return false;
-	};
-	var toDoulistItem = (list) => ({
-		id: String(list.id),
-		is_collected: list.is_collected,
-		title: list.title,
-		...list.cover_url ? { cover: safePhotoImageUrl(list.cover_url, "https://www.douban.com/") } : {}
-	});
-	var rexxarApi = async (resource, errorMessage, body, headers) => {
-		const response = await fetch(`https://m.douban.com/rexxar/api/v2/${resource}`, {
-			credentials: "include",
-			...body ? {
-				body,
-				method: "POST"
-			} : {},
-			headers: {
-				Accept: "application/json, text/plain, */*",
-				...headers
-			},
-			referrerPolicy: "unsafe-url"
-		});
-		const payload = await response.json();
-		if (!response.ok || typeof payload?.code === "number" && payload.code !== 0) throw new Error(errorMessage);
-		return payload;
-	};
-	var setRexxarReaction = async (apiPath, liked) => {
-		const result = await rexxarApi(`${apiPath}/react`, "点赞失败，请重试", new URLSearchParams({
-			ck: getCk(),
-			reaction_type: liked ? "1" : "0"
-		}));
-		if (result.reaction_type !== 0 && result.reaction_type !== 1) throw new Error("豆瓣没有确认点赞状态");
-		return result.reaction_type === 1;
-	};
-	var readRexxarDoulists = async (apiPath, start) => {
-		const result = await rexxarApi(`${apiPath}/available_doulists?${new URLSearchParams({
-			ck: getCk(),
-			count: "10",
-			start: String(start)
-		})}`, "无法加载豆列，请重试");
-		const nextStart = start + result.doulists.length;
-		return {
-			lists: result.doulists.filter((list) => String(list.id) !== "0").map(toDoulistItem),
-			nextStart: nextStart > start && nextStart < result.total ? nextStart : null
-		};
-	};
-	var createRexxarDoulist = async (title, cover) => {
-		const fields = {
-			desc: "",
-			is_private: "false",
-			title,
-			type: ""
-		};
-		const body = cover ? new FormData() : new URLSearchParams(fields);
-		if (cover && body instanceof FormData) {
-			for (const [key, value] of Object.entries(fields)) body.set(key, value);
-			body.set("avatar", cover);
-		} else body.set("avatar", "");
-		const result = await rexxarApi("doulist/create", "创建豆列失败，请重试", body, { "X-CSRF-TOKEN": getCk() });
-		if (!result?.id || String(result.id) === "0") throw new Error("豆瓣没有返回新豆列");
-		return toDoulistItem({
-			...result,
-			id: result.id,
-			is_collected: false,
-			title: result.title || title
-		});
-	};
-	var setRexxarCollection = async (apiPath, list, reason) => {
-		const body = list.is_collected ? new URLSearchParams() : new FormData();
-		body.set("doulist_id", list.id);
-		if (!list.is_collected && reason) body.set("comment", reason);
-		return (await rexxarApi(`${apiPath}/${list.is_collected ? "uncollect" : "collect"}`, "收藏操作失败，请重试", body, { "X-CSRF-TOKEN": getCk() })).is_collected;
-	};
-	var DoulistBookmark = ({ collected }) => a("svg", {
-		"aria-hidden": "true",
-		fill: collected ? "currentColor" : "none",
-		height: "16",
-		viewBox: "0 0 24 24",
-		width: "16",
-		children: a("path", {
-			d: "M6 4h12v16l-6-4-6 4z",
-			stroke: "currentColor",
-			"stroke-linejoin": "round",
-			"stroke-width": "1.75"
-		})
-	});
-	var DoulistCollections = ({ apiPath, collected, count, onChange }) => {
-		const titleId = P();
-		const trigger = T(null);
-		const details = T(null);
-		const [lists, setLists] = d([]);
-		const [nextStart, setNextStart] = d(0);
-		const [loading, setLoading] = d(false);
-		const [listError, setListError] = d(false);
-		const [saving, setSaving] = d(false);
-		const [creating, setCreating] = d(false);
-		const [selectedId, setSelectedId] = d("");
-		const [reason, setReason] = d("");
-		const [saveError, setSaveError] = d("");
-		const selected = lists.find((list) => list.id === selectedId);
-		const saveLabel = selected?.is_collected ? "移出豆列" : "确定";
-		const summaryLabel = (() => {
-			const base = collected ? "已收藏，管理豆列" : "收藏到豆列";
-			return typeof count === "number" ? `${base}（${count}）` : base;
-		})();
-		const resetDraft = () => {
-			setSelectedId("");
-			setCreating(false);
-			setReason("");
-			setSaveError("");
-		};
-		const closePanel = () => {
-			if (details.current) {
-				details.current.open = false;
-				resetDraft();
-				trigger.current?.focus();
-			}
-		};
-		const loadLists = async () => {
-			if (nextStart === null || loading) return;
-			setLoading(true);
-			setListError(false);
-			try {
-				const page = await readRexxarDoulists(apiPath, nextStart);
-				setLists((current) => {
-					const ids = new Set(current.map((list) => list.id));
-					return [...current, ...page.lists.filter((list) => !ids.has(list.id))];
-				});
-				setNextStart(page.nextStart);
-			} catch {
-				setListError(true);
-			}
-			setLoading(false);
-		};
-		const createList = async (title, cover) => {
-			setSaving(true);
-			try {
-				const list = await createRexxarDoulist(title, cover);
-				setLists((current) => [list, ...current.filter(({ id }) => id !== list.id)]);
-				setSelectedId(list.id);
-				setReason("");
-				setCreating(false);
-			} catch (error_) {
-				setSaving(false);
-				throw error_;
-			}
-			setSaving(false);
-		};
-		const saveSelection = async () => {
-			if (!selected || saving) return;
-			const isCollected = !selected.is_collected;
-			const updateList = (value) => {
-				setLists((current) => current.map((list) => list.id === selected.id ? {
-					...list,
-					is_collected: value
-				} : list));
-			};
-			const nextCollected = resolveDoulistMembership(lists.map((list) => list.id === selected.id ? isCollected : list.is_collected), nextStart === null);
-			setSaving(true);
-			setSaveError("");
-			onChange(nextCollected ?? collected);
-			try {
-				const confirmed = await setRexxarCollection(apiPath, selected, reason.trim());
-				if (typeof confirmed === "boolean") onChange(confirmed);
-				updateList(isCollected);
-				closePanel();
-			} catch {
-				onChange(collected);
-				setSaveError("保存失败，请重试");
-			}
-			setSaving(false);
-		};
-		return a("details", {
-			class: "atv-discussion-collections",
-			onKeyDown: (event) => {
-				if (event.key === "Escape" && details.current?.open) {
-					event.stopPropagation();
-					if (!saving) closePanel();
-				}
-			},
-			onToggle: (event) => {
-				if (event.currentTarget.open && nextStart === 0 && !listError) return loadLists();
-				if (!event.currentTarget.open) resetDraft();
-			},
-			ref: details,
-			children: [a("summary", {
-				"aria-label": summaryLabel,
-				class: `atv-social-action${typeof count === "number" ? " atv-discussion-like" : ""}${collected ? " is-liked" : ""}`,
-				onClick: (event) => {
-					if (saving) event.preventDefault();
-				},
-				ref: trigger,
-				title: summaryLabel,
-				children: [a(DoulistBookmark, { collected }), typeof count === "number" ? a("span", {
-					"aria-hidden": "true",
-					class: "atv-social-action-count",
-					children: count
-				}) : null]
-			}), a("section", {
-				"aria-labelledby": titleId,
-				class: "atv-discussion-collection-panel",
-				children: [
-					a("header", {
-						class: "atv-discussion-collection-heading",
-						children: [
-							a("span", {
-								class: "atv-discussion-collection-mark",
-								children: a(DoulistBookmark, { collected })
-							}),
-							a("h3", {
-								id: titleId,
-								children: creating ? "新建豆列" : "收藏到豆列"
-							}),
-							a("button", {
-								"aria-label": "关闭豆列面板",
-								class: "atv-discussion-collection-close",
-								disabled: saving,
-								onClick: closePanel,
-								type: "button",
-								children: a(IconClose, { size: 15 })
-							})
-						]
-					}),
-					a("div", {
-						class: "atv-discussion-collection-body",
-						children: creating ? a(DoulistListCreator, {
-							busy: saving,
-							onCancel: () => setCreating(false),
-							onCreate: createList
-						}) : a($$1, { children: [
-							a("button", {
-								class: "atv-discussion-collection-new",
-								disabled: saving,
-								onClick: () => setCreating(true),
-								type: "button",
-								children: [a("span", {
-									"aria-hidden": "true",
-									children: "+"
-								}), " 新建豆列"]
-							}),
-							lists.length ? a("ul", { children: lists.map((list) => a("li", { children: [a("button", {
-								"aria-pressed": list.id === selectedId,
-								disabled: saving,
-								onClick: () => {
-									setSelectedId(list.id === selectedId ? "" : list.id);
-									setReason("");
-									setSaveError("");
-								},
-								type: "button",
-								children: [
-									list.cover ? a(SafeImage, {
-										alt: "",
-										className: "atv-discussion-collection-cover",
-										fallback: null,
-										src: list.cover
-									}) : null,
-									a("span", {
-										class: "atv-discussion-collection-title",
-										children: list.title
-									}),
-									list.is_collected ? a("span", {
-										class: "atv-discussion-collection-saved",
-										children: "已收藏"
-									}) : null,
-									a("span", {
-										"aria-hidden": "true",
-										class: "atv-discussion-collection-check",
-										children: list.id === selectedId ? a(IconCheck, {}) : null
-									})
-								]
-							}), list.id === selectedId && !list.is_collected ? a("textarea", {
-								"aria-label": "收藏理由（选填）",
-								class: "atv-discussion-collection-input",
-								disabled: saving,
-								onInput: (event) => setReason(event.currentTarget.value),
-								placeholder: "收藏理由（选填）",
-								rows: 2,
-								value: reason
-							}) : null] }, list.id)) }) : null,
-							nextStart === null && !lists.length ? a("p", {
-								class: "atv-discussion-collection-empty",
-								children: "还没有可用的豆列"
-							}) : null,
-							lists.length === 0 && (loading || nextStart === 0 && !listError) ? a("div", {
-								"aria-busy": "true",
-								class: "atv-discussion-collection-skeleton",
-								children: [a("output", {
-									class: "atv-sr-only",
-									children: "正在加载豆列"
-								}), [0, 1].map((row) => a("div", {
-									"aria-hidden": "true",
-									class: "atv-discussion-collection-skeleton-row",
-									children: [a("span", { class: "atv-skeleton-block atv-discussion-collection-skeleton-line" }), a("span", { class: "atv-skeleton-block atv-discussion-collection-skeleton-check" })]
-								}, row))]
-							}) : null,
-							lists.length > 0 && (loading || nextStart === 0 && !listError) ? a("output", {
-								class: "atv-discussion-collection-status",
-								children: [a(LoadingSpinner, { size: "inline" }), a("span", {
-									class: "atv-sr-only",
-									children: "正在加载更多豆列"
-								})]
-							}) : null,
-							nextStart !== null && !loading && (listError || nextStart > 0) ? a("button", {
-								class: "atv-discussion-collection-secondary",
-								disabled: saving,
-								onClick: loadLists,
-								type: "button",
-								children: listError ? "加载失败，重试" : "加载更多豆列"
-							}) : null,
-							saveError ? a("output", {
-								class: "atv-discussion-collection-error",
-								children: saveError
-							}) : null
-						] })
-					}),
-					creating ? null : a("footer", {
-						class: "atv-discussion-collection-buttons",
-						children: [a("button", {
-							class: "atv-discussion-collection-secondary",
-							disabled: saving,
-							onClick: closePanel,
-							type: "button",
-							children: "取消"
-						}), a("button", {
-							"aria-busy": saving,
-							class: "atv-discussion-collection-primary atv-busy-btn",
-							disabled: !selected || saving,
-							onClick: saveSelection,
-							type: "button",
-							children: a(BusyButtonContent, {
-								busy: saving,
-								busyLabel: "正在保存豆列收藏",
-								children: saveLabel
-							})
-						})]
-					})
-				]
-			})]
-		});
-	};
-	var DOULIST_PAGE_SIZE = 20;
-	var NativeDoulistLoginRequiredError = class extends Error {
-		name = "NativeDoulistLoginRequiredError";
-	};
-	var readDoulistJson = async (path, parameters, method = "GET", signal) => {
-		const params = new URLSearchParams(parameters);
-		const posting = method === "POST";
-		if (posting) params.set("ck", getCk());
-		const response = await fetch(posting ? path : `${path}?${params}`, {
-			...posting ? { body: params } : {},
-			...signal ? { signal } : {},
-			headers: { "X-Requested-With": "XMLHttpRequest" },
-			method
-		});
-		if (response.status === 401 || response.status === 403) throw new NativeDoulistLoginRequiredError("请先登录豆瓣");
-		if (!response.ok) throw new Error("豆瓣暂时无法处理请求");
-		const result = await response.json();
-		if (result.r !== 0) throw new Error("豆瓣暂时无法处理请求");
-		return result;
-	};
-	var readNativeDoulists = async ({ id, query, signal, start, tkind }) => {
-		const pagination = {
-			limit: String(DOULIST_PAGE_SIZE),
-			start: String(start)
-		};
-		const result = query ? await readDoulistJson("/j/doulist/search_user_doulists", {
-			...pagination,
-			category: "",
-			q: query,
-			tid: id,
-			tkind
-		}, "GET", signal) : await readDoulistJson("/j/doulist/cat", {
-			...pagination,
-			tid: id,
-			tkind
-		}, "GET", signal);
-		const rows = result.doulist ?? result.doulists ?? [];
-		const nextStart = start + rows.length;
-		return {
-			...result.comment === void 0 ? {} : { comment: result.comment },
-			lists: rows.map((row) => ({
-				...row.is_collected === void 0 ? {} : { collected: row.is_collected },
-				...typeof row.count === "string" && row.count ? { count: row.count } : {},
-				id: String(row.id),
-				name: row.name,
-				private: row.is_private === true,
-				readOnly: row.is_syncing_from_note === true
-			})),
-			nextStart: (result.total === void 0 ? rows.length === DOULIST_PAGE_SIZE : nextStart < result.total && rows.length > 0) ? nextStart : null
-		};
-	};
-	var createNativeDoulist = async (title, isPrivate) => {
-		const result = await readDoulistJson("/j/doulist/add", {
-			is_private: String(isPrivate),
-			title
-		}, "POST");
-		return {
-			collected: false,
-			id: String(result.id),
-			name: result.name || title,
-			private: isPrivate,
-			readOnly: false
-		};
-	};
-	var setNativeDoulistCollection = async ({ collect, comment, id, listId, tkind }) => {
-		await readDoulistJson(`/j/doulist/${encodeURIComponent(listId)}/${collect ? "additem" : "removeitem"}`, collect ? {
-			comment,
-			sid: id,
-			skind: tkind
-		} : {
-			tid: id,
-			tkind
-		}, "POST");
-	};
-	var useNativeDoulists = ({ id, query, tkind }) => {
-		const [result, setResult] = d();
-		const [request, setRequest] = d({
-			query,
-			retry: 0,
-			start: 0
-		});
-		const [status, setStatus] = d("loading");
-		const [error, setError] = d(null);
-		const active = result?.query === query ? result : void 0;
-		const start = request.query === query ? request.start : 0;
-		A(() => {
-			const controller = new AbortController();
-			setStatus("loading");
-			setError(null);
-			const timeout = window.setTimeout(async () => {
-				try {
-					const page = await readNativeDoulists({
-						id,
-						query,
-						signal: controller.signal,
-						start,
-						tkind
-					});
-					if (controller.signal.aborted) return;
-					setResult((previous) => {
-						const preceding = start > 0 && previous?.query === query && previous.next === start ? previous : void 0;
-						return {
-							...page.comment === void 0 ? {} : { comment: page.comment },
-							next: page.nextStart,
-							query,
-							rows: preceding ? [...preceding.rows, ...page.lists] : page.lists,
-							startsAtFirstPage: start === 0 || Boolean(preceding?.startsAtFirstPage)
-						};
-					});
-					setStatus("ready");
-				} catch (error_) {
-					if (controller.signal.aborted) return;
-					setError(error_);
-					setStatus("error");
-				}
-			}, query && start === 0 ? 220 : 0);
-			return () => {
-				window.clearTimeout(timeout);
-				controller.abort();
-			};
-		}, [
-			id,
-			query,
-			request.retry,
-			start,
-			tkind
-		]);
-		return {
-			active,
-			error,
-			load: (offset) => {
-				setStatus("loading");
-				setError(null);
-				setRequest((previous) => ({
-					query,
-					retry: previous.retry + 1,
-					start: offset
-				}));
-			},
-			start,
-			status: active || status === "error" ? status : "loading"
-		};
 	};
 	var useShareComposer = (initialDraft = "") => {
 		const [draft, setDraft] = d(initialDraft);
@@ -37107,11 +37627,40 @@ ${props.srcSet ?? ""}`);
 			}) : null
 		] });
 	};
+	var prependDoulist = (current, owner, { id, title }) => {
+		const items = current?.items ?? [];
+		const existing = items.find((item) => item.id === id);
+		return {
+			createdCount: (current?.createdCount ?? items.length) + (existing ? 0 : 1),
+			createdHref: current?.createdHref ?? `https://www.douban.com/people/${owner}/doulists/`,
+			followedCount: current?.followedCount ?? null,
+			followedHref: current?.followedHref ?? null,
+			items: [{
+				count: 0,
+				countUnit: null,
+				preview: [],
+				updatedAt: null,
+				...existing,
+				href: `https://www.douban.com/doulist/${id}/`,
+				id,
+				title
+			}, ...items.filter((item) => item.id !== id)]
+		};
+	};
+	var restoreCreateFocus = (trigger) => {
+		if (!trigger) return;
+		const doc = trigger.ownerDocument;
+		doc.defaultView?.requestAnimationFrame(() => {
+			if (!doc.activeElement || doc.activeElement === doc.body) trigger.focus({ preventScroll: true });
+		});
+	};
 	var PeoplePage = ({ doc, profile }) => {
 		const login = useModalRequest();
 		const settings = useModalRequest();
 		const note = useModalRequest();
 		const album = useModalRequest();
+		const doulist = useModalRequest();
+		const [doulists, setDoulists] = d(profile.doulists);
 		const [albumRevision, setAlbumRevision] = d(0);
 		const [archives, setArchives] = d(profile.archives);
 		const [profileRevision, setProfileRevision] = d(0);
@@ -37160,11 +37709,30 @@ ${props.srcSet ?? ""}`);
 		const { dismiss, notice, notify } = usePeopleNotice();
 		const renderSections = getPeopleRenderSections({
 			...profile,
-			archives
+			archives,
+			doulists
 		});
 		const navSections = getPeopleNavSections(renderSections);
 		const isSelf = profile.identity.perspective === "self";
-		const doulistCreateHref = isSelf ? profile.doulists?.createHref ?? profile.identity.createEntries.find((entry) => entry.href.includes("/doulist/new"))?.href ?? null : null;
+		const closeDoulist = () => {
+			const trigger = doulist.active?.value;
+			doulist.handleClose();
+			restoreCreateFocus(trigger);
+		};
+		const finishDoulist = async (item) => {
+			setDoulists((current) => prependDoulist(current, baseIdentity.id, item));
+			closeDoulist();
+			notify("豆列已创建");
+			const title = await readDoulistTitle(item.id);
+			if (!title || title === item.title) return;
+			setDoulists((current) => current && {
+				...current,
+				items: current.items.map((list) => list.id === item.id ? {
+					...list,
+					title
+				} : list)
+			});
+		};
 		const canVoteReview = () => Boolean(resolvePeopleCk(profile.identity.ck));
 		const isAuthenticated = Boolean(authRevision > 0 || resolvePeopleCk(profile.identity.ck));
 		return a($$1, { children: [
@@ -37183,7 +37751,7 @@ ${props.srcSet ?? ""}`);
 				onClose: () => {
 					const trigger = album.active?.value;
 					album.handleClose();
-					if (trigger) doc.defaultView?.requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+					restoreCreateFocus(trigger);
 				},
 				onLogin: (onAuthenticated) => login.handleOpen({
 					action: "发照片",
@@ -37191,6 +37759,17 @@ ${props.srcSet ?? ""}`);
 				}),
 				onSaved: () => setAlbumRevision((value) => value + 1)
 			}, baseIdentity.id),
+			isSelf && doulist.active && a(ModalSession, {
+				request: doulist.active,
+				children: a(DoulistCreateModal, {
+					onClose: closeDoulist,
+					onCreated: finishDoulist,
+					onLogin: (onAuthenticated) => login.handleOpen({
+						action: "创建豆列",
+						onAuthenticated
+					})
+				})
+			}),
 			isSelf && note.active && a(ModalSession, {
 				request: note.active,
 				children: a(DiscussionComposeModal, {
@@ -37233,9 +37812,11 @@ ${props.srcSet ?? ""}`);
 					onRequireLogin: (action) => login.handleOpen({ action }),
 					onWriteNote: note.handleOpen,
 					onUploadPhotos: album.handleOpen,
+					onCreateDoulist: doulist.handleOpen,
 					onOpenSettings: settings.handleOpen,
 					profile: {
 						...profile,
+						doulists,
 						identity: currentIdentity
 					}
 				}), renderSections.map((section) => {
@@ -37245,7 +37826,7 @@ ${props.srcSet ?? ""}`);
 					}, section.id);
 					if (section.kind === "shelf") return a(MediaShelfSection, { shelf: section.shelf }, section.id);
 					if (section.kind === "doulist") return a(DoulistsSection, {
-						createHref: doulistCreateHref,
+						onCreate: isSelf ? doulist.handleOpen : null,
 						doulists: section.doulists
 					}, section.id);
 					if (section.kind === "writing") return a(WritingSection, {

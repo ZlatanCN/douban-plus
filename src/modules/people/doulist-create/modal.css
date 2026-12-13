@@ -1,0 +1,273 @@
+.atv-dl-create {
+  display: flex;
+  overflow: hidden;
+  width: min(790px, 94vw);
+  max-height: calc(100dvh - 48px);
+  flex-direction: column;
+  border-radius: var(--atv-radius-lg);
+  background: var(--atv-bg-card);
+  box-shadow: var(--atv-shadow-modal);
+  color: var(--atv-text-primary);
+  font: var(--atv-type-body-sm)/1.55 var(--atv-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-dl-discard {
+  width: min(460px, 100vw - 32px);
+}
+
+.atv-dl-create:focus,
+.atv-dl-discard:focus {
+  outline: none;
+}
+
+.atv-dl-create
+  :is(
+    button,
+    input:not(.atv-interest-modal-tag-input),
+    textarea,
+    select
+  ):focus-visible {
+  outline: 2px solid var(--atv-accent-outline);
+  outline-offset: 2px;
+}
+
+.atv-dl-create button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.atv-dl-create header,
+.atv-dl-create footer,
+.atv-dl-fields > label > span,
+.atv-dl-row,
+.atv-dl-tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.atv-dl-create header,
+.atv-dl-create footer {
+  flex: none;
+  padding: 0 22px 0 26px;
+}
+
+.atv-dl-create header {
+  min-height: 64px;
+  border-bottom: 1px solid var(--atv-border-subtle);
+}
+
+.atv-dl-create header h2 {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-title-md);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.atv-dl-create header .atv-modal-close {
+  position: static;
+}
+
+.atv-dl-create form {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  margin: 0;
+}
+
+.atv-dl-create fieldset {
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.atv-dl-body {
+  display: grid;
+  grid-template-columns: 40% 60%;
+}
+
+.atv-dl-fields {
+  min-width: 0;
+  padding: 24px 26px;
+  background: var(--atv-bg-secondary);
+  border-inline-start: 1px solid var(--atv-border-subtle);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+}
+
+.atv-dl-fields > label {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.atv-dl-fields > label > span {
+  margin-bottom: 7px;
+  font-weight: var(--atv-font-weight-medium);
+}
+
+.atv-dl-fields small {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+}
+
+.atv-dl-fields > label :is(input, textarea) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-emphasis);
+  font: var(--atv-type-body-sm)/1.5 var(--atv-font-sans);
+  resize: none;
+  transition: border-color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-dl-fields > label :is(input, textarea)::placeholder {
+  color: var(--atv-text-tertiary);
+}
+
+.atv-dl-fields > label :is(input, textarea):hover {
+  border-color: var(--atv-border-medium);
+}
+
+.atv-dl-fields textarea {
+  height: 82px;
+}
+
+.atv-dl-row {
+  min-height: 52px;
+  border-top: 1px solid var(--atv-border-subtle);
+}
+
+.atv-dl-row > span {
+  flex: none;
+}
+
+.atv-dl-tags {
+  min-height: 42px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  gap: 6px;
+}
+
+.atv-dl-tags svg {
+  margin: 0 8px;
+  color: var(--atv-text-tertiary);
+}
+
+.atv-dl-tags[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.atv-dl-tags:hover .atv-interest-modal-tag {
+  background: var(--atv-bg-hover-strong);
+}
+
+.atv-dl-choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  gap: 7px;
+}
+
+.atv-dl-choices button.atv-interest-modal-tag-suggestion {
+  min-height: 28px;
+  font-size: var(--atv-type-caption-sm);
+}
+
+.atv-dl-create .atv-people-picker-body {
+  padding: 2px;
+}
+
+.atv-dl-create .atv-modal-icon-button {
+  width: 26px;
+  height: 26px;
+}
+
+.atv-dl-create .atv-interest-modal-tag-input {
+  font-size: var(--atv-type-caption);
+}
+
+.atv-dl-create .atv-people-picker-body small {
+  display: block;
+  margin-top: 8px;
+}
+
+.atv-dl-create footer {
+  min-height: 68px;
+  border-top: 1px solid var(--atv-border-subtle);
+  background: var(--atv-bg-secondary);
+}
+
+.atv-dl-create footer output {
+  overflow: auto;
+  min-width: 0;
+  max-height: 76px;
+  flex: 1;
+  font-size: var(--atv-type-caption);
+  overflow-wrap: anywhere;
+}
+
+.atv-dl-create footer button {
+  min-width: 86px;
+  height: 40px;
+}
+
+.atv-dl-create .atv-interest-modal-footer-primary {
+  min-width: 108px;
+}
+
+.atv-dl-create [role="alert"] {
+  color: var(--atv-danger);
+}
+
+@media (width <= 660px) {
+  .atv-dl-body {
+    display: block;
+  }
+
+  .atv-dl-fields {
+    padding: 16px;
+    border: 0;
+  }
+
+  .atv-dl-fields textarea {
+    height: 62px;
+  }
+
+  .atv-dl-row {
+    min-height: 46px;
+  }
+
+  .atv-dl-create header,
+  .atv-dl-create footer {
+    min-height: 56px;
+    padding: 0 15px;
+  }
+
+  .atv-dl-create .atv-interest-modal-footer-primary {
+    min-width: 76px;
+  }
+
+  .atv-dl-create .atv-interest-modal-footer-text-button {
+    min-width: 48px;
+  }
+
+  .atv-dl-fields > label {
+    margin-bottom: 12px;
+  }
+}

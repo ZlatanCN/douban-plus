@@ -162,6 +162,7 @@ type PeopleHeroActionsProps = {
   onOpenBlacklistModal: (trigger?: HTMLElement | null) => void;
   onWriteNote: (trigger: HTMLElement) => void;
   onUploadPhotos: (trigger: HTMLElement) => void;
+  onCreateDoulist: (trigger: HTMLElement) => void;
   onOpenSettings: (trigger: HTMLElement) => void;
   onToggleFollow: () => void;
   onToggleGroup: (groupId: string) => void;
@@ -180,6 +181,7 @@ const PeopleHeroActions = ({
   onOpenBlacklistModal,
   onWriteNote,
   onUploadPhotos,
+  onCreateDoulist,
   onOpenSettings,
   onToggleFollow,
   onToggleGroup,
@@ -344,6 +346,7 @@ const PeopleHeroActions = ({
                   ["/note/create", onWriteNote],
                   ["/photos/album/upload", onUploadPhotos],
                   ["/photos/album/add", onUploadPhotos],
+                  ["/doulist/new", onCreateDoulist],
                 ]).get(path ?? "");
                 return open ? (
                   <button

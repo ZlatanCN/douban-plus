@@ -106,7 +106,6 @@ type PeopleDoulistsSection = {
   createdHref: string | null;
   followedCount: number | null;
   followedHref: string | null;
-  createHref: string | null;
   items: PeopleDoulistItem[];
 };
 
