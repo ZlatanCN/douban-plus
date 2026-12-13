@@ -675,12 +675,19 @@ describe("PeopleHero self perspective interactions", () => {
     ];
     expect({
       expanded: createBtn?.getAttribute("aria-expanded"),
-      labels: items.map((el) => el.textContent),
+      entries: items.map((item) => [
+        item.textContent,
+        item.tagName,
+        item.hasAttribute("href"),
+      ]),
     }).toStrictEqual({
       expanded: "true",
-      labels: ["写日记", "发照片 / 相册", "创建豆列"],
+      entries: [
+        ["写日记", "BUTTON", false],
+        ["发照片 / 相册", "BUTTON", false],
+        ["创建豆列", "A", true],
+      ],
     });
-
     act(() => {
       document.dispatchEvent(
         new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })

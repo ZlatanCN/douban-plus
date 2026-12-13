@@ -1,3 +1,4 @@
+import { assertAlbumComposer } from "./assert-album";
 import {
   ROOT_SEL,
   record,
@@ -199,6 +200,9 @@ const assertPeoplePage = async (ctx: AssertCtx): Promise<void> => {
     shelfLinks > 0
   );
 
+  if (ctx.mode === "fixture") {
+    await assertAlbumComposer(ctx);
+  }
   await assertNoHorizontalOverflow(ctx, "desktop");
 };
 

@@ -161,6 +161,7 @@ type PeopleHeroActionsProps = {
   loadingGroups: boolean;
   onOpenBlacklistModal: (trigger?: HTMLElement | null) => void;
   onWriteNote: (trigger: HTMLElement) => void;
+  onUploadPhotos: (trigger: HTMLElement) => void;
   onOpenSettings: (trigger: HTMLElement) => void;
   onToggleFollow: () => void;
   onToggleGroup: (groupId: string) => void;
@@ -178,6 +179,7 @@ const PeopleHeroActions = ({
   loadingGroups,
   onOpenBlacklistModal,
   onWriteNote,
+  onUploadPhotos,
   onOpenSettings,
   onToggleFollow,
   onToggleGroup,
@@ -333,8 +335,17 @@ const PeopleHeroActions = ({
               <div class="atv-people-popover-title" role="presentation">
                 新建
               </div>
-              {identity.createEntries.map((entry) =>
-                URL.parse(entry.href)?.pathname === "/note/create" ? (
+              {identity.createEntries.map((entry) => {
+                const path = URL.parse(entry.href)?.pathname.replace(
+                  /\/$/u,
+                  ""
+                );
+                const open = new Map([
+                  ["/note/create", onWriteNote],
+                  ["/photos/album/upload", onUploadPhotos],
+                  ["/photos/album/add", onUploadPhotos],
+                ]).get(path ?? "");
+                return open ? (
                   <button
                     key={entry.label}
                     class="atv-people-popover-item"
@@ -344,7 +355,7 @@ const PeopleHeroActions = ({
                     onClick={() => {
                       setOpenPopover(null);
                       if (createTriggerRef.current) {
-                        onWriteNote(createTriggerRef.current);
+                        open(createTriggerRef.current);
                       }
                     }}
                   >
@@ -362,8 +373,8 @@ const PeopleHeroActions = ({
                   >
                     {entry.label}
                   </a>
-                )
-              )}
+                );
+              })}
             </div>
           ) : null}
         </div>

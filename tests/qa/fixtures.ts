@@ -356,6 +356,7 @@ const PEOPLE_PROFILE_HTML = `<!doctype html>
             </div>
           </div>
         </div>
+        <div id="photo"><a href="/photos/album/upload">发照片 / 相册</a></div>
         <div id="movie" class="sort">
           <h2>我看 · · · · · · (<span class="pl"><a href="https://movie.douban.com/people/184621143/collect">120部看过</a> / <a href="https://movie.douban.com/people/184621143/wish">45部想看</a></span>)</h2>
           <div class="substatus">看过</div>
@@ -519,4 +520,4 @@ const installFixtureRoutes = async (
   });
 };
 
-export { installFixtureRoutes };
+export { installFixtureRoutes, STUB_PNG };

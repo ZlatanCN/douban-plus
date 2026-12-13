@@ -431,6 +431,7 @@ const setPeopleBlacklist = async ({
 export {
   assertAuthenticatedResponse,
   fetchDoubanText,
+  fetchPeopleDocument,
   fetchPeopleFollowGroups,
   fetchPeopleIdentity,
   hasStandardError,

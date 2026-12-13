@@ -7,8 +7,15 @@ import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
-import { fetchPeopleIdentity, resolvePeopleCk } from "../api/hero-actions";
+import { AlbumComposer } from "../album/modal";
+import {
+  fetchPeopleDocument,
+  fetchPeopleIdentity,
+  resolvePeopleCk,
+} from "../api/hero-actions";
 import type { PeopleIdentity, PeopleProfile } from "../domain";
+import { extractIdentity } from "../extract/identity";
+import { extractArchives } from "../extract/profile";
 import {
   getPeopleNavSections,
   getPeopleRenderSections,
@@ -36,6 +43,9 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   const login = useModalRequest<LoginRequest>();
   const settings = useModalRequest<HTMLElement>();
   const note = useModalRequest<HTMLElement>();
+  const album = useModalRequest<HTMLElement>();
+  const [albumRevision, setAlbumRevision] = useState(0);
+  const [archives, setArchives] = useState(profile.archives);
   const [profileRevision, setProfileRevision] = useState(0);
   const [refreshedIdentity, setRefreshedIdentity] =
     useState<PeopleIdentity | null>(null);
@@ -66,9 +76,47 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
     void refreshIdentity();
     return () => request.abort();
   }, [baseIdentity.id, baseIdentity.perspective, profileRevision]);
+  useEffect(() => {
+    if (!albumRevision) {
+      return;
+    }
+    const controller = new AbortController();
+    const sync = async () => {
+      const page = await fetchPeopleDocument({
+        id: baseIdentity.id,
+        signal: controller.signal,
+      });
+      if (!page || controller.signal.aborted) {
+        return;
+      }
+      const header = page.doc.querySelector("#db-usr-profile");
+      const info = page.doc.querySelector("#profile");
+      const identity =
+        header &&
+        info &&
+        extractIdentity(page.doc, header, info, page.pathname);
+      if (identity?.perspective !== "self" || identity.id !== baseIdentity.id) {
+        return;
+      }
+      const photos = extractArchives(page.doc).find(
+        (group) => group.kind === "photo"
+      );
+      if (photos) {
+        setArchives((current) =>
+          current.some((group) => group.kind === "photo")
+            ? current.map((group) => (group.kind === "photo" ? photos : group))
+            : [...current, photos]
+        );
+      }
+    };
+    void sync().catch(() => {
+      // Keep the last confirmed archive if the profile cannot be refreshed.
+    });
+    return () => controller.abort();
+  }, [albumRevision, baseIdentity.id]);
   const [authRevision, setAuthRevision] = useState(0);
   const { dismiss, notice, notify } = usePeopleNotice();
-  const renderSections = getPeopleRenderSections(profile);
+  const renderSections = getPeopleRenderSections({ ...profile, archives });
   const navSections = getPeopleNavSections(renderSections);
   const isSelf = profile.identity.perspective === "self";
   const doulistCreateHref = isSelf
@@ -91,6 +139,26 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
         title={currentIdentity.name}
       />
       <PeopleNoticeToast notice={notice} onDismiss={dismiss} />
+      {isSelf && (
+        <AlbumComposer
+          key={baseIdentity.id}
+          owner={baseIdentity.id}
+          open={Boolean(album.active)}
+          onClose={() => {
+            const trigger = album.active?.value;
+            album.handleClose();
+            if (trigger) {
+              doc.defaultView?.requestAnimationFrame(() =>
+                trigger.focus({ preventScroll: true })
+              );
+            }
+          }}
+          onLogin={(onAuthenticated) =>
+            login.handleOpen({ action: "发照片", onAuthenticated })
+          }
+          onSaved={() => setAlbumRevision((value) => value + 1)}
+        />
+      )}
       {isSelf && note.active && (
         <ModalSession request={note.active}>
           <DiscussionComposeModal
@@ -138,6 +206,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
           doc={doc}
           onRequireLogin={(action) => login.handleOpen({ action })}
           onWriteNote={note.handleOpen}
+          onUploadPhotos={album.handleOpen}
           onOpenSettings={settings.handleOpen}
           profile={{ ...profile, identity: currentIdentity }}
         />

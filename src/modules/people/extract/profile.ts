@@ -737,7 +737,11 @@ const extractArchiveEntries = (
 
   for (const anchor of $$<HTMLAnchorElement>(itemSelector, sectionEl)) {
     const href = toSafeHttpUrl(anchor.getAttribute("href"), baseHref);
-    if (!href || href.includes("/photos/album/upload") || seenHrefs.has(href)) {
+    if (
+      !href ||
+      /\/photos\/album\/(?:upload|add)\b/u.test(href) ||
+      seenHrefs.has(href)
+    ) {
       continue;
     }
 
@@ -820,4 +824,4 @@ const extractPeopleProfile = (doc: Document): PeopleProfile | null => {
   };
 };
 
-export { extractBoard, extractPeopleProfile };
+export { extractArchives, extractBoard, extractPeopleProfile };
