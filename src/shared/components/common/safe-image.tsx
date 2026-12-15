@@ -10,6 +10,9 @@ type SafeImageProps = {
   alt: string;
   /** CSS class on the <img> element */
   className?: string;
+  referrerPolicy?: ReferrerPolicy;
+  decoding?: "async" | "auto" | "sync";
+  "aria-hidden"?: "true";
   /** Eager or lazy loading. Defaults to "lazy" */
   loading?: "eager" | "lazy";
   sizes?: string;
@@ -59,6 +62,9 @@ const ImageWithFallback = ({
   src,
   alt,
   className,
+  referrerPolicy,
+  decoding,
+  "aria-hidden": hidden,
   loading = "lazy",
   aspectRatio,
   staggerIndex,
@@ -88,6 +94,9 @@ const ImageWithFallback = ({
   // --- Image element ---
   const img = (
     <img
+      referrerPolicy={referrerPolicy}
+      decoding={decoding}
+      aria-hidden={hidden}
       alt={alt}
       class={className}
       loading={loading}

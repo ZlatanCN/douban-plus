@@ -189,6 +189,8 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
         {items.length || loading ? (
           <RecentDeck
             key={`${activeTag.label}:${page}`}
+            switchingTag={loading && requestTag !== activeTag}
+            rankOffset={(page - 1) * RECENT_HOT_PAGE_SIZE}
             movie={movie}
             visibleItems={visibleItems}
             skeleton={skeleton}
@@ -203,11 +205,15 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
   );
 };
 const RecentDeck = ({
+  switchingTag,
+  rankOffset,
   movie,
   visibleItems,
   skeleton,
   direction,
 }: {
+  switchingTag: boolean;
+  rankOffset: number;
   movie: boolean;
   visibleItems: RecentHotSectionData["items"];
   skeleton: boolean;
@@ -220,7 +226,8 @@ const RecentDeck = ({
       {movie ? null : (
         <MovieGrid
           items={visibleItems.slice(0, 2)}
-          spotlight
+          switchingTag={switchingTag}
+          rankOffset={rankOffset}
           direction={direction}
           skeletonCount={skeleton ? 2 : 0}
         />
