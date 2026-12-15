@@ -64,6 +64,10 @@ const run = async (): Promise<void> => {
       await route.fulfill({ json: [] });
       return;
     }
+    if (url.pathname === "/j/subject_abstract") {
+      await route.fulfill({ json: { r: 1 } });
+      return;
+    }
     if (request.resourceType() === "image") {
       await route.fulfill({
         body: Buffer.from(STATIC_IMAGE, "base64"),

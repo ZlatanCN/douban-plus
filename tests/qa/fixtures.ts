@@ -489,6 +489,9 @@ const installFixtureRoutes = async (
       return;
     }
 
+    if (url.pathname === "/j/subject_abstract") {
+      return route.fulfill({ json: { r: 1 } });
+    }
     if (url.pathname === "/j/subject_suggest") {
       await route.fulfill({ json: SUGGEST_RESPONSE, status: 200 });
       return;

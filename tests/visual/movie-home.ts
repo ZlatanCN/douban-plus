@@ -121,6 +121,33 @@ const runViewport = async (
   injectedScript: string
 ): Promise<string | null> => {
   const page = await context.newPage();
+  const gate = Promise.withResolvers<undefined>();
+  await page.route("**/j/subject_abstract?*", async (route) => {
+    await gate.promise;
+    const rich =
+      new URL(route.request().url()).searchParams.get("subject_id") === "100";
+    await route.fulfill({
+      json: {
+        r: 0,
+        subject: {
+          release_year: "2026",
+          duration: "45分钟",
+          playable: true,
+          region: "中国大陆",
+          types: ["剧情", "悬疑"],
+          directors: ["李明"],
+          actors: ["陈秋", "王雨", "江月"],
+          short_comment: rich
+            ? {
+                content:
+                  "所有人的秘密都藏在这座小城。直到春天的第一场雨落下，才知道每个人都有另一面。",
+                author: "暮色",
+              }
+            : null,
+        },
+      },
+    });
+  });
   const errors: string[] = [];
   page.on("pageerror", (error) => {
     errors.push(error.message);
@@ -143,7 +170,20 @@ const runViewport = async (
     console.log(`${viewport.name}: userscript injected`);
     try {
       await stabilizePage(page);
-      console.log(`${viewport.name}: page stabilized`);
+      const tv = page.locator('.atv-movie-home-section[data-kind="tv"]');
+      const wall = tv.locator(".atv-movie-home-wall");
+      await tv.locator('[data-density="loading"]').nth(1).waitFor();
+      const before = await wall.evaluate(
+        (el) => el.getBoundingClientRect().top
+      );
+      gate.resolve(undefined);
+      await tv.locator('[data-density="rich"]').waitFor();
+      await tv.locator('[data-density="compact"]').waitFor();
+      const after = await wall.evaluate((el) => el.getBoundingClientRect().top);
+      console.log(`${viewport.name}: TV wall shift ${after - before}px`);
+      if (before !== after) {
+        throw new Error("TV abstract shifted the poster wall");
+      }
       const layout = await page.evaluate(() => ({
         height: document.documentElement.scrollHeight,
         width: document.documentElement.scrollWidth,
