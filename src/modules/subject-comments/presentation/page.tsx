@@ -11,6 +11,7 @@ import { extractInterestState } from "@/shared/components/interest-form/extract-
 import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
@@ -45,6 +46,7 @@ const SubjectCommentsPage = ({
   }
   const [interest, setInterest] = useState(() => extractInterestState(doc));
   const loginAction = useModalRequest<LoginRequest>();
+  const account = useAccount(doc, interest.loggedIn);
   const {
     active: activeLogin,
     handleClose: handleCloseLogin,
@@ -130,6 +132,11 @@ const SubjectCommentsPage = ({
   return (
     <>
       <StickyNav
+        controls={{
+          account,
+          loginOpen: Boolean(activeLogin),
+          onLogin: () => requestLogin("查看个人主页"),
+        }}
         className="atv-subject-comments-nav"
         doc={doc}
         sections={[]}

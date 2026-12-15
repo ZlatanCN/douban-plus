@@ -144,29 +144,10 @@ body.atv-enhanced:has(.atv-movie-home) {
   }
 }
 
-.atv-movie-home-login {
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--atv-border-medium);
-  border-radius: var(--atv-radius-pill);
-  background: var(--atv-bg-elevated);
-  color: var(--atv-text-primary);
-  cursor: pointer;
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-medium);
-  white-space: nowrap;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .atv-movie-home-login:hover {
-    background: var(--atv-bg-hover);
-  }
-}
-
 .atv-movie-home-tools {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   grid-area: search;
 }
 

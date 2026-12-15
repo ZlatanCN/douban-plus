@@ -146,14 +146,19 @@ describe("movie homepage search", () => {
 
     const stickyNav = doc.querySelector(".atv-movie-home-sticky-nav");
     const search = stickyNav?.querySelector(".atv-stickynav-search");
+    const tools = stickyNav?.querySelector(".atv-stickynav-tools");
     const sectionLinks = stickyNav?.querySelector(".atv-stickynav-jumps");
 
     expect({
       inputInStickyNav: stickyNav?.contains(queryInput(doc)),
-      searchAfterSectionLinks: sectionLinks?.nextElementSibling === search,
+      toolsAfterSectionLinks: sectionLinks?.nextElementSibling === tools,
+      searchBeforeAccount:
+        tools?.firstElementChild === search &&
+        search?.nextElementSibling?.matches(".atv-account-trigger"),
     }).toStrictEqual({
       inputInStickyNav: true,
-      searchAfterSectionLinks: true,
+      toolsAfterSectionLinks: true,
+      searchBeforeAccount: true,
     });
     expect(stickyNav?.hasAttribute("inert")).toBeTruthy();
     await pressKey(view, "/");

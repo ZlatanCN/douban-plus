@@ -6,6 +6,7 @@ import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession, PosterModal } from "@/shared/components/modal";
 import type { ImageModalSource } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { getCk } from "@/shared/utils/request";
 
@@ -93,6 +94,7 @@ const PersonagePage = ({ doc, profile, sections }: PersonagePageProps) => {
   const collection = useModalRequest<boolean>();
   const [collected, setCollected] = useState(false);
   const [authRevision, setAuthRevision] = useState(0);
+  const account = useAccount(doc, authRevision > 0);
   const { primaryName } = splitPersonageName(profile.name);
 
   const handleOpenPortrait = (src: string, alt: string) => {
@@ -110,7 +112,16 @@ const PersonagePage = ({ doc, profile, sections }: PersonagePageProps) => {
   return (
     <>
       {sections.length > 0 ? (
-        <StickyNav doc={doc} sections={sections} title={primaryName} />
+        <StickyNav
+          controls={{
+            account,
+            loginOpen: Boolean(login.active),
+            onLogin: () => login.handleOpen("查看个人主页"),
+          }}
+          doc={doc}
+          sections={sections}
+          title={primaryName}
+        />
       ) : null}
       <main class="atv-personage">
         <PersonageHero

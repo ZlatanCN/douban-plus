@@ -13,6 +13,7 @@ import { extractInterestState } from "@/shared/components/interest-form/extract-
 import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 import { useVoteState } from "@/shared/voting/use-vote-state";
@@ -42,6 +43,7 @@ const SubjectReviewsPage = ({
     () => extractInterestState(doc).loggedIn
   );
   const login = useModalRequest<LoginRequest>();
+  const account = useAccount(doc, loggedIn);
   const activeReview = useModalRequest<Review>();
   const readerReviews = data.reviews.map(reviewFromDirectory);
   const votes = useVoteState(readerReviews, reviewVoteApi);
@@ -126,6 +128,11 @@ const SubjectReviewsPage = ({
         跳到内容
       </a>
       <StickyNav
+        controls={{
+          account,
+          loginOpen: Boolean(login.active),
+          onLogin: () => requestCommentLogin("查看个人主页"),
+        }}
         className="atv-subject-reviews-nav"
         doc={doc}
         sections={[]}

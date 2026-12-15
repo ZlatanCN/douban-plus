@@ -21,6 +21,7 @@ import { extractInterestState } from "@/shared/components/interest-form/extract-
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession, PosterModal } from "@/shared/components/modal";
 import type { ImageModalSource } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { useVoteState } from "@/shared/voting/use-vote-state";
 
@@ -185,6 +186,7 @@ const SubjectPage = ({
 }: SubjectPageProps) => {
   const [interest, setInterest] = useState(data.interest);
   const [photoAuthRevision, setPhotoAuthRevision] = useState(0);
+  const account = useAccount(doc, photoAuthRevision > 0);
   const [commentsWriteRevision, setCommentsWriteRevision] = useState(0);
   useEffect(() => {
     setInterest(data.interest);
@@ -389,6 +391,11 @@ const SubjectPage = ({
   return (
     <>
       <SubjectStickyNav
+        controls={{
+          account,
+          loginOpen: Boolean(activeLogin),
+          onLogin: () => requestLogin("查看个人主页"),
+        }}
         doc={doc}
         sections={runtime.navigationSections}
         title={data.title}

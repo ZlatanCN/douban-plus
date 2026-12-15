@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { movieHomePage } from "@/modules/movie-home";
 import * as loginSession from "@/shared/components/login-modal/login-session";
+import * as profiles from "@/shared/runtime/account-profile";
+import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 import * as request from "@/shared/utils/request";
 
 import { createTestDoc, mockCookie } from "../../helpers/doc";
@@ -28,9 +30,17 @@ describe("movie homepage interactions", () => {
     document.body.innerHTML = "";
   });
 
-  it("opens login from the guest masthead and removes the entry after authentication", async () => {
+  it("shares one login and one avatar lookup between both auto navigation tools", async () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     vi.spyOn(request, "getCk").mockReturnValue("");
+    vi.spyOn(stickyNavPreference, "getMode").mockReturnValue("auto");
+    const lookup = vi
+      .spyOn(profiles, "resolveAccountProfile")
+      .mockResolvedValue({
+        href: "https://www.douban.com/people/me/",
+        name: "Me",
+        avatarUrl: "https://example.org/me.jpg",
+      });
     const ready = Promise.withResolvers<() => void>();
     vi.spyOn(loginSession, "watchLoginSession").mockImplementation(
       (_doc, onAuthenticated) => {
@@ -41,13 +51,43 @@ describe("movie homepage interactions", () => {
     try {
       movieHomePage.mount(doc);
       const trigger = () =>
-        doc.querySelector<HTMLButtonElement>(".atv-movie-home-login");
-      expect(trigger()?.textContent).toBe("登录");
+        doc.querySelector<HTMLButtonElement>(
+          ".atv-movie-home-tools button.atv-account-trigger"
+        );
+      expect(doc.querySelectorAll("button.atv-account-trigger")).toHaveLength(
+        2
+      );
+      expect(doc.querySelector(".atv-movie-home-login")).toBeNull();
       trigger()?.click();
       const authenticate = await ready.promise;
       expect(doc.querySelectorAll("#atv-login-modal")).toHaveLength(1);
       authenticate();
-      await vi.waitFor(() => expect(trigger()).toBeNull());
+      await vi.waitFor(() =>
+        expect(
+          doc.querySelectorAll(
+            'a.atv-account-trigger[href="https://www.douban.com/people/me/"]'
+          )
+        ).toHaveLength(2)
+      );
+      expect(lookup).toHaveBeenCalledOnce();
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("keeps both tools only in StickyNav in always mode", () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    vi.spyOn(stickyNavPreference, "getMode").mockReturnValue("always");
+    try {
+      movieHomePage.mount(doc);
+      expect(
+        doc.querySelector(".atv-movie-home-tools")?.childElementCount
+      ).toBe(0);
+      expect(
+        doc.querySelectorAll(
+          ".atv-stickynav-tools .atv-search-trigger, .atv-stickynav-tools .atv-account-trigger"
+        )
+      ).toHaveLength(2);
     } finally {
       cleanup();
     }

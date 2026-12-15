@@ -3,10 +3,12 @@ import { useState, useEffect } from "preact/hooks";
 import type { MovieHomeData } from "@/modules/movie-home/domain";
 import { StickyNav } from "@/shared/components/layout";
 import type { StickyNavigationSection } from "@/shared/components/layout";
+import { AccountTrigger } from "@/shared/components/layout/account-trigger";
 import { SearchTrigger } from "@/shared/components/layout/search/search-trigger";
 import { LoginModal } from "@/shared/components/login-modal";
 import { hasAuthenticatedSession } from "@/shared/components/login-modal/login-session";
 import { ModalSession } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 
@@ -37,6 +39,7 @@ const MovieHomePage = ({
   useEffect(() => stickyNavPreference.subscribe(setMode), []);
   const login = useModalRequest<{ resumeVote?: () => void }>();
   const [loggedIn, setLoggedIn] = useState(() => hasAuthenticatedSession());
+  const account = useAccount(doc, loggedIn);
   const openLogin = (resumeVote?: () => void) =>
     login.handleOpen(resumeVote ? { resumeVote } : {});
   const chapters = useChapterReveal();
@@ -49,6 +52,11 @@ const MovieHomePage = ({
   return (
     <div class="atv-movie-home">
       <StickyNav
+        controls={{
+          account,
+          loginOpen: Boolean(login.active),
+          onLogin: () => openLogin(),
+        }}
         className="atv-movie-home-sticky-nav"
         doc={doc}
         sections={sections}
@@ -70,17 +78,14 @@ const MovieHomePage = ({
               </ul>
             </nav>
             <div class="atv-movie-home-tools">
-              {!loggedIn && (
-                <button
-                  class="atv-movie-home-login"
-                  type="button"
-                  onClick={() => openLogin()}
-                >
-                  登录
-                </button>
-              )}
               {mode === "auto" && (
-                <SearchTrigger expanded={false} onClick={openSearch} />
+                <>
+                  <SearchTrigger expanded={false} onClick={openSearch} />
+                  <AccountTrigger
+                    account={account}
+                    onLogin={() => openLogin()}
+                  />
+                </>
               )}
             </div>
           </header>

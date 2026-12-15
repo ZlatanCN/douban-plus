@@ -5,6 +5,7 @@ import { DiscussionComposeModal } from "@/domains/subject-discussions/studio/dis
 import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 
 import { AlbumComposer } from "../album/modal";
@@ -166,6 +167,7 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
     return () => controller.abort();
   }, [albumRevision, baseIdentity.id]);
   const [authRevision, setAuthRevision] = useState(0);
+  const account = useAccount(doc, authRevision > 0);
   const { dismiss, notice, notify } = usePeopleNotice();
   const renderSections = getPeopleRenderSections({
     ...profile,
@@ -205,6 +207,16 @@ const PeoplePage = ({ doc, profile }: PeoplePageProps) => {
   return (
     <>
       <StickyNav
+        controls={{
+          account,
+          self:
+            isSelf ||
+            (account.profile !== null &&
+              new URL(account.profile.href).pathname ===
+                doc.location?.pathname),
+          loginOpen: Boolean(login.active),
+          onLogin: () => login.handleOpen({ action: "查看个人主页" }),
+        }}
         doc={doc}
         sections={navSections}
         title={currentIdentity.name}

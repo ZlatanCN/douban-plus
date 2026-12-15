@@ -57,6 +57,13 @@ const run = async (): Promise<void> => {
       });
       return;
     }
+    if (
+      url.origin === new URL(HOME_URL).origin &&
+      url.pathname === "/j/subject_suggest"
+    ) {
+      await route.fulfill({ json: [] });
+      return;
+    }
     if (request.resourceType() === "image") {
       await route.fulfill({
         body: Buffer.from(STATIC_IMAGE, "base64"),

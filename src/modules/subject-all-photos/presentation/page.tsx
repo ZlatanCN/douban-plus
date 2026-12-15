@@ -11,6 +11,7 @@ import {
 } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
 import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
@@ -137,6 +138,7 @@ const SubjectAllPhotosPage = ({
   } = useModalRequest<string>();
   const uploadAfterLoginRef = useRef<string | null>(null);
   const [authRevision, setAuthRevision] = useState(0);
+  const account = useAccount(doc, authRevision > 0);
   const handleLoginClose = useCallback((): void => {
     uploadAfterLoginRef.current = null;
     closeLogin();
@@ -180,6 +182,11 @@ const SubjectAllPhotosPage = ({
   return (
     <>
       <StickyNav
+        controls={{
+          account,
+          loginOpen: Boolean(activeLogin),
+          onLogin: () => openLogin("查看个人主页"),
+        }}
         className="atv-photo-archive-nav"
         doc={doc}
         sections={sections}
