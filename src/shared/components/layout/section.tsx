@@ -3,12 +3,20 @@ import { useRef } from "preact/hooks";
 
 import { useSectionReveal } from "@/shared/hooks/use-section-reveal";
 
+type SectionMoreProps = { href: string; text: string };
+
+const SectionMore = (link: SectionMoreProps) => (
+  <a class="atv-section-more" href={link.href} rel="noopener" target="_blank">
+    {link.text}
+  </a>
+);
+
 type SectionProps = {
   actions?: ComponentChildren;
   children: ComponentChildren;
   headingMeta?: ComponentChildren;
   id: string;
-  moreLink?: { href: string; text: string };
+  moreLink?: SectionMoreProps;
   title: string;
 };
 
@@ -45,16 +53,7 @@ const Section = ({
           {hasHeaderActions ? (
             <div class="atv-section-h-actions">
               {actions}
-              {moreLink ? (
-                <a
-                  class="atv-section-more"
-                  href={moreLink.href}
-                  rel="noopener"
-                  target="_blank"
-                >
-                  {moreLink.text}
-                </a>
-              ) : null}
+              {moreLink ? <SectionMore {...moreLink} /> : null}
             </div>
           ) : null}
         </div>
@@ -66,4 +65,4 @@ const Section = ({
   );
 };
 
-export { Section };
+export { Section, SectionMore };
