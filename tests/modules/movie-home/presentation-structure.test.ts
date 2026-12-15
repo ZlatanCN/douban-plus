@@ -17,14 +17,21 @@ describe("movie homepage presentation ownership", () => {
       "utf-8"
     );
     const sectionSources = await Promise.all(
-      ["hot-movies", "ranking", "lists", "recommendations", "reviews"].map(
-        (name) => readFile(path.join(presentationRoot, `${name}.tsx`), "utf-8")
+      [
+        "hot-movies",
+        "recent-hot-section",
+        "ranking",
+        "lists",
+        "recommendations",
+        "reviews",
+      ].map((name) =>
+        readFile(path.join(presentationRoot, `${name}.tsx`), "utf-8")
       )
     );
 
-    expect(pageSource).not.toContain("<Section");
+    expect(pageSource).not.toContain("<section");
     expect(
-      sectionSources.every((source) => source.includes("<Section"))
+      sectionSources.every((source) => source.includes("<section"))
     ).toBeTruthy();
   });
 });

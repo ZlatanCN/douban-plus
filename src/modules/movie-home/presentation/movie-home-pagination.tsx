@@ -22,8 +22,12 @@ const MovieHomePagination = ({
     <button
       aria-label="上一组"
       class="atv-movie-home-previous"
-      disabled={page === 1}
-      onClick={() => onPageChange(page - 1)}
+      aria-disabled={page === 1}
+      onClick={() => {
+        if (page > 1) {
+          onPageChange(page - 1);
+        }
+      }}
       type="button"
     >
       <IconArrow class="is-previous" />
@@ -34,8 +38,12 @@ const MovieHomePagination = ({
     <button
       aria-label="下一组"
       class="atv-movie-home-next"
-      disabled={page === pageCount}
-      onClick={() => onPageChange(page + 1)}
+      aria-disabled={page === pageCount}
+      onClick={() => {
+        if (page < pageCount) {
+          onPageChange(page + 1);
+        }
+      }}
       type="button"
     >
       <IconArrow />

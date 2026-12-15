@@ -119,6 +119,20 @@ describe("movie homepage search", () => {
     document.body.innerHTML = "";
   });
 
+  it("opens the single shared dialog from the masthead", async () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    movieHomePage.mount(doc);
+    const trigger = doc.querySelector<HTMLButtonElement>(
+      '.atv-movie-home-header [aria-controls="atv-global-search-dialog"]'
+    );
+    expect(trigger).not.toBeNull();
+    trigger?.click();
+    await vi.waitFor(() => expect(doc.activeElement).toBe(queryInput(doc)));
+    expect(doc.querySelectorAll("#atv-global-search-dialog")).toHaveLength(1);
+    await pressKey(queryInput(doc), "Escape");
+    cleanup();
+  });
+
   it("places search in sticky navigation and focuses it with slash", async () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal("fetch", fetchMock);

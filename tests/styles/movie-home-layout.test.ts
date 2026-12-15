@@ -12,37 +12,16 @@ const readMovieHomeStyle = (name: string): string =>
   );
 
 describe("movie homepage responsive sections", () => {
-  it("uses the shared section header layout from subject pages", () => {
-    expect(readMovieHomeStyle("responsive.css")).not.toContain(
-      "atv-section-h-row"
-    );
-    const recentHotCss = readMovieHomeStyle("recent-hot.css");
-    expect(recentHotCss).toMatch(
-      /\.atv-section-h-row:has\(\+\s*\.atv-movie-home-recent-hot-controls\)\s*\{\s*margin-bottom:\s*16px;\s*\}/su
-    );
-    expect(recentHotCss).not.toMatch(
-      /\.atv-section-h-row[^{}]*\{[^}]*\b(?:display|flex-direction|align-items|justify-content|flex-wrap):/su
-    );
-  });
-});
-
-describe("movie homepage interaction feedback", () => {
-  it("keeps shared section actions out of homepage press feedback", () => {
-    const layoutCss = readMovieHomeStyle("layout.css");
-    const contentCss = readMovieHomeStyle("content.css");
-    const editorialCss = readMovieHomeStyle("editorial.css");
-    const allCss = `${layoutCss}\n${contentCss}\n${editorialCss}`;
-
-    expect(allCss).toContain(".atv-movie-home a:not(.atv-section-more):active");
-    expect(allCss).toMatch(
-      /\.atv-movie-home a:not\(\.atv-section-more\):active\s*\{[^}]*opacity:\s*0\.72;/su
-    );
-    expect(allCss).toMatch(
-      /@media \(prefers-reduced-motion: no-preference\)\s*\{/u
-    );
-    expect(allCss).toMatch(
-      /@media \(hover: hover\) and \(pointer: fine\)\s*\{/u
-    );
+  it("keeps the masthead and editorial chapters on the shared frame", () => {
+    const layout = readMovieHomeStyle("layout.css");
+    for (const selector of [
+      ".atv-movie-home-header",
+      ".atv-movie-home-section",
+    ]) {
+      const rule = layout.split(`${selector} {`)[1]?.split("}")[0];
+      expect(rule).toContain("var(--atv-page-frame-width)");
+      expect(rule).toContain("var(--atv-page-frame-gutter)");
+    }
   });
 
   it("releases the native host desktop minimum only for the enhanced movie homepage", () => {

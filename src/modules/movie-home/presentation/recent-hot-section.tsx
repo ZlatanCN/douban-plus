@@ -5,16 +5,14 @@ import type {
   MovieHomeRecentHotSection as RecentHotSectionData,
   MovieHomeRecentHotTag,
 } from "@/modules/movie-home/domain";
-import { Section } from "@/shared/components/layout/section";
+import { IconReset } from "@/shared/components/common/icons";
+import { SectionMore } from "@/shared/components/layout/section";
 
+import { useIndicator, useSheen } from "./motion";
+import { MovieGrid } from "./movie-grid";
 import { MovieHomePagination } from "./movie-home-pagination";
-import { MoviePosterCard } from "./movie-poster-card";
 
 const RECENT_HOT_PAGE_SIZE = 10;
-const recentHotSkeletonCards = Array.from(
-  { length: RECENT_HOT_PAGE_SIZE },
-  (_, index) => index
-);
 
 const exploreHref = (
   section: RecentHotSectionData,
@@ -47,8 +45,12 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
   const [requestTag, setRequestTag] = useState<MovieHomeRecentHotTag | null>(
     section.items.length < 50 ? initialTag : null
   );
-  const [loading, setLoading] = useState(section.items.length < 50);
-  const [failed, setFailed] = useState(false);
+  const loading = requestTag !== null;
+  const [failed, setFailed] = useState<MovieHomeRecentHotTag | null>(null);
+  const [direction, setDirection] = useState<"next" | "prev">();
+  const selected = requestTag ?? activeTag;
+  const indicator = useIndicator(section.tags.indexOf(selected));
+  const sheen = useSheen();
 
   useEffect(() => {
     if (!requestTag) {
@@ -56,25 +58,24 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
     }
 
     const controller = new AbortController();
-    setLoading(true);
-    setFailed(false);
+    setFailed(null);
     fetchRecentHotItems(section.kind, requestTag, controller.signal)
       .then((nextItems) => {
         if (controller.signal.aborted) {
           return nextItems;
         }
+        setDirection(undefined);
+        setRequestTag(null);
         setActiveTag(requestTag);
         setItems(nextItems);
         setPage(1);
-        setLoading(false);
         return nextItems;
       })
       .catch(() => {
         if (controller.signal.aborted) {
           return;
         }
-        setFailed(true);
-        setLoading(false);
+        setFailed(requestTag);
         setRequestTag(null);
       });
 
@@ -86,111 +87,152 @@ const RecentHotSection = ({ section }: RecentHotSectionProps) => {
     (page - 1) * RECENT_HOT_PAGE_SIZE,
     page * RECENT_HOT_PAGE_SIZE
   );
-  const emptyMessage = failed ? "这个分类暂时无法加载" : "这个分类暂时没有内容";
-  const selectTag = (tag: MovieHomeRecentHotTag): void => {
-    if (
-      tag.category === activeTag.category &&
-      tag.type === activeTag.type &&
-      !failed
-    ) {
-      setRequestTag(null);
-      setLoading(false);
-      setFailed(false);
-      return;
-    }
-    setRequestTag(tag);
-  };
 
-  const controls = (
-    <div class="atv-movie-home-recent-hot-controls">
-      <fieldset
-        aria-label={`${section.title}分类`}
-        class="atv-movie-home-recent-hot-tabs"
-      >
+  const movie = section.kind === "movie";
+  const id = `atv-movie-home-recent-hot-${section.kind}`;
+  const title = <h2 id={`${id}-heading`}>{section.title}</h2>;
+  const tabs = (
+    <fieldset
+      class="atv-movie-home-categories"
+      aria-label={`${section.title}分类`}
+    >
+      <div ref={indicator} class="atv-movie-home-track">
         {section.tags.map((tag) => (
           <button
-            aria-pressed={
-              tag.category === activeTag.category && tag.type === activeTag.type
-            }
-            class="atv-movie-home-recent-hot-tab"
-            key={`${tag.category}:${tag.type}`}
-            onClick={() => selectTag(tag)}
+            key={tag.label}
             type="button"
+            aria-pressed={tag === selected}
+            data-active={String(tag === selected)}
+            onClick={() => {
+              if (tag === requestTag) {
+                return;
+              }
+              setFailed(null);
+              const request =
+                tag === activeTag && items.length > 0 ? null : tag;
+              setRequestTag(request);
+            }}
           >
             {tag.label}
           </button>
         ))}
-      </fieldset>
+      </div>
+    </fieldset>
+  );
+  const actions = (
+    <div class="atv-movie-home-recent-actions">
+      {pageCount > 1 ? (
+        <MovieHomePagination
+          label={`${section.title}分页`}
+          page={page}
+          pageCount={pageCount}
+          onPageChange={(next) => {
+            setDirection(next > page ? "next" : "prev");
+            setPage(next);
+          }}
+        />
+      ) : null}
+      <SectionMore
+        href={exploreHref(section, activeTag)}
+        text={movie ? "更多电影 →" : "更多剧集 →"}
+      />
     </div>
   );
-
+  const skeleton = loading && !items.length;
   return (
-    <Section
-      id={`atv-movie-home-recent-hot-${section.kind}`}
-      moreLink={{
-        href: exploreHref(section, activeTag),
-        text: "更多 →",
-      }}
-      title={section.title}
+    <section
+      class="atv-movie-home-section"
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      data-kind={section.kind}
     >
-      {controls}
+      {movie ? (
+        <aside class="atv-movie-home-festival">
+          {title}
+          {tabs}
+          {actions}
+        </aside>
+      ) : (
+        <>
+          <div class="atv-movie-home-section-heading">
+            {title}
+            {actions}
+          </div>
+          {tabs}
+        </>
+      )}
       <div
+        ref={sheen}
         aria-busy={loading}
-        class={`atv-movie-home-recent-hot-panel atv-progress-rail${loading ? " is-loading" : ""}`}
+        class={`atv-movie-home-recent-panel atv-progress-rail${loading ? " is-loading" : ""}`}
       >
         {loading ? (
-          <span aria-live="polite" class="atv-sr-only">
+          <span class="atv-sr-only" aria-live="polite">
             正在更新分类
           </span>
         ) : null}
         {failed ? (
-          <div aria-live="polite" class="atv-movie-home-recent-hot-status">
-            <span>分类暂时无法加载</span>
-            <button onClick={() => selectTag(activeTag)} type="button">
-              重试
+          <div role="alert" class="atv-movie-home-recent-status">
+            分类暂时无法加载
+            <button
+              type="button"
+              aria-label="重试"
+              onClick={() => {
+                setRequestTag(failed);
+                setFailed(null);
+              }}
+            >
+              <IconReset />
             </button>
           </div>
         ) : null}
-        {items.length > 0 ? (
-          <div class="atv-movie-home-recent-hot-grid">
-            {visibleItems.map((item) => (
-              <MoviePosterCard
-                episodesInfo={item.episodesInfo}
-                href={item.href}
-                isNew={item.isNew}
-                key={item.href}
-                poster={item.poster}
-                rating={item.rating}
-                title={item.title}
-              />
-            ))}
-          </div>
-        ) : null}
-        {items.length === 0 && loading ? (
-          <div aria-hidden="true" class="atv-movie-home-recent-hot-skeleton">
-            {recentHotSkeletonCards.map((index) => (
-              <div class="atv-movie-home-recent-hot-skeleton-card" key={index}>
-                <div class="atv-movie-home-recent-hot-skeleton-poster atv-skeleton-block" />
-                <div class="atv-movie-home-recent-hot-skeleton-title atv-skeleton-block" />
-              </div>
-            ))}
-          </div>
-        ) : null}
-        {items.length === 0 && !loading ? (
-          <p class="atv-movie-home-recent-hot-empty">{emptyMessage}</p>
-        ) : null}
-        {pageCount > 1 ? (
-          <MovieHomePagination
-            className="atv-movie-home-recent-hot-pagination"
-            label={`${section.title}分页`}
-            onPageChange={setPage}
-            page={page}
-            pageCount={pageCount}
+        {items.length || loading ? (
+          <RecentDeck
+            key={`${activeTag.label}:${page}`}
+            movie={movie}
+            visibleItems={visibleItems}
+            skeleton={skeleton}
+            direction={direction}
           />
         ) : null}
+        {!items.length && !loading && !failed ? (
+          <p>这个分类暂时没有内容</p>
+        ) : null}
       </div>
-    </Section>
+    </section>
   );
 };
-
+const RecentDeck = ({
+  movie,
+  visibleItems,
+  skeleton,
+  direction,
+}: {
+  movie: boolean;
+  visibleItems: RecentHotSectionData["items"];
+  skeleton: boolean;
+  direction: "next" | "prev" | undefined;
+}) => {
+  const wallSize = movie ? 10 : 8;
+  const gridItems = movie ? visibleItems : visibleItems.slice(2);
+  return (
+    <div>
+      {movie ? null : (
+        <MovieGrid
+          items={visibleItems.slice(0, 2)}
+          spotlight
+          direction={direction}
+          skeletonCount={skeleton ? 2 : 0}
+        />
+      )}
+      {gridItems.length || skeleton ? (
+        <MovieGrid
+          items={gridItems}
+          direction={direction}
+          skeletonCount={skeleton ? wallSize : 0}
+        />
+      ) : null}
+    </div>
+  );
+};
 export { RecentHotSection };

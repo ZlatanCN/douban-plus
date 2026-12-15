@@ -1,5 +1,3 @@
-import { useState } from "preact/hooks";
-
 import { postReviewVote, ReviewContentModal } from "@/domains/review-reader";
 import type { Review } from "@/domains/review-reader";
 import type {
@@ -7,13 +5,11 @@ import type {
   MovieHomeReview,
 } from "@/modules/movie-home/domain";
 import { IconArrow } from "@/shared/components/common/icons";
-import { SafeImage } from "@/shared/components/common/safe-image";
+import { PosterImage } from "@/shared/components/common/poster-image";
 import { Stars } from "@/shared/components/common/stars";
-import { Section } from "@/shared/components/layout/section";
-import { LoginModal } from "@/shared/components/login-modal";
+import { SectionMore } from "@/shared/components/layout/section";
 import { ModalSession } from "@/shared/components/modal";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { getCk } from "@/shared/utils/request";
 
 const readerReview = (source: MovieHomeReview): Review => ({
   avatar: "",
@@ -31,6 +27,9 @@ const readerReview = (source: MovieHomeReview): Review => ({
 });
 
 type ReviewsProps = {
+  loggedIn: boolean;
+  onLogin: (resumeVote?: () => void) => void;
+  refreshSession: () => void;
   reviews: NonNullable<MovieHomeData["reviews"]>;
 };
 
@@ -43,47 +42,52 @@ const MovieHomeReviewCard = ({
   onOpen: (review: MovieHomeReview) => void;
   review: MovieHomeReview;
 }) => {
+  const poster = review.poster ? (
+    <div class="atv-movie-home-review-poster">
+      <PosterImage alt="" poster={review.poster} />
+    </div>
+  ) : null;
   const open = (): void => onOpen(review);
   return (
-    <article class={`atv-movie-home-review${featured ? " is-featured" : ""}`}>
-      {review.poster ? (
-        <SafeImage
-          alt=""
-          className="atv-movie-home-review-poster"
-          fallback={null}
-          src={review.poster}
-        />
-      ) : null}
+    <article
+      class={`atv-movie-home-review ${featured ? "atv-movie-home-broadsheet-lead" : "atv-movie-home-broadsheet-col"}`}
+    >
+      {featured && poster}
       <div class="atv-movie-home-review-copy">
-        <header class="atv-movie-home-review-header">
-          <h3>
-            <button
-              aria-haspopup="dialog"
-              class="atv-movie-home-review-title"
-              onClick={open}
-              type="button"
-            >
-              {review.title}
-            </button>
-          </h3>
-          <p class="atv-movie-home-review-meta">
-            <a href={review.author.href}>{review.author.label}</a>
-            <span>
-              评论 <a href={review.subject.href}>{review.subject.label}</a>
-            </span>
-            {review.stars > 0 ? (
+        <header
+          class={featured ? undefined : "atv-movie-home-broadsheet-col-head"}
+        >
+          {!featured && poster}
+          <div>
+            <h3>
+              <button
+                aria-haspopup="dialog"
+                class="atv-movie-home-review-title"
+                onClick={open}
+                type="button"
+              >
+                {review.title}
+              </button>
+            </h3>
+            <p class="atv-movie-home-review-meta">
+              <a href={review.author.href}>{review.author.label}</a>
               <span>
-                <span class="atv-sr-only">
-                  {`作者评分 ${review.stars} 星，满分 5 星`}
-                </span>
-                <Stars
-                  className="atv-movie-home-review-stars"
-                  outOfFive
-                  score={review.stars}
-                />
+                评论 <a href={review.subject.href}>{review.subject.label}</a>
               </span>
-            ) : null}
-          </p>
+              {review.stars > 0 ? (
+                <span>
+                  <span class="atv-sr-only">
+                    {`作者评分 ${review.stars} 星，满分 5 星`}
+                  </span>
+                  <Stars
+                    className="atv-movie-home-review-stars"
+                    outOfFive
+                    score={review.stars}
+                  />
+                </span>
+              ) : null}
+            </p>
+          </div>
         </header>
         <p class="atv-movie-home-review-excerpt">{review.summary}</p>
         <button
@@ -100,46 +104,38 @@ const MovieHomeReviewCard = ({
   );
 };
 
-const Reviews = ({ reviews }: ReviewsProps) => {
+const Reviews = ({
+  reviews,
+  loggedIn,
+  onLogin,
+  refreshSession,
+}: ReviewsProps) => {
   const activeReview = useModalRequest<MovieHomeReview>();
-  const login = useModalRequest<{ action: string; resumeVote?: () => void }>();
-  const [loggedIn, setLoggedIn] = useState(() => Boolean(getCk()));
   const selected = activeReview.active;
   const [featured, ...remaining] = reviews.items;
   if (!featured) {
     return null;
   }
   const openReview = (review: MovieHomeReview): void => {
-    setLoggedIn(Boolean(getCk()));
+    refreshSession();
     activeReview.handleOpen(review);
   };
 
   return (
     <>
-      <Section
-        actions={
-          <>
-            <a
-              class="atv-section-more"
-              href={reviews.more.href}
-              rel="noopener"
-              target="_blank"
-            >
-              更多热门影评 →
-            </a>
-            <a
-              class="atv-section-more"
-              href={reviews.latest.href}
-              rel="noopener"
-              target="_blank"
-            >
-              新片影评 →
-            </a>
-          </>
-        }
+      <section
+        class="atv-movie-home-section"
         id="atv-movie-home-reviews"
-        title="最受欢迎的影评"
+        tabIndex={-1}
+        aria-labelledby="atv-movie-home-reviews-heading"
       >
+        <div class="atv-movie-home-section-heading">
+          <h2 id="atv-movie-home-reviews-heading">最受欢迎的影评</h2>
+          <div class="atv-movie-home-review-links">
+            <SectionMore href={reviews.more.href} text="更多热门影评 →" />
+            <SectionMore href={reviews.latest.href} text="新片影评 →" />
+          </div>
+        </div>
         <div class="atv-movie-home-reviews">
           <MovieHomeReviewCard featured onOpen={openReview} review={featured} />
           {remaining.length ? (
@@ -154,7 +150,7 @@ const Reviews = ({ reviews }: ReviewsProps) => {
             </div>
           ) : null}
         </div>
-      </Section>
+      </section>
       {selected ? (
         <ModalSession request={selected}>
           <ReviewContentModal
@@ -162,10 +158,10 @@ const Reviews = ({ reviews }: ReviewsProps) => {
             isAuthenticated={loggedIn}
             key={selected.value.id}
             onAuthenticationRequired={(_review, _direction, resumeVote) =>
-              login.handleOpen({ action: "给影评投票", resumeVote })
+              onLogin(resumeVote)
             }
             onClose={activeReview.handleClose}
-            onCommentLoginRequired={(action) => login.handleOpen({ action })}
+            onCommentLoginRequired={() => onLogin()}
             onVote={(rid, direction) =>
               postReviewVote(
                 new URL(selected.value.subject.href).pathname.split("/")[2] ??
@@ -175,18 +171,6 @@ const Reviews = ({ reviews }: ReviewsProps) => {
               )
             }
             review={readerReview(selected.value)}
-          />
-        </ModalSession>
-      ) : null}
-      {login.active ? (
-        <ModalSession request={login.active}>
-          <LoginModal
-            onAuthenticated={() => {
-              setLoggedIn(true);
-              login.active?.value.resumeVote?.();
-              login.handleClose();
-            }}
-            onClose={login.handleClose}
           />
         </ModalSession>
       ) : null}

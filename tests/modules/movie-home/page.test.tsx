@@ -28,6 +28,31 @@ describe("movie homepage interactions", () => {
     document.body.innerHTML = "";
   });
 
+  it("opens login from the guest masthead and removes the entry after authentication", async () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    vi.spyOn(request, "getCk").mockReturnValue("");
+    const ready = Promise.withResolvers<() => void>();
+    vi.spyOn(loginSession, "watchLoginSession").mockImplementation(
+      (_doc, onAuthenticated) => {
+        ready.resolve(onAuthenticated);
+        return () => {};
+      }
+    );
+    try {
+      movieHomePage.mount(doc);
+      const trigger = () =>
+        doc.querySelector<HTMLButtonElement>(".atv-movie-home-login");
+      expect(trigger()?.textContent).toBe("登录");
+      trigger()?.click();
+      const authenticate = await ready.promise;
+      expect(doc.querySelectorAll("#atv-login-modal")).toHaveLength(1);
+      authenticate();
+      await vi.waitFor(() => expect(trigger()).toBeNull());
+    } finally {
+      cleanup();
+    }
+  });
+
   it("shows a native author rating on the home card and in its review reader", async () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
     const rating = doc.createElement("span");

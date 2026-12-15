@@ -18,15 +18,32 @@ describe(movieHomePage.mount, () => {
     document.body.innerHTML = "";
   });
 
+  it("uses Section more links for screening and editorial exits", () => {
+    const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
+    try {
+      movieHomePage.mount(doc);
+      const links = doc.querySelectorAll(
+        'main a.atv-section-more[target="_blank"][rel="noopener"]'
+      );
+      expect([...links].map((link) => link.textContent)).toStrictEqual([
+        "全部正在热映 →",
+        "即将上映 →",
+        "更多榜单 →",
+        "更多热门影评 →",
+        "新片影评 →",
+      ]);
+    } finally {
+      cleanup();
+    }
+  });
+
   it("renders all available homepage content through the normal mount entry", () => {
     const { cleanup, doc } = createTestDoc(movieHomeFixture, "/");
 
     movieHomePage.mount(doc);
 
     const sectionTitles = [
-      ...doc.querySelectorAll<HTMLElement>(
-        "#atv-douban-root main .atv-section h2"
-      ),
+      ...doc.querySelectorAll<HTMLElement>("#atv-douban-root main section h2"),
     ].map((heading) => heading.textContent);
 
     expect({
@@ -225,9 +242,7 @@ describe(movieHomePage.mount, () => {
     movieHomePage.mount(doc);
 
     const titles = [
-      ...doc.querySelectorAll<HTMLElement>(
-        "#atv-douban-root main .atv-section h2"
-      ),
+      ...doc.querySelectorAll<HTMLElement>("#atv-douban-root main section h2"),
     ].map((heading) => heading.textContent);
     expect(titles).toStrictEqual([
       "正在热映",
@@ -259,7 +274,7 @@ describe(movieHomePage.mount, () => {
     expect(
       [
         ...doc.querySelectorAll<HTMLElement>(
-          "#atv-douban-root main .atv-section h2"
+          "#atv-douban-root main section h2"
         ),
       ].map((heading) => heading.textContent)
     ).toStrictEqual(["正在热映"]);
@@ -276,9 +291,7 @@ describe(movieHomePage.mount, () => {
     movieHomePage.mount(doc);
 
     const titles = [
-      ...doc.querySelectorAll<HTMLElement>(
-        "#atv-douban-root main .atv-section h2"
-      ),
+      ...doc.querySelectorAll<HTMLElement>("#atv-douban-root main section h2"),
     ].map((heading) => heading.textContent);
     expect(titles).toStrictEqual([
       "正在热映",

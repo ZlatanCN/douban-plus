@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { chromium } from "playwright";
-import type { BrowserContext, Page } from "playwright";
+import type { BrowserContext, Page, Locator } from "playwright";
 
 import { gmShim, injectAfterLoad } from "../qa/constants";
 import { comparisonInBrowser } from "./image-comparison";
@@ -15,9 +15,10 @@ const OUTPUT_DIR = "/private/tmp/douban-plus-movie-home-visual";
 const UPDATE_BASELINES = process.argv.includes("--update");
 const PIXEL_RATIO_THRESHOLD = 0.01;
 const STATIC_IMAGE =
-  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><defs><linearGradient id="art" x2="0.9" y2="1"><stop stop-color="#5c7884"/><stop offset="1" stop-color="#1c2027"/></linearGradient></defs><rect width="300" height="450" fill="url(#art)"/><circle cx="185" cy="155" r="95" fill="#b6bdad" opacity=".35"/></svg>';
 
 const VIEWPORTS = [
+  { name: "desktop-1440", width: 1440, height: 960 },
   { name: "desktop-1024", width: 1024, height: 1200 },
   { name: "mobile-390", width: 390, height: 844 },
 ] as const;
@@ -26,6 +27,9 @@ const stabilizePage = async (page: Page): Promise<void> => {
   await page.waitForSelector("#atv-douban-root .atv-movie-home", {
     state: "attached",
   });
+  await page
+    .locator('.atv-movie-home-section[data-kind="tv"] .atv-movie-home-next')
+    .waitFor({ timeout: 3000 });
   await page.addStyleTag({
     content: `
       *,
@@ -35,11 +39,6 @@ const stabilizePage = async (page: Page): Promise<void> => {
         caret-color: transparent !important;
         scroll-behavior: auto !important;
         transition: none !important;
-      }
-
-      .atv-section-reveal {
-        opacity: 1 !important;
-        transform: none !important;
       }
 
       #atv-douban-root {
@@ -57,6 +56,63 @@ const stabilizePage = async (page: Page): Promise<void> => {
     );
     window.scrollTo(0, 0);
   });
+};
+
+const measureFilm = async (page: Page, card: Locator) => {
+  await card.evaluate((el) =>
+    el.querySelector("a")?.focus({ preventScroll: true })
+  );
+  await page.waitForFunction(
+    (el) =>
+      el?.dataset.active === "true" &&
+      el.querySelector("a")?.href ===
+        document.querySelector<HTMLAnchorElement>(
+          ".atv-movie-home-stage-detail"
+        )?.href,
+    await card.elementHandle(),
+    { timeout: 2000 }
+  );
+  return page
+    .locator("#atv-movie-home-now-playing article")
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+};
+const checkStage = async (page: Page, mobile: boolean) => {
+  const cards = page.locator("#atv-movie-home-now-playing article");
+  const positions = [];
+  for (const card of await cards.all()) {
+    // oxlint-disable-next-line no-await-in-loop -- Each film must render before the next focus change.
+    const top = await measureFilm(page, card);
+    positions.push(top);
+  }
+  if (positions.length !== 5 || new Set(positions).size !== 1) {
+    throw new Error(`Spotlight shifted: ${positions.join(",")}`);
+  }
+  if (mobile) {
+    await cards.first().locator("a").first().focus();
+    await page
+      .locator(".atv-movie-home-screening")
+      .evaluate((el) =>
+        el.scrollTo({ left: el.scrollWidth, behavior: "instant" })
+      );
+    await page.waitForSelector(
+      '.atv-movie-home-screening article:last-child[data-active="true"]',
+      { timeout: 2500 }
+    );
+  }
+  const next = page.locator(
+    ".atv-movie-home-hot-pagination .atv-movie-home-next"
+  );
+  await next.focus();
+  await next.press("Enter");
+  await page.waitForSelector(
+    '.atv-movie-home-hot-pagination .atv-movie-home-next[aria-disabled="true"]',
+    { timeout: 2000 }
+  );
+  if (!(await next.evaluate((el) => el === document.activeElement))) {
+    throw new Error("Paging dropped focus");
+  }
+  console.log("Spotlight displacement 0px, links and pager focus verified");
 };
 
 const runViewport = async (
@@ -111,6 +167,7 @@ const runViewport = async (
     console.log(`${viewport.name}: screenshot captured`);
     await writeFile(path.join(OUTPUT_DIR, `${viewport.name}.png`), screenshot);
 
+    await checkStage(page, viewport.width === 390);
     const baselinePath = path.join(
       BASELINE_DIR,
       `movie-home-${viewport.name}.png`
@@ -168,10 +225,48 @@ const run = async (): Promise<void> => {
         status: 200,
       });
     }
+    const url = new URL(route.request().url());
+    if (url.pathname.includes("/recent_hot/")) {
+      const tv = url.pathname.endsWith("/tv");
+      const items = Array.from({ length: 12 }, (_, i) => ({
+        id: 100 + i,
+        title: [
+          "春天",
+          "一场漫长的旅行",
+          "云中彼岸",
+          "黑球",
+          "夏日来信",
+          "没有海报的作品",
+          "浮光",
+          "日出",
+          "试探",
+          "远山",
+          "秋天",
+          "冬天",
+        ][i],
+        episodes_info: tv ? "更新至第 8 集" : "",
+        is_new: i === 0,
+        pic:
+          i === 5
+            ? null
+            : {
+                normal:
+                  "https://img3.doubanio.com/view/photo/s_ratio_poster/public/p2937429510.jpg",
+              },
+        rating: i === 1 ? null : { value: 8.3 },
+      }));
+      return route.fulfill({
+        json: { items },
+        headers: {
+          "access-control-allow-origin": "https://movie.douban.com",
+          "access-control-allow-credentials": "true",
+        },
+      });
+    }
     if (route.request().resourceType() === "image") {
       return route.fulfill({
-        body: Buffer.from(STATIC_IMAGE, "base64"),
-        contentType: "image/png",
+        body: STATIC_IMAGE,
+        contentType: "image/svg+xml",
         status: 200,
       });
     }

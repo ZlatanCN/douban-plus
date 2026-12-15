@@ -1,80 +1,87 @@
-@media (width <= 1024px) {
-  .atv-movie-home-header {
-    grid-template-areas:
-      "brand brand"
-      "nav nav";
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .atv-movie-home-recommendations {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (width <= 768px) {
+@media (width <= 720px) {
   .atv-movie-home {
-    padding-bottom: 40px;
+    padding-bottom: 88px;
   }
 
   .atv-movie-home-header {
-    padding: 22px var(--atv-page-frame-gutter) 16px;
-    gap: 12px;
+    gap: 12px 16px;
+    grid-template-areas: "brand search" "nav nav";
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .atv-movie-home .atv-section {
-    padding: 36px var(--atv-page-frame-gutter);
+  .atv-movie-home-nav ul {
+    padding-right: 24px;
+    mask-image: linear-gradient(90deg, black 88%, transparent);
   }
 
-  .atv-movie-home .atv-section ~ .atv-section {
-    padding-top: 0;
+  .atv-movie-home main > section {
+    margin-top: 76px;
   }
 
-  .atv-movie-home-grid {
-    gap: 24px 16px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .atv-movie-home-ranking,
-  .atv-movie-home-lists {
-    grid-template-columns: 1fr;
-  }
-
-  .atv-movie-home-ranking {
-    grid-auto-flow: row;
-    grid-template-rows: none;
-  }
-
-  .atv-movie-home-ranking-entry {
-    padding-inline: 4px;
-  }
-
-  .atv-movie-home-recommendations > a {
-    gap: 16px;
-    grid-template-columns: 42% minmax(0, 1fr);
-  }
-
-  .atv-movie-home-recommendations > a > span {
-    padding: 0;
+  .atv-movie-home-pagination button {
+    width: 40px;
+    height: 40px;
   }
 }
 
-@media (width <= 380px) {
-  .atv-movie-home-grid {
-    gap: 14px;
+@keyframes atv-home-wave {
+  from {
+    opacity: 0;
+    translate: var(--wave-from, 0) var(--wave-rise, 14px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atv-movie-home main > section {
+    transition:
+      opacity calc(var(--atv-duration-content) + var(--atv-duration-press))
+        var(--atv-ease-out),
+      transform calc(var(--atv-duration-content) + var(--atv-duration-reveal))
+        var(--atv-ease-out);
   }
 
-  .atv-movie-home-recommendations > a {
-    gap: 12px;
-    grid-template-columns: minmax(112px, 42%) minmax(0, 1fr);
+  .atv-movie-home main > section.is-waiting:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .atv-movie-home-wave[data-direction="next"] {
+    --wave-from: 18px;
+    --wave-rise: 0px;
+  }
+
+  .atv-movie-home-wave[data-direction="prev"] {
+    --wave-from: -18px;
+    --wave-rise: 0px;
+  }
+
+  .atv-movie-home-wave > * {
+    animation: atv-home-wave var(--atv-duration-content) var(--atv-ease-out)
+      backwards;
+  }
+
+  .atv-movie-home-wave > :nth-child(2) {
+    animation-delay: 36ms;
+  }
+
+  .atv-movie-home-wave > :nth-child(3) {
+    animation-delay: 66ms;
+  }
+
+  .atv-movie-home-wave > :nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  .atv-movie-home-wave > :nth-child(n + 5) {
+    animation-delay: 108ms;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atv-movie-home-poster img,
-  .atv-movie-home-poster,
-  .atv-movie-home-ticket,
-  .atv-movie-home-pagination button,
-  .atv-movie-home-nav a {
+  .atv-movie-home main *,
+  .atv-movie-home main *::before,
+  .atv-movie-home main *::after {
+    scroll-behavior: auto;
     transition: none;
   }
 }
