@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import {
+  useCallback,
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+} from "preact/hooks";
 
 import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 import {
@@ -24,7 +30,8 @@ const getScrollMarginTop = (element: Element, view: Window): number => {
 
 const useStickyNavigation = (
   doc: Document,
-  sections: readonly StickyNavigationSection[]
+  sections: readonly StickyNavigationSection[],
+  loginOpen = false
 ) => {
   const view = doc.defaultView ?? window;
   const [activeSectionId, setActiveSectionId] = useState("");
@@ -38,7 +45,8 @@ const useStickyNavigation = (
   const searchOpenRef = useRef(false);
   const lastScrolledPastThresholdRef = useRef(scrolledPastThreshold);
   const navRef = useRef<HTMLElement | null>(null);
-  const visible = mode === "always" || scrolledPastThreshold || searchOpen;
+  const visible =
+    mode === "always" || scrolledPastThreshold || searchOpen || loginOpen;
 
   const moveFocusOutOfNavigation = useCallback(() => {
     const nav = navRef.current;
@@ -65,6 +73,11 @@ const useStickyNavigation = (
     [moveFocusOutOfNavigation, view]
   );
 
+  useLayoutEffect(() => {
+    if (!visible) {
+      moveFocusOutOfNavigation();
+    }
+  }, [visible, moveFocusOutOfNavigation]);
   /* ── User visibility preference ───────────────────────── */
   useEffect(
     () =>

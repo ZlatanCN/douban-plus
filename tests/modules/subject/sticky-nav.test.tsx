@@ -1,10 +1,48 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, onTestFinished } from "vitest";
 
 import { StickyNav } from "@/shared/components/layout/sticky-nav";
+import * as loginSession from "@/shared/components/login-modal/login-session";
+import * as profiles from "@/shared/runtime/account-profile";
+import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 
 import { makeProps, renderNavigation } from "./sticky-nav-test-support";
 
 describe(StickyNav, () => {
+  it("opens shared login on standalone pages and preserves the auto nav until completion", async () => {
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
+    vi.spyOn(stickyNavPreference, "getMode").mockReturnValue("auto");
+    const ready = Promise.withResolvers<() => void>();
+    vi.spyOn(loginSession, "watchLoginSession").mockImplementation(
+      (_doc, done) => {
+        ready.resolve(done);
+        return () => {};
+      }
+    );
+    vi.spyOn(profiles, "resolveAccountProfile").mockResolvedValue({
+      name: "我",
+      href: "https://www.douban.com/people/123/",
+      avatarUrl: null,
+    });
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
+    expect(root.querySelector("nav")?.hasAttribute("inert")).toBeTruthy();
+    const nav = root.querySelector("nav");
+    root
+      .querySelector<HTMLButtonElement>("button.atv-account-trigger")
+      ?.click();
+    const finish = await ready.promise;
+    expect(nav?.hasAttribute("inert")).toBeFalsy();
+    expect(root.querySelectorAll("#atv-login-modal")).toHaveLength(1);
+    finish();
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector("a.atv-account-trigger")?.getAttribute("href")
+      ).toBe("https://www.douban.com/people/123/")
+    );
+    expect(nav?.hasAttribute("inert")).toBeTruthy();
+  });
+
   it("renders the title from data.title.primary", () => {
     const root = renderNavigation(<StickyNav {...makeProps()} />);
     expect(root.querySelector(".atv-stickynav-title")?.textContent).toBe(

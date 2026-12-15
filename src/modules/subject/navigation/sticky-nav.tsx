@@ -7,8 +7,8 @@ type SubjectStickyNavProps = Omit<StickyNavProps, "className" | "title"> & {
   title: Pick<TitleInfo, "full" | "primary" | "seasonLabel">;
 };
 
-const SubjectStickyNav = ({ doc, sections, title }: SubjectStickyNavProps) => (
-  <StickyNav doc={doc} sections={sections} title={displayTitle(title)} />
+const SubjectStickyNav = ({ title, ...props }: SubjectStickyNavProps) => (
+  <StickyNav {...props} title={displayTitle(title)} />
 );
 
 export { SubjectStickyNav };
