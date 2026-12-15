@@ -36,6 +36,17 @@ type MovieHomeRecentHotTag = {
   type: string;
 };
 
+type MovieHomeSubjectAbstract = {
+  actors: string[];
+  directors: string[];
+  duration: string;
+  playable: boolean;
+  region: string;
+  shortComment: { author: string; content: string } | null;
+  types: string[];
+  year: string;
+};
+
 type MovieHomeRecentHotItem = {
   episodesInfo: string | null;
   href: string;
@@ -104,5 +115,6 @@ export type {
   MovieHomeRecentHotTag,
   MovieHomeRecommendation,
   MovieHomeReview,
+  MovieHomeSubjectAbstract,
   WebLink,
 };
