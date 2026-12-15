@@ -513,6 +513,25 @@ const IconCopy = (props: IconProps) => (
   </svg>
 );
 
+const IconUser = (props: IconProps) => (
+  <svg
+    viewBox="0 0 16 16"
+    width="16"
+    height="16"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    {...props}
+  >
+    <circle cx="8" cy="5.25" r="2.75" />
+    <path
+      d="M2.75 13.75c.6-2.55 2.55-3.9 5.25-3.9s4.65 1.35 5.25 3.9"
+      stroke-linecap="round"
+    />
+  </svg>
+);
+
 const IconUpload = (props: IconProps) => (
   <svg
     aria-hidden="true"
@@ -597,6 +616,7 @@ export {
   IconThumb,
   IconTrash,
   IconUpload,
+  IconUser,
   IconVoteTriangle,
   LogoDouban,
   LogoImdb,

@@ -41,9 +41,9 @@ describe("sticky navigation styles", () => {
     );
   });
 
-  it("centers an icon in the shared search trigger", () => {
+  it("centers the search and account icons in equally sized triggers", () => {
     expect(sharedLayoutCss).toMatch(
-      /\.atv-search-trigger \{[^}]*width: 36px;[^}]*height: 36px;[^}]*justify-content: center;/u
+      /\.atv-search-trigger,\s*\.atv-account-trigger \{[^}]*width: 36px;[^}]*height: 36px;[^}]*justify-content: center;/u
     );
   });
 });

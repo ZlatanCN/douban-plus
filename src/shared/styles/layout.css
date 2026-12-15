@@ -1,5 +1,6 @@
 /* ---------- Section ---------- */
-.atv-search-trigger {
+.atv-search-trigger,
+.atv-account-trigger {
   display: inline-flex;
   width: 36px;
   height: 36px;
@@ -21,11 +22,11 @@
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
-.atv-search-trigger:active {
+:is(.atv-search-trigger, .atv-account-trigger):active {
   transform: scale(0.97);
 }
 
-.atv-search-trigger:focus-visible {
+:is(.atv-search-trigger, .atv-account-trigger):focus-visible {
   border-color: var(--atv-border-strong);
   background: var(--atv-bg-hover-strong);
   color: var(--atv-text-primary);
@@ -34,7 +35,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-search-trigger:hover {
+  :is(.atv-search-trigger, .atv-account-trigger):hover {
     border-color: var(--atv-border-strong);
     background: var(--atv-bg-hover-strong);
     color: var(--atv-text-primary);
@@ -42,8 +43,159 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atv-search-trigger {
+  .atv-search-trigger,
+  .atv-account-trigger {
     transition: none;
+  }
+}
+
+.atv-account-trigger {
+  position: relative;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.atv-account-trigger:disabled {
+  cursor: default;
+}
+
+.atv-account-trigger.is-fallback {
+  border-color: var(--atv-border-medium);
+  background: var(--atv-bg-tertiary);
+  color: var(--atv-text-emphasis);
+  font-size: var(--atv-type-caption);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-account-trigger.is-avatar,
+.atv-account-trigger[aria-busy="true"] {
+  border-color: var(--atv-border-medium);
+  background: var(--atv-bg-secondary);
+}
+
+.atv-account-avatar-frame,
+.atv-account-skeleton {
+  position: absolute;
+  overflow: hidden;
+  border-radius: inherit;
+  inset: 0;
+}
+
+.atv-account-avatar-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atv-account-avatar-frame::after {
+  position: absolute;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--atv-artwork-outline);
+  content: "";
+  inset: 0;
+}
+
+.atv-account-skeleton {
+  background: var(--atv-bg-secondary);
+}
+
+.atv-account-tooltip {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 9px);
+  right: 0;
+  overflow: hidden;
+  max-width: min(280px, 80vw);
+  padding: 5px 9px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-card);
+  box-shadow: var(--atv-shadow-popover);
+  color: var(--atv-text-emphasis);
+  font-size: var(--atv-type-caption-sm);
+  font-weight: var(--atv-font-weight-medium);
+  line-height: 1.25;
+  opacity: 0;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  transform-origin: top right;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-account-trigger.is-avatar:hover {
+    border-color: var(--atv-border-emphasis);
+    box-shadow: 0 0 0 3px var(--atv-bg-elevated);
+  }
+
+  .atv-account-trigger:hover img {
+    filter: brightness(1.07);
+  }
+
+  .atv-account-trigger:not(:disabled):is(:hover, :focus-visible)
+    .atv-account-tooltip {
+    opacity: 1;
+    transform: none;
+    transition-delay: var(--atv-duration-reveal);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atv-account-avatar-frame img {
+    transition:
+      opacity var(--atv-duration-reveal) var(--atv-ease-out),
+      filter var(--atv-duration-hover) var(--atv-ease-out);
+  }
+
+  .atv-account-trigger[aria-busy="true"] img {
+    opacity: 0;
+  }
+
+  .atv-account-tooltip {
+    transform: translateY(-4px) scale(0.97);
+    transition:
+      opacity var(--atv-duration-hover) var(--atv-ease-out),
+      transform var(--atv-duration-hover) var(--atv-ease-out);
+  }
+
+  .atv-account-skeleton::after {
+    position: absolute;
+    animation: atv-account-shimmer calc(6 * var(--atv-duration-reveal))
+      var(--atv-ease-out) infinite;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      var(--atv-bg-hover-strong) 48%,
+      transparent 76%
+    );
+    content: "";
+    inset: 0;
+    transform: translateX(-100%);
+  }
+
+  .atv-account-trigger.is-nudging {
+    animation: atv-account-nudge var(--atv-duration-content) var(--atv-ease-out);
+  }
+}
+
+@keyframes atv-account-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes atv-account-nudge {
+  0% {
+    transform: scale(0.96);
+  }
+
+  45% {
+    transform: translateY(-2.5px) scale(1.02);
+  }
+
+  100% {
+    transform: none;
   }
 }
 
