@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Douban Plus
 // @namespace    https://github.com/ZlatanCN/douban-plus
-// @version      1.8.5
+// @version      1.9.0
 // @author       Gabriel Zhu
 // @description  适配 Tampermonkey 和 ScriptCat 的豆瓣增强脚本。以暗色影院布局重排电影首页、作品详情及子页、影人页和个人主页，提供全站搜索直达、六大平台评分、单集评分与书影音实体陈列架，保留豆瓣原生登录、标记与创作功能。
 // @license      MIT
