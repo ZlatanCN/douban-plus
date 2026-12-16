@@ -117,7 +117,11 @@ const detectS3State = (
   );
 
   const ratingInput = root.querySelector<HTMLInputElement>("#n_rating");
-  const rating = ratingInput ? Math.trunc(Number(ratingInput.value)) : 0;
+  const rawRating = ratingInput ? Number(ratingInput.value) : 0;
+  const rating =
+    Number.isInteger(rawRating) && rawRating >= 0 && rawRating <= 5
+      ? rawRating
+      : 0;
 
   const dateEl = root.querySelector<HTMLElement>(".collection_date");
   const date = dateEl ? (dateEl.textContent || "").trim() : "";

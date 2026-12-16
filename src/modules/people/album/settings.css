@@ -1,0 +1,306 @@
+.atv-album-settings {
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px 24px;
+  border-left: 1px solid var(--atv-border-subtle);
+  background: var(--atv-bg-secondary);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.atv-album-settings fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.atv-album-consent,
+.atv-album-settings small,
+.atv-album-hint,
+.atv-album-statement {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+}
+
+.atv-album-tabs {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--atv-radius-md);
+  margin-bottom: 18px;
+  background: var(--atv-bg-primary);
+}
+
+.atv-album-tabs button,
+.atv-album-options button,
+.atv-album-channel,
+.atv-album-statement {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--atv-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-album-tabs button,
+.atv-album-options button,
+.atv-album-channel {
+  color: inherit;
+  font: inherit;
+}
+
+.atv-album-tabs button {
+  flex: 1;
+}
+
+.atv-album-tabs button[aria-pressed="true"] {
+  background: var(--atv-bg-tertiary);
+  color: var(--atv-text-primary);
+  font-weight: var(--atv-font-weight-medium);
+}
+
+.atv-album-options {
+  display: grid;
+  overflow: auto;
+  max-height: 260px;
+  margin: 12px 0;
+  gap: 4px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.atv-album-options button {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.atv-album-options button[aria-pressed="true"] {
+  background: var(--atv-accent-active);
+  box-shadow: inset 0 0 0 1px var(--atv-accent-border-strong);
+  color: var(--atv-text-primary);
+}
+
+.atv-album-field {
+  display: block;
+  margin: 14px 0;
+}
+
+.atv-album-field > span,
+.atv-album-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.atv-album-field > span {
+  margin-bottom: 7px;
+  font-weight: var(--atv-font-weight-medium);
+}
+
+.atv-album-field small:last-child,
+.atv-album-channel > span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-album-box {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-emphasis);
+  font: inherit;
+  line-height: 1.5;
+  resize: none;
+  transition: border-color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-album-box::placeholder {
+  color: var(--atv-text-tertiary);
+}
+
+.atv-album-field textarea {
+  height: 70px;
+}
+
+.atv-album-settings .atv-album-row {
+  width: 100%;
+  min-height: 44px;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.atv-album-row .atv-drawer-select select {
+  max-width: 100%;
+  min-height: 30px;
+}
+
+.atv-album-channel > span {
+  overflow: hidden;
+  max-width: 55%;
+  color: var(--atv-text-emphasis);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-album-channel > svg {
+  width: 12px;
+  height: 12px;
+  color: var(--atv-text-tertiary);
+  transform: rotate(-90deg);
+}
+
+.atv-album-channel + .atv-album-row {
+  border-top: 1px solid var(--atv-border-subtle);
+  margin-top: 10px;
+}
+
+.atv-album-statement {
+  min-height: 26px;
+  padding: 0;
+  color: var(--atv-text-secondary);
+  scroll-margin-top: 56px;
+  white-space: nowrap;
+}
+
+.atv-album-settings
+  :is(
+    button,
+    input:not(.atv-interest-modal-tag-input),
+    textarea,
+    select
+  ):focus-visible {
+  outline: 2px solid var(--atv-text-emphasis);
+  outline-offset: 2px;
+}
+
+.atv-album-options button:focus-visible {
+  outline-offset: -2px;
+}
+
+.atv-album-settings button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.atv-album-details {
+  display: grid;
+  min-width: 0;
+  flex: none;
+  align-items: start;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--atv-border-subtle);
+  margin: 0;
+  color: var(--atv-text-tertiary);
+  column-gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.atv-album-details > svg {
+  margin: 9px 0 0 2px;
+}
+
+.atv-album-details textarea {
+  height: 60px;
+  box-sizing: border-box;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--atv-text-secondary);
+  font: inherit;
+  font-size: var(--atv-type-body-sm);
+  resize: none;
+}
+
+.atv-album-tag-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.atv-album-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
+.atv-album-tags button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.atv-album-hint {
+  display: block;
+  margin: 12px 0 0;
+}
+
+.atv-album-hint[data-error="true"] {
+  color: var(--atv-danger);
+}
+
+.atv-album-declaration {
+  margin: 8px 0 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (hover: hover) {
+  .atv-album-box:hover {
+    border-color: var(--atv-border-medium);
+  }
+
+  .atv-album-options button[aria-pressed="false"]:hover,
+  .atv-album-tabs button[aria-pressed="false"]:enabled:hover {
+    background: var(--atv-bg-hover-strong);
+  }
+
+  .atv-album-channel:hover,
+  .atv-album-statement:hover {
+    color: var(--atv-text-primary);
+  }
+}
+
+@media (height <= 770px) {
+  .atv-album-settings {
+    padding-block: 14px;
+  }
+
+  .atv-album-settings .atv-album-row {
+    min-height: 38px;
+  }
+
+  .atv-album-tabs {
+    margin-bottom: 10px;
+  }
+
+  .atv-album-field {
+    margin: 10px 0;
+  }
+}
+
+@media (width <= 690px) {
+  .atv-album-settings {
+    overflow: visible;
+    padding: 16px;
+    border-top: 1px solid var(--atv-border-subtle);
+    border-left: 0;
+  }
+}

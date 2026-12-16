@@ -13,11 +13,26 @@ const peopleFor = (
 ): EntityMapping[] =>
   mappings.filter((mapping) => mapping.kind === kind && mapping.rtId === rtId);
 
+const imdbIdsFor = (mappings: EntityMapping[]): string[] =>
+  [
+    ...new Set(
+      mappings
+        .flatMap((work) => claimValues(work.entity.claims?.P345))
+        .map(String)
+        .filter((id) => /^tt\d{7,}$/u.test(id))
+    ),
+  ].toSorted();
+
 const identityFor = (
   mappings: EntityMapping[],
   context: ResolutionContext,
   mapping: Extract<RottenMapping, { status: "matched" }>
-): { identityImdbIds: string[]; identityPersonIds: string[] } => {
+): {
+  identityImdbIds: string[];
+  identityPersonIds: string[];
+  identityWorkId?: string;
+  seasonImdbIds: string[];
+} => {
   const property = context.kind === "movie" ? "P57" : "P170";
   let workMappings: EntityMapping[];
   if (context.kind === "movie") {
@@ -40,15 +55,17 @@ const identityFor = (
       )
     ),
   ].toSorted();
-  const identityImdbIds = [
-    ...new Set(
-      workMappings
-        .flatMap((work) => claimValues(work.entity.claims?.P345))
-        .map(String)
-        .filter((id) => /^tt\d{7,}$/u.test(id))
-    ),
-  ].toSorted();
-  return { identityImdbIds, identityPersonIds };
+  const [workId, ...otherWorkIds] = new Set(
+    workMappings.map(({ entity }) => entity.id)
+  );
+  return {
+    ...(context.kind === "movie" && workId && otherWorkIds.length === 0
+      ? { identityWorkId: workId }
+      : {}),
+    identityImdbIds: imdbIdsFor(workMappings),
+    identityPersonIds,
+    seasonImdbIds: imdbIdsFor(peopleFor(mappings, "season", mapping.rtId)),
+  };
 };
 
 const fromSettledLookup = (

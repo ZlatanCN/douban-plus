@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Comment } from "@/modules/subject/domain";
@@ -90,16 +91,49 @@ describe("Resolved comments runtime hook", () => {
 
   it("keeps a linked comment's original avatar when profile lookup fails", async () => {
     const rawAvatarUrl = "https://example.com/failed-avatar.jpg";
+    const profileLink = "https://www.douban.com/people/resolved-failure/";
     mockRequest.mockRejectedValue(new Error("profile unavailable"));
     const root = renderProbe([
       makeComment({
         avatar: rawAvatarUrl,
-        link: "https://www.douban.com/people/resolved-failure/",
+        link: profileLink,
       }),
     ]);
 
     await vi.waitFor(() =>
-      expect(root.querySelector("output")?.dataset.avatars).toBe(rawAvatarUrl)
+      expect(mockRequest).toHaveBeenCalledExactlyOnceWith(
+        profileLink,
+        document.location.href
+      )
+    );
+    expect(root.querySelector("output")?.dataset.avatars).toBe(rawAvatarUrl);
+  });
+
+  it("fetches avatar profiles only from Douban without discarding extracted avatars", async () => {
+    const profileLink = "https://www.douban.com/people/resolved-trusted/";
+    const outsideLink = "https://www.douban.com.example.test/people/untrusted/";
+    const rawAvatarUrl = "https://example.test/avatar.jpg";
+    const comments = [
+      makeComment({ cid: "trusted", link: profileLink }),
+      makeComment({
+        avatar: rawAvatarUrl,
+        cid: "untrusted",
+        link: outsideLink,
+      }),
+    ];
+    const root = document.createElement("div");
+    mockRequest.mockResolvedValue("<main></main>");
+
+    await act(() => {
+      render(<ResolvedCommentsProbe comments={comments} />, root);
+    });
+
+    expect(mockRequest).toHaveBeenCalledExactlyOnceWith(
+      profileLink,
+      document.location.href
+    );
+    expect(root.querySelector("output")?.dataset.avatars).toBe(
+      `|${rawAvatarUrl}`
     );
   });
 });

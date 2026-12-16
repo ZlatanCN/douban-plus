@@ -1,14 +1,23 @@
+import { classifyDiscussions } from "@/domains/subject-discussions";
+import type { DiscussionSource } from "@/domains/subject-discussions";
 import type {
   DiscussionActivity,
   DiscussionAuthor,
   DiscussionData,
+  DiscussionTopic,
 } from "@/modules/subject/domain";
 import { Section } from "@/shared/components/layout/section";
+import { ModalSession } from "@/shared/components/modal/modal-session";
+import { useModalRequest } from "@/shared/hooks/use-modal-request";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
+import { DiscussionModal } from "./discussion-modal";
 
-type DiscussionsSectionProps = {
+type DiscussionBoardProps = {
   discussions: DiscussionData;
+  onOpenTopic: (topic: DiscussionTopic, trigger: HTMLAnchorElement) => void;
+  onOpenAll: (source: DiscussionSource, trigger: HTMLAnchorElement) => void;
 };
 
 const DiscussionAuthorLink = ({ author }: { author: DiscussionAuthor }) =>
@@ -68,17 +77,37 @@ const DiscussionMetadata = ({
     </div>
   ) : null;
 
-const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
-  discussions.topics.length ? (
+const DiscussionBoard = ({
+  discussions,
+  onOpenAll,
+  onOpenTopic,
+}: DiscussionBoardProps) => {
+  const collection = discussions.allDiscussions;
+  const source = collection && classifyDiscussions(collection.href);
+  return discussions.topics.length || source ? (
     <Section
+      actions={
+        source && collection ? (
+          <a
+            aria-haspopup="dialog"
+            class="atv-section-more"
+            href={collection.href}
+            onClick={(event) => {
+              const trigger = event.currentTarget;
+              handleNativeNavigationLink(event, false, () =>
+                onOpenAll(source, trigger)
+              );
+            }}
+            rel="noopener"
+            target="_blank"
+          >
+            查看全部 →
+          </a>
+        ) : null
+      }
       id="atv-discussions"
-      {...(discussions.allDiscussions
-        ? {
-            moreLink: {
-              href: discussions.allDiscussions.href,
-              text: "查看全部 →",
-            },
-          }
+      {...(collection && !source
+        ? { moreLink: { href: collection.href, text: "查看全部 →" } }
         : {})}
       title={getSubjectSectionCopy("discussions")}
     >
@@ -86,9 +115,15 @@ const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
         {discussions.topics.map((topic, index) => (
           <article class="atv-discussion-row" key={`${topic.href}-${index}`}>
             <a
+              aria-haspopup="dialog"
               aria-label={`打开讨论：${topic.title}`}
               class="atv-discussion-topic-link"
               href={topic.href}
+              onClick={(event) =>
+                handleNativeNavigationLink(event, false, () =>
+                  onOpenTopic(topic, event.currentTarget)
+                )
+              }
               rel="noopener"
               target="_blank"
             />
@@ -96,7 +131,7 @@ const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
               <div class="atv-discussion-title-row">
                 <h3 class="atv-discussion-title">{topic.title}</h3>
                 <span aria-hidden="true" class="atv-discussion-arrow">
-                  ↗
+                  ›
                 </span>
               </div>
               <DiscussionMetadata
@@ -112,5 +147,51 @@ const DiscussionsSection = ({ discussions }: DiscussionsSectionProps) =>
       </div>
     </Section>
   ) : null;
+};
+
+const DiscussionsSection = ({
+  authRevision,
+  discussions,
+  loggedIn,
+  onLoginRequired,
+  onOpenAll,
+}: {
+  authRevision: number;
+  discussions: DiscussionData;
+  loggedIn: boolean;
+  onLoginRequired: (action: string) => void;
+  onOpenAll: DiscussionBoardProps["onOpenAll"];
+}) => {
+  const { active, handleClose, handleOpen } = useModalRequest<{
+    topic: DiscussionTopic;
+    trigger: HTMLAnchorElement;
+  }>();
+  return (
+    <>
+      <DiscussionBoard
+        discussions={discussions}
+        onOpenAll={onOpenAll}
+        onOpenTopic={(topic, trigger) => handleOpen({ topic, trigger })}
+      />
+      {active ? (
+        <ModalSession request={active}>
+          <DiscussionModal
+            authRevision={authRevision}
+            key={active.value.topic.href}
+            loggedIn={loggedIn}
+            onClose={() => {
+              handleClose();
+              requestAnimationFrame(() =>
+                active.value.trigger.focus({ preventScroll: true })
+              );
+            }}
+            onLoginRequired={onLoginRequired}
+            topic={active.value.topic}
+          />
+        </ModalSession>
+      ) : null}
+    </>
+  );
+};
 
 export { DiscussionsSection };

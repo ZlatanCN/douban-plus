@@ -1,0 +1,494 @@
+.atv-movie-home-stage {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  min-height: min(94dvh, 880px);
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: clamp(56px, 7vh, 88px);
+  isolation: isolate;
+}
+
+.atv-movie-home-stage-backdrop {
+  position: absolute;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 74% 34%,
+    var(--atv-bg-tertiary),
+    var(--atv-bg-primary)
+  );
+  inset: 0;
+  pointer-events: none;
+}
+
+.atv-movie-home-stage-bg-layer {
+  position: absolute;
+  width: 108%;
+  height: 108%;
+  filter: blur(36px) saturate(1.25) brightness(0.55);
+  inset: -4%;
+  opacity: 0;
+  transform: scale(1.16);
+  transition:
+    opacity var(--atv-duration-content) var(--atv-ease-out),
+    transform var(--atv-duration-content) var(--atv-ease-out);
+}
+
+.atv-movie-home-stage-bg-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atv-movie-home-stage-backdrop:has(
+    .atv-movie-home-stage-bg-layer:not(.is-active)
+      .atv-movie-home-backdrop-empty[data-failed]
+  )
+  .is-active {
+  opacity: 0;
+}
+
+.atv-movie-home-stage-bg-layer.is-active {
+  opacity: 0.62;
+  transform: scale(1.16);
+}
+
+.atv-movie-home-stage-backdrop::after {
+  position: absolute;
+  background:
+    radial-gradient(
+      ellipse 72% 85% at 74% 34%,
+      transparent 0%,
+      rgb(12 10 9 / 56%) 68%,
+      var(--atv-bg-primary) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgb(12 10 9 / 93%) 0%,
+      rgb(12 10 9 / 66%) 44%,
+      rgb(12 10 9 / 18%) 78%,
+      rgb(12 10 9 / 56%) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(12 10 9 / 54%) 0%,
+      transparent 24%,
+      rgb(12 10 9 / 74%) 76%,
+      var(--atv-bg-primary) 100%
+    );
+  content: "";
+  inset: 0;
+}
+
+.atv-movie-home-stage-body {
+  padding-top: calc(90px + var(--masthead-offset, 0px));
+  margin-top: auto;
+}
+
+.atv-movie-home-stage-spotlight {
+  display: grid;
+  min-height: 236px;
+  align-items: end;
+  padding-bottom: clamp(36px, 5vh, 56px);
+  gap: 24px 44px;
+  grid-template-columns: minmax(0, 1.35fr) auto;
+}
+
+.atv-movie-home-stage-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition:
+    opacity var(--atv-duration-content) var(--atv-ease-out),
+    transform var(--atv-duration-content) var(--atv-ease-out),
+    filter var(--atv-duration-content) var(--atv-ease-out);
+}
+
+.atv-movie-home-stage-title-row {
+  display: flex;
+  min-height: calc(2.2 * var(--atv-type-display-compact));
+  flex-wrap: nowrap;
+  align-content: end;
+  align-items: last baseline;
+  gap: 10px 18px;
+}
+
+.atv-movie-home-stage-title-row h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  color: var(--atv-text-primary);
+  font-family: var(--atv-font-display);
+  font-size: var(--atv-type-display-compact);
+  font-weight: var(--atv-font-weight-bold);
+  letter-spacing: -0.035em;
+  -webkit-line-clamp: 2;
+  line-height: var(--atv-line-height-display);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.atv-movie-home-stage-title-row span {
+  flex-shrink: 0;
+  color: var(--atv-text-emphasis);
+  font-family: var(--atv-font-display);
+  font-size: var(--atv-type-title-group);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.atv-movie-home-stage-text p {
+  overflow: hidden;
+  min-height: 1.35em;
+  margin: 12px 0 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-hero-orig);
+  font-weight: var(--atv-font-weight-regular);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-movie-home-stage-actions {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 26px;
+  gap: 12px;
+}
+
+#atv-douban-root .atv-movie-home-stage-detail {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  padding: 0 20px 0 24px;
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-accent);
+  box-shadow: 0 10px 28px -6px
+    color-mix(in srgb, var(--atv-accent) 42%, transparent);
+  color: var(--atv-text-on-accent);
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-semibold);
+  gap: 8px;
+  transition:
+    background-color var(--atv-duration-hover) var(--atv-ease-out),
+    box-shadow var(--atv-duration-feedback) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-movie-home-stage-detail:active {
+  transform: scale(0.96);
+}
+
+.atv-movie-home-stage-ticket {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  background: var(--atv-border-subtle);
+  color: var(--atv-text-primary);
+  cursor: pointer;
+  place-items: center;
+  transition:
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    background-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-movie-home-stage-ticket:active {
+  transform: scale(0.96);
+}
+
+.atv-movie-home-stage-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.atv-movie-home-hot-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.atv-movie-home-stage-meta h2 {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-family: var(--atv-font-display);
+  font-size: var(--atv-type-title-xl);
+  font-weight: var(--atv-font-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+/* 5-Film Screening Strip with Levitation Halo + Single Gliding Rail */
+.atv-movie-home-screening {
+  position: relative;
+  display: grid;
+  align-items: start;
+  padding-bottom: 18px;
+  gap: clamp(16px, 2vw, 28px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* Single continuous gliding rail underneath the 5 posters */
+.atv-movie-home-screening::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--indicator-w, 0px) * 0.56);
+  height: 2px;
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-accent-bright);
+  box-shadow: 0 0 12px
+    color-mix(in srgb, var(--atv-accent-bright) 55%, transparent);
+  content: "";
+  pointer-events: none;
+  transform: translateX(
+    calc(var(--indicator-x, 0px) + var(--indicator-w, 0px) * 0.22)
+  );
+  transition:
+    transform var(--atv-duration-content) var(--atv-ease-out),
+    width var(--atv-duration-content) var(--atv-ease-out);
+}
+
+.atv-movie-home-screening article {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+  transition:
+    opacity var(--atv-duration-content) var(--atv-ease-out),
+    filter var(--atv-duration-content) var(--atv-ease-out);
+}
+
+/* Ambient colored glow blooming gently underneath the levitating poster */
+.atv-movie-home-screening article::before {
+  position: absolute;
+  z-index: -1;
+  border-radius: var(--atv-radius-lg);
+  background: var(--atv-border-emphasis);
+  content: "";
+  filter: blur(26px);
+  inset: 12% 8% 24%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.94);
+  transition:
+    opacity var(--atv-duration-content) var(--atv-ease-out),
+    transform var(--atv-duration-content) var(--atv-ease-out);
+}
+
+.atv-movie-home-screening article[data-active="true"]::before {
+  opacity: 0.56;
+  transform: translateY(10px) scale(1);
+}
+
+.atv-movie-home-screening article[data-active="true"] .atv-poster-frame {
+  box-shadow:
+    0 28px 54px -12px rgb(0 0 0 / 84%),
+    0 0 0 1px var(--atv-border-medium);
+  outline-color: var(--atv-border-strong);
+  transform: translateY(-8px) scale(1.015);
+}
+
+.atv-movie-home-screening .atv-movie-home-ticket {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background: rgb(12 10 9 / 76%);
+  color: var(--atv-text-emphasis);
+  cursor: pointer;
+  place-items: center;
+  transition:
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-movie-home-screening .atv-movie-home-ticket:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Depth-of-field sibling dimming — hovering one item lets others recede softly */
+  .atv-movie-home-screening:has(> article:hover) > article:not(:hover) {
+    filter: saturate(0.84);
+    opacity: 0.58;
+  }
+
+  #atv-douban-root .atv-movie-home-stage-detail:hover {
+    background: var(--atv-accent-bright);
+    box-shadow: 0 14px 34px -6px
+      color-mix(in srgb, var(--atv-accent-bright) 52%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .atv-movie-home-stage-ticket:hover,
+  .atv-movie-home-screening .atv-movie-home-ticket:hover {
+    border-color: var(--atv-accent-border-strong);
+    color: var(--atv-text-primary);
+    transform: scale(1.06);
+  }
+}
+
+@media (width <= 720px) {
+  .atv-movie-home-stage-spotlight {
+    min-height: 230px;
+    padding-bottom: 24px;
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atv-movie-home-stage-meta {
+    align-items: flex-start;
+  }
+
+  .atv-movie-home-screening::after {
+    display: none;
+  }
+
+  .atv-movie-home-screening {
+    display: flex;
+    padding: 12px var(--atv-page-frame-gutter) 16px;
+    gap: 14px;
+    margin-inline: calc(var(--atv-page-frame-gutter) * -1);
+    overflow-x: auto;
+    scroll-padding-inline: var(--atv-page-frame-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .atv-movie-home-screening::-webkit-scrollbar {
+    display: none;
+  }
+
+  .atv-movie-home-screening article {
+    flex: 0 0 43%;
+    scroll-snap-align: start;
+  }
+
+  .atv-movie-home-stage-body {
+    padding-top: calc(138px + var(--masthead-offset, 0px));
+  }
+
+  .atv-movie-home-screening article:last-child {
+    margin-right: 57%;
+  }
+}
+
+.atv-movie-home-screening-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--atv-radius-sm);
+  aspect-ratio: 2/3;
+  background: var(--atv-bg-secondary);
+  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 62%);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
+  transition:
+    transform var(--atv-duration-content) var(--atv-ease-out),
+    box-shadow var(--atv-duration-content) var(--atv-ease-out);
+}
+
+.atv-movie-home-screening .atv-movie-home-poster,
+.atv-movie-home-screening img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atv-movie-home-screening h3 {
+  padding-top: 14px;
+  margin: 0;
+}
+
+.atv-movie-home-screening .atv-movie-home-poster-fallback {
+  display: grid;
+  height: 100%;
+  padding: 12% 8% 44px;
+  color: var(--atv-text-secondary);
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  text-align: center;
+}
+
+.atv-movie-home-screening .atv-movie-home-poster-fallback svg {
+  width: 36%;
+  height: auto;
+  max-height: 100%;
+}
+
+.atv-movie-home-screening .atv-movie-home-poster-fallback span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-size: var(--atv-type-body-sm);
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.atv-movie-home-stage a:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 3px;
+}
+
+.atv-movie-home-screening-frame:has(> a:first-child:focus-visible) {
+  outline-color: var(--atv-accent-bright);
+  outline-width: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atv-movie-home-screening-frame:hover::after {
+    position: absolute;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 20%),
+      var(--atv-bg-hover-strong),
+      transparent 68%
+    );
+    content: "";
+    inset: 0;
+    pointer-events: none;
+  }
+}
+
+@media (width <= 1040px) {
+  .atv-movie-home-stage {
+    min-height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-movie-home-screening
+    article[data-active="true"]
+    .atv-movie-home-screening-frame {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atv-movie-home-stage-text {
+    --wave-rise: 6px;
+
+    animation: atv-home-wave var(--atv-duration-feedback) var(--atv-ease-out);
+  }
+}

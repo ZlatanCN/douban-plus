@@ -37,6 +37,7 @@ describe(extractPersonageProfile, () => {
       biography: [
         "彼特·丁拉基是一位美国演员，以细腻而有力量的表演闻名。",
         "他因出演《权力的游戏》中的提利昂·兰尼斯特而广为人知。",
+        "他也活跃在电影和舞台上。电影《心灵驿站》让更多观众认识了他，后来他参与了《三块广告牌》《大鼻子情圣》和《饥饿游戏：鸣鸟与蛇之歌》等不同类型的作品。他不仅出演了奇幻剧和剧情片，也参与了喜剧、音乐剧和配音工作，从独立电影走到大制作，仍然保持着鲜明的表演风格。",
       ],
       collaborators: {
         allCollaboratorsHref:
@@ -79,12 +80,14 @@ describe(extractPersonageProfile, () => {
         images: [
           {
             alt: "",
+            href: "https://www.douban.com/personage/27224733/photo/10001",
             largeSrc:
               "https://img.example.com/view/photo/l/public/peter-1.webp",
             src: "https://img.example.com/view/photo/photo/public/peter-1.webp",
           },
           {
             alt: "",
+            href: "https://www.douban.com/personage/27224733/photo/10002",
             largeSrc:
               "https://img.example.com/view/photo/l/public/peter-2.webp",
             src: "https://img.example.com/view/photo/photo/public/peter-2.webp",
@@ -93,6 +96,7 @@ describe(extractPersonageProfile, () => {
       },
       id: "27224733",
       name: "彼特·丁拉基 Peter Dinklage",
+      upcomingWorks: [],
       portrait: "https://img.example.com/peter.jpg",
       recentWorks: {
         allWorksHref:

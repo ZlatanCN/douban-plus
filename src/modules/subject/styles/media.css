@@ -4,7 +4,6 @@
   flex: 0 0 158px;
   cursor: pointer;
   scroll-snap-align: start;
-  transition: transform var(--atv-duration-hover) var(--atv-ease-out);
 }
 
 /* ── Active season (user is currently on this season's page) ── */
@@ -27,6 +26,8 @@
   border-radius: var(--atv-radius-sm);
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 /* Poster bottom gradient overlay (Apple TV+ style depth) */
@@ -46,28 +47,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* ── Rating badge (overlay on poster top-right) ── */
-.atv-series-badge {
-  position: absolute;
-  z-index: 1;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  min-width: 28px;
-  height: 22px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 7px;
-  border-radius: 20px;
-  backdrop-filter: blur(4px);
-  background: rgb(0 0 0 / 65%);
-  color: var(--atv-text-primary);
-  font-size: var(--atv-type-micro);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: 0.02em;
-  line-height: 1;
 }
 
 /* ── Info row ── */
@@ -90,19 +69,6 @@
   transition: opacity var(--atv-duration-hover) ease;
 }
 
-.atv-series-title {
-  display: block;
-  overflow: hidden;
-  color: var(--atv-text-primary);
-  font-size: var(--atv-type-body-sm);
-  font-weight: var(--atv-font-weight-semibold);
-  letter-spacing: 0.01em;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  transition: color var(--atv-duration-feedback) ease;
-  white-space: nowrap;
-}
-
 /* ---------- Cast ---------- */
 .atv-cast-card {
   min-width: 0;
@@ -114,13 +80,19 @@
 }
 
 .atv-cast-avatar {
+  overflow: hidden;
   width: 160px;
   height: 160px;
   border: 2px solid transparent;
   border-radius: 50%;
   background-color: var(--atv-bg-tertiary);
-  background-position: center top;
-  background-size: cover;
+}
+
+.atv-cast-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
 .atv-cast-name {
@@ -151,18 +123,6 @@
   gap: 12px;
 }
 
-@keyframes atv-photo-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .atv-photo-tile {
   display: flex;
   overflow: hidden;
@@ -175,6 +135,8 @@
   aspect-ratio: var(--atv-photo-aspect-ratio, 16 / 9);
   background: var(--atv-bg-tertiary);
   cursor: pointer;
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
   scroll-snap-align: start;
 }
 
@@ -182,8 +144,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  animation: atv-photo-in 400ms var(--atv-ease-out) both;
-  animation-delay: calc(var(--stagger-index, 0) * 60ms + 100ms);
 }
 
 .atv-photo-tile img {
@@ -193,8 +153,18 @@
 }
 
 .atv-photo-rail-reserve {
+  display: flex;
+  overflow: hidden;
   height: 225px;
   flex: 0 0 100%;
+  gap: 16px;
+}
+
+.atv-photo-rail-skeleton {
+  height: 100%;
+  flex: 0 0 auto;
+  border-radius: var(--atv-radius-sm);
+  aspect-ratio: 16 / 9;
 }
 
 /* ---------- Recommendations ---------- */
@@ -206,15 +176,22 @@
 
 .atv-rec-card {
   cursor: pointer;
+  transition: transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-rec-card:active {
+  transform: scale(0.97);
 }
 
 .atv-rec-poster {
+  position: relative;
   overflow: hidden;
   width: 100%;
   border-radius: var(--atv-radius-sm);
   aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
-  transition: transform var(--atv-duration-hover) var(--atv-ease-out);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 .atv-rec-poster img {
@@ -223,20 +200,6 @@
   object-fit: cover;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .atv-series-card:hover .atv-series-title {
-    color: var(--atv-accent-bright);
-  }
-}
-
 .atv-rec-title {
-  display: -webkit-box;
-  overflow: hidden;
   margin-top: 12px;
-  -webkit-box-orient: vertical;
-  color: var(--atv-text-primary);
-  font-size: var(--atv-type-body);
-  font-weight: var(--atv-font-weight-semibold);
-  -webkit-line-clamp: 2;
-  text-overflow: ellipsis;
 }

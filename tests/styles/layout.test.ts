@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -12,13 +14,13 @@ describe("section reveal styles", () => {
   it("starts a reveal section offset and transparent", () => {
     expect(layoutCss).toContain(".atv-section-reveal {");
     expect(layoutCss).toContain("opacity: 0;");
-    expect(layoutCss).toContain("transform: translateY(12px);");
+    expect(layoutCss).toContain("transform: translateY(8px);");
   });
 
-  it("animates only opacity and transform with the content duration token", () => {
+  it("animates only opacity and transform with the reveal duration token", () => {
     expect(layoutCss).toContain(".atv-section-reveal.is-revealed {");
     expect(layoutCss).toContain(
-      "var(--atv-duration-content) var(--atv-ease-out)"
+      "var(--atv-duration-reveal) var(--atv-ease-out)"
     );
     expect(layoutCss).not.toContain("transition: all");
     expect(layoutCss).not.toContain("ease-in");

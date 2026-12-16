@@ -12,6 +12,7 @@ type CommentVoteButtonProps = {
   canVote?: AccountActionGuard;
   className: string;
   comment: Comment;
+  disabled?: boolean;
   onStateChange?: (
     state: CommentVoteState,
     options?: VotePersistOptions
@@ -24,6 +25,7 @@ const CommentVoteButton = ({
   canVote,
   className,
   comment,
+  disabled = false,
   onStateChange,
   onVote,
   state,
@@ -43,21 +45,32 @@ const CommentVoteButton = ({
   });
 
   const handleVote = (): void => {
-    if (!comment.cid) {
+    if (disabled || !comment.cid) {
       return;
     }
     void vote("up");
   };
 
   return (
-    <VoteButton
-      ariaLabel={`有用，${voteState.count} 人觉得有用`}
-      className={className}
-      count={voteState.count}
-      disabled={loading || voteState.voted || !comment.cid}
-      onVote={handleVote}
-      voted={voteState.voted}
-    />
+    <>
+      <VoteButton
+        ariaLabel={`有用，${voteState.count} 人觉得有用`}
+        className={className}
+        count={voteState.count}
+        disabled={
+          disabled ||
+          loading ||
+          voteState.unconfirmed ||
+          voteState.voted ||
+          !comment.cid
+        }
+        onVote={handleVote}
+        voted={voteState.voted}
+      />
+      {voteState.unconfirmed ? (
+        <output>投票结果待确认，请刷新页面。</output>
+      ) : null}
+    </>
   );
 };
 

@@ -73,8 +73,10 @@ describe("SubjectPageRuntime rating outcome boundary", () => {
       ).toBe("8.2");
       expect([...outcomes.keys()].toSorted()).toStrictEqual([
         "imdb",
+        "letterboxd",
         "mc",
         "rt",
+        "serializd",
       ]);
       for (const update of outcomes.values()) {
         expect(update.result.status).toBe("resolved");

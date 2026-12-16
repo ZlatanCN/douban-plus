@@ -1,3 +1,4 @@
+import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 
 import { SubjectPageRuntime } from "@/modules/subject/runtime/page-runtime";
@@ -18,6 +19,124 @@ vi.hoisted(() => {
 
 describe("subject runtime episode season link", () => {
   setupSubjectRuntimeHooks();
+
+  it("retries a transient IMDb timeout for a season linked by its first episode", async () => {
+    const episodeId = "tt5419058";
+    const seriesId = ["tt", "1856010"].join("");
+    const episodeUrl = `https://www.imdb.com/title/${episodeId}/`;
+    const seasonUrl = `https://www.imdb.com/title/${seriesId}/episodes/?season=5`;
+    const episodePage = `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify(
+      {
+        props: {
+          pageProps: {
+            aboveTheFoldData: {
+              id: episodeId,
+              series: {
+                series: {
+                  id: seriesId,
+                  titleType: { id: "tvSeries" },
+                },
+              },
+              titleType: { id: "tvEpisode" },
+            },
+            tconst: episodeId,
+          },
+        },
+      }
+    )}</script>`;
+    const seasonPage = `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify(
+      {
+        props: {
+          pageProps: {
+            contentData: {
+              entityMetadata: {
+                id: seriesId,
+                titleText: { text: "House of Cards" },
+                titleType: { id: "tvSeries" },
+              },
+              section: {
+                currentSeason: "5",
+                episodes: {
+                  hasNextPage: false,
+                  items: Array.from({ length: 13 }, (_, index) => ({
+                    aggregateRating: 8,
+                    episode: String(index + 1),
+                    id: `tt${String(6_000_000 + index).padStart(7, "0")}`,
+                    season: "5",
+                    type: "tvEpisode",
+                    voteCount: 100,
+                  })),
+                  total: 13,
+                },
+                queryVariables: {
+                  const: seriesId,
+                  filter: { includeSeasons: ["5"] },
+                },
+              },
+            },
+          },
+        },
+      }
+    )}</script>`;
+    const requests: string[] = [];
+    let episodePageAttempts = 0;
+    mockNetwork((url) => {
+      requests.push(url);
+      if (
+        url === `https://www.imdb.com/title/${episodeId}/episodes/?season=5`
+      ) {
+        return { body: "not found", status: 404 };
+      }
+      if (url === episodeUrl) {
+        episodePageAttempts += 1;
+        return episodePageAttempts === 1 ? "timeout" : { body: episodePage };
+      }
+      if (url === seasonUrl) {
+        return { body: seasonPage };
+      }
+      if (url === "https://graphql.imdb.com/") {
+        return { body: JSON.stringify({ errors: [{ message: "offline" }] }) };
+      }
+      if (url.includes("wikidata.org/w/api.php")) {
+        return { body: JSON.stringify({ query: { search: [] } }) };
+      }
+      return { body: "", status: 404 };
+    });
+    const data = makeData({
+      info: {
+        ...makeData().info,
+        episodes: "13",
+        imdb: episodeId,
+        seasons: "第5季",
+        selectedSeason: "5",
+      },
+      isTV: true,
+      subjectId: "26718795",
+      title: {
+        full: "纸牌屋 第五季 House of Cards Season 5",
+        original: "House of Cards Season 5",
+        primary: "纸牌屋 第五季",
+        seasonLabel: "第五季",
+      },
+      year: "2017",
+    });
+    const root = renderIntoRoot(
+      <SubjectPageRuntime data={data} doc={document} />
+    );
+
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector(".atv-rating-panel-imdb .atv-rating-panel-score")
+          ?.textContent
+      ).toBe("8.0")
+    );
+    expect(episodePageAttempts).toBe(2);
+    expect(requests).toContain(seasonUrl);
+    expect(
+      root.querySelector<HTMLAnchorElement>(".atv-imdb-source")?.href
+    ).toBe(seasonUrl);
+    render(null, root);
+  });
 
   it("follows a season's first-episode IMDb ID through its parent series to the selected RT season", async () => {
     const requests: string[] = [];

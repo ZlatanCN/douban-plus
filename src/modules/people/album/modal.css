@@ -1,0 +1,257 @@
+.atv-album-surface {
+  display: flex;
+  overflow: hidden;
+  width: min(1090px, 90vw);
+  min-width: 0;
+  height: min(736px, 90dvh, 100dvh - 64px);
+  flex-direction: column;
+  border-radius: var(--atv-radius-lg);
+  background: var(--atv-bg-card);
+  box-shadow: var(--atv-shadow-modal);
+  color: var(--atv-text-primary);
+  font: var(--atv-type-body-sm)/1.55 var(--atv-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-album-surface:focus,
+.atv-album-confirm:focus {
+  outline: none;
+}
+
+.atv-album-surface
+  :is(
+    button,
+    input:not(.atv-interest-modal-tag-input),
+    textarea,
+    select
+  ):focus-visible {
+  outline: 2px solid var(--atv-accent-outline);
+  outline-offset: 2px;
+}
+
+.atv-album-surface button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.atv-album-head,
+.atv-album-footer,
+.atv-album-pages,
+.atv-album-feedback > div,
+.atv-album-center > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.atv-album-head,
+.atv-album-footer {
+  flex: none;
+  padding: 0 22px 0 26px;
+}
+
+.atv-album-head {
+  min-height: 64px;
+  border-bottom: 1px solid var(--atv-border-subtle);
+}
+
+.atv-album-head h2,
+.atv-album-center h2 {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-title-md);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.atv-album-head .atv-drawer-total {
+  align-self: center;
+  margin-right: auto;
+}
+
+.atv-album-head .atv-modal-close {
+  position: static;
+  flex: none;
+}
+
+.atv-album-pages {
+  margin-right: 8px;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  gap: 7px;
+}
+
+.atv-album-pages span {
+  min-width: 42px;
+  text-align: center;
+}
+
+.atv-album-pages button:first-child svg {
+  transform: rotate(90deg);
+}
+
+.atv-album-pages button:last-child svg {
+  transform: rotate(-90deg);
+}
+
+.atv-album-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: 60% 40%;
+  grid-template-rows: minmax(0, 1fr);
+  overscroll-behavior: contain;
+}
+
+.atv-album-placeholder {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  gap: 16px;
+}
+
+.atv-album-placeholder > div {
+  height: 46px;
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-hover);
+}
+
+.atv-album-placeholder:first-child > div:first-child {
+  min-height: 180px;
+  flex: 1;
+}
+
+.atv-album-footer {
+  min-height: 68px;
+  border-top: 1px solid var(--atv-border-subtle);
+  background: var(--atv-bg-secondary);
+}
+
+.atv-album-feedback {
+  overflow: auto;
+  min-width: 0;
+  max-height: 80px;
+  flex: 1;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.atv-album-feedback progress {
+  width: min(65%, 180px);
+  height: 6px;
+  accent-color: var(--atv-text-secondary);
+}
+
+.atv-album-limit::before {
+  content: "　·　";
+}
+
+.atv-album-footer .atv-interest-modal-footer-primary,
+.atv-album-center .atv-interest-modal-footer-primary {
+  width: 112px;
+  height: 40px;
+}
+
+.atv-album-footer .atv-interest-modal-footer-text-button {
+  width: 64px;
+  height: 40px;
+  font-size: var(--atv-type-body-sm);
+}
+
+.atv-album-center {
+  display: flex;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: var(--atv-text-secondary);
+  gap: 18px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.atv-album-center img {
+  max-width: 75%;
+  height: 40%;
+  border-radius: var(--atv-radius-md);
+  object-fit: contain;
+}
+
+.atv-album-confirm {
+  width: min(460px, 100vw - 32px);
+}
+
+.atv-album-feedback [role="alert"] {
+  color: var(--atv-danger);
+}
+
+@media (height <= 770px) {
+  .atv-album-head,
+  .atv-album-footer {
+    min-height: 58px;
+  }
+}
+
+@media (width <= 1000px) {
+  .atv-album-surface {
+    width: 96vw;
+  }
+
+  .atv-album-body {
+    grid-template-columns: 53% 47%;
+  }
+}
+
+@media (width <= 690px) {
+  .atv-album-body {
+    display: block;
+    overflow: auto;
+  }
+
+  .atv-album-head,
+  .atv-album-footer {
+    padding: 0 14px;
+    gap: 5px;
+  }
+
+  .atv-album-limit {
+    display: block;
+  }
+
+  .atv-album-limit::before {
+    content: none;
+  }
+
+  .atv-album-footer .atv-interest-modal-footer-primary {
+    width: 82px;
+  }
+
+  .atv-album-footer .atv-interest-modal-footer-text-button {
+    width: 46px;
+  }
+}
+
+@media (width <= 460px) {
+  .atv-album-pages {
+    margin-right: 0;
+    gap: 3px;
+  }
+
+  .atv-album-pages span {
+    min-width: 34px;
+  }
+
+  .atv-album-head .atv-drawer-total {
+    width: 0;
+    visibility: hidden;
+  }
+
+  .atv-album-head h2 {
+    font-size: var(--atv-type-title);
+  }
+}

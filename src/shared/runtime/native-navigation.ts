@@ -6,7 +6,23 @@ import {
   useState,
 } from "preact/hooks";
 
+import { isPlainPrimaryClick } from "@/shared/utils/click";
+
 type NativeNavigationSource = "history" | "sync" | "user";
+
+const handleNativeNavigationLink = (
+  event: MouseEvent,
+  locked: boolean,
+  activate: () => void
+): void => {
+  if (event.defaultPrevented || !isPlainPrimaryClick(event)) {
+    return;
+  }
+  event.preventDefault();
+  if (!locked) {
+    activate();
+  }
+};
 
 type NativeNavigationTarget = {
   href: string;
@@ -84,6 +100,7 @@ const fetchNativePage = async <Data>({
 
   const response = await fetch(requestedUrl.href, {
     credentials: "include",
+    mode: "same-origin",
     signal,
   });
   if (!response.ok) {
@@ -92,7 +109,11 @@ const fetchNativePage = async <Data>({
 
   const responseHref = response.url || requestedUrl.href;
   const responseUrl = new URL(responseHref, origin);
-  if (!isValidUrl(responseUrl)) {
+  if (
+    !isValidUrl(responseUrl) ||
+    responseUrl.pathname.replace(/\/$/u, "") !==
+      requestedUrl.pathname.replace(/\/$/u, "")
+  ) {
     throw new Error(invalidResponseMessage);
   }
 
@@ -116,6 +137,8 @@ const replaceNativeContent = (
   if (!currentContent) {
     throw new Error("当前原生页面缺少内容容器");
   }
+  // Douban's own controls, including native comment voting, need this DOM.
+  // Only reconnect content loaded from the verified same-origin route.
   currentContent.replaceWith(doc.importNode(sourceContent, true));
 };
 
@@ -148,6 +171,9 @@ const createNativeNavigation = <Data>({
   let sequence = 0;
 
   const navigate = async (target: NativeNavigationTarget): Promise<boolean> => {
+    if (target.source === "user" && activeController) {
+      return false;
+    }
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
@@ -168,12 +194,14 @@ const createNativeNavigation = <Data>({
       if (target.source === "user") {
         writeHistory(doc, "pushState", result.href);
       }
+      activeController = null;
       onSuccess(result, target);
       return true;
     } catch (error: unknown) {
       if (controller.signal.aborted || requestSequence !== sequence) {
         return false;
       }
+      activeController = null;
       if (!isAbortError(error) && doc.location.href !== previousHref) {
         writeHistory(doc, "replaceState", previousHref);
       }
@@ -293,6 +321,7 @@ const useNativeNavigation = <Data>({
 export {
   createNativeNavigation,
   fetchNativePage,
+  handleNativeNavigationLink,
   useNativeNavigation,
   type NativeNavigationResult,
   type NativeNavigationState,

@@ -22,15 +22,6 @@ type GmXhrFn = (opts: {
   timeout?: number;
 }) => void;
 
-const xhr = (globalThis as { GM_xmlhttpRequest?: GmXhrFn }).GM_xmlhttpRequest;
-
-if (!xhr) {
-  throw new Error(
-    "[douban-plus/test] globalThis.GM_xmlhttpRequest not set — " +
-      "tests must use vi.hoisted() to install the mock before importing request.ts"
-  );
-}
-
-const GM_xmlhttpRequest: GmXhrFn = xhr;
+const { GM_xmlhttpRequest } = globalThis as { GM_xmlhttpRequest?: GmXhrFn };
 
 export { GM_xmlhttpRequest };

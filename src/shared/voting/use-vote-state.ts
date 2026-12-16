@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 import type { VoteApi, VotePersistOptions } from "./vote-state";
 
@@ -70,14 +70,32 @@ const useVoteState = <State, Dir extends string, Item, Result>(
     toInitialStates(items, api)
   );
   const [previousItems, setPreviousItems] = useState(items);
+  const locallyUpdated = useRef(new Set<string>());
 
   useEffect(() => {
     if (hasSameServerSnapshot(previousItems, items, api)) {
       return;
     }
     setPreviousItems(items);
+    locallyUpdated.current.clear();
     setStates(toServerStates(items, api));
   }, [api, items, previousItems]);
+
+  const reconcileItems = useCallback(
+    (serverItems: readonly Item[]) => {
+      const snapshots = toInitialStates(serverItems, api);
+      setStates((current) => {
+        const next = { ...current };
+        for (const [key, state] of Object.entries(snapshots)) {
+          if (!locallyUpdated.current.has(key)) {
+            next[key] = state;
+          }
+        }
+        return next;
+      });
+    },
+    [api]
+  );
 
   const getVoteState = (item: Item): State =>
     states[api.key(item)] ?? api.initial(item);
@@ -87,6 +105,7 @@ const useVoteState = <State, Dir extends string, Item, Result>(
     state: State,
     options?: VotePersistOptions
   ): void => {
+    locallyUpdated.current.add(api.key(item));
     setStates((current) => ({
       ...current,
       [api.key(item)]: state,
@@ -106,6 +125,7 @@ const useVoteState = <State, Dir extends string, Item, Result>(
     getVoteState,
     mergeVoteState,
     mergeVoteStates,
+    reconcileItems,
     setVoteState,
   };
 };

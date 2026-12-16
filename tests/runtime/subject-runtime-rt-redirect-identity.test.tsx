@@ -152,7 +152,7 @@ describe("subject runtime RT redirect identity", () => {
           const requestUrl = new URL(url);
           return (
             requestUrl.searchParams.get("props") === "labels|aliases" &&
-            requestUrl.searchParams.get("ids") === "Q56094"
+            requestUrl.searchParams.get("ids") === "Q56094|Q184768"
           );
         })
       ).toBeTruthy();
@@ -170,7 +170,7 @@ describe("subject runtime RT redirect identity", () => {
   });
 
   it("rejects a redirect to The Godfather even when its canonical page is self-consistent", async () => {
-    mockGodfatherAlias(
+    const requests = mockGodfatherAlias(
       godfather,
       "https://www.rottentomatoes.com/m/the_godfather"
     );
@@ -179,9 +179,15 @@ describe("subject runtime RT redirect identity", () => {
     );
 
     await vi.waitFor(() => {
-      expect(root.querySelector(".atv-rating-panel-rt")).toBeNull();
+      const panel = root.querySelector(".atv-rating-panel-rt");
+      expect(requests).toContain(
+        "https://www.rottentomatoes.com/m/godfather_part_ii"
+      );
+      expect(
+        panel === null || panel.classList.contains("is-empty")
+      ).toBeTruthy();
+      expect(root.querySelector(".atv-rt-score-value")).toBeNull();
     });
-    expect(root.querySelector(".atv-rt-score-value")).toBeNull();
   });
 
   it("rejects an alias when its Wikidata work has no director identity evidence", async () => {

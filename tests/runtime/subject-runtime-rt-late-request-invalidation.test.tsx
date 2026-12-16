@@ -111,9 +111,15 @@ describe("subject runtime RT late request invalidation", () => {
       <SubjectPageRuntime data={data} doc={document} />
     );
 
-    await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
-    );
+    await vi.waitFor(() => {
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe(
+        "50%"
+      );
+      expect(requestedRtPages).toContain(
+        `https://www.rottentomatoes.com/${oldRtId}`
+      );
+    });
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     mappingSearchResponse.resolve({
       body: JSON.stringify({ query: { search: [{ title: "Q172241" }] } }),
     });

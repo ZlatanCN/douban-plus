@@ -4,22 +4,21 @@ import { Section } from "@/shared/components/layout/section";
 import type { PersonageCollaborators as PersonageCollaboratorsData } from "../domain";
 
 type PersonageCollaboratorsProps = {
-  collaborators: PersonageCollaboratorsData | null;
+  collaborators: PersonageCollaboratorsData;
+  id: string;
+  title: string;
 };
 
 const PersonageCollaborators = ({
   collaborators,
+  id,
+  title,
 }: PersonageCollaboratorsProps) => {
-  if (!collaborators?.collaborators.length) {
-    return null;
-  }
-
   const { allCollaboratorsHref, collaborators: entries } = collaborators;
-  const title = "合作";
 
   return (
     <Section
-      id="atv-personage-collaborators"
+      id={id}
       title={title}
       {...(allCollaboratorsHref
         ? { moreLink: { href: allCollaboratorsHref, text: "查看全部 →" } }
@@ -27,15 +26,7 @@ const PersonageCollaborators = ({
     >
       <ol class="atv-personage-collaborators">
         {entries.map((collaborator, index) => (
-          <li
-            class="atv-personage-collaborator"
-            data-leading={index === 0 ? "true" : undefined}
-            key={collaborator.href}
-            style={{ "--stagger-index": String(index) }}
-          >
-            <span aria-hidden="true" class="atv-personage-collaborator-rank">
-              {index + 1}
-            </span>
+          <li class="atv-personage-collaborator" key={collaborator.href}>
             {collaborator.avatar ? (
               <SafeImage
                 alt=""
@@ -71,6 +62,9 @@ const PersonageCollaborators = ({
                 {collaborator.sharedWorkCount} 次合作
               </span>
             </div>
+            <span aria-hidden="true" class="atv-personage-collaborator-rank">
+              {String(index + 1).padStart(2, "0")}
+            </span>
             {collaborator.sharedWorksHref ? (
               <a
                 class="atv-personage-collaborator-action"

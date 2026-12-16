@@ -1,6 +1,9 @@
 import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 
+import { fetchMcRating } from "@/modules/subject/api/external-ratings/metacritic";
+import type { McRating } from "@/modules/subject/domain";
+import { buildContext } from "@/modules/subject/resolve/context";
 import { SubjectPageRuntime } from "@/modules/subject/runtime/page-runtime";
 
 import { renderIntoRoot } from "../helpers/render";
@@ -34,9 +37,14 @@ const spiderVerseData = (imdb = "") =>
     year: "2018",
   });
 
-const saveSnapshot = (now: number, age: number): void => {
+const saveSnapshot = (
+  now: number,
+  age: number,
+  contextImdbId: string | null = null
+): void => {
   const snapshot = {
     audience: null,
+    contextImdbId,
     critics: { displayScore: "87", reviewCount: 50, score: 87 },
     fetchedAt: now - age,
     object: {
@@ -71,12 +79,12 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
   setupSubjectRuntimeHooks();
 
   it.each([
-    { age: 6 * 24 * 60 * 60 * 1000, staleLabel: undefined },
-    { age: 7 * 24 * 60 * 60 * 1000, staleLabel: "旧评分" },
-    { age: 30 * 24 * 60 * 60 * 1000, staleLabel: "旧评分" },
+    { age: 6 * 24 * 60 * 60 * 1000 },
+    { age: 7 * 24 * 60 * 60 * 1000 },
+    { age: 30 * 24 * 60 * 60 * 1000 },
   ])(
-    "shows a verified score through day 30 (age=$age)",
-    async ({ age, staleLabel }) => {
+    "shows a verified score without a stale label through day 30 (age=$age)",
+    async ({ age }) => {
       const now = Date.UTC(2026, 10, 16);
       vi.spyOn(Date, "now").mockReturnValue(now);
       saveSnapshot(now, age);
@@ -91,7 +99,7 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
             ?.textContent
         ).toBe("87")
       );
-      expect(root.querySelector(".atv-mc-stale")?.textContent).toBe(staleLabel);
+      expect(root.querySelector(".atv-mc-stale")).toBeNull();
       render(null, root);
     }
   );
@@ -111,6 +119,28 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
         expect(root.querySelector(".atv-rating-panel-mc")).toBeNull()
       );
       render(null, root);
+    }
+  );
+
+  it.each([
+    { currentImdbId: "tt4633694", expectedScore: 87 },
+    { currentImdbId: "tt9362722", expectedScore: null },
+    { currentImdbId: "", expectedScore: null },
+  ])(
+    "uses a fallback score only for the same IMDb binding ($currentImdbId)",
+    async ({ currentImdbId, expectedScore }) => {
+      saveSnapshot(Date.now(), 0, "tt4633694");
+      mockLookupFailure();
+      const onUpdate = vi.fn<(rating: McRating | null) => void>();
+
+      const rating = await fetchMcRating(
+        buildContext(spiderVerseData(currentImdbId)),
+        new AbortController().signal,
+        onUpdate
+      );
+
+      expect(rating?.critics?.score ?? null).toBe(expectedScore);
+      expect(onUpdate).toHaveBeenCalledTimes(expectedScore === null ? 0 : 1);
     }
   );
 
@@ -144,7 +174,7 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
         ],
       ])
     );
-    saveSnapshot(now, 8 * 24 * 60 * 60 * 1000);
+    saveSnapshot(now, 8 * 24 * 60 * 60 * 1000, imdbId);
     mockNetwork((url) => {
       if (url.includes("wikidata.org/w/api.php")) {
         return { body: JSON.stringify({ query: { search: [] } }) };
@@ -159,7 +189,10 @@ describe("SubjectPageRuntime Metacritic snapshot", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-mc-stale")?.textContent).toBe("旧评分")
+      expect(
+        root.querySelector(".atv-rating-panel-mc .atv-rating-panel-score")
+          ?.textContent
+      ).toBe("87")
     );
     expect(
       root.querySelector(".atv-rating-panel-mc .atv-rating-panel-score")

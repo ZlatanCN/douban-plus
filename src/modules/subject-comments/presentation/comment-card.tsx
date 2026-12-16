@@ -1,45 +1,13 @@
-import { useEffect, useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 
+import type { SubjectComment } from "@/domains/subject-comments";
 import { SafeImage } from "@/shared/components/common/safe-image";
+import { Stars } from "@/shared/components/common/stars";
 import { VoteButton } from "@/shared/components/common/vote-button";
-import { safeText } from "@/shared/utils/dom";
-
-import type { SubjectComment } from "../domain";
+import { extractInterestState } from "@/shared/components/interest-form/extract-douban-interest";
+import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 
 const numberFormatter = new Intl.NumberFormat("zh-CN");
-
-const nativeComment = (doc: Document, commentId: string): HTMLElement | null =>
-  [...doc.querySelectorAll<HTMLElement>("#comments .comment-item")].find(
-    (candidate) => candidate.dataset.cid === commentId
-  ) ?? null;
-
-const triggerNativeVote = (doc: Document, commentId: string): void => {
-  const item = nativeComment(doc, commentId);
-  item?.querySelector<HTMLElement>(".vote-comment")?.click();
-};
-
-const votesFromNativeComment = (
-  doc: Document,
-  commentId: string,
-  fallback: SubjectComment["votes"]
-): SubjectComment["votes"] => {
-  const item = nativeComment(doc, commentId);
-  if (!item) {
-    return fallback;
-  }
-  const count = Number(item.querySelector(".vote-count")?.textContent?.trim());
-  const canVote = item.querySelector(".vote-comment") !== null;
-  const requiresLogin =
-    !canVote && item.querySelector(".comment-vote .a_show_login") !== null;
-  return {
-    canVote,
-    count: Number.isSafeInteger(count) && count >= 0 ? count : fallback.count,
-    requiresLogin,
-    voted:
-      !canVote &&
-      /已投票|已赞|已推荐/u.test(safeText(item.querySelector(".comment-vote"))),
-  };
-};
 
 const Avatar = ({ comment }: { comment: SubjectComment }) => (
   <SafeImage
@@ -61,7 +29,7 @@ const Rating = ({ rating }: { rating: number | null }) => {
 
   return (
     <span aria-label={`${rating} 星`} class="atv-subject-comments-rating">
-      {"★".repeat(rating)}
+      <Stars className="atv-subject-comments-stars" outOfFive score={rating} />
     </span>
   );
 };
@@ -86,30 +54,68 @@ const Comment = ({
   comment,
   doc,
   onLoginRequired,
+  onVote,
 }: {
   comment: SubjectComment;
   doc: Document;
   onLoginRequired: () => void;
+  onVote: (commentId: string) => Promise<CommentVoteResult>;
 }) => {
   const [votes, setVotes] = useState(comment.votes);
+  const [loadingVote, setLoadingVote] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [voteMessage, setVoteMessage] = useState("");
+  const votePendingRef = useRef(false);
 
-  useEffect(() => {
-    const item = nativeComment(doc, comment.id);
-    const view = doc.defaultView ?? window;
-    if (!item || !view.MutationObserver) {
-      return;
+  const handleVote = (): Promise<void> => {
+    if (votePendingRef.current || unconfirmed || votes.voted) {
+      return Promise.resolve();
     }
-    const synchronizeVotes = (): void => {
-      setVotes((current) => votesFromNativeComment(doc, comment.id, current));
+    if (!extractInterestState(doc).loggedIn) {
+      onLoginRequired();
+      return Promise.resolve();
+    }
+
+    votePendingRef.current = true;
+    setLoadingVote(true);
+    setVoteMessage("");
+    const previousVotes = votes;
+    const optimisticVotes = {
+      ...previousVotes,
+      canVote: false,
+      count: previousVotes.count + 1,
+      requiresLogin: false,
+      voted: true,
     };
-    const observer = new view.MutationObserver(synchronizeVotes);
-    observer.observe(item, {
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
-    return () => observer.disconnect();
-  }, [comment.id, doc]);
+    setVotes(optimisticVotes);
+    const finishVote = (): void => {
+      votePendingRef.current = false;
+      setLoadingVote(false);
+    };
+    return Promise.resolve()
+      .then(() => onVote(comment.id))
+      .then((result) => {
+        if (result.ok) {
+          setVotes({
+            ...optimisticVotes,
+            count: result.count ?? optimisticVotes.count,
+          });
+        } else if (result.unconfirmed) {
+          setUnconfirmed(true);
+          setVoteMessage("点赞结果不明确，请刷新页面核对。");
+        } else {
+          setVotes(previousVotes);
+          setVoteMessage("点赞失败，请稍后重试。");
+        }
+        return result;
+      })
+      .catch(() => {
+        setVotes(previousVotes);
+        setVoteMessage("点赞失败，请稍后重试。");
+        return null;
+      })
+      .then(finishVote);
+  };
 
   const identity = (
     <>
@@ -147,21 +153,20 @@ const Comment = ({
             ariaLabel={`有用，${numberFormatter.format(votes.count)} 人觉得有用`}
             className="atv-comment-votes atv-subject-comments-vote"
             count={votes.count}
-            disabled={votes.voted || (!votes.canVote && !votes.requiresLogin)}
-            onVote={() => {
-              if (votes.requiresLogin) {
-                onLoginRequired();
-                return;
-              }
-              if (votes.canVote) {
-                triggerNativeVote(doc, comment.id);
-                setVotes((current) =>
-                  votesFromNativeComment(doc, comment.id, current)
-                );
-              }
-            }}
+            disabled={
+              loadingVote ||
+              unconfirmed ||
+              votes.voted ||
+              (!votes.canVote && !votes.requiresLogin)
+            }
+            onVote={handleVote}
             voted={votes.voted}
           />
+          {voteMessage ? (
+            <output aria-live="polite" class="atv-subject-comments-vote-status">
+              {voteMessage}
+            </output>
+          ) : null}
         </div>
       </div>
     </article>

@@ -36,13 +36,6 @@ const refreshCachedTarget = async (
     return prior;
   }
   if (!freshTarget) {
-    report(
-      onOutcome,
-      "mapping-missing",
-      "mapping",
-      cachedTarget.metacriticId,
-      "mc-target-missing"
-    );
     onUpdate?.(null);
     return null;
   }
@@ -77,11 +70,7 @@ const fallbackSnapshot = (
   context: ResolutionContext,
   onUpdate?: OnCachedMcRating
 ): McRating | null => {
-  const snapshot = readUniqueSnapshot(
-    context.subjectId,
-    context.kind,
-    context.season
-  );
+  const snapshot = readUniqueSnapshot(context);
   if (snapshot) {
     onUpdate?.(snapshot);
   }
@@ -96,7 +85,7 @@ const fetchCachedTargetRating = async (
   onUpdate?: OnCachedMcRating,
   onOutcome?: OnMcOutcome
 ): Promise<McRating | null> => {
-  const prior = readSnapshot(targetObject(context, target));
+  const prior = readSnapshot(context, targetObject(context, target));
   const shouldRevalidate =
     Date.now() - verifiedAt >= TARGET_REVALIDATION_INTERVAL;
   if (prior) {
@@ -139,7 +128,7 @@ const fetchCachedTargetRating = async (
   );
   return generationOf(context) === generation
     ? rating
-    : readUniqueSnapshot(context.subjectId, context.kind, context.season);
+    : readUniqueSnapshot(context);
 };
 
 export { fallbackSnapshot, fetchCachedTargetRating };

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { extractSubjectCommentsPage } from "@/modules/subject-comments/extract/page";
+import { extractSubjectCommentsPage } from "@/domains/subject-comments";
 
 import { createTestDoc } from "../../helpers/doc";
 import {
@@ -83,6 +83,25 @@ describe(extractSubjectCommentsPage, () => {
 
     loggedOut.cleanup();
     voted.cleanup();
+  });
+
+  it("treats Douban’s explicit friends empty state as final even if a next link exists", () => {
+    const { cleanup, doc } = createTestDoc(
+      `<main id="content"><h1>作品甲的短评</h1>
+        <ul class="CommentTabs"><li class="is-active">看过(23)</li></ul>
+        <div class="Comments-sortby"><a href="?sort=new_score">热门</a><span>好友</span></div>
+        <div id="comments"><div class="comment-item">还没有人写过短评</div>
+          <div id="paginator"><a data-page="next" href="?sort=follows&amp;start=20">后页</a></div>
+        </div></main>`,
+      "/subject/3016187/comments?status=P&sort=follows"
+    );
+
+    expect(extractSubjectCommentsPage(doc)).toMatchObject({
+      comments: [],
+      pagination: [],
+    });
+
+    cleanup();
   });
 
   it("refuses incomplete documents so the native short-comments page remains usable", () => {

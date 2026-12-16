@@ -1,21 +1,22 @@
-/* ── comment — postVote Tests ──────────────────────────────── */
-/* Tests the postVote function for comment voting.              */
+/* ── comment — postCommentVote Tests ──────────────────────────────── */
+/* Tests the postCommentVote function for comment voting.              */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-import { postVote } from "@/modules/subject/api/comment";
+import { postCommentVote } from "@/shared/voting/post-comment-vote";
 
 const mockGmPost = vi.hoisted(() =>
   vi.fn<(url: string, body: string, referer?: string) => Promise<string>>()
 );
 const mockGetCk = vi.hoisted(() => vi.fn<() => string>());
 
-vi.mock(import("../../src/shared/utils/request"), () => ({
+vi.mock(import("../../src/shared/utils/request"), async (importOriginal) => ({
+  ...(await importOriginal()),
   getCk: mockGetCk,
   gmPost: mockGmPost,
 }));
 
-describe(postVote, () => {
+describe(postCommentVote, () => {
   beforeEach(() => {
     vi.resetAllMocks();
   });
@@ -24,7 +25,7 @@ describe(postVote, () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue('{"count":5,"r":0}');
 
-    const result = await postVote("123");
+    const result = await postCommentVote("123");
 
     expect(result).toStrictEqual({ count: 5, ok: true });
     expect(mockGmPost).toHaveBeenCalledWith(
@@ -37,7 +38,7 @@ describe(postVote, () => {
   it("returns { ok: false } and skips gmPost when getCk returns empty string", async () => {
     mockGetCk.mockReturnValue("");
 
-    const result = await postVote("123");
+    const result = await postCommentVote("123");
 
     expect(result).toStrictEqual({ ok: false });
     expect(mockGmPost).not.toHaveBeenCalled();
@@ -47,7 +48,7 @@ describe(postVote, () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue('{"count":0,"r":1}');
 
-    const result = await postVote("123");
+    const result = await postCommentVote("123");
 
     expect(result).toStrictEqual({ ok: false });
   });
@@ -57,7 +58,7 @@ describe(postVote, () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockRejectedValue(new Error("Network error"));
 
-    const result = await postVote("123");
+    const result = await postCommentVote("123");
 
     expect(result).toStrictEqual({ ok: false });
     warnSpy.mockRestore();
@@ -67,7 +68,7 @@ describe(postVote, () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue('{"count":1,"r":0}');
 
-    await postVote("123", "456");
+    await postCommentVote("123", "456");
 
     expect(mockGmPost).toHaveBeenCalledWith(
       "https://movie.douban.com/j/comment/vote",
@@ -80,7 +81,7 @@ describe(postVote, () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue('{"count":1,"r":0}');
 
-    await postVote("123");
+    await postCommentVote("123");
 
     const [callArgs] = mockGmPost.mock.calls;
     expect(callArgs).toBeDefined();
@@ -91,7 +92,7 @@ describe(postVote, () => {
     mockGetCk.mockReturnValue("myck123");
     mockGmPost.mockResolvedValue('{"count":1,"r":0}');
 
-    await postVote("456");
+    await postCommentVote("456");
 
     expect(mockGmPost).toHaveBeenCalledWith(
       expect.any(String),
@@ -106,23 +107,23 @@ describe(postVote, () => {
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockRejectedValue(testError);
 
-    await postVote("123");
+    await postCommentVote("123");
 
     expect(warnSpy).toHaveBeenCalledWith(
-      "[ATV-Douban] postVote error:",
+      "[ATV-Douban] postCommentVote error:",
       testError
     );
     warnSpy.mockRestore();
   });
 
-  it("returns { ok: false } when gmPost returns invalid JSON", async () => {
+  it("returns an unconfirmed result when gmPost returns invalid JSON", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     mockGetCk.mockReturnValue("ck123");
     mockGmPost.mockResolvedValue("not-json");
 
-    const result = await postVote("123");
+    const result = await postCommentVote("123");
 
-    expect(result).toStrictEqual({ ok: false });
+    expect(result).toStrictEqual({ ok: false, unconfirmed: true });
     expect(warnSpy).toHaveBeenCalledOnce();
     warnSpy.mockRestore();
   });

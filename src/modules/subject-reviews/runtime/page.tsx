@@ -1,4 +1,5 @@
-import type { SubjectReviewsPageData } from "../domain";
+import type { SubjectReviewsPageData } from "@/domains/subject-reviews";
+
 import { SubjectReviewsPage } from "../presentation/page";
 import { useSubjectReviewsNavigation } from "./navigation";
 

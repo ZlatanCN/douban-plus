@@ -1,4 +1,5 @@
 import type { ExternalRatingDiagnostic } from "@/modules/subject/api/external-ratings/outcome";
+import { SEASON_TYPES } from "@/modules/subject/api/external-ratings/shared/wikidata-claims";
 import { entityReference } from "@/modules/subject/api/external-ratings/shared/wikidata-client";
 import {
   isFilmInstance,
@@ -63,8 +64,10 @@ type RottenMapping = (
   | {
       identityImdbIds?: string[];
       identityPersonIds?: string[];
+      identityWorkId?: string;
       needsSeasonLink: boolean;
       rtId: string;
+      seasonImdbIds?: string[];
       seriesRtId: string | null;
       status: "matched";
     }
@@ -74,8 +77,6 @@ type RottenMapping = (
 type EpisodeRtTarget =
   | { rtId: string; season: number; seriesRtId: string; status: "matched" }
   | { status: "ambiguous" | "missing" };
-
-const SEASON_TYPES = new Set(["Q3464665"]);
 
 const normalizeRtId = (value: unknown): string | null => {
   if (typeof value !== "string" || !value.trim()) {

@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useVoteAction } from "@/shared/voting/use-vote-action";
 import type { VoteTransitionApi } from "@/shared/voting/use-vote-action";
 
-type State = { count: number; voted: "up" | null };
-type Result = { ok: boolean; count?: number };
+type State = { count: number; unconfirmed?: true; voted: "up" | null };
+type Result = { count?: number; ok: boolean; unconfirmed?: true };
 
 const api: VoteTransitionApi<State, "up", Result> = {
   optimistic: (s) => ({ ...s, count: s.count + 1, voted: "up" }),
@@ -41,6 +41,7 @@ const TestHarness = ({
       <span data-testid="state">
         {state.count}:{String(state.voted)}:{String(loading)}
       </span>
+      {state.unconfirmed ? <output>unconfirmed</output> : null}
     </div>
   );
 };
@@ -87,6 +88,26 @@ describe("useVoteAction orchestration", () => {
     expect(root.querySelector('[data-testid="state"]')?.textContent).toBe(
       "5:null:false"
     );
+  });
+
+  it("keeps the confirmed count and blocks another vote while the outcome is unknown", async () => {
+    const onVote = vi.fn<(dir: "up") => Promise<Result>>(() =>
+      Promise.resolve({ ok: false, unconfirmed: true })
+    );
+    const root = renderHarness(onVote);
+    const button = root.querySelector<HTMLButtonElement>(
+      '[data-testid="vote"]'
+    );
+    button?.click();
+    await vi.waitFor(() =>
+      expect(root.querySelector("output")?.textContent).toBe("unconfirmed")
+    );
+    button?.click();
+
+    expect(root.querySelector('[data-testid="state"]')?.textContent).toBe(
+      "5:null:false"
+    );
+    expect(onVote).toHaveBeenCalledOnce();
   });
 
   it("ignores a second vote on the same direction", async () => {

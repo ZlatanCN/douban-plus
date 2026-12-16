@@ -1,0 +1,20 @@
+/* Shared film and TV artwork hover treatment across modules. */
+.atv-poster-frame img {
+  transition: transform var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-poster-frame:hover img {
+    transform: scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-poster-frame img {
+    transition: none;
+  }
+
+  .atv-poster-frame:hover img {
+    transform: none;
+  }
+}

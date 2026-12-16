@@ -18,7 +18,7 @@ const ScoreSide = ({
 
   return (
     <div class={`atv-rating-dual-side atv-mc-score-side ${className}`}>
-      <div class="atv-rating-dual-reading atv-mc-score-reading">
+      <div class="atv-rating-score-reading atv-mc-score-reading">
         <span class="atv-rating-panel-score atv-mc-score-value">
           {score.displayScore}
         </span>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178" height="42" viewBox="0 0 178 42" role="img" aria-label="从 ScriptCat 安装">
+<rect x="0.5" y="0.5" width="177" height="41" rx="20.5" fill="#f4f4f5" stroke="rgba(12,10,9,0.14)"/>
+<text x="78" y="26" text-anchor="middle" fill="#141416" font-family="-apple-system,BlinkMacSystemFont,SF Pro Display,PingFang SC,Helvetica Neue,Microsoft YaHei,sans-serif" font-size="14" font-weight="600" letter-spacing="-0.1">ScriptCat 安装</text>
+<path d="M145 21h10m-4-4 4 4-4 4" fill="none" stroke="#52525b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

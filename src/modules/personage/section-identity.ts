@@ -1,47 +1,78 @@
-/**
- * Personage page section identity manifest.
- *
- * Single source of truth for which sections exist, their DOM IDs, nav labels,
- * and visibility conditions. Both nav computation and section rendering
- * derive from this manifest so adding a section requires only one registration.
- */
-import type { PersonageProfile } from "./domain";
+import type {
+  PersonageAwards,
+  PersonageCollaborators,
+  PersonageGallery,
+  PersonageProfile,
+  PersonageUpcomingWork,
+  PersonageWorkRail,
+} from "./domain";
 
-type PersonageSectionEntry = {
-  /** DOM id attribute of the section element. */
-  id: string;
-  /** Whether this section has data and should be shown. */
-  visible: (profile: PersonageProfile) => boolean;
-  /** Nav label string. */
-  label: string;
+type PersonageSection = { id: string; label: string } & (
+  | { kind: "awards"; awards: PersonageAwards }
+  | {
+      kind: "recentWorks";
+      rail: PersonageWorkRail | null;
+      upcoming: PersonageUpcomingWork[];
+    }
+  | { kind: "representativeWorks"; rail: PersonageWorkRail }
+  | { kind: "collaborators"; collaborators: PersonageCollaborators }
+  | { kind: "gallery"; gallery: PersonageGallery }
+);
+
+const getPersonageSections = ({
+  awards,
+  collaborators,
+  gallery,
+  recentWorks,
+  representativeWorks,
+  upcomingWorks,
+}: PersonageProfile): PersonageSection[] => {
+  const sections: PersonageSection[] = [];
+
+  if (awards?.awards.length) {
+    sections.push({
+      awards,
+      id: "atv-personage-awards",
+      kind: "awards",
+      label: "荣誉",
+    });
+  }
+  if (recentWorks?.works.length || upcomingWorks.length) {
+    sections.push({
+      id: "atv-personage-recent-works",
+      kind: "recentWorks",
+      label: "近作",
+      rail: recentWorks,
+      upcoming: upcomingWorks,
+    });
+  }
+  if (representativeWorks?.works.length) {
+    sections.push({
+      id: "atv-personage-representative-works",
+      kind: "representativeWorks",
+      label: "作品选",
+      rail: representativeWorks,
+    });
+  }
+  if (collaborators?.collaborators.length) {
+    sections.push({
+      collaborators,
+      id: "atv-personage-collaborators",
+      kind: "collaborators",
+      label: "合作",
+    });
+  }
+  if (gallery?.images.length) {
+    sections.push({
+      gallery,
+      id: "atv-personage-gallery",
+      kind: "gallery",
+      label: "图集",
+    });
+  }
+
+  return sections;
 };
 
-const PERSONAGE_SECTIONS: readonly PersonageSectionEntry[] = [
-  {
-    id: "atv-personage-awards",
-    label: "荣誉",
-    visible: (p) => (p.awards?.awards.length ?? 0) > 0,
-  },
-  {
-    id: "atv-personage-recent-works",
-    label: "近作",
-    visible: (p) => (p.recentWorks?.works.length ?? 0) > 0,
-  },
-  {
-    id: "atv-personage-representative-works",
-    label: "作品选",
-    visible: (p) => (p.representativeWorks?.works.length ?? 0) > 0,
-  },
-  {
-    id: "atv-personage-collaborators",
-    label: "合作",
-    visible: (p) => (p.collaborators?.collaborators.length ?? 0) > 0,
-  },
-  {
-    id: "atv-personage-gallery",
-    label: "图集",
-    visible: (p) => (p.gallery?.images.length ?? 0) > 0,
-  },
-] as const;
-
-export { PERSONAGE_SECTIONS };
+export { getPersonageSections };
+export type { PersonageSection };

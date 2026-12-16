@@ -1,0 +1,144 @@
+@media (width <= 760px) {
+  .atv-people-hero-top {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .atv-people-actions {
+    flex-wrap: wrap;
+    padding-top: 0;
+    grid-column: 1 / -1;
+  }
+
+  .atv-people-popover.is-mobile-start {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+  }
+
+  .atv-people-ledger-cell {
+    flex: 1 1 30%;
+    padding: 14px 12px;
+  }
+
+  .atv-people-shelf-unit {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .atv-people-shelf-unit::-webkit-scrollbar {
+    display: none;
+  }
+
+  .atv-people-shelf-track {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .atv-people-shelf-stage,
+  .atv-people-shelf-plaques {
+    gap: 0 22px;
+    grid-auto-columns: 144px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    padding-inline: 16px;
+  }
+
+  .atv-people-folio-stage {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .atv-people-writing-grid,
+  .atv-people-appendix-grid {
+    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atv-people-log-timeline {
+    --atv-people-log-indent: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-people-icon-btn,
+  .atv-people-pill-btn,
+  .atv-people-inline-edit-trigger,
+  .atv-people-ledger-cell,
+  .atv-people-ledger-cell::after,
+  .atv-people-ledger-num,
+  .atv-people-seg-btn,
+  .atv-people-shelf-retry,
+  .atv-people-shelf-unit,
+  .atv-people-shelf-plaque-title,
+  .atv-people-shelf-slot,
+  .atv-people-phys-movie-disc,
+  .atv-people-phys-movie-case,
+  .atv-people-phys-series-stack,
+  .atv-people-phys-series-box,
+  .atv-people-phys-vinyl-record,
+  .atv-people-phys-vinyl-sleeve,
+  .atv-people-phys-book-pages,
+  .atv-people-phys-book-board,
+  .atv-people-phys-game-case,
+  .atv-people-book-spine,
+  .atv-people-book-spine-title,
+  .atv-people-folio-binder,
+  .atv-people-folio-tab,
+  .atv-people-folio-title,
+  .atv-people-booklet-card,
+  .atv-people-mini-disc-peek,
+  .atv-people-review-title,
+  .atv-people-review-inline-link,
+  .atv-people-review-native-link,
+  .atv-people-manuscript-sheet,
+  .atv-people-manuscript-sheet::before,
+  .atv-people-note-title,
+  .atv-people-status-card,
+  .atv-people-composer-submit {
+    transition: none;
+  }
+
+  .atv-people-popover,
+  .atv-people-reply-drawer,
+  .atv-people-toast {
+    animation: none;
+  }
+
+  .atv-people-composer-submit:enabled:active,
+  .atv-people-icon-btn:active,
+  .atv-people-pill-btn:active,
+  .atv-people-shelf-slot:active,
+  .atv-people-book-spine:active,
+  .atv-people-shelf-slot:hover .atv-people-phys-movie-disc,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-movie-disc,
+  .atv-people-shelf-slot:hover .atv-people-phys-movie-case,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-movie-case,
+  .atv-people-shelf-slot:hover .atv-people-phys-series-stack,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-series-stack,
+  .atv-people-shelf-slot:hover .atv-people-phys-series-box,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-series-box,
+  .atv-people-shelf-slot:hover .atv-people-phys-vinyl-record,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-vinyl-record,
+  .atv-people-shelf-slot:hover .atv-people-phys-vinyl-sleeve,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-vinyl-sleeve,
+  .atv-people-shelf-slot:hover .atv-people-phys-book-board,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-book-board,
+  .atv-people-shelf-slot:hover .atv-people-phys-book-pages,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-book-pages,
+  .atv-people-shelf-slot:hover .atv-people-phys-game-case,
+  .atv-people-shelf-slot.is-hovered .atv-people-phys-game-case,
+  .atv-people-book-spine:hover,
+  .atv-people-folio-binder:hover,
+  .atv-people-booklet-card:hover,
+  .atv-people-booklet-card:hover .atv-people-mini-disc-peek,
+  .atv-people-manuscript-sheet:hover {
+    transform: none;
+  }
+
+  .atv-people-book-spine.is-leaning:hover,
+  .atv-people-book-spine.is-leaning:active {
+    transform: rotate(-7deg);
+  }
+}

@@ -3,9 +3,7 @@ import { useLayoutEffect, useMemo, useState } from "preact/hooks";
 import type { PersonageProfile } from "@/modules/personage/domain";
 import { extractPersonageProfile } from "@/modules/personage/extract/profile";
 import { PersonagePage } from "@/modules/personage/presentation/page";
-import { PERSONAGE_SECTIONS } from "@/modules/personage/section-identity";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
-import type { StickyNavigationSection } from "@/shared/hooks/use-sticky-navigation";
+import { getPersonageSections } from "@/modules/personage/section-identity";
 
 type PersonageProfileAdoptionProps = {
   doc: Document;
@@ -20,25 +18,13 @@ const isBiographyExpansionPending = (doc: Document): boolean =>
     ...doc.querySelectorAll<HTMLAnchorElement>(".subject-intro .fold-switch"),
   ].some((element) => element.textContent?.includes("展开"));
 
-const computePersonageNavSections = (
-  profile: PersonageProfile
-): StickyNavigationSection[] =>
-  PERSONAGE_SECTIONS.filter((entry) => entry.visible(profile)).map((entry) => ({
-    id: entry.id,
-    label: entry.label,
-  }));
-
 const PersonageProfileAdoption = ({
   doc,
   profile: initialProfile,
 }: PersonageProfileAdoptionProps) => {
   const [profile, setProfile] = useState(initialProfile);
   const biographyKey = profile.biography?.join("\n") ?? "";
-  const sections = useMemo(
-    () => computePersonageNavSections(profile),
-    [profile]
-  );
-  const navigation = useStickyNavigation(doc, sections);
+  const sections = useMemo(() => getPersonageSections(profile), [profile]);
   // Douban registers the delegated fold handler asynchronously. Keep retries
   // short and bounded so an early click cannot leave the Hero empty forever.
   useLayoutEffect(() => {
@@ -86,9 +72,13 @@ const PersonageProfileAdoption = ({
     };
   }, [biographyKey, doc]);
 
-  // Observe ALL dynamic content via body-level mutation watcher,
-  // skipping mutations inside our own enhanced DOM
+  // Re-extract when Douban fills, updates or removes native content.
   useLayoutEffect(() => {
+    const view = doc.defaultView;
+    if (!view) {
+      return;
+    }
+
     let timer: number | undefined;
 
     const refreshProfile = () => {
@@ -98,35 +88,44 @@ const PersonageProfileAdoption = ({
       }
     };
 
+    const atvRoot = doc.querySelector("#atv-douban-root");
+    const nativeContainer = doc.querySelector("#content");
+    const observeTarget =
+      nativeContainer && (!atvRoot || !nativeContainer.contains(atvRoot))
+        ? nativeContainer
+        : doc.body;
+
     const observer = new MutationObserver((mutations) => {
-      const hasNativeMutation = mutations.some(
-        (mutation) =>
-          !(
-            mutation.target instanceof Element &&
-            mutation.target.closest("#atv-douban-root")
-          )
-      );
-      if (!hasNativeMutation) {
-        return;
+      const hasNativeMutation =
+        observeTarget === nativeContainer ||
+        mutations.some(({ target }) => {
+          if (atvRoot?.contains(target)) {
+            return false;
+          }
+          const element =
+            target instanceof Element ? target : target.parentElement;
+          return !element?.closest("#atv-douban-root");
+        });
+      if (hasNativeMutation) {
+        view.clearTimeout(timer);
+        timer = view.setTimeout(refreshProfile, 200);
       }
-      clearTimeout(timer);
-      timer = setTimeout(refreshProfile, 200) as unknown as number;
     });
 
-    observer.observe(doc.body, { childList: true, subtree: true });
+    observer.observe(observeTarget, {
+      attributeFilter: ["aria-label", "class", "href", "src", "style", "title"],
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
 
     return () => {
       observer.disconnect();
-      clearTimeout(timer);
+      view.clearTimeout(timer);
     };
   }, [doc]);
 
-  return (
-    <PersonagePage
-      navigation={sections.length > 0 ? navigation : undefined}
-      profile={profile}
-    />
-  );
+  return <PersonagePage doc={doc} profile={profile} sections={sections} />;
 };
 
 export { PersonageProfileAdoption };

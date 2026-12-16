@@ -1,0 +1,308 @@
+.atv-album-photos {
+  display: flex;
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  padding: 22px 24px 16px;
+  background: var(--atv-bg-card);
+  color: var(--atv-text-primary);
+  gap: 14px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.atv-album-photos[data-over="true"] {
+  border-radius: var(--atv-radius-md);
+  outline: 2px dashed var(--atv-text-emphasis);
+  outline-offset: -6px;
+}
+
+.atv-album-photos small {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  line-height: 1.6;
+}
+
+.atv-album-photos strong {
+  font-size: var(--atv-type-title);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-album-photos button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.atv-album-empty-photos {
+  display: flex;
+  min-height: 240px;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 1px dashed var(--atv-border-strong);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-hover);
+  gap: 16px;
+  text-align: center;
+}
+
+.atv-album-empty-photos svg {
+  color: var(--atv-text-secondary);
+}
+
+.atv-album-stage {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 185px;
+  flex: 1;
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-primary);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  overflow-wrap: anywhere;
+  place-items: center;
+  text-align: center;
+}
+
+.atv-album-stage img,
+.atv-album-thumb img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  inset: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.atv-album-preview {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--atv-text-primary);
+  cursor: zoom-in;
+  inset: 0;
+}
+
+.atv-album-zoom {
+  position: absolute;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-scrim-overlay);
+  inset: auto 8px 8px auto;
+  opacity: 0;
+  place-items: center;
+  transition: opacity var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-album-photo-actions {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 4px;
+}
+
+.atv-album-photo-actions button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-pill);
+  backdrop-filter: blur(8px);
+  background: var(--atv-bg-nav);
+  color: var(--atv-text-emphasis);
+  cursor: pointer;
+  place-items: center;
+  transition:
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-album-photo-actions button:enabled:active {
+  transform: scale(0.95);
+}
+
+.atv-album-photo-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.atv-album-photo-row > button {
+  flex: none;
+}
+
+.atv-album-strip {
+  display: flex;
+  overflow: auto;
+  min-width: 0;
+  padding: 4px;
+  gap: 11px;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.atv-album-thumb {
+  position: relative;
+  min-width: 0;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--atv-radius-sm);
+  aspect-ratio: 1;
+  background: var(--atv-bg-elevated);
+  color: var(--atv-text-primary);
+  cursor: pointer;
+  font-size: var(--atv-type-micro);
+  scroll-margin: 4px;
+  transition: opacity var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-album-strip .atv-album-thumb {
+  width: 60px;
+  height: 60px;
+}
+
+.atv-album-thumb[draggable="true"] {
+  cursor: grab;
+  user-select: none;
+}
+
+.atv-album-thumb > * {
+  pointer-events: none;
+}
+
+.atv-album-strip .atv-album-thumb[data-dragging="true"] {
+  opacity: 0.42;
+  outline: 1px dashed var(--atv-accent-border-strong);
+  outline-offset: 1px;
+}
+
+.atv-album-thumb[data-drop-before="true"]::before,
+.atv-album-thumb[data-drop-after="true"]::before {
+  position: absolute;
+  width: 2px;
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-accent-bright);
+  content: "";
+  inset-block: 0;
+  pointer-events: none;
+}
+
+.atv-album-thumb[data-drop-before="true"]::before {
+  left: -5px;
+}
+
+.atv-album-thumb[data-drop-after="true"]::before {
+  right: -5px;
+}
+
+.atv-album-thumb::after {
+  position: absolute;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--atv-border-subtle);
+  content: "";
+  inset: 0;
+}
+
+.atv-album-thumb[aria-pressed="false"] {
+  opacity: 0.72;
+}
+
+.atv-album-thumb[aria-pressed="true"] {
+  outline: 2px solid var(--atv-text-emphasis);
+  outline-offset: 2px;
+}
+
+.atv-album-photo-badge,
+.atv-album-photo-error {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  padding: 1px 6px;
+  border-radius: var(--atv-radius-xs);
+  background: var(--atv-bg-nav);
+  color: var(--atv-text-primary);
+}
+
+.atv-album-photo-error {
+  bottom: 8px;
+  left: 8px;
+  max-width: calc(100% - 56px);
+  padding: 5px 10px;
+  text-align: start;
+}
+
+.atv-album-photos button:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--atv-text-primary);
+  outline-offset: 2px;
+}
+
+.atv-album-photos .atv-album-preview:focus-visible {
+  outline-offset: -4px;
+}
+
+.atv-album-preview:focus-visible .atv-album-zoom {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .atv-album-photo-actions button:enabled:hover {
+    background: var(--atv-bg-tertiary);
+    color: var(--atv-text-primary);
+  }
+
+  .atv-album-preview:enabled:hover .atv-album-zoom,
+  .atv-album-thumb:enabled:hover {
+    opacity: 1;
+  }
+}
+
+@media (width <= 1000px) {
+  .atv-album-photos {
+    padding: 16px;
+  }
+}
+
+@media (width <= 690px) {
+  .atv-album-photos {
+    overflow: visible;
+    gap: 10px;
+  }
+
+  .atv-album-stage {
+    height: 31dvh;
+    flex: none;
+  }
+
+  .atv-album-strip .atv-album-thumb {
+    width: 50px;
+    height: 50px;
+  }
+
+  .atv-album-photo-row {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atv-album-photos button,
+  .atv-album-zoom {
+    transition: none;
+  }
+}

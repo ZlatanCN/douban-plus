@@ -1,7 +1,15 @@
 .atv-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   margin-bottom: 26px;
+  gap: 12px 18px;
+}
+
+.atv-actions-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
 }
 
@@ -11,7 +19,7 @@
   align-items: center;
   padding: 0 22px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--atv-radius-pill);
   appearance: none;
   background: none;
   color: inherit;
@@ -24,8 +32,8 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     transform var(--atv-duration-press) var(--atv-ease-out),
-    background var(--atv-duration-feedback) ease,
-    color var(--atv-duration-feedback) ease;
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
 .atv-btn:active {
@@ -51,9 +59,11 @@
   color: var(--atv-text-primary);
 }
 
-.atv-btn.is-active:hover {
-  border-color: var(--atv-accent-bright);
-  background: var(--atv-bg-hover-strong);
+@media (hover: hover) and (pointer: fine) {
+  .atv-btn.is-active:hover {
+    border-color: var(--atv-accent-bright);
+    background: var(--atv-bg-hover-strong);
+  }
 }
 
 .atv-hero-summary {
@@ -75,32 +85,4 @@
 
 .atv-hero-teaser.is-clamped {
   -webkit-line-clamp: 3;
-}
-
-.atv-hero-more {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: none;
-  appearance: none;
-  background: none;
-  color: var(--atv-accent-bright);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-semibold);
-  gap: 6px;
-  letter-spacing: 0.02em;
-}
-
-.atv-hero-more:hover {
-  color: var(--atv-accent);
-}
-
-.atv-hero-more svg {
-  transition: transform var(--atv-duration-hover) var(--atv-ease-in-out);
-}
-
-.atv-hero-more.is-open svg {
-  transform: rotate(180deg);
 }

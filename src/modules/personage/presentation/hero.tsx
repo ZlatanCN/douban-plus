@@ -1,8 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
 
+import { InfoPopover } from "@/shared/components/common/info-popover";
 import { SafeImage } from "@/shared/components/common/safe-image";
+import { useLineClampDisclosure } from "@/shared/hooks/use-line-clamp-disclosure";
 
-import type { PersonageProfile } from "../domain";
+import type { PersonageFact, PersonageProfile } from "../domain";
 
 const splitPersonageName = (name: string) => {
   const originalNameStart = name.search(/\p{Script=Latin}/u);
@@ -17,61 +20,6 @@ const splitPersonageName = (name: string) => {
 };
 
 const biographyPreviewLineCount = 3;
-
-const useBiographyDisclosure = (biography: string[] | null) => {
-  const measurementRef = useRef<HTMLDivElement>(null);
-  const biographyKey = biography?.join("\n") ?? "";
-  const previousBiographyKeyRef = useRef(biographyKey);
-  const [canExpand, setCanExpand] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  useLayoutEffect(() => {
-    if (previousBiographyKeyRef.current !== biographyKey) {
-      previousBiographyKeyRef.current = biographyKey;
-      setCanExpand(false);
-      setIsExpanded(false);
-    }
-  }, [biographyKey]);
-
-  useLayoutEffect(() => {
-    const measurement = measurementRef.current;
-    if (!measurement || !biographyKey) {
-      setCanExpand(false);
-      setIsExpanded(false);
-      return;
-    }
-
-    const measureOverflow = () => {
-      const lineHeight = Number(
-        window.getComputedStyle(measurement).lineHeight.replace("px", "")
-      );
-      const fullHeight = measurement.scrollHeight;
-      const hasHiddenContent =
-        Number.isFinite(lineHeight) &&
-        fullHeight > lineHeight * biographyPreviewLineCount + 1;
-
-      setCanExpand(hasHiddenContent);
-      if (!hasHiddenContent) {
-        setIsExpanded(false);
-      }
-    };
-
-    measureOverflow();
-    const frame = window.requestAnimationFrame(measureOverflow);
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(measureOverflow);
-    observer?.observe(measurement);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      observer?.disconnect();
-    };
-  }, [biographyKey]);
-
-  return { canExpand, isExpanded, measurementRef, setIsExpanded };
-};
 
 const computeStatsKicker = (profile: PersonageProfile): string | null => {
   const totalWorks =
@@ -97,6 +45,7 @@ const computeStatsKicker = (profile: PersonageProfile): string | null => {
 };
 
 type PersonageHeroProps = {
+  actions?: ComponentChildren;
   profile: PersonageProfile;
   onOpenPortrait: (src: string, alt: string) => void;
 };
@@ -136,55 +85,62 @@ const PersonageHeroPortrait = ({
   );
 };
 
-type PersonageBiographyProps = {
-  biography: string[];
-  canExpand: boolean;
-  isExpanded: boolean;
-  measurementRef: { current: HTMLDivElement | null };
-  setIsExpanded: (value: boolean | ((prev: boolean) => boolean)) => void;
+const PersonageBiography = ({ biography }: { biography: string[] }) => {
+  const { canExpand, measurementRef } = useLineClampDisclosure(
+    biography.join("\n"),
+    biographyPreviewLineCount
+  );
+  const paragraphs = () =>
+    biography.map((paragraph, index) => (
+      <p key={`${index}-${paragraph}`}>{paragraph}</p>
+    ));
+
+  return (
+    <div class="atv-personage-biography">
+      <div
+        class={`atv-personage-biography-content${canExpand ? " is-clamped" : ""}`}
+      >
+        {paragraphs()}
+      </div>
+      <div
+        aria-hidden="true"
+        class="atv-personage-biography-content atv-personage-biography-measurement"
+        ref={measurementRef}
+      >
+        {paragraphs()}
+      </div>
+      {canExpand ? (
+        <InfoPopover
+          title="简介"
+          triggerLabel="展开完整简介"
+          triggerText="展开"
+        >
+          <div class="atv-personage-biography-paragraphs">{paragraphs()}</div>
+        </InfoPopover>
+      ) : null}
+    </div>
+  );
 };
 
-const PersonageBiography = ({
-  biography,
-  canExpand,
-  isExpanded,
-  measurementRef,
-  setIsExpanded,
-}: PersonageBiographyProps) => (
-  <div class="atv-personage-biography">
-    <div
-      class={`atv-personage-biography-content ${
-        canExpand && !isExpanded ? "is-clamped" : "is-expanded"
-      }`}
-    >
-      {biography.map((paragraph, index) => (
-        <p key={`${index}-${paragraph}`}>{paragraph}</p>
-      ))}
-    </div>
-    <div
-      aria-hidden="true"
-      class="atv-personage-biography-content atv-personage-biography-measurement"
-      ref={measurementRef}
-    >
-      {biography.map((paragraph, index) => (
-        <p key={`${index}-${paragraph}`}>{paragraph}</p>
-      ))}
-    </div>
-    {canExpand ? (
-      <button
-        aria-expanded={isExpanded}
-        onClick={() => setIsExpanded((expanded) => !expanded)}
-        type="button"
-      >
-        {isExpanded ? "收起" : "展开"}
-      </button>
-    ) : null}
-  </div>
+const factLabel = ({ label }: PersonageFact) => label.replace(/[:：]\s*$/u, "");
+const keyFacts = new Set(["出生日期", "出生地", "生卒日期", "逝世日期"]);
+
+const PersonageFacts = ({ facts }: { facts: PersonageFact[] }) => (
+  <dl class="atv-personage-facts">
+    {facts.map((fact) => (
+      <div key={fact.label}>
+        <dt>{factLabel(fact)}</dt>
+        <dd>{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
 );
 
-const PersonageHero = ({ profile, onOpenPortrait }: PersonageHeroProps) => {
-  const { canExpand, isExpanded, measurementRef, setIsExpanded } =
-    useBiographyDisclosure(profile.biography);
+const PersonageHero = ({
+  actions,
+  profile,
+  onOpenPortrait,
+}: PersonageHeroProps) => {
   const { originalName, primaryName } = splitPersonageName(profile.name);
 
   const [isRevealed, setIsRevealed] = useState(false);
@@ -197,6 +153,13 @@ const PersonageHero = ({ profile, onOpenPortrait }: PersonageHeroProps) => {
   }, []);
 
   const statsKicker = computeStatsKicker(profile);
+  const occupation = profile.facts.find((fact) => factLabel(fact) === "职业");
+  const identityFacts = profile.facts.filter((fact) =>
+    keyFacts.has(factLabel(fact))
+  );
+  const otherFacts = profile.facts.filter(
+    (fact) => fact !== occupation && !keyFacts.has(factLabel(fact))
+  );
 
   return (
     <section class={`atv-personage-hero${isRevealed ? " is-revealed" : ""}`}>
@@ -212,34 +175,45 @@ const PersonageHero = ({ profile, onOpenPortrait }: PersonageHeroProps) => {
         )}
 
         <div class="atv-personage-identity">
-          {statsKicker ? (
-            <p class="atv-personage-kicker">{statsKicker}</p>
-          ) : null}
           <h1>{primaryName}</h1>
           {originalName ? (
             <p class="atv-personage-original-name">{originalName}</p>
           ) : null}
 
-          {profile.facts.length > 0 ? (
-            <dl class="atv-personage-facts">
-              {profile.facts.map((fact, index) => (
-                <div key={fact.label} style={{ "--fact-index": String(index) }}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
+          {occupation || statsKicker ? (
+            <div class="atv-personage-metadata">
+              {occupation ? <span>{occupation.value}</span> : null}
+              {statsKicker ? (
+                <span class="atv-personage-kicker">{statsKicker}</span>
+              ) : null}
+            </div>
           ) : null}
+          {actions}
         </div>
 
-        {profile.biography?.length ? (
-          <PersonageBiography
-            biography={profile.biography}
-            canExpand={canExpand}
-            isExpanded={isExpanded}
-            measurementRef={measurementRef}
-            setIsExpanded={setIsExpanded}
-          />
+        {identityFacts.length ||
+        otherFacts.length ||
+        profile.biography?.length ? (
+          <div class="atv-personage-hero-detail">
+            {profile.biography?.length ? (
+              <div class="atv-personage-overview">
+                <h2>简介</h2>
+                <PersonageBiography biography={profile.biography} />
+              </div>
+            ) : null}
+            {identityFacts.length || otherFacts.length ? (
+              <div class="atv-personage-information">
+                {identityFacts.length ? (
+                  <PersonageFacts facts={identityFacts} />
+                ) : null}
+                {otherFacts.length ? (
+                  <InfoPopover title="更多资料" triggerText="更多资料">
+                    <PersonageFacts facts={otherFacts} />
+                  </InfoPopover>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </section>

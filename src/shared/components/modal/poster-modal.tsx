@@ -1,6 +1,8 @@
 import { useState } from "preact/hooks";
 
+import { LoadingSpinner } from "@/shared/components/common/loading-spinner";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
+import { retryDoubanImage } from "@/shared/utils/douban-image-url";
 
 import { ModalCloseButton } from "./modal-close-button";
 import { ModalShell } from "./modal-shell";
@@ -14,6 +16,7 @@ type ImageModalSource = {
 };
 
 type PosterModalProps = ImageModalSource & {
+  ariaLabel?: string;
   onClose: () => void;
 };
 
@@ -36,14 +39,15 @@ const PosterModalContent = ({ alt, previewSrc, src }: ImageModalSource) => {
           alt=""
           aria-hidden="true"
           class="atv-modal-preview"
+          onError={(event) => retryDoubanImage(event.currentTarget)}
           src={previewSrc}
         />
       ) : null}
       <img
         alt={alt || ""}
         class="atv-modal-img"
-        onError={() => {
-          if (hasPreview) {
+        onError={(event) => {
+          if (!retryDoubanImage(event.currentTarget) && hasPreview) {
             setImageState("preview");
           }
         }}
@@ -52,17 +56,23 @@ const PosterModalContent = ({ alt, previewSrc, src }: ImageModalSource) => {
       />
       {imageState === "loading" ? (
         <output aria-live="polite" class="atv-image-modal-loading">
-          <span aria-hidden="true" class="atv-spinner" />
-          <span>加载图片中…</span>
+          <LoadingSpinner size="media" />
+          <span class="atv-sr-only">加载图片中…</span>
         </output>
       ) : null}
     </div>
   );
 };
 
-const PosterModal = ({ alt, onClose, previewSrc, src }: PosterModalProps) => (
+const PosterModal = ({
+  alt,
+  ariaLabel = "海报预览",
+  onClose,
+  previewSrc,
+  src,
+}: PosterModalProps) => (
   <ModalShell
-    ariaLabel="海报预览"
+    ariaLabel={ariaLabel}
     className="atv-modal-overlay"
     id={MODAL_ID}
     onClose={onClose}

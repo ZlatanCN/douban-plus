@@ -48,8 +48,34 @@ describe("static CSS audit", () => {
     });
 
     expect(result.findings).toStrictEqual([]);
-    expect(result.unverified).toContainEqual(
+    expect(result.runtimeExpressions).toContainEqual(
       expect.objectContaining({ reason: "dynamic class template" })
+    );
+    expect(result.unverified).toContainEqual(
+      expect.objectContaining({ selector: ".atv-award-state-active" })
+    );
+  });
+
+  it("uses exact static class evidence before broad dynamic prefixes", () => {
+    const result = analyzeSources({
+      cssSources: css(".atv-movie-home { color: red; }"),
+      runtimeSources: [
+        {
+          path: "movie-home.tsx",
+          text: [
+            'const root = <main class="atv-movie-home" />;',
+            `const state = <div className={\`atv-${String.fromCodePoint(36)}{stateName}\`} />;`,
+          ].join("\n"),
+        },
+      ],
+    });
+
+    expect(result.findings).toStrictEqual([]);
+    expect(result.runtimeExpressions).toContainEqual(
+      expect.objectContaining({ reason: "dynamic class template" })
+    );
+    expect(result.unverified).not.toContainEqual(
+      expect.objectContaining({ selector: ".atv-movie-home" })
     );
   });
 
@@ -86,6 +112,51 @@ describe("static CSS audit", () => {
         selector: ".subject-intro",
       })
     );
+  });
+
+  it("verifies a host selector against checked-in DOM evidence", () => {
+    const result = analyzeSources({
+      cssSources: css(".account-body .account-form-field { color: red; }"),
+      hostHtmlSources: [
+        {
+          path: "login-sms.html",
+          text: '<div class="account-body"><div class="account-form-field"></div></div>',
+        },
+      ],
+    });
+
+    expect(result.findings).toStrictEqual([]);
+    expect(result.unverified).toStrictEqual([]);
+  });
+
+  it("uses JSX tag evidence for browser-owned pseudo-elements", () => {
+    const result = analyzeSources({
+      cssSources: css("dialog::backdrop { background: black; }"),
+      runtimeSources: [{ path: "modal.tsx", text: "const view = <dialog />;" }],
+    });
+
+    expect(result.findings).toStrictEqual([]);
+    expect(result.unverified).toStrictEqual([]);
+  });
+
+  it("fails closed for a host selector absent from its DOM evidence", () => {
+    const result = analyzeSources({
+      cssSources: css(".obsolete-login-class { color: red; }"),
+      hostHtmlSources: [
+        {
+          path: "login-sms.html",
+          text: '<div class="account-body"></div>',
+        },
+      ],
+    });
+
+    expect(result.findings).toContainEqual(
+      expect.objectContaining({
+        kind: "dead-rule",
+        selector: ".obsolete-login-class",
+      })
+    );
+    expect(result.unverified).toStrictEqual([]);
   });
 
   it("collects static DOM selector and class-list evidence", () => {
@@ -167,6 +238,9 @@ describe("static CSS audit", () => {
         kind: "dead-keyframes",
         name: "atv-used-motion",
       })
+    );
+    expect(result.findings).not.toContainEqual(
+      expect.objectContaining({ selector: "from" })
     );
   });
 

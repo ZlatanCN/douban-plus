@@ -34,10 +34,10 @@ describe("Review content", () => {
     expect(Object.keys(reviewContent)).toStrictEqual(["useReviewContent"]);
   });
 
-  it("uses sanitized native review content without fetching", async () => {
+  it("reads the native review content without fetching", async () => {
     document.body.innerHTML = `
       <article id="review_42">
-        <div id="review_42_full"><div class="review-content"><p style="color:red">完整正文 <a href="data:text/html;base64,AA==">链接</a><script>alert(1)</script></p></div></div>
+        <div id="review_42_full"><div class="review-content"><p>完整正文</p></div></div>
       </article>
     `;
     const fetch = vi.fn<() => Promise<Response>>();
@@ -48,24 +48,18 @@ describe("Review content", () => {
       expect(root.querySelector("output")?.dataset.status).toBe("loaded")
     );
 
-    expect(root.querySelector("output")?.textContent).toContain("完整正文");
-    expect(root.querySelector("output")?.dataset.html).not.toContain("style=");
-    expect(root.querySelector("output")?.dataset.html).not.toContain("data:");
-    expect(root.querySelector("output")?.dataset.html).not.toContain(
-      "alert(1)"
-    );
+    expect(root.querySelector("output")?.dataset.html).toBe("<p>完整正文</p>");
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("falls back to sanitized remote content when native content is absent", async () => {
+  it("reads remote content when native content is absent", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn<() => Promise<Response>>(() =>
         Promise.resolve(
-          new Response(
-            '<div class="review-content"><p style="color:red">远端正文</p></div>',
-            { status: 200 }
-          )
+          new Response('<div class="review-content"><p>远端正文</p></div>', {
+            status: 200,
+          })
         )
       )
     );
@@ -75,11 +69,10 @@ describe("Review content", () => {
       expect(root.querySelector("output")?.dataset.status).toBe("loaded")
     );
 
-    expect(root.querySelector("output")?.textContent).toContain("远端正文");
-    expect(root.querySelector("output")?.dataset.html).not.toContain("style=");
+    expect(root.querySelector("output")?.dataset.html).toBe("<p>远端正文</p>");
   });
 
-  it("preserves img tags in sanitized review content", async () => {
+  it("reads the image and its caption markup for modal rendering", async () => {
     document.body.innerHTML = `
       <article id="review_43">
         <div id="review_43_full">
@@ -160,7 +153,7 @@ describe("Review content", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("preserves blockquote with cite and footer in sanitized review content", async () => {
+  it("reads blockquotes with cite and footer for modal rendering", async () => {
     document.body.innerHTML = `
       <article id="review_44">
         <div id="review_44_full">

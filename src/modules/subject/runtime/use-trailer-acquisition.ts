@@ -1,6 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 
 import type { Trailer } from "@/modules/subject/domain";
+import { extractLegacyResponses } from "@/shared/components/media-responses/legacy-responses";
+import type { MediaResponseData } from "@/shared/components/media-responses/types";
+import { isRecord } from "@/shared/utils/dom";
+
+import { trailerChoices } from "../media/trailer-data";
 
 const FALLBACK_DELAY_MS = 1500;
 
@@ -8,15 +13,17 @@ type TrailerAcquisitionState =
   | { status: "fallback" }
   | { status: "failed" }
   | { status: "loading" }
-  | { embedUrl: string; status: "loaded" };
+  | {
+      embedUrl: string;
+      responses?: MediaResponseData;
+      choices?: Trailer[];
+      status: "loaded";
+    };
 
 type TrailerAcquisitionRecord = {
   result: TrailerAcquisitionState;
   trailerPageUrl: string | null;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
 
 const safeEmbedUrl = (value: unknown): string | null => {
   if (typeof value !== "string" || !value) {
@@ -52,8 +59,7 @@ const findEmbedUrl = (value: unknown): string | null => {
   );
 };
 
-const extractEmbedUrl = (html: string): string | null => {
-  const doc = new DOMParser().parseFromString(html, "text/html");
+const extractEmbedUrl = (doc: Document): string | null => {
   for (const script of doc.querySelectorAll<HTMLScriptElement>(
     'script[type="application/ld+json"]'
   )) {
@@ -69,23 +75,36 @@ const extractEmbedUrl = (html: string): string | null => {
   return null;
 };
 
-const loadEmbedUrl = async (
+const loadTrailer = async (
   trailerPageUrl: string,
   signal: AbortSignal
-): Promise<string> => {
+): Promise<Extract<TrailerAcquisitionState, { status: "loaded" }>> => {
   const response = await fetch(trailerPageUrl, { signal });
   if (!response.ok) {
     throw new Error("trailer page request failed");
   }
-  const embedUrl = extractEmbedUrl(await response.text());
+  const doc = new DOMParser().parseFromString(
+    await response.text(),
+    "text/html"
+  );
+  const embedUrl = extractEmbedUrl(doc);
   if (!embedUrl) {
     throw new Error("trailer page has no safe embed URL");
   }
-  return embedUrl;
+  const url = new URL(trailerPageUrl, window.location.href);
+  return {
+    choices: trailerChoices(doc, url.href) ?? [],
+    embedUrl,
+    ...(doc.querySelector("#comments, #add_comment")
+      ? { responses: extractLegacyResponses(doc, url) }
+      : {}),
+    status: "loaded",
+  };
 };
 
 const useTrailerAcquisition = (
-  trailer: Trailer | null
+  trailer: Trailer | null,
+  openNativeOnFailure = true
 ): TrailerAcquisitionState => {
   const [record, setRecord] = useState<TrailerAcquisitionRecord>({
     result: { status: "loading" },
@@ -101,10 +120,10 @@ const useTrailerAcquisition = (
     setRecord({ result: { status: "loading" }, trailerPageUrl });
     void (async () => {
       try {
-        const embedUrl = await loadEmbedUrl(trailerPageUrl, controller.signal);
+        const result = await loadTrailer(trailerPageUrl, controller.signal);
         if (!controller.signal.aborted) {
           setRecord({
-            result: { embedUrl, status: "loaded" },
+            result,
             trailerPageUrl,
           });
         }
@@ -119,6 +138,7 @@ const useTrailerAcquisition = (
 
   useEffect(() => {
     if (
+      !openNativeOnFailure ||
       !trailerPageUrl ||
       record.trailerPageUrl !== trailerPageUrl ||
       record.result.status !== "failed"
@@ -130,7 +150,12 @@ const useTrailerAcquisition = (
       setRecord({ result: { status: "fallback" }, trailerPageUrl });
     }, FALLBACK_DELAY_MS);
     return () => window.clearTimeout(fallbackTimer);
-  }, [record.result.status, record.trailerPageUrl, trailerPageUrl]);
+  }, [
+    openNativeOnFailure,
+    record.result.status,
+    record.trailerPageUrl,
+    trailerPageUrl,
+  ]);
 
   return record.trailerPageUrl === trailerPageUrl
     ? record.result

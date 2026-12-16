@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useSwitcherNav } from "@/modules/subject/search/use-switcher-nav";
+import { useComboboxNavigation } from "@/shared/hooks/use-combobox-navigation";
 
 type Item = { id: string };
 
@@ -18,7 +18,7 @@ const TestHarness = ({
   handleSubmit: () => void;
   handleClose: () => void;
 }) => {
-  const nav = useSwitcherNav({
+  const nav = useComboboxNavigation({
     items,
     onClose: handleClose,
     onSelect: handleSelect,
@@ -80,7 +80,7 @@ const activeIndex = (root: HTMLElement): string =>
 const activeId = (root: HTMLElement): string =>
   root.querySelector('[data-testid="active-id"]')?.textContent ?? "";
 
-describe(useSwitcherNav, () => {
+describe(useComboboxNavigation, () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });
@@ -153,6 +153,16 @@ describe(useSwitcherNav, () => {
     await pressKey(root, "Escape");
 
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("clears the active candidate when Escape closes the list", async () => {
+    const root = renderHarness(sampleItems);
+
+    await pressKey(root, "ArrowDown");
+    expect(activeIndex(root)).toBe("0");
+
+    await pressKey(root, "Escape");
+    expect(activeIndex(root)).toBe("-1");
   });
 
   it("clears the active index via reset", async () => {

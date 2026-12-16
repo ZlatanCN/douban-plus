@@ -1,70 +1,79 @@
 import { C } from "./constants";
-import type { AssertResult, AssertWarn, WarningCategory } from "./types";
+import type {
+  AssertCollector,
+  AssertResult,
+  AssertWarn,
+  ScenarioReport,
+  WarningCategory,
+} from "./types";
 
-const results: AssertResult[] = [];
-const warnings: AssertWarn[] = [];
+const createCollector = (scenario: string): AssertCollector => {
+  const results: AssertResult[] = [];
+  const warnings: AssertWarn[] = [];
 
-const record = (
-  scenario: string,
-  name: string,
-  pass: boolean,
-  detail = ""
-): void => {
-  results.push({ detail, name, pass, scenario });
+  return {
+    record: (name: string, pass: boolean, detail = ""): void => {
+      results.push({ detail, name, pass, scenario });
+    },
+    results,
+    warn: (category: WarningCategory, name: string, detail = ""): void => {
+      warnings.push({ category, detail, name, scenario });
+    },
+    warnings,
+  };
 };
 
-/** Records a warning — doesn't count as a suite failure, but flagged for review. */
-const recordWarn = (
-  scenario: string,
-  category: WarningCategory,
-  name: string,
-  detail = ""
-): void => {
-  warnings.push({ category, detail, name, scenario });
-};
+const hasFailures = (reports: readonly ScenarioReport[]): boolean =>
+  reports.some((report) => report.results.some((result) => !result.pass));
 
-const printSummary = (): void => {
-  const total = results.length;
-  const passed = results.filter((r) => r.pass).length;
-  const failed = results.filter((r) => !r.pass);
+const printSummary = (
+  reports: readonly ScenarioReport[],
+  totalElapsedMs: number
+): void => {
+  const allResults = reports.flatMap((report) => report.results);
+  const allWarnings = reports.flatMap((report) => report.warnings);
+  const total = allResults.length;
+  const passed = allResults.filter((result) => result.pass).length;
+  const failed = allResults.filter((result) => !result.pass);
   const ratio = `${passed}/${total}`;
+  const elapsedLabel = `${(totalElapsedMs / 1000).toFixed(2)}s`;
 
   console.log("");
   console.log(`${C.bold}${"─".repeat(60)}${C.reset}`);
 
   if (failed.length === 0) {
     console.log(
-      `  ${C.bgGreen}${C.bold} ALL ${ratio} PASSED ${C.reset}  ${C.dim}douban-plus QA${C.reset}`
+      `  ${C.bgGreen}${C.bold} ALL ${ratio} PASSED ${C.reset}  ${C.dim}douban-plus E2E (${elapsedLabel})${C.reset}`
     );
   } else {
     console.log(
-      `  ${C.bgRed}${C.bold} ${ratio} FAILED ${C.reset}  ${C.dim}douban-plus QA${C.reset}`
+      `  ${C.bgRed}${C.bold} ${ratio} FAILED ${C.reset}  ${C.dim}douban-plus E2E (${elapsedLabel})${C.reset}`
     );
     console.log("");
     console.log(`${C.red}${C.bold}  FAILURES:${C.reset}`);
     console.log("");
-    for (const f of failed) {
+    for (const item of failed) {
       console.log(
-        `  ${C.red}×${C.reset} ${C.cyan}[${f.scenario}]${C.reset} ${f.name}`
+        `  ${C.red}×${C.reset} ${C.cyan}[${item.scenario}]${C.reset} ${item.name}`
       );
-      if (f.detail) {
-        console.log(`    ${C.dim}${f.detail}${C.reset}`);
+      if (item.detail) {
+        console.log(`    ${C.dim}${item.detail}${C.reset}`);
       }
     }
   }
 
-  if (warnings.length > 0) {
+  if (allWarnings.length > 0) {
     console.log("");
     console.log(
-      `${C.yellow}${C.bold}  WARNINGS (${warnings.length}):${C.reset}`
+      `${C.yellow}${C.bold}  WARNINGS (${allWarnings.length}):${C.reset}`
     );
     console.log("");
-    for (const w of warnings) {
+    for (const item of allWarnings) {
       console.log(
-        `  ${C.yellow}!${C.reset} ${C.cyan}[${w.scenario}]${C.reset} ${C.dim}${w.category}${C.reset} ${w.name}`
+        `  ${C.yellow}!${C.reset} ${C.cyan}[${item.scenario}]${C.reset} ${C.dim}${item.category}${C.reset} ${item.name}`
       );
-      if (w.detail) {
-        console.log(`    ${C.dim}${w.detail}${C.reset}`);
+      if (item.detail) {
+        console.log(`    ${C.dim}${item.detail}${C.reset}`);
       }
     }
   }
@@ -73,15 +82,4 @@ const printSummary = (): void => {
   console.log("");
 };
 
-const hasFailures = (): boolean => results.some((r) => !r.pass);
-const hasWarnings = (): boolean => warnings.length > 0;
-
-export {
-  hasFailures,
-  hasWarnings,
-  printSummary,
-  record,
-  recordWarn,
-  results,
-  warnings,
-};
+export { createCollector, hasFailures, printSummary };

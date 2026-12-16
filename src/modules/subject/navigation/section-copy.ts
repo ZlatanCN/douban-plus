@@ -1,6 +1,7 @@
 type SubjectSectionKey =
   | "streaming"
   | "series"
+  | "episodes"
   | "cast"
   | "media"
   | "comments"
@@ -15,6 +16,7 @@ const SECTION_COPY: Record<SubjectSectionKey, string> = {
   comments: "短评",
   details: "详情",
   discussions: "讨论",
+  episodes: "分集",
   media: "影像",
   movieReviews: "影评",
   recommendations: "推荐",

@@ -1,4 +1,5 @@
 import { createCache } from "@/shared/utils/cache";
+import { parseHtml } from "@/shared/utils/dom";
 import { gmGet } from "@/shared/utils/request";
 
 type PhotoGeometry = {
@@ -9,8 +10,8 @@ type PhotoGeometry = {
 const PHOTO_DIMENSIONS =
   /大图尺寸\s*[：:]\s*(?<width>\d+)\s*[x×]\s*(?<height>\d+)/u;
 
-const extractPhotoGeometry = (doc: Document): PhotoGeometry | null => {
-  const match = PHOTO_DIMENSIONS.exec(doc.body?.textContent ?? "");
+const extractPhotoGeometryFromText = (text: string): PhotoGeometry | null => {
+  const match = PHOTO_DIMENSIONS.exec(text);
   const height = Number(match?.groups?.height);
   const width = Number(match?.groups?.width);
 
@@ -22,6 +23,9 @@ const extractPhotoGeometry = (doc: Document): PhotoGeometry | null => {
   }
   return { height, width };
 };
+
+const extractPhotoGeometry = (doc: Document): PhotoGeometry | null =>
+  extractPhotoGeometryFromText(doc.body?.textContent ?? "");
 
 const PHOTO_GEOMETRY_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const photoGeometryCache = createCache<PhotoGeometry>(
@@ -49,9 +53,11 @@ const loadPhotoGeometry = async (
 ): Promise<PhotoGeometry | null> => {
   try {
     const html = await gmGet(photoLink, referer);
-    const geometry = extractPhotoGeometry(
-      new DOMParser().parseFromString(html, "text/html")
-    );
+    const geometry =
+      extractPhotoGeometryFromText(html) ??
+      (html.includes("大图尺寸")
+        ? extractPhotoGeometry(parseHtml(html))
+        : null);
     if (geometry) {
       photoGeometryCache.set(photoLink, geometry);
     }

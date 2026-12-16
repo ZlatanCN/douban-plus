@@ -420,7 +420,6 @@
 .atv-review-modal-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding-top: 20px;
   border-top: 1px solid var(--atv-border-subtle);
   margin-top: 28px;
@@ -429,26 +428,6 @@
 .atv-review-modal-votes {
   display: flex;
   gap: 14px;
-}
-
-#atv-douban-root .atv-review-modal-link-a {
-  background: transparent;
-  color: var(--atv-text-tertiary);
-  font-size: var(--atv-type-caption);
-  text-decoration: none;
-  transition: color var(--atv-duration-feedback) ease;
-}
-
-#atv-douban-root .atv-review-modal-link-a:link,
-#atv-douban-root .atv-review-modal-link-a:visited {
-  background: transparent;
-  color: var(--atv-text-tertiary);
-}
-
-#atv-douban-root .atv-review-modal-link-a:hover,
-#atv-douban-root .atv-review-modal-link-a:active {
-  background: transparent;
-  color: var(--atv-accent);
 }
 
 .atv-review-modal-stars {
@@ -462,30 +441,6 @@
   display: block;
   width: 14px;
   height: 14px;
-}
-
-.atv-review-modal-body.is-loading {
-  position: relative;
-  min-height: 140px;
-  color: transparent;
-}
-
-.atv-review-modal-body.is-loading::before,
-.atv-review-modal-body.is-loading::after {
-  display: block;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--atv-bg-elevated);
-  content: "";
-}
-
-.atv-review-modal-body.is-loading::before {
-  width: 92%;
-  margin-bottom: 14px;
-}
-
-.atv-review-modal-body.is-loading::after {
-  width: 68%;
 }
 
 .atv-review-modal-body.is-error {
@@ -508,8 +463,7 @@
   margin: 0;
 }
 
-.atv-review-modal .atv-modal-close:focus-visible,
-#atv-douban-root .atv-review-modal-link-a:focus-visible {
+.atv-review-modal .atv-modal-close:focus-visible {
   outline: 2px solid var(--atv-accent);
   outline-offset: 3px;
 }

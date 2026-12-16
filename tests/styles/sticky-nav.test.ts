@@ -1,10 +1,16 @@
+// @vitest-environment node
+
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 const stickyNavCss = readFileSync(
-  path.resolve(process.cwd(), "src/modules/subject/styles/sticky-nav.css"),
+  path.resolve(process.cwd(), "src/shared/styles/sticky-nav.css"),
+  "utf-8"
+);
+const sharedLayoutCss = readFileSync(
+  path.resolve(process.cwd(), "src/shared/styles/layout.css"),
   "utf-8"
 );
 
@@ -32,6 +38,12 @@ describe("sticky navigation styles", () => {
     expect(stickyNavCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(stickyNavCss).toContain(
       ".atv-stickynav-marker {\n    transition: none;"
+    );
+  });
+
+  it("centers the search and account icons in equally sized triggers", () => {
+    expect(sharedLayoutCss).toMatch(
+      /\.atv-search-trigger,\s*\.atv-account-trigger \{[^}]*width: 36px;[^}]*height: 36px;[^}]*justify-content: center;/u
     );
   });
 });

@@ -1,68 +1,64 @@
 import { C } from "./constants";
-import { hasFailures, printSummary, results, warnings } from "./logger";
-import type { Scenario } from "./types";
+import { hasFailures, printSummary } from "./logger";
+import type {
+  Scenario,
+  ScenarioKind,
+  ScenarioMode,
+  ScenarioReport,
+} from "./types";
 
-type GroupKind = "movie" | "tv";
-
-const GROUP_LABELS: Record<GroupKind, string> = {
-  movie: "电影",
-  tv: "电视剧",
+const GROUP_LABELS: Record<ScenarioKind, string> = {
+  movie: "电影详情页",
+  "movie-home": "电影首页",
+  people: "用户主页",
+  personage: "影人页",
+  tv: "剧集详情页",
 };
 
 class Reporter {
-  private scenarios: Scenario[];
-  private startTime: number;
-  private currentKind: GroupKind | null = null;
+  private readonly mode: ScenarioMode;
+  private readonly scenarios: Scenario[];
+  private readonly startTime: number;
+  private readonly reports: ScenarioReport[] = [];
   private sigintCalled = false;
 
-  constructor(opts: { scenarios: Scenario[] }) {
+  constructor(opts: { mode: ScenarioMode; scenarios: Scenario[] }) {
+    this.mode = opts.mode;
     this.scenarios = opts.scenarios;
     this.startTime = Date.now();
   }
 
   start(): void {
+    const modeLabel =
+      this.mode === "fixture" ? "deterministic fixtures" : "live Douban";
     console.log(
-      `\n  ${C.dim}Running ${this.scenarios.length} scenarios...${C.reset}\n`
+      `\n  ${C.dim}Running ${this.scenarios.length} E2E scenarios (${modeLabel})...${C.reset}\n`
     );
   }
 
-  scenarioDone(name: string, elapsedSec: number): void {
-    const sc = this.scenarios.find((s) => s.name === name);
-    const kind = sc?.kind ?? "movie";
-
-    if (this.currentKind !== kind) {
-      const label = GROUP_LABELS[kind] ?? kind;
-      console.log(`  ${C.dim}── ${label} ──${C.reset}`);
-      this.currentKind = kind;
-    }
-
-    const sr = results.filter((r) => r.scenario === name);
-    const sw = warnings.filter((w) => w.scenario === name);
-    const passed = sr.filter((r) => r.pass).length;
-    const total = sr.length;
-    const hasFail = passed < total;
-
+  scenarioDone(report: ScenarioReport): void {
+    this.reports.push(report);
+    const passed = report.results.filter((r) => r.pass).length;
+    const total = report.results.length;
+    const hasFail = total === 0 || passed < total;
     const icon = hasFail ? `${C.red}✗${C.reset}` : `${C.green}✓${C.reset}`;
     const ratio = `${C.bold}${passed}/${total}${C.reset}`;
     const warnStr =
-      sw.length > 0
-        ? `${C.yellow}${sw.length} warn${C.reset}`
+      report.warnings.length > 0
+        ? `${C.yellow}${report.warnings.length} warn${C.reset}`
         : `${C.dim}0 warn${C.reset}`;
-
-    let suffix = "";
-    if (hasFail) {
-      const failCount = total - passed;
-      suffix = ` ${C.red}${failCount} FAIL${C.reset}`;
-    }
+    const elapsed = `${(report.elapsedMs / 1000).toFixed(2)}s`;
+    const groupLabel = GROUP_LABELS[report.kind];
+    const suffix = hasFail ? ` ${C.red}${total - passed} FAIL${C.reset}` : "";
 
     console.log(
-      `  ${icon} ${name.padEnd(30)}  ${ratio}  ${warnStr}  ${C.dim}${elapsedSec}s${C.reset}${suffix}`
+      `  ${icon} ${report.name.padEnd(24)} ${C.dim}${groupLabel.padEnd(7)}${C.reset}  ${ratio.padEnd(16)}  ${warnStr}  ${C.dim}${elapsed}${C.reset}${suffix}`
     );
   }
 
-  stop(): void {
-    const totalElapsed = Math.round((Date.now() - this.startTime) / 1000);
-    console.log(`\n  ${C.dim}Total: ${totalElapsed}s${C.reset}`);
+  finish(): boolean {
+    printSummary(this.reports, Date.now() - this.startTime);
+    return hasFailures(this.reports);
   }
 
   onSIGINT(): void {
@@ -73,9 +69,8 @@ class Reporter {
     console.log(
       `\n  ${C.yellow}SIGINT${C.reset} — flushing completed results...`
     );
-    this.stop();
-    printSummary();
-    process.exit(hasFailures() ? 1 : 0);
+    const failed = this.finish();
+    process.exit(failed ? 1 : 0);
   }
 }
 

@@ -1,0 +1,46 @@
+.atv-timeline-rail {
+  --atv-timeline-axis-width: 1px;
+  --atv-timeline-node-size: 11px;
+}
+
+.atv-timeline-gradient::before {
+  position: absolute;
+  width: var(--atv-timeline-axis-width);
+  background: linear-gradient(
+    to bottom,
+    var(--atv-accent-bright),
+    var(--atv-accent) 35%,
+    var(--atv-border-subtle)
+  );
+  content: "";
+  inset-block: var(--atv-timeline-axis-start) var(--atv-timeline-axis-end);
+  inset-inline-start: var(--atv-timeline-axis-inset);
+  pointer-events: none;
+}
+
+.atv-timeline-node::before {
+  position: absolute;
+  z-index: 1;
+  width: var(--atv-timeline-node-size);
+  height: var(--atv-timeline-node-size);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--atv-accent-bright);
+  box-shadow:
+    0 0 10px var(--atv-accent),
+    0 0 24px color-mix(in srgb, var(--atv-accent) 25%, transparent);
+  content: "";
+  inset-block-start: calc(
+    var(--atv-timeline-node-center) - var(--atv-timeline-node-size) / 2
+  );
+  inset-inline-start: calc(
+    var(--atv-timeline-node-inset, var(--atv-timeline-axis-inset)) +
+      (var(--atv-timeline-axis-width) - var(--atv-timeline-node-size)) / 2
+  );
+}
+
+.atv-timeline-node.is-hollow::before {
+  border: 1px solid var(--atv-accent);
+  background: var(--atv-bg-primary);
+  box-shadow: none;
+}

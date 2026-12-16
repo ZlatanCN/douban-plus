@@ -1,0 +1,23 @@
+.atv-reader-heading .atv-review-modal-header {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.atv-reader-heading .atv-review-modal-header::after {
+  display: none;
+}
+
+.atv-reader-layout[data-comments-open="false"] .atv-review-modal-byline {
+  margin-top: 18px;
+}
+
+.atv-reader-layout[data-comments-open="false"] .atv-review-modal-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.atv-review-comment-dock-row > :first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}

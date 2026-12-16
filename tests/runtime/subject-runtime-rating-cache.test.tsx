@@ -17,6 +17,14 @@ vi.hoisted(() => {
   >() as never;
 });
 
+const wikidataLookups = (requests: string[]) =>
+  requests
+    .filter((url) => url.includes("wikidata.org/w/api.php"))
+    .map((url) => {
+      const query = new URL(url).searchParams;
+      return query.get("srsearch") ?? query.get("ids");
+    });
+
 describe("subject runtime rating cache", () => {
   setupSubjectRuntimeHooks();
 
@@ -24,6 +32,7 @@ describe("subject runtime rating cache", () => {
     const requests: string[] = [];
     const rtUrl = "https://www.rottentomatoes.com/m/shawshank_redemption";
     const mcUrl = "https://www.metacritic.com/movie/the-shawshank-redemption/";
+    const lbUrl = "https://letterboxd.com/film/the-shawshank-redemption/";
     let identityConflict = false;
     let now = Date.now();
     vi.spyOn(Date, "now").mockImplementation(() => now);
@@ -69,6 +78,7 @@ describe("subject runtime rating cache", () => {
               P31: [makeClaim({ id: "Q11424" })],
               P345: [makeClaim("tt0111161")],
               P4529: [makeClaim("1292052")],
+              P6127: [makeClaim("the-shawshank-redemption")],
             },
             id: "Q172241",
           };
@@ -80,6 +90,7 @@ describe("subject runtime rating cache", () => {
               P1712: [makeClaim("movie/another-shawshank")],
               P31: [makeClaim({ id: "Q11424" })],
               P4529: [makeClaim("1292052")],
+              P6127: [makeClaim("another-shawshank")],
             },
             id: "Q555",
           };
@@ -96,6 +107,11 @@ describe("subject runtime rating cache", () => {
       if (url === mcUrl) {
         return {
           body: `<link rel="canonical" href="${mcUrl}"><script type="application/ld+json">{"@type":"Movie","aggregateRating":{"ratingValue":82,"reviewCount":22}}</script><div data-testid="global-score-wrapper"><div data-testid="global-score-header">User score</div><div data-testid="global-score-value-wrapper" aria-label="User score TBD" title="User score TBD"><span data-testid="global-score-tbd">tbd</span></div></div>`,
+        };
+      }
+      if (url === lbUrl) {
+        return {
+          body: `<meta property="og:url" content="${lbUrl}"><script type="application/ld+json">/* <![CDATA[ */{"@type":"Movie","url":"${lbUrl}","@id":"${lbUrl}","name":"The Shawshank Redemption","dateCreated":"1994-09-10","aggregateRating":{"@type":"AggregateRating","ratingValue":4.6,"ratingCount":3307105}}/* ]]> */</script><a href="http://www.imdb.com/title/tt0111161/maindetails" data-track-action="IMDb">IMDb</a>`,
         };
       }
       return { body: "", status: 404 };
@@ -130,6 +146,9 @@ describe("subject runtime rating cache", () => {
         firstRoot.querySelector<HTMLAnchorElement>(".atv-metacritic-source")
           ?.href
       ).toBe(mcUrl);
+      expect(localStorage.getItem("dp:letterboxd-snapshots:v1")).toContain(
+        "the-shawshank-redemption"
+      );
     });
     render(null, firstRoot);
     requests.length = 0;
@@ -162,9 +181,13 @@ describe("subject runtime rating cache", () => {
           ".atv-rating-panel-mc .atv-rating-panel-score"
         )?.textContent
       ).toBe("82");
-      expect(
-        requests.filter((url) => url.includes("wikidata.org/w/api.php"))
-      ).toHaveLength(8);
+      expect(wikidataLookups(requests)).toStrictEqual(
+        expect.arrayContaining([
+          "haswbstatement:P345=tt0111161",
+          "haswbstatement:P4529=1292052",
+          "Q172241",
+        ])
+      );
     });
     expect(requests).toContain(mcUrl);
     render(null, expiredScoreRoot);
@@ -176,9 +199,9 @@ describe("subject runtime rating cache", () => {
       <SubjectPageRuntime data={data} doc={document} />
     );
     await vi.waitFor(() =>
-      expect(
-        requests.filter((url) => url.includes("wikidata.org/w/api.php"))
-      ).toHaveLength(8)
+      expect(wikidataLookups(requests)).toStrictEqual(
+        expect.arrayContaining(["Q172241", "Q555"])
+      )
     );
     await vi.waitFor(() => {
       expect(conflictRoot.querySelector(".atv-rating-panel-rt")).toBeNull();

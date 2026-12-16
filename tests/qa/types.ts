@@ -1,7 +1,10 @@
 import type { Page } from "playwright";
 
+type ScenarioKind = "movie" | "movie-home" | "people" | "personage" | "tv";
+type ScenarioMode = "fixture" | "live";
+
 type Scenario = {
-  kind: "movie" | "tv";
+  kind: ScenarioKind;
   name: string;
   url: string;
 };
@@ -22,25 +25,38 @@ type AssertWarn = {
 
 type WarningCategory = "auth-dependent" | "browser-policy" | "data-missing";
 
-type ScenarioResult = {
+type AssertCollector = {
+  record: (name: string, pass: boolean, detail?: string) => void;
+  results: AssertResult[];
+  warn: (category: WarningCategory, name: string, detail?: string) => void;
+  warnings: AssertWarn[];
+};
+
+type ScenarioReport = {
+  elapsedMs: number;
+  kind: ScenarioKind;
   name: string;
-  passed: number;
-  total: number;
-  warnings: number;
-  elapsedSec: number;
+  results: AssertResult[];
+  warnings: AssertWarn[];
 };
 
 type AssertCtx = {
+  captureScreenshots: boolean;
+  collector: AssertCollector;
+  mode: ScenarioMode;
+  ourErrors: string[];
   page: Page;
   scenario: Scenario;
-  ourErrors: string[];
 };
 
 export type {
+  AssertCollector,
   AssertCtx,
   AssertResult,
   AssertWarn,
   Scenario,
-  ScenarioResult,
+  ScenarioKind,
+  ScenarioMode,
+  ScenarioReport,
   WarningCategory,
 };

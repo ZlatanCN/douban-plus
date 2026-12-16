@@ -1,3 +1,4 @@
+import { parseHtml } from "@/shared/utils/dom";
 import { gmGet } from "@/shared/utils/request";
 
 const extractFirstBroadcastPlatform = (doc: Document): string | null => {
@@ -8,10 +9,9 @@ const extractFirstBroadcastPlatform = (doc: Document): string | null => {
     return null;
   }
 
-  const input = [...doc.querySelectorAll<HTMLInputElement>("input")].find(
-    (candidate) => candidate.id === label.htmlFor
-  );
-  const platform = input?.value.trim();
+  const escapedId = label.htmlFor.replaceAll(/[^\w-]/gu, "\\$&");
+  const input = doc.querySelector<HTMLInputElement>(`#${escapedId}`);
+  const platform = input?.value?.trim();
   return platform || null;
 };
 
@@ -28,8 +28,7 @@ const fetchFirstBroadcastPlatform = async (
       `https://movie.douban.com/subject/${encodeURIComponent(subjectId)}/edit`,
       referer
     );
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    return extractFirstBroadcastPlatform(doc);
+    return extractFirstBroadcastPlatform(parseHtml(html));
   } catch {
     return null;
   }

@@ -1,22 +1,20 @@
+import {
+  ACTIVE_RANKS,
+  nonDeprecatedClaimValues as claimValues,
+  RT_SERIES_TYPES as SERIES_TYPES,
+} from "@/modules/subject/api/external-ratings/shared/wikidata-claims";
+import type {
+  WikidataClaim,
+  WikidataSnak,
+} from "@/modules/subject/api/external-ratings/shared/wikidata-claims";
 import { entityReference } from "@/modules/subject/api/external-ratings/shared/wikidata-client";
 
-type Claim = {
-  mainsnak?: { datavalue?: { value?: unknown }; snaktype?: string };
+type Claim = Omit<WikidataClaim, "qualifiers"> & {
+  mainsnak?: WikidataSnak;
   qualifiers?: Record<string, Claim[]>;
-  rank?: string;
 };
 
 type Entity = { claims?: Record<string, Claim[]>; id: string };
-
-const ACTIVE_RANKS = new Set(["normal", "preferred"]);
-const SERIES_TYPES = new Set(["Q5398426", "Q1259759"]);
-
-const claimValues = (claims: Claim[] | undefined): unknown[] =>
-  (claims ?? [])
-    .filter((claim) => claim.rank !== "deprecated")
-    .filter((claim) => claim.mainsnak?.snaktype === "value")
-    .map((claim) => claim.mainsnak?.datavalue?.value)
-    .filter((value) => value !== undefined);
 
 const activeIdentityClaims = (
   entity: Entity,

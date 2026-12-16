@@ -1,17 +1,17 @@
 import { render } from "preact";
 
-import {
-  extractSubjectCommentsPage,
-  subjectIdFromPath,
-} from "@/modules/subject-comments/extract/page";
+import { extractSubjectCommentsPage } from "@/domains/subject-comments";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
+import {
+  enhancedPageRoutes,
+  matchesPageRoute,
+} from "@/shared/runtime/page-routes";
 
 import { SubjectCommentsRuntimePage } from "./page";
 
 const isSubjectCommentsPage = (location: PageLocation): boolean =>
-  location.hostname === "movie.douban.com" &&
-  subjectIdFromPath(location.pathname) !== null;
+  matchesPageRoute(enhancedPageRoutes.subjectComments, location);
 
 const mountSubjectComments = (doc: Document = document): void => {
   if (doc.querySelector("#atv-douban-root")) {

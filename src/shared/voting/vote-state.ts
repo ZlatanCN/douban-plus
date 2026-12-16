@@ -1,10 +1,12 @@
 import type { Cache } from "@/shared/utils/cache";
 
+type VoteOutcome = { ok: boolean; unconfirmed?: true };
+
 /**
  * Pure, DOM-free vote-state machine produced by {@link createVoteState}.
  * Every transition is a pure function so it can be unit-tested without a DOM.
  */
-export type VoteApi<State, Dir extends string, Item, Result> = {
+type VoteApi<State, Dir extends string, Item, Result> = {
   key: (item: Item) => string;
   initial: (item: Item) => State;
   serverInitial: (item: Item) => State;
@@ -16,7 +18,7 @@ export type VoteApi<State, Dir extends string, Item, Result> = {
 };
 
 /** Options threaded through a vote-state change (e.g. whether to persist). */
-export type VotePersistOptions = { persist?: boolean };
+type VotePersistOptions = { persist?: boolean };
 
 type PersistenceConfig<State, Stored> = {
   cache: Cache<Stored>;
@@ -24,7 +26,7 @@ type PersistenceConfig<State, Stored> = {
   hydrate: (stored: Stored) => Partial<State>;
 };
 
-export type VoteStateConfig<State, Dir extends string, Item, Result, Stored> = {
+type VoteStateConfig<State, Dir extends string, Item, Result, Stored> = {
   /** Maps a direction to the state property holding its running count. */
   countKey: (dir: Dir) => keyof State & string;
   /** Reads the currently active direction, or null when nothing is voted. */
@@ -89,3 +91,5 @@ const createVoteState = <State, Dir extends string, Item, Result, Stored>(
 };
 
 export { createVoteState };
+
+export type { VoteOutcome, VoteApi, VotePersistOptions, VoteStateConfig };

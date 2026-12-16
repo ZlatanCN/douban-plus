@@ -1,6 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 
+import { retryDoubanImage } from "@/shared/utils/douban-image-url";
+
 type SafeImageProps = {
   /** Image source URL — null/undefined/empty renders fallback */
   src: string | null | undefined;
@@ -8,8 +10,13 @@ type SafeImageProps = {
   alt: string;
   /** CSS class on the <img> element */
   className?: string;
+  referrerPolicy?: ReferrerPolicy;
+  decoding?: "async" | "auto" | "sync";
+  "aria-hidden"?: "true";
   /** Eager or lazy loading. Defaults to "lazy" */
   loading?: "eager" | "lazy";
+  sizes?: string;
+  srcSet?: string;
   /**
    * Reserve a width/height ratio before the image loads.
    * Set to a number (e.g. 0.667 for 2:3) to prevent layout shift.
@@ -51,20 +58,28 @@ const formatAspectRatio = (ratio: number): string => {
   return String(ratio);
 };
 
-const SafeImage = ({
+const ImageWithFallback = ({
   src,
   alt,
   className,
+  referrerPolicy,
+  decoding,
+  "aria-hidden": hidden,
   loading = "lazy",
   aspectRatio,
   staggerIndex,
   onLoad,
   fallback,
+  sizes,
+  srcSet,
 }: SafeImageProps) => {
   const [failed, setFailed] = useState(false);
-  const fallbackContent = fallback ?? (
-    <div aria-hidden="true" class="atv-safe-image-fallback" />
-  );
+  const fallbackContent =
+    fallback === undefined ? (
+      <div aria-hidden="true" class="atv-safe-image-fallback" />
+    ) : (
+      fallback
+    );
 
   // --- Null src → show fallback (cannot retry) ---
   if (!src) {
@@ -79,17 +94,26 @@ const SafeImage = ({
   // --- Image element ---
   const img = (
     <img
+      referrerPolicy={referrerPolicy}
+      decoding={decoding}
+      aria-hidden={hidden}
       alt={alt}
       class={className}
       loading={loading}
-      onError={() => setFailed(true)}
+      onError={(event) => {
+        if (!retryDoubanImage(event.currentTarget)) {
+          setFailed(true);
+        }
+      }}
       onLoad={(event) => {
         const image = event.currentTarget;
         if (image.naturalWidth && image.naturalHeight) {
           onLoad?.({ height: image.naturalHeight, width: image.naturalWidth });
         }
       }}
+      sizes={sizes}
       src={src}
+      srcSet={srcSet}
     />
   );
 
@@ -116,5 +140,13 @@ const SafeImage = ({
   // --- Plain image, no wrapper needed ---
   return img;
 };
+
+const SafeImage = (props: SafeImageProps) => (
+  <ImageWithFallback
+    key={`${props.src ?? ""}
+${props.srcSet ?? ""}`}
+    {...props}
+  />
+);
 
 export { SafeImage };

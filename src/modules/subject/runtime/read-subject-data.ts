@@ -1,5 +1,5 @@
 import type { DoubanData } from "@/modules/subject/domain";
-import { getCk, gmGet } from "@/shared/utils/request";
+import { getCk, gmGetResponse } from "@/shared/utils/request";
 
 import { extractDoubanData } from "./extract-data";
 
@@ -30,15 +30,25 @@ const resolveResponseUrls = (doc: Document, responseUrl: string): void => {
 const readSubjectData = async (
   subjectId: string
 ): Promise<SubjectPageSnapshot> => {
-  if (!subjectId) {
+  if (!/^\d+$/u.test(subjectId)) {
     throw new Error("作品编号无效");
   }
 
   const subjectUrl = `https://movie.douban.com/subject/${subjectId}/`;
   try {
-    const html = await gmGet(subjectUrl, subjectUrl);
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    resolveResponseUrls(doc, subjectUrl);
+    const response = await gmGetResponse(subjectUrl, subjectUrl);
+    const finalUrl = new URL(response.finalUrl);
+    if (
+      finalUrl.origin !== "https://movie.douban.com" ||
+      finalUrl.pathname.replace(/\/$/u, "") !== `/subject/${subjectId}`
+    ) {
+      throw new Error("作品页面响应地址无效");
+    }
+    const doc = new DOMParser().parseFromString(
+      response.responseText,
+      "text/html"
+    );
+    resolveResponseUrls(doc, finalUrl.href);
     const data = {
       ...extractDoubanData(doc, getCk()),
       subjectId,

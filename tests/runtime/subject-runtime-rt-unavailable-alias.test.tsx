@@ -30,15 +30,19 @@ describe("subject runtime RT alias verification failure", () => {
     localStorage.setItem(
       "dp:rotten-snapshots:v2",
       JSON.stringify({
-        [snapshotKey]: makeRtSnapshot(
-          {
-            audienceScore: 40,
-            criticsScore: 50,
-            object: { kind: "movie", rtId, subjectId },
-            sourceUrl: "https://www.rottentomatoes.com/m/the_godfather_part_ii",
-          },
-          now - 10 * 24 * 60 * 60 * 1000
-        ),
+        [snapshotKey]: {
+          ...makeRtSnapshot(
+            {
+              audienceScore: 40,
+              criticsScore: 50,
+              object: { kind: "movie", rtId, subjectId },
+              sourceUrl:
+                "https://www.rottentomatoes.com/m/the_godfather_part_ii",
+            },
+            now - 10 * 24 * 60 * 60 * 1000
+          ),
+          contextImdbId: "tt0071562",
+        },
       })
     );
     localStorage.setItem(
@@ -123,8 +127,9 @@ describe("subject runtime RT alias verification failure", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelectorAll(".atv-rt-score-value")).toHaveLength(2)
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     expect(
       [...root.querySelectorAll(".atv-rt-score-value")].map((node) =>
         node.textContent?.trim()

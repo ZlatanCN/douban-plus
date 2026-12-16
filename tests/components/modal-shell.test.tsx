@@ -1,5 +1,6 @@
 import { render } from "preact";
 import type { ComponentChild } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalSession, ModalShell } from "@/shared/components/modal";
@@ -62,10 +63,10 @@ vi.mock(import("@/shared/utils/springs"), () => ({
     contentEntrance: { damping: 28, stiffness: 300, type: "spring" },
     modalBackdrop: { bounce: 0, duration: 0.4, type: "spring" },
     modalSurface: { bounce: 0, duration: 0.35, type: "spring" },
+    photoFrame: { bounce: 0, duration: 0.34, type: "spring" },
     ratingEntrance: { bounce: 0, duration: 0.3, type: "spring" },
     reviewBodyEntrance: { bounce: 0, duration: 0.35, type: "spring" },
     stickyNav: { bounce: 0, duration: 0.3, type: "spring" },
-    summaryEntrance: { bounce: 0, duration: 0.3, type: "spring" },
   } as const,
 }));
 
@@ -98,6 +99,7 @@ describe(ModalShell, () => {
   afterEach(() => {
     for (const root of renderedRoots) {
       render(null, root);
+      root.remove();
     }
     renderedRoots.length = 0;
     // Fire any pending timers to flush Preact's afterPaintEffects and clean up
@@ -150,6 +152,51 @@ describe(ModalShell, () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("ignores backdrop and Escape while dismissal is blocked", async () => {
+    const onClose = vi.fn<() => void>();
+    const root = trackedRenderIntoRoot(
+      <ModalShell
+        className="atv-test-modal"
+        id="atv-test-modal"
+        onClose={onClose}
+        preventClose
+        surfaceClassName="atv-test-modal-surface"
+      >
+        内容
+      </ModalShell>
+    );
+    await flushEffects();
+    root.querySelector("dialog")?.click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(motion.animations).toHaveLength(2);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("honors Escape before the first animation frame", async () => {
+    const frames: FrameRequestCallback[] = [];
+    /* eslint-disable promise/prefer-await-to-callbacks -- requestAnimationFrame is callback-based. */
+    vi.mocked(window.requestAnimationFrame).mockImplementation((callback) =>
+      frames.push(callback)
+    );
+    /* eslint-enable promise/prefer-await-to-callbacks */
+    const onClose = vi.fn<() => void>();
+    act(() => {
+      trackedRenderModal(onClose);
+    });
+    expect(motion.animate).not.toHaveBeenCalled();
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(motion.animate).toHaveBeenCalledTimes(2);
+    for (const frame of frames.splice(0)) {
+      frame(0);
+    }
+    motion.animations[0]?.resolve();
+    motion.animations[1]?.resolve();
+    await flushAnimationSettlement();
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("retargets a reopened modal session while the close spring is running", async () => {
     const onClose = vi.fn<() => void>();
     const root = trackedRenderModal(onClose, {});
@@ -193,7 +240,7 @@ describe(ModalShell, () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("moves the surface below the viewport while closing", async () => {
+  it("uses a restrained symmetric surface exit while closing", async () => {
     const root = trackedRenderModal(vi.fn<() => void>());
     const overlay = root.querySelector<HTMLDialogElement>("dialog");
     const surface = root.querySelector<HTMLDivElement>(
@@ -207,11 +254,36 @@ describe(ModalShell, () => {
     expect(motion.animate).toHaveBeenNthCalledWith(4, surface, {
       properties: {
         opacity: 0,
-        transform: "scale(0.92) translateY(100dvh)",
+        transform: "scale(0.96) translateY(8px)",
       },
       reducedMotionProperties: { opacity: 0 },
       springConfig: { bounce: 0, duration: 0.35, type: "spring" },
     });
+  });
+
+  it("includes an overlay notice's dismiss button in the dialog tab order", async () => {
+    const root = trackedRenderIntoRoot(
+      <ModalShell
+        className="atv-test-modal"
+        id="atv-test-modal"
+        onClose={vi.fn<() => void>()}
+        overlayContent={<button type="button">关闭提示</button>}
+        surfaceClassName="atv-test-modal-surface"
+      >
+        <button type="button">关闭设置</button>
+      </ModalShell>
+    );
+    document.body.append(root);
+    await flushEffects();
+
+    const [close, dismiss] = root.querySelectorAll("button");
+    close?.focus();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Tab", shiftKey: true })
+    );
+    expect(document.activeElement).toBe(dismiss);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+    expect(document.activeElement).toBe(close);
   });
 
   it("keeps the surface at its normal geometry for reduced motion", () => {

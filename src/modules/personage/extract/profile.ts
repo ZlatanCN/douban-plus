@@ -1,3 +1,4 @@
+import { photoPageUrl } from "@/domains/photo-reader";
 import { $$, safeText } from "@/shared/utils/dom";
 
 import type {
@@ -163,9 +164,16 @@ const extractGallery = (
     if (!src) {
       return [];
     }
+    const link = image.closest("a[href]") ?? image.querySelector("a[href]");
+    const href =
+      photoPageUrl(
+        link?.getAttribute("href") ?? "",
+        `https://www.douban.com/personage/${personageId}/`
+      )?.href ?? null;
     return [
       {
         alt: image.getAttribute("aria-label")?.trim() ?? "",
+        href,
         largeSrc: largePhotoUrl(src),
         src,
       } satisfies PersonageGalleryImage,
@@ -235,6 +243,22 @@ const extractWorkRail = (
   };
 };
 
+const extractUpcomingWorks = (doc: Document) =>
+  $$<HTMLLIElement>(".unreleased li", doc).flatMap((item) => {
+    const link = item.querySelector<HTMLAnchorElement>("a[href]");
+    const title = safeText(link);
+    if (
+      !link ||
+      !title ||
+      !/^https:\/\/movie\.douban\.com\/subject\/\d+\/?$/u.test(link.href)
+    ) {
+      return [];
+    }
+    const year =
+      safeText(item.querySelector("span")).match(/\d{4}/u)?.[0] ?? null;
+    return [{ href: link.href, title, year }];
+  });
+
 const extractPersonageProfile = (doc: Document): PersonageProfile | null => {
   const target = doc.querySelector(".subject-target");
   const name = safeText(target?.querySelector(".subject-name"));
@@ -243,7 +267,14 @@ const extractPersonageProfile = (doc: Document): PersonageProfile | null => {
     return null;
   }
 
+  const follow = target.querySelector<HTMLElement>(
+    ".subject-action .subscribe-btn"
+  );
+  const collection = target.querySelector('.lnk-doulist-add[data-cate="1065"]');
+
   return {
+    ...(collection ? { canCollect: true } : {}),
+    ...(follow ? { following: follow.dataset.f === "true" } : {}),
     awards: extractAwards(doc),
     biography: extractBiography(doc),
     collaborators: extractCollaborators(doc),
@@ -259,6 +290,7 @@ const extractPersonageProfile = (doc: Document): PersonageProfile | null => {
     representativeWorks: extractWorkRail(doc, (heading) =>
       heading.includes("收藏人数最多")
     ),
+    upcomingWorks: extractUpcomingWorks(doc),
   };
 };
 

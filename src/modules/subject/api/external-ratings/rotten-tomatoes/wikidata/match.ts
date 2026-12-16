@@ -70,7 +70,7 @@ const matchSeason = (
 ): RottenMapping => {
   const targets = seasons.map(({ rtId }) => seasonPath(rtId, season));
   if (targets.some((target) => target === null)) {
-    return unavailable("season");
+    return unavailable("conflict");
   }
   if (
     seasons.some(
@@ -79,7 +79,7 @@ const matchSeason = (
         (seasonOrdinal !== null && seasonOrdinal !== season)
     )
   ) {
-    return unavailable("season");
+    return unavailable("conflict");
   }
   const uniqueTargets = [...new Set(targets)];
   if (uniqueTargets.length > 1) {

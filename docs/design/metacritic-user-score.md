@@ -1,6 +1,6 @@
 # Metacritic 双侧评分设计讨论
 
-2026-11-17，用户要求增加 User score，并使用 grill-with-docs 确认设计。八项问题与整体方案均已由用户确认；本文件记录已接受的设计，产品代码尚未实施本次扩展。
+2026-11-17，用户要求增加 User score，并使用 grill-with-docs 确认设计。八项问题与整体方案均已由用户确认；本文件记录已接受的设计。实现已合入 master，代码入口为 `src/modules/subject/api/external-ratings/metacritic/`，本轮讨论本身没有改代码。
 
 ## 已确认
 
@@ -8,7 +8,7 @@
 - 两侧独立存在，有一侧有效即可展示。TBD、尚未达到来源展示门槛与缺分均不数值化为零；来源明确的真实零分仍有效。
 - 人数缺失不挡住分数，缺失人数行隐藏；观众人数应是该 User score 对应的评分票数，而非文字评论数。
 - 使用类似 RT 的双列：左“影评人”、右“观众”，各侧人数文案只写“评价 N”；移除当前 Meta 横条及中文褒贬描述。
-- 双侧属于同次获取的一份快照。新响应为 `91／TBD` 时用新 91 替换旧 `90／9.1`，不拼回旧观众侧。维持小于 7 天正常、7–30 天标“旧评分”、超过 30 天隐藏与未来时间戳无效；请求／解析失败不续期，确认身份冲突撤销两侧。
+- 双侧属于同次获取的一份快照。新响应为 `91／TBD` 时用新 91 替换旧 `90／9.1`，不拼回旧观众侧。维持小于 7 天正常、7–30 天刷新失败时可展示已核验旧评分但不加旧评分文案、超过 30 天隐藏与未来时间戳无效；请求／解析失败不续期，确认身份冲突撤销两侧。
 - 本次扩展继续纳入 `feat/v1.8.4` 和 PR #72，完成双侧回归并重新 build 后再准备合并。
 - 同次响应中某侧结构异常／身份不足时先展示另一有效侧，保留内部错误原因，但不覆盖已成功保存的快照，也不更新其获取日期。明确 TBD 则属于正常缺分，可保存完整解析的单侧快照。
 - 观众子区域指向整剧、其他作品或其他季时，仅拒绝该观众侧并按部分解析失败处理；已核验的当前对象 Metascore 可保留。页面本身或作品映射发生确认的身份冲突时，继续撤销整份 Meta 目标和两侧评分。
@@ -16,7 +16,7 @@
 
 ## 取数依据与准确性边界
 
-- 当前 Meta 仅从已核验作品对象的 JSON-LD 读取 Metascore，数据契约与快照只保存这一侧。
+- 当时 Meta 只从已核验作品对象的 JSON-LD 读取 Metascore，数据契约与快照也只保存这一侧；本次设计新增来自同一响应的观众侧。
 - 2026-11-17 对电影《教父2》、迷你剧《切尔诺贝利》第一季和《掌舵少女》第一季直接读取公开原始 HTTP HTML，均返回 200；无需执行页面 JavaScript，即可读取原生观众评分区域及内嵌 `__NUXT_DATA__`。这不是实际脚本管理器验证，也不是对所有作品类型的覆盖承诺。
 - 原生 User score 区域有明确的数值或 TBD 状态及评论链接。评论链接可携带具体季参数，必须与已核验页面身份对应。内嵌 summary 的 `reviewCount` 是总观众评分票数，文字评论组件的 `totalResults` 是另一统计。
 - 《掌舵少女》第一季原始数据的用户 summary 为 `score=0, reviewCount=1`，原生页面却显示 `User score TBD` 和 `Available after 4 ratings`。必须遵守原站可展示状态；不能将内部默认零值视为真实已发布零分，也不把本样本的四票门槛硬编码为所有页面规则。
@@ -35,9 +35,9 @@
 
 ## 状态
 
-2026-11-17 用户已对整体方案作最终确认。对应决策见 [ADR-0010](../adr/0010-metacritic-native-scales-and-atomic-snapshots.md)。本轮完成设计与术语记录，未修改产品代码、缓存、版本号、构建产物或 PR 状态。
+2026-11-17 用户已对整体方案作最终确认，对应决策见 [ADR-0010](../adr/0010-metacritic-native-scales-and-atomic-snapshots.md)。
 
-实现规格已按用户调用 to-spec 发布为 [Issue #73：新增 Meta 观众评分：原生量表双列展示、同次快照与部分失败保护](https://github.com/ZlatanCN/douban-plus/issues/73)，标记为 `ready-for-agent`。测试边界沿用已确认的 SubjectPageRuntime 和现有 onRatingUpdate 观察回调；发布规格不表示功能已经实现。
+双侧评分已实现：解析在 `src/modules/subject/api/external-ratings/metacritic/page-rating.ts` 与 `page-user-score.ts`，快照与身份核验在 `snapshot.ts`、`page-identity.ts`，回归在 `tests/modules/subject/external-rating.test.tsx`。实现规格为 [Issue #73](https://github.com/ZlatanCN/douban-plus/issues/73)。
 
 ## 依据
 

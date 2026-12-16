@@ -125,7 +125,10 @@ const readScorecard = (html: string): Scorecard | null => {
     return null;
   }
   try {
-    return JSON.parse(script.trim()) as Scorecard;
+    const value: unknown = JSON.parse(script.trim());
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Scorecard)
+      : null;
   } catch {
     return null;
   }
@@ -189,7 +192,12 @@ const parseScorecard = (
     input,
     new URL(page.canonicalUrl, input.url).href
   );
-  return rating ? { rating, status: "matched" } : { status: "no-rating" };
+  if (rating) {
+    return { rating, status: "matched" };
+  }
+  return scorecard.criticsScore === null && scorecard.audienceScore === null
+    ? { status: "no-rating" }
+    : { status: "invalid-page" };
 };
 
 export { parseScorecard };

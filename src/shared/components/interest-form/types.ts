@@ -38,6 +38,7 @@ type InterestFormSnapshot = {
 type InterestActionResult = {
   error?: string;
   ok: boolean;
+  unconfirmed?: true;
 };
 
 type InterestWriteOptions = {

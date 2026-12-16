@@ -118,13 +118,22 @@ const waitForForm = async (root: HTMLElement): Promise<void> => {
 };
 
 describe("Interest marking", () => {
-  it("updates the rendered interest state after a successful first mark", async () => {
-    const post = vi
-      .fn<(...args: unknown[]) => Promise<{ ok: boolean }>>()
-      .mockResolvedValue({ ok: true });
+  it("shows a provisional date immediately and reconciles it after saving", async () => {
+    const write = Promise.withResolvers<{ ok: boolean }>();
+    const post = vi.fn<() => Promise<{ ok: boolean }>>(() => write.promise);
+    const saved = makeState({
+      date: "2026-07-17",
+      marked: true,
+      status: "wish",
+    });
+    const read = vi.fn<() => Promise<InterestState>>().mockResolvedValue(saved);
     const onInterestChange = vi.fn<(interest: InterestState) => void>();
     const root = renderIntoRoot(
-      <InterestMarkingHarness onInterestChange={onInterestChange} post={post} />
+      <InterestMarkingHarness
+        onInterestChange={onInterestChange}
+        post={post}
+        read={read}
+      />
     );
 
     root.querySelector<HTMLButtonElement>("button")?.click();
@@ -136,14 +145,21 @@ describe("Interest marking", () => {
       expect(post).toHaveBeenCalledWith("1292052", "wish", {
         comment: "",
         isPrivate: false,
-        shareToBroadcast: false,
+        shareToBroadcast: true,
         tags: [],
       })
     );
+    expect(onInterestChange).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
+        marked: true,
+        status: "wish",
+      })
+    );
+    expect(read).not.toHaveBeenCalled();
+    write.resolve({ ok: true });
     await vi.waitFor(() =>
-      expect(onInterestChange).toHaveBeenCalledWith(
-        makeState({ marked: true, status: "wish" })
-      )
+      expect(onInterestChange).toHaveBeenLastCalledWith(saved)
     );
   });
 
@@ -172,7 +188,7 @@ describe("Interest marking", () => {
     expect(options).toMatchObject({
       comment: "",
       isPrivate: false,
-      shareToBroadcast: false,
+      shareToBroadcast: true,
       tags: [],
     });
     expect(options).not.toHaveProperty("rating");
@@ -226,7 +242,7 @@ describe("Interest marking", () => {
     expect(onLoginRequired).toHaveBeenCalledOnce();
   });
 
-  it("keeps the form open without changing rendered state after a failed mark", async () => {
+  it("keeps the form open and rolls back an unsuccessful mark", async () => {
     const post = vi
       .fn<(...args: unknown[]) => Promise<{ error: string; ok: boolean }>>()
       .mockResolvedValue({ error: "未登录", ok: false });
@@ -246,7 +262,8 @@ describe("Interest marking", () => {
       )
     );
 
-    expect(onInterestChange).not.toHaveBeenCalled();
+    expect(onInterestChange).toHaveBeenCalledTimes(2);
+    expect(onInterestChange).toHaveBeenLastCalledWith(makeState());
     expect(root.querySelector("#atv-interest-modal")).not.toBeNull();
   });
 
@@ -270,13 +287,11 @@ describe("Interest marking", () => {
       .querySelector<HTMLButtonElement>(".atv-interest-modal-remove")
       ?.click();
     await vi.waitFor(() =>
-      expect(
-        root.querySelector(".atv-interest-modal-removal-confirmation")
-      ).not.toBeNull()
+      expect(root.querySelector("#atv-interest-removal-prompt")).not.toBeNull()
     );
     root
       .querySelector<HTMLButtonElement>(
-        ".atv-interest-modal-removal-confirmation button:last-child"
+        '.atv-interest-modal-footer-primary[aria-describedby="atv-interest-removal-prompt"]'
       )
       ?.click();
     await vi.waitFor(() =>
@@ -287,17 +302,24 @@ describe("Interest marking", () => {
     );
   });
 
-  it("updates an existing mark without reloading the page", async () => {
+  it("keeps the existing date and vote count while saving an unchanged short comment", async () => {
     const post = vi
       .fn<(...args: unknown[]) => Promise<{ ok: boolean }>>()
       .mockResolvedValue({ ok: true });
     const onInterestChange = vi.fn<(interest: InterestState) => void>();
+    const existing = makeState({
+      comment: "值得反复看",
+      date: "2026-07-17",
+      marked: true,
+      status: "collect",
+      usefulCount: "15",
+    });
     const root = renderIntoRoot(
       <InterestMarkingHarness
         fetch={() => Promise.resolve(defaultSnapshot({ status: "collect" }))}
         post={post}
         onInterestChange={onInterestChange}
-        state={makeState({ marked: true, status: "collect" })}
+        state={existing}
       />
     );
 
@@ -307,9 +329,7 @@ describe("Interest marking", () => {
       .querySelector<HTMLButtonElement>(".atv-interest-modal-submit")
       ?.click();
     await vi.waitFor(() =>
-      expect(onInterestChange).toHaveBeenCalledWith(
-        makeState({ marked: true, status: "collect" })
-      )
+      expect(onInterestChange).toHaveBeenCalledWith(existing)
     );
   });
 
@@ -352,7 +372,7 @@ describe("Interest marking", () => {
     );
     await vi.waitFor(() =>
       expect(onInterestChange).toHaveBeenCalledWith(
-        makeState({
+        expect.objectContaining({
           marked: true,
           status: "collect",
           tags: ["人生"],

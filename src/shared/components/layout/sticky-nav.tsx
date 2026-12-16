@@ -1,7 +1,16 @@
-import type { ComponentChild } from "preact";
-import { useLayoutEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
+import { LoginModal } from "@/shared/components/login-modal";
+import { ModalSession } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
+import type { AccountState } from "@/shared/hooks/use-account";
+import { useModalRequest } from "@/shared/hooks/use-modal-request";
+import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import type { StickyNavigationSection } from "@/shared/hooks/use-sticky-navigation";
+
+import { AccountTrigger } from "./account-trigger";
 import { handleLayoutNavigationClick } from "./navigation-click";
+import { GlobalSearch } from "./search/global-search";
 
 type IndicatorMetrics = {
   left: number;
@@ -25,36 +34,48 @@ const computeIndicatorMetrics = (
   };
 };
 
+type AccountControls = {
+  account: AccountState;
+  onLogin: () => void;
+  loginOpen: boolean;
+  self?: boolean;
+};
 type StickyNavProps = {
-  activeSectionId?: string;
-  accessory?: ComponentChild;
+  controls?: AccountControls;
   className?: string;
-  navRef?: { current: HTMLElement | null };
-  onJump: (sectionId: string) => void;
-  scrolling?: boolean;
-  sections: readonly { id: string; label: string }[];
+  doc: Document;
+  sections: readonly StickyNavigationSection[];
   title: string;
-  visible?: boolean;
 };
 
-const StickyNav = ({
-  activeSectionId = "",
-  accessory,
+const Navigation = ({
+  controls,
   className = "",
-  navRef,
-  onJump,
-  scrolling = false,
+  doc,
   sections,
   title,
-  visible = false,
-}: StickyNavProps) => {
+}: StickyNavProps & { controls: AccountControls }) => {
+  const [fromNav, setFromNav] = useState(false);
+  useLayoutEffect(() => {
+    if (!controls.loginOpen) {
+      setFromNav(false);
+    }
+  }, [controls.loginOpen]);
+  const {
+    activeSectionId,
+    changeSearchOpen,
+    navRef,
+    scrolling,
+    searchOpen,
+    visible,
+  } = useStickyNavigation(doc, sections, fromNav && controls.loginOpen);
   const markerRef = useRef<HTMLDivElement | null>(null);
 
   useLayoutEffect(() => {
     if (!activeSectionId) {
       return;
     }
-    const nav = navRef?.current;
+    const nav = navRef.current;
     const marker = markerRef.current;
     if (!nav || !marker) {
       return;
@@ -78,16 +99,15 @@ const StickyNav = ({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [activeSectionId, navRef]);
+  }, [activeSectionId, navRef, sections]);
 
   return (
     <nav
-      {...(navRef ? { ref: navRef } : {})}
       class={`atv-stickynav${visible ? " is-visible" : ""}${scrolling ? " is-scrolling" : ""}${className ? ` ${className}` : ""}`}
       inert={!visible}
+      ref={navRef}
     >
       <div class="atv-stickynav-title">{title}</div>
-      {accessory}
       <div class="atv-stickynav-jumps">
         {sections.map((section) => (
           <a
@@ -96,7 +116,7 @@ const StickyNav = ({
             href={`#${section.id}`}
             key={section.id}
             onClick={(event) =>
-              handleLayoutNavigationClick(event, section.id, onJump)
+              handleLayoutNavigationClick(event, doc, section.id)
             }
           >
             {section.label}
@@ -104,9 +124,59 @@ const StickyNav = ({
         ))}
         <div aria-hidden="true" class="atv-stickynav-marker" ref={markerRef} />
       </div>
+      <div class="atv-stickynav-tools">
+        <GlobalSearch
+          isOpen={searchOpen}
+          onOpenChange={changeSearchOpen}
+          visible={visible}
+        />
+        <AccountTrigger
+          account={controls.account}
+          self={Boolean(controls.self)}
+          onLogin={() => {
+            setFromNav(true);
+            controls.onLogin();
+          }}
+        />
+      </div>
     </nav>
   );
 };
+
+const StandaloneNavigation = (props: StickyNavProps) => {
+  const login = useModalRequest<null>();
+  const [authenticated, setAuthenticated] = useState(false);
+  const account = useAccount(props.doc, authenticated);
+  return (
+    <>
+      <Navigation
+        {...props}
+        controls={{
+          account,
+          loginOpen: Boolean(login.active),
+          onLogin: () => login.handleOpen(null),
+        }}
+      />
+      {login.active && (
+        <ModalSession request={login.active}>
+          <LoginModal
+            onAuthenticated={() => {
+              setAuthenticated(true);
+              login.handleClose();
+            }}
+            onClose={login.handleClose}
+          />
+        </ModalSession>
+      )}
+    </>
+  );
+};
+const StickyNav = (props: StickyNavProps) =>
+  props.controls ? (
+    <Navigation {...props} controls={props.controls} />
+  ) : (
+    <StandaloneNavigation {...props} />
+  );
 
 export { StickyNav, computeIndicatorMetrics };
 export type { StickyNavProps };

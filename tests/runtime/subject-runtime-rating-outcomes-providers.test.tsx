@@ -113,7 +113,7 @@ describe("SubjectPageRuntime rating outcomes", () => {
         "Q135470331",
         "tv/the-altruists",
       ]),
-      errorCode: "missing-user-score",
+      errorCode: "missing-metascore+missing-user-score",
       reason: "parse-error",
       target: "tv/the-altruists",
       unverifiedEvidence: expect.arrayContaining([
@@ -162,7 +162,7 @@ describe("SubjectPageRuntime rating outcomes", () => {
     expect(
       report.records.find(({ source }) => source === "imdb")
     ).toMatchObject({
-      errorCode: "invalid-json",
+      errorCode: "invalid-json;wikidata-missing",
       reason: "parse-error",
       source: "imdb",
       stage: "parse",

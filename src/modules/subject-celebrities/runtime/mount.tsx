@@ -1,13 +1,16 @@
 import { render } from "preact";
 
-import { extractSubjectCelebritiesPage } from "@/modules/subject-celebrities/extract/page";
+import { extractSubjectCelebritiesPage } from "@/domains/subject-credits";
 import { SubjectCelebritiesPage } from "@/modules/subject-celebrities/presentation/page";
 import { installEnhancedRoot } from "@/shared/runtime/enhanced-document";
 import type { PageLocation, PageMount } from "@/shared/runtime/page-mount";
+import {
+  enhancedPageRoutes,
+  matchesPageRoute,
+} from "@/shared/runtime/page-routes";
 
 const isSubjectCelebritiesPage = (location: PageLocation): boolean =>
-  location.hostname === "movie.douban.com" &&
-  /^\/subject\/\d+\/celebrities\/?$/u.test(location.pathname);
+  matchesPageRoute(enhancedPageRoutes.subjectCelebrities, location);
 
 const mountSubjectCelebrities = (doc: Document = document): void => {
   if (doc.querySelector("#atv-douban-root")) {

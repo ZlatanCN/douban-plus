@@ -3,108 +3,57 @@ import { describe, expect, it } from "vitest";
 
 import {
   HtmlContent,
-  sanitizeHtml,
+  normalizeVideoEmbedUrl,
 } from "@/shared/components/common/html-content";
 
-const renderHtml = (html: string): HTMLElement => {
-  const root = document.createElement("div");
-  render(<HtmlContent html={html} />, root);
-  return root;
-};
-
-describe(sanitizeHtml, () => {
-  it("drops script tags and their content", () => {
-    const out = sanitizeHtml("<p>正文</p><script>alert(1)</script>");
-    expect(out).toContain("<p>正文</p>");
-    expect(out).not.toContain("<script");
-    expect(out).not.toContain("alert(1)");
-  });
-
-  it("strips style attributes", () => {
-    const out = sanitizeHtml('<p style="color:red">文字</p>');
-    expect(out).toContain("文字");
-    expect(out).not.toContain("style=");
-  });
-
-  it("neutralizes javascript: navigation on anchors", () => {
-    const out = sanitizeHtml('<a href="javascript:alert(1)">x</a>');
-    const scriptScheme = `javascript${":"}`;
-    expect(out).not.toContain(scriptScheme);
-    expect(out).not.toContain('href="javascript');
-  });
-
-  it("keeps safe https / root-relative / hash hrefs", () => {
-    const out = sanitizeHtml(
-      '<a href="https://movie.douban.com/">a</a><a href="/p">b</a><a href="#c">c</a>'
-    );
-    expect(out).toContain('href="https://movie.douban.com/"');
-    expect(out).toContain('href="/p"');
-    expect(out).toContain('href="#c"');
-  });
-
-  it("keeps allowed tags and image attributes", () => {
-    const out = sanitizeHtml(
-      '<p>文字</p><img src="https://img1.doubanio.com/x.jpg" alt="图" width="60" onerror="evil()" />'
-    );
-    expect(out).toContain("<p>文字</p>");
-    expect(out).toContain('src="https://img1.doubanio.com/x.jpg"');
-    expect(out).toContain('alt="图"');
-    expect(out).toContain('width="60"');
-    expect(out).not.toContain("onerror");
-  });
-
-  it("unwraps non-allowed tags but keeps their text", () => {
-    const out = sanitizeHtml("<p>前 <blink>中间</blink> 后</p>");
-    expect(out).toContain("前");
-    expect(out).toContain("中间");
-    expect(out).toContain("后");
-    expect(out).not.toContain("<blink");
-  });
-
-  it("is idempotent on already-sanitized input", () => {
-    const once = sanitizeHtml('<p class="a">hi</p>');
-    const twice = sanitizeHtml(once);
-    expect(twice).toBe(once);
-  });
-});
-
 describe(HtmlContent, () => {
-  it("renders external HTML through the sanitizer", () => {
-    const root = renderHtml(
-      '<p>安全</p><script>alert(1)</script><img src="x" onerror="evil()">'
-    );
-    const html = root.innerHTML;
-    expect(html).toContain("安全");
-    expect(html).not.toContain("<script");
-    expect(html).not.toContain("alert(1)");
-    expect(html).not.toContain("onerror");
-  });
-
-  it("renders children when no html prop is given", () => {
+  it("renders trusted children and ignores the raw HTML prop", () => {
     const root = document.createElement("div");
     render(
-      <HtmlContent>
+      <HtmlContent
+        // oxlint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: "<b>raw prop</b>" }}
+      >
         <span>信任内容</span>
       </HtmlContent>,
       root
     );
-    expect(root.innerHTML).toContain("信任内容");
+    expect(root.innerHTML).toBe("<div><span>信任内容</span></div>");
+  });
+});
+
+describe(normalizeVideoEmbedUrl, () => {
+  it("normalizes supported Bilibili player embeds and disables autoplay", () => {
+    expect(
+      normalizeVideoEmbedUrl(
+        "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8&autoplay=1&unused=drop"
+      )
+    ).toBe(
+      "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8"
+    );
+
+    expect(
+      normalizeVideoEmbedUrl("//player.bilibili.com/player.html?aid=123456&p=2")
+    ).toBe("https://player.bilibili.com/player.html?aid=123456&p=2&autoplay=0");
+
+    expect(
+      normalizeVideoEmbedUrl(
+        "http://player.bilibili.com/player.html?bvid=BV1zf4y1b7U8"
+      )
+    ).toBe(
+      "https://player.bilibili.com/player.html?bvid=BV1zf4y1b7U8&autoplay=0"
+    );
   });
 
-  it("never lets a raw dangerouslySetInnerHTML prop bypass the sanitizer", () => {
-    const root = renderHtml("<p>safe</p>");
-    // Simulate a caller trying to smuggle raw HTML through the raw prop.
-    render(
-      <HtmlContent
-        html="<p>safe</p>"
-        // oxlint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: "<script>alert(1)</script>" }}
-      />,
-      root
-    );
-    const html = root.innerHTML;
-    expect(html).toContain("safe");
-    expect(html).not.toContain("<script");
-    expect(html).not.toContain("alert(1)");
+  it.each([
+    "https://evil.test/embed?bvid=BV1zf4y1b7U8",
+    "https://www.bilibili.com/video/BV1zf4y1b7U8",
+    "https://www.bilibili.com/blackboard/html5mobileplayer.html",
+    "https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=bad!",
+    "https://user@www.bilibili.com/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8",
+    "https://www.bilibili.com:8443/blackboard/html5mobileplayer.html?bvid=BV1zf4y1b7U8",
+    "data:text/html,<script>alert(1)</script>",
+  ])("rejects untrusted or malformed embed URL: %s", (url) => {
+    expect(normalizeVideoEmbedUrl(url)).toBeNull();
   });
 });

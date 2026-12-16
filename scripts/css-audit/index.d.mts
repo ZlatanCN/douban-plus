@@ -19,11 +19,13 @@ type AuditFinding = {
 type AuditResult = {
   errors: { file: string; line?: number; message: string }[];
   findings: AuditFinding[];
+  runtimeExpressions: AuditFinding[];
   unverified: AuditFinding[];
 };
 
 declare const analyzeSources: (input: {
   cssSources: CssSource[];
+  hostHtmlSources?: CssSource[];
   runtimeSources?: CssSource[];
 }) => AuditResult;
 

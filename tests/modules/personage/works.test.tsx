@@ -15,7 +15,7 @@ const recentWorks: PersonageWorkRailData = {
     {
       href: "https://movie.douban.com/subject/10001/",
       poster: "https://img.example.com/recent.jpg",
-      rating: "8.2",
+      rating: "8",
       title: "近期作品",
       year: "2011",
     },
@@ -35,6 +35,9 @@ describe(PersonageWorkRail, () => {
 
     expect(root.querySelector("h2")?.textContent).toBe("近期作品");
     expect(root.querySelector(".atv-personage-work-rail")).not.toBeNull();
+    expect(root.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
+      "8.0"
+    );
     expect([exit?.href, exit?.target, exit?.rel]).toStrictEqual([
       "https://www.douban.com/personage/27260187/creations?sortby=time&type=filmmaker",
       "_blank",
@@ -42,16 +45,27 @@ describe(PersonageWorkRail, () => {
     ]);
   });
 
-  it("does not render an empty rail", () => {
+  it("retries a failed Douban poster on another image host", () => {
     const root = renderIntoRoot(
       <PersonageWorkRail
-        id="atv-personage-representative-works"
-        rail={{ ...recentWorks, works: [] }}
-        title="代表作品"
+        id="atv-personage-recent-works"
+        rail={{
+          ...recentWorks,
+          works: recentWorks.works.map((work) => ({
+            ...work,
+            poster:
+              "https://img9.doubanio.com/view/photo/s_ratio_poster/public/p123.webp",
+          })),
+        }}
+        title="近期作品"
       />
     );
+    const image = root.querySelector(".atv-personage-work-poster img");
+    image?.dispatchEvent(new Event("error"));
 
-    expect(root.firstElementChild).toBeNull();
+    expect(image?.getAttribute("src")).toBe(
+      "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p123.webp"
+    );
   });
 
   it("renders five work cards", () => {

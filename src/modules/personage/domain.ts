@@ -5,6 +5,7 @@ type PersonageFact = {
 
 type PersonageGalleryImage = {
   alt: string;
+  href: string | null;
   largeSrc: string;
   src: string;
 };
@@ -22,6 +23,8 @@ type PersonageWork = {
   /** 作品上映/发布年份，从豆瓣 DOM 解析 */
   year: string | null;
 };
+
+type PersonageUpcomingWork = Pick<PersonageWork, "href" | "title" | "year">;
 
 type PersonageWorkRail = {
   allWorksHref: string | null;
@@ -69,6 +72,9 @@ type PersonageProfile = {
   portrait: string | null;
   recentWorks: PersonageWorkRail | null;
   representativeWorks: PersonageWorkRail | null;
+  upcomingWorks: PersonageUpcomingWork[];
+  following?: boolean;
+  canCollect?: boolean;
 };
 
 export type {
@@ -80,6 +86,7 @@ export type {
   PersonageGallery,
   PersonageGalleryImage,
   PersonageProfile,
+  PersonageUpcomingWork,
   PersonageWork,
   PersonageWorkRail,
 };

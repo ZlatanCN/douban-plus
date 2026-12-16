@@ -1,35 +1,33 @@
 import type { ResolvedSeriesItem } from "@/modules/subject/runtime/types";
 import { PosterImage } from "@/shared/components/common/poster-image";
 import { Section } from "@/shared/components/layout/section";
+import { formatDoubanRating } from "@/shared/utils/format-douban-rating";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
 
 type SeriesSectionProps = {
   items: ResolvedSeriesItem[];
-  moreLink?: { href: string; text: string };
 };
 
-const SeriesSection = ({ items, moreLink }: SeriesSectionProps) =>
+const SeriesSection = ({ items }: SeriesSectionProps) =>
   items.length ? (
-    <Section
-      id="atv-series"
-      {...(moreLink ? { moreLink } : {})}
-      title={getSubjectSectionCopy("series")}
-    >
+    <Section id="atv-series" title={getSubjectSectionCopy("series")}>
       <div class="atv-carousel atv-series-carousel">
         {items.map((item) => {
-          const className = `atv-series-card${item.isCurrent ? " is-active" : ""}`;
+          const rating = formatDoubanRating(item.rating);
+          const className = `atv-series-card${item.isCurrent ? " is-active" : ""}${item.link ? " atv-poster-title-card" : ""}`;
+          const titleClassName = `atv-poster-title${item.link ? " atv-poster-title-interactive" : ""}`;
           const key = item.link || item.title;
           const content = (
             <>
-              <div class="atv-series-poster">
+              <div class="atv-series-poster atv-poster-frame">
                 <PosterImage alt={item.title} poster={item.poster} />
-                {item.rating ? (
-                  <span class="atv-series-badge">{item.rating}</span>
+                {rating ? (
+                  <span class="atv-poster-rating-badge">{rating}</span>
                 ) : null}
               </div>
               <div class="atv-series-info">
-                <span class="atv-series-title">{item.title}</span>
+                <span class={titleClassName}>{item.title}</span>
               </div>
             </>
           );

@@ -25,13 +25,11 @@ const SeriesRuntimeProbe = ({
   const result = seriesRuntime.useSeriesRuntime(initial, doc);
   return (
     <output
-      data-items={result.items.map((item) => item.title).join("|")}
-      data-current-items={result.items
+      data-items={result.map((item) => item.title).join("|")}
+      data-current-items={result
         .filter((item) => item.isCurrent)
         .map((item) => item.title)
         .join("|")}
-      data-more-link={result.moreLink?.href ?? ""}
-      data-more-text={result.moreLink?.text ?? ""}
     />
   );
 };
@@ -45,16 +43,43 @@ const renderProbe = (doc: Document, initial?: SeriesItem[]): HTMLElement => {
   return root;
 };
 
-const lateSeriesMarkup = `
-  <div class="items-swiper-title"><span class="pl"><a href="https://movie.douban.com/subject/series/">(查看全部)</a></span></div>
+const seriesItem = (season: string, id: number): string => `
+  <div class="items-swiper-item">
+    <div class="items-swiper-item-pic"><a href="https://movie.douban.com/subject/${id}/"></a></div>
+    <div class="items-swiper-item-title"><a>第${season}季</a></div>
+  </div>
+`;
+
+const firstSlide = [
+  seriesItem("二", 6_558_062),
+  seriesItem("三", 10_590_706),
+  seriesItem("四", 23_232_876),
+  seriesItem("五", 25_826_612),
+  seriesItem("六", 25_862_357),
+].join("");
+const secondSlide = [
+  seriesItem("七", 26_235_354),
+  seriesItem("八", 26_584_183),
+].join("");
+const nativeSeriesOrder = "第二季|第三季|第四季|第五季|第六季|第七季|第八季";
+
+const nativeSeriesMarkup = (active: number): string => `
   <div class="items-swiper">
-    <div class="items-swiper-item">
-      <div class="items-swiper-item-pic"><a href="https://movie.douban.com/subject/2/"><img src="https://img.example.com/2.jpg"></a></div>
-      <div class="items-swiper-item-title"><a>第二季</a><span class="items-swiper-item-rating">9.3</span></div>
-    </div>
-    <div class="items-swiper-item">
-      <div class="items-swiper-item-pic"><a href="https://movie.douban.com/subject/1/"><img src="https://img.example.com/1.jpg"></a></div>
-      <div class="items-swiper-item-title"><a>第一季</a><span class="items-swiper-item-rating">9.5</span></div>
+    <div class="items-swiper-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide swiper-slide-duplicate" data-swiper-slide-index="1">
+          <div class="items-swiper-content">${secondSlide}</div>
+        </div>
+        <div class="swiper-slide ${active === 0 ? "swiper-slide-active" : "swiper-slide-duplicate-next"}" data-swiper-slide-index="0">
+          <div class="items-swiper-content">${firstSlide}</div>
+        </div>
+        <div class="swiper-slide ${active === 1 ? "swiper-slide-active" : "swiper-slide-duplicate-prev"}" data-swiper-slide-index="1">
+          <div class="items-swiper-content">${secondSlide}</div>
+        </div>
+        <div class="swiper-slide swiper-slide-duplicate" data-swiper-slide-index="0">
+          <div class="items-swiper-content">${firstSlide}</div>
+        </div>
+      </div>
     </div>
   </div>
 `;
@@ -78,47 +103,48 @@ describe("Series runtime", () => {
     await vi.waitFor(() =>
       expect(root.querySelector("output")?.dataset.items).toBe("初始系列")
     );
-    expect(root.querySelector("output")?.dataset.moreLink).toBe("");
   });
 
-  it("adopts existing native series and its more link", async () => {
+  it("keeps the native order of existing series", async () => {
     const root = renderProbe(
-      buildDoc(`<body><div id="series-items">${lateSeriesMarkup}</div></body>`)
+      buildDoc(
+        `<body><div id="series-items">${nativeSeriesMarkup(0)}</div></body>`
+      )
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector("output")?.dataset.items).toBe("第一季|第二季")
+      expect(root.querySelector("output")?.dataset.items).toBe(
+        nativeSeriesOrder
+      )
     );
-    expect(root.querySelector("output")?.dataset.moreText).toBe("查看全部 →");
   });
 
   it("resolves the current series from the host document location", async () => {
     const { cleanup, doc } = createTestDoc(
-      `<body><div id="series-items">${lateSeriesMarkup}</div></body>`,
-      "/subject/1/"
+      `<body><div id="series-items">${nativeSeriesMarkup(0)}</div></body>`,
+      "/subject/6558062/"
     );
     const root = renderProbe(doc);
 
     await vi.waitFor(() =>
-      expect(root.querySelector("output")?.dataset.currentItems).toBe("第一季")
+      expect(root.querySelector("output")?.dataset.currentItems).toBe("第二季")
     );
     cleanup();
   });
 
-  it("adopts late native series and its more link", async () => {
+  it("adopts late native series", async () => {
     const doc = buildDoc('<body><div id="series-items"></div></body>');
     const root = renderProbe(doc);
     const container = doc.querySelector("#series-items");
     if (!container) {
       throw new Error("Expected series container in fixture");
     }
-    container.innerHTML = lateSeriesMarkup;
+    container.innerHTML = nativeSeriesMarkup(1);
 
     await vi.waitFor(() =>
-      expect(root.querySelector("output")?.dataset.items).toBe("第一季|第二季")
-    );
-    expect(root.querySelector("output")?.dataset.moreLink).toBe(
-      "https://movie.douban.com/subject/series/"
+      expect(root.querySelector("output")?.dataset.items).toBe(
+        nativeSeriesOrder
+      )
     );
   });
 

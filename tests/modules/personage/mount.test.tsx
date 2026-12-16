@@ -4,8 +4,9 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { mountPersonage } from "@/modules/personage/runtime/mount";
+import * as request from "@/shared/utils/request";
 
-import { createTestDoc } from "../../helpers/doc";
+import { createTestDoc, mockCookie } from "../../helpers/doc";
 
 const personageFixture = readFileSync(
   path.resolve(process.cwd(), "tests/fixtures/personage-full.html"),
@@ -39,7 +40,7 @@ describe(mountPersonage, () => {
       doc.querySelectorAll(
         '.atv-personage-biography > .atv-personage-biography-content:not([aria-hidden="true"]) p'
       )
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     expect(doc.title).toBe("彼特·丁拉基 Peter Dinklage");
 
     cleanup();
@@ -80,6 +81,127 @@ describe(mountPersonage, () => {
 
     cleanup();
   });
+
+  it.each([
+    { entry: ".atv-photo-comment-entry", resource: "create_comment" },
+    { entry: ".atv-photo-comment-author-row button", resource: "add_comment" },
+  ])(
+    "loads personage responses and submits through $resource",
+    async ({ entry, resource }) => {
+      const { cleanup, doc } = createTestDoc(
+        personageFixture,
+        "/personage/27224733/"
+      );
+      const win = doc.defaultView;
+      const originalOrigin = win
+        ? Object.getOwnPropertyDescriptor(win.location, "origin")
+        : undefined;
+      if (win) {
+        Object.defineProperty(win.location, "origin", {
+          configurable: true,
+          value: "https://www.douban.com",
+          writable: true,
+        });
+      }
+      const href = "https://www.douban.com/personage/27224733/photo/10001";
+      const restoreCookie = mockCookie(doc, "ck=fixture");
+      const transport = vi
+        .spyOn(doc.defaultView ?? window, "fetch")
+        .mockImplementation((_input, options) =>
+          Promise.resolve(
+            options?.method === "POST"
+              ? Response.json({
+                  comment: {
+                    id: "2",
+                    text: "测试回应",
+                    author: { name: "豆友" },
+                  },
+                })
+              : new Response(
+                  '<a class="mainphoto"><img src="https://img2.doubanio.com/view/photo/l/public/p10001.webp"></a>'
+                )
+          )
+        );
+      const read = vi
+        .spyOn(request, "gmGet")
+        .mockImplementation((url) =>
+          Promise.resolve(
+            url.includes("/allow_comment")
+              ? '{"allow_comment":true}'
+              : '{"total":1,"comments":[{"id":"1","text":"人物照片回应","author":{"name":"豆友"}}]}'
+          )
+        );
+      try {
+        mountPersonage(doc);
+        doc
+          .querySelector<HTMLButtonElement>(
+            "#atv-personage-gallery .atv-image-preview-trigger"
+          )
+          ?.click();
+        await vi.waitFor(() =>
+          expect({
+            inert: doc
+              .querySelector("#atv-photo-viewer-responses")
+              ?.hasAttribute("inert"),
+            title: doc
+              .querySelector("#atv-photo-comments-modal")
+              ?.getAttribute("aria-label"),
+          }).toStrictEqual({ inert: true, title: "彼特·丁拉基 照片" })
+        );
+        doc
+          .querySelector<HTMLButtonElement>(".atv-photo-viewer-toggle")
+          ?.click();
+        await vi.waitFor(() =>
+          expect(
+            doc.querySelector(
+              "#atv-photo-viewer-responses .atv-photo-comments-list"
+            )?.textContent
+          ).toContain("人物照片回应")
+        );
+        expect(read).toHaveBeenCalledWith(
+          expect.stringContaining("/photo/10001/comments?"),
+          href
+        );
+        doc.querySelector<HTMLButtonElement>(entry)?.click();
+        const draft = await vi.waitFor(() => {
+          const input = doc.querySelector<HTMLTextAreaElement>(
+            ".atv-photo-comment-composer textarea"
+          );
+          if (!input) {
+            throw new Error("Missing response input");
+          }
+          return input;
+        });
+        draft.value = "测试回应";
+        draft.dispatchEvent(new Event("input", { bubbles: true }));
+        await Promise.resolve();
+        doc
+          .querySelector(".atv-photo-comment-composer")
+          ?.dispatchEvent(
+            new Event("submit", { bubbles: true, cancelable: true })
+          );
+        await vi.waitFor(() =>
+          expect(
+            doc.querySelector(".atv-photo-comments-list")?.textContent
+          ).toContain("测试回应")
+        );
+        expect(transport).toHaveBeenCalledWith(
+          `https://m.douban.com/rexxar/api/v2/photo/10001/${resource}`,
+          expect.objectContaining({ method: "POST", referrer: href })
+        );
+      } finally {
+        if (win) {
+          if (originalOrigin) {
+            Object.defineProperty(win.location, "origin", originalOrigin);
+          } else {
+            Reflect.deleteProperty(win.location, "origin");
+          }
+        }
+        restoreCookie();
+        cleanup();
+      }
+    }
+  );
 
   it("renders a populated representative-work rail when the recent-work rail is empty", () => {
     const { cleanup, doc } = createTestDoc(

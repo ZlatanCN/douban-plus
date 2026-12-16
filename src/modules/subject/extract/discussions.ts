@@ -1,3 +1,7 @@
+import {
+  classifyDiscussions,
+  readNumericParam,
+} from "@/domains/subject-discussions/navigation";
 import type {
   DiscussionActivity,
   DiscussionAuthor,
@@ -13,13 +17,10 @@ const DOUBAN_ORIGIN = "https://www.douban.com/";
 /* ── URL pattern constants ───────────────────────────── */
 
 const TOPIC_PATH =
-  /^\/(?:group\/topic\/\d+|subject\/\d+\/discussion\/\d+)\/?$/u;
-
-const DISCUSSION_COLLECTION_PATH = /^\/subject\/\d+\/discussion\/?$/u;
-const COLLECTION_PATH = /^\/(?:group\/\d+|subject\/\d+\/discussion)\/?$/u;
+  /^\/(?:group\/topic\/\d+|topic\/\d+|subject\/\d+\/discussion\/\d+)\/?$/u;
 
 const START_DISCUSSION_PATH =
-  /^\/(?:group\/\d+|subject\/\d+\/discussion\/create|register)\/?$/u;
+  /^\/(?:group\/\d+|topic\/create|subject\/\d+\/discussion\/create|register)\/?$/u;
 
 const AUTHOR_PROFILE_PATH = /^\/people\/[^/]+\/?$/u;
 
@@ -190,15 +191,17 @@ const extractStartDiscussionHref = (container: Element): string => {
   return rawHref ? normalizeDoubanHref(rawHref, START_DISCUSSION_PATH) : "";
 };
 
-const linkHref = (link: HTMLAnchorElement | null, path: RegExp): string => {
-  const rawHref = link?.getAttribute("href")?.trim() ?? "";
-  return rawHref ? normalizeDoubanHref(rawHref, path) : "";
+const collectionHref = (link: HTMLAnchorElement | null): string => {
+  const rawHref = link?.getAttribute("href")?.trim();
+  const url = rawHref ? toSafeDoubanUrl(rawHref) : undefined;
+  return url && classifyDiscussions(url.href) ? url.href : "";
 };
 
 const extractLinkTotal = (link: Element | null): number | undefined => {
-  const totalMatch = /全部\s*(?<total>\d+|\d{1,3}(?:,\d{3})+)\s*条/u.exec(
-    safeText(link)
-  );
+  const totalMatch =
+    /全部\s*(?:讨论\s*)?(?<total>\d+|\d{1,3}(?:,\d{3})+)\s*条/u.exec(
+      safeText(link)
+    );
   const total = totalMatch?.groups?.total
     ? Number(totalMatch.groups.total.replaceAll(",", ""))
     : Number.NaN;
@@ -210,53 +213,58 @@ const extractAllDiscussions = (
 ): DiscussionCollectionLink | undefined => {
   /* Strategy 1: <p> link after the table (小组讨论 / 讨论区 Type 2) */
   const pLink = container.querySelector<HTMLAnchorElement>("p a");
-  const pHref = linkHref(pLink, COLLECTION_PATH);
+  const pHref = collectionHref(pLink);
   if (pHref) {
     const total = extractLinkTotal(pLink);
     return total === undefined ? { href: pHref } : { href: pHref, total };
   }
 
-  /* Strategy 2: "全部" link inside <h2> (讨论区 Type 1) */
-  const h2Link = container.querySelector<HTMLAnchorElement>("h2 .pl a");
-  const h2Href = linkHref(h2Link, DISCUSSION_COLLECTION_PATH);
-  if (h2Href) {
-    return { href: h2Href };
-  }
-
-  /* Strategy 3: link inside .mv-discussion-list (讨论区 Type 1 fallback with count) */
+  // The forum footer carries the count. Its table links point to individual topics.
   const listLink = container.querySelector<HTMLAnchorElement>(
-    ".mv-discussion-list a"
+    ".mv-discussion-list > a"
   );
-  const listHref = linkHref(listLink, DISCUSSION_COLLECTION_PATH);
+  const listHref = collectionHref(listLink);
   if (listHref) {
     const total = extractLinkTotal(listLink);
     return total === undefined ? { href: listHref } : { href: listHref, total };
   }
 
-  return undefined;
+  const h2Link = container.querySelector<HTMLAnchorElement>("h2 .pl a");
+  const h2Href = collectionHref(h2Link);
+  return h2Href ? { href: h2Href } : undefined;
 };
 
-/* ── Container detection ─────────────────────────────── */
-
-/**
- * Find a discussion mod container (讨论区 Type 1: <div class="mod">)
- * that contains a `.mv-discussion-list`.
- */
-const findModDiscussion = (doc: Document): Element | null => {
-  for (const mod of $$<Element>(".mod", doc)) {
-    if (mod.querySelector(".mv-discussion-list")) {
-      return mod;
+const extractForumEpisodes = (
+  container: Element,
+  href: string | undefined
+): NonNullable<DiscussionData["forumEpisodes"]> => {
+  const source = href && classifyDiscussions(href);
+  if (!source || source.kind !== "forum") {
+    return [];
+  }
+  const episodes = new Map<string, string>();
+  for (const link of container.querySelectorAll(".mv-discussion-nav a[href]")) {
+    const url = URL.parse(link.getAttribute("href") ?? "", source.href);
+    if (!url || classifyDiscussions(url.href)?.href !== source.href) {
+      continue;
+    }
+    const value = readNumericParam(url, "ep_num");
+    const label = safeText(link);
+    if (value && label) {
+      episodes.set(value, label);
     }
   }
-  return null;
+  return [...episodes].map(([value, label]) => ({ label, value }));
 };
 
 const extractFromContainer = (container: Element): DiscussionData => {
   const topics = extractTopics(container);
   const startDiscussionHref = extractStartDiscussionHref(container);
   const allDiscussions = extractAllDiscussions(container);
+  const forumEpisodes = extractForumEpisodes(container, allDiscussions?.href);
   return {
     ...(allDiscussions ? { allDiscussions } : {}),
+    ...(forumEpisodes.length ? { forumEpisodes } : {}),
     ...(startDiscussionHref ? { startDiscussionHref } : {}),
     topics,
   };
@@ -265,19 +273,16 @@ const extractFromContainer = (container: Element): DiscussionData => {
 /* ── Public API ──────────────────────────────────────── */
 
 const extractDiscussions = (doc: Document): DiscussionData => {
-  /* Try primary container: .section-discussion (小组讨论 / 讨论区 Type 2) */
-  const primary = doc.querySelector(".section-discussion");
-  if (primary) {
-    return extractFromContainer(primary);
+  for (const primary of doc.querySelectorAll(".section-discussion")) {
+    const data = extractFromContainer(primary);
+    // TV pages also use this class for a standalone link to episode short comments.
+    if (data.topics.length > 0 || data.allDiscussions) {
+      return data;
+    }
   }
 
-  /* Fallback: div.mod with .mv-discussion-list (讨论区 Type 1) */
-  const mod = findModDiscussion(doc);
-  if (mod) {
-    return extractFromContainer(mod);
-  }
-
-  return { topics: [] };
+  const forum = doc.querySelector(".mv-discussion-list")?.closest(".mod");
+  return forum ? extractFromContainer(forum) : { topics: [] };
 };
 
 export { extractDiscussions };

@@ -1,7 +1,8 @@
 import { render } from "preact";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act } from "preact/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import { StickyNav } from "@/shared/components/layout";
 import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 import type { animateWithReducedMotion } from "@/shared/utils/springs";
 
@@ -33,18 +34,7 @@ const NavHarness = ({
   sections = emptySections,
 }: {
   sections?: { id: string; label: string }[];
-}) => {
-  const navigation = useStickyNavigation(document, sections);
-  const { activeSectionId, navRef, onJump } = navigation;
-  return (
-    <>
-      <nav data-active-section-id={activeSectionId} ref={navRef} />
-      <button onClick={() => onJump(sections[0]?.id ?? "")} type="button">
-        跳转
-      </button>
-    </>
-  );
-};
+}) => <StickyNav doc={document} sections={sections} title="导航" />;
 
 const stubIntersectionObserver = () => {
   vi.stubGlobal(
@@ -56,8 +46,18 @@ const stubIntersectionObserver = () => {
   );
 };
 
-describe(useStickyNavigation, () => {
+const animationControl = (stop: () => void) =>
+  ({
+    finished: Promise.resolve(),
+    stop,
+  }) as ReturnType<typeof animateWithReducedMotion>;
+
+describe(StickyNav, () => {
   let root: HTMLElement;
+
+  beforeEach(() => {
+    motion.animate.mockReturnValue(animationControl(vi.fn<() => void>()));
+  });
 
   afterEach(async () => {
     render(null, root);
@@ -115,6 +115,29 @@ describe(useStickyNavigation, () => {
     });
   });
 
+  it("stops the visibility animation on reversal and unmount", async () => {
+    const stopHiding = vi.fn<() => void>();
+    const stopShowing = vi.fn<() => void>();
+    motion.animate
+      .mockReturnValueOnce(animationControl(stopHiding))
+      .mockReturnValueOnce(animationControl(stopShowing));
+    const scroll = vi.spyOn(window, "scrollY", "get").mockReturnValue(0);
+    stubIntersectionObserver();
+    root = document.createElement("div");
+    render(<NavHarness />, root);
+    await vi.waitFor(() => expect(motion.animate).toHaveBeenCalledOnce());
+
+    scroll.mockReturnValue(301);
+    window.dispatchEvent(new Event("scroll"));
+    await vi.waitFor(() => expect(motion.animate).toHaveBeenCalledTimes(2));
+    expect(stopHiding).toHaveBeenCalledOnce();
+
+    act(() => {
+      render(null, root);
+    });
+    await vi.waitFor(() => expect(stopShowing).toHaveBeenCalledOnce());
+  });
+
   it("moves focus out before hiding a focused navigation", async () => {
     await stickyNavPreference.setMode("always");
     stubIntersectionObserver();
@@ -166,9 +189,9 @@ describe(useStickyNavigation, () => {
     );
 
     await vi.waitFor(() => {
-      expect(root.querySelector("nav")?.dataset.activeSectionId).toBe(
-        "atv-reviews"
-      );
+      expect(
+        root.querySelector<HTMLElement>("a.is-active")?.dataset.sectionId
+      ).toBe("atv-reviews");
     });
 
     reviewsRect.mockReturnValue(verticalRect(-400, 76));
@@ -176,9 +199,9 @@ describe(useStickyNavigation, () => {
     window.dispatchEvent(new Event("scroll"));
 
     await vi.waitFor(() => {
-      expect(root.querySelector("nav")?.dataset.activeSectionId).toBe(
-        "atv-discussions"
-      );
+      expect(
+        root.querySelector<HTMLElement>("a.is-active")?.dataset.sectionId
+      ).toBe("atv-discussions");
     });
 
     reviewsRect.mockReturnValue(verticalRect(-399, 77));
@@ -186,9 +209,9 @@ describe(useStickyNavigation, () => {
     window.dispatchEvent(new Event("scroll"));
 
     await vi.waitFor(() => {
-      expect(root.querySelector("nav")?.dataset.activeSectionId).toBe(
-        "atv-reviews"
-      );
+      expect(
+        root.querySelector<HTMLElement>("a.is-active")?.dataset.sectionId
+      ).toBe("atv-reviews");
     });
 
     reviews.remove();
@@ -198,8 +221,11 @@ describe(useStickyNavigation, () => {
   it("updates the fragment and transfers focus to the jump destination", () => {
     stubIntersectionObserver();
     root = document.createElement("div");
+    const existingHistoryState = { atvMovieHomePage: 3, retained: true };
+    window.history.replaceState(existingHistoryState, "", window.location.href);
     const target = document.createElement("section");
     target.id = "atv-photos";
+    target.tabIndex = -1;
     const scrollIntoView = vi
       .spyOn(target, "scrollIntoView")
       .mockImplementation(() => {});
@@ -210,9 +236,10 @@ describe(useStickyNavigation, () => {
       <NavHarness sections={[{ id: "atv-photos", label: "剧照" }]} />,
       root
     );
-    root.querySelector("button")?.click();
+    root.querySelector("a")?.click();
 
     expect(document.defaultView?.location.hash).toBe("#atv-photos");
+    expect(window.history.state).toStrictEqual(existingHistoryState);
     expect(target.getAttribute("tabindex")).toBe("-1");
     expect(scrollIntoView).toHaveBeenCalledOnce();
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });

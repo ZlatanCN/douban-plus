@@ -1,36 +1,67 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, onTestFinished } from "vitest";
 
 import { StickyNav } from "@/shared/components/layout/sticky-nav";
+import * as loginSession from "@/shared/components/login-modal/login-session";
+import * as profiles from "@/shared/runtime/account-profile";
+import { stickyNavPreference } from "@/shared/runtime/sticky-nav-preference";
 
-import { renderIntoRoot } from "../../helpers/render";
-import { makeProps, noop } from "./sticky-nav-test-support";
+import { makeProps, renderNavigation } from "./sticky-nav-test-support";
 
 describe(StickyNav, () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
+  it("opens shared login on standalone pages and preserves the auto nav until completion", async () => {
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
+    vi.spyOn(stickyNavPreference, "getMode").mockReturnValue("auto");
+    const ready = Promise.withResolvers<() => void>();
+    vi.spyOn(loginSession, "watchLoginSession").mockImplementation(
+      (_doc, done) => {
+        ready.resolve(done);
+        return () => {};
+      }
+    );
+    vi.spyOn(profiles, "resolveAccountProfile").mockResolvedValue({
+      name: "我",
+      href: "https://www.douban.com/people/123/",
+      avatarUrl: null,
+    });
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
+    expect(root.querySelector("nav")?.hasAttribute("inert")).toBeTruthy();
+    const nav = root.querySelector("nav");
+    root
+      .querySelector<HTMLButtonElement>("button.atv-account-trigger")
+      ?.click();
+    const finish = await ready.promise;
+    expect(nav?.hasAttribute("inert")).toBeFalsy();
+    expect(root.querySelectorAll("#atv-login-modal")).toHaveLength(1);
+    finish();
+    await vi.waitFor(() =>
+      expect(
+        root.querySelector("a.atv-account-trigger")?.getAttribute("href")
+      ).toBe("https://www.douban.com/people/123/")
+    );
+    expect(nav?.hasAttribute("inert")).toBeTruthy();
   });
 
   it("renders the title from data.title.primary", () => {
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={noop} />);
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
     expect(root.querySelector(".atv-stickynav-title")?.textContent).toBe(
       "肖申克的救赎"
     );
   });
 
   it("removes hidden navigation from the keyboard focus order", () => {
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={noop} />);
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
 
     expect(root.querySelector("nav")?.hasAttribute("inert")).toBeTruthy();
   });
 
   it("falls back to data.title.full when primary is empty", () => {
-    const root = renderIntoRoot(
+    const root = renderNavigation(
       <StickyNav
         {...makeProps({
           title: { full: "Fallback Title", primary: "" },
         })}
-        onJump={noop}
       />
     );
     expect(root.querySelector(".atv-stickynav-title")?.textContent).toBe(
@@ -39,7 +70,7 @@ describe(StickyNav, () => {
   });
 
   it("renders each section link with href and label", () => {
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={noop} />);
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
     const links = root.querySelectorAll<HTMLAnchorElement>(
       ".atv-stickynav-jumps a"
     );
@@ -51,7 +82,7 @@ describe(StickyNav, () => {
   });
 
   it("renders third section link with label and href", () => {
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={noop} />);
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
     const links = root.querySelectorAll<HTMLAnchorElement>(
       ".atv-stickynav-jumps a"
     );
@@ -60,8 +91,8 @@ describe(StickyNav, () => {
   });
 
   it("renders no section links when sections array is empty", () => {
-    const root = renderIntoRoot(
-      <StickyNav {...makeProps({ sections: [] })} onJump={noop} />
+    const root = renderNavigation(
+      <StickyNav {...makeProps({ sections: [] })} />
     );
     expect(root.querySelectorAll(".atv-stickynav-jumps a")).toHaveLength(0);
     expect(root.querySelector(".atv-stickynav-title")?.textContent).toBe(
@@ -69,9 +100,8 @@ describe(StickyNav, () => {
     );
   });
 
-  it("prevents default and forwards jump link clicks", () => {
-    const onJump = vi.fn<(sectionId: string) => void>();
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={onJump} />);
+  it("prevents default for ordinary jump link clicks", () => {
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
     const link = root.querySelector<HTMLAnchorElement>(
       ".atv-stickynav-jumps a"
     );
@@ -81,7 +111,6 @@ describe(StickyNav, () => {
     });
     link?.dispatchEvent(event);
     expect(event.defaultPrevented).toBeTruthy();
-    expect(onJump).toHaveBeenCalledWith("atv-cast");
   });
 
   it.each([
@@ -91,8 +120,7 @@ describe(StickyNav, () => {
     { name: "Command-modified", metaKey: true },
     { name: "Shift-modified", shiftKey: true },
   ])("leaves $name jump clicks to the browser", ({ name, ...options }) => {
-    const onJump = vi.fn<(sectionId: string) => void>();
-    const root = renderIntoRoot(<StickyNav {...makeProps()} onJump={onJump} />);
+    const root = renderNavigation(<StickyNav {...makeProps()} />);
     const link = root.querySelector<HTMLAnchorElement>(
       ".atv-stickynav-jumps a"
     );
@@ -104,6 +132,5 @@ describe(StickyNav, () => {
     link?.dispatchEvent(event);
 
     expect(event.defaultPrevented).toBeFalsy();
-    expect(onJump).not.toHaveBeenCalled();
   });
 });

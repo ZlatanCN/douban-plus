@@ -1,7 +1,6 @@
-import { setTimeout as delay } from "node:timers/promises";
-
 import { render } from "preact";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act } from "preact/test-utils";
+import { assert, describe, expect, it, vi } from "vitest";
 
 import type {
   HeroCallbacks,
@@ -71,44 +70,7 @@ const makeCallbacks = (): HeroCallbacks => ({
   handleOpenInterest: vi.fn<(interest: InterestState) => void>(),
 });
 
-const imageInstances: HTMLImageElement[] = [];
-
-const waitUntil = async (assertion: () => void): Promise<void> => {
-  // oxlint-disable-next-line no-unreachable-loop -- assertion throws on failure, caught below, loop continues
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    try {
-      assertion();
-      return;
-    } catch (error) {
-      if (attempt === 19) {
-        throw error;
-      }
-      // eslint-disable-next-line no-await-in-loop -- this helper intentionally polls sequentially.
-      await delay(5);
-    }
-  }
-};
-
-const stubImage = (): void => {
-  const OriginalImage = window.Image;
-  imageInstances.length = 0;
-  vi.stubGlobal(
-    "Image",
-    class MockImage extends OriginalImage {
-      constructor(width?: number, height?: number) {
-        super(width, height);
-        imageInstances.push(this);
-      }
-    }
-  );
-};
-
 describe(HeroBackground, () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    imageInstances.length = 0;
-  });
-
   it("picks a deterministic still from the provided photos", () => {
     const photos = [
       makePhoto({ thumbUrl: "a.jpg" }),
@@ -131,47 +93,41 @@ describe(HeroBackground, () => {
     );
 
     expect(el.className).toBe("atv-hero-bg");
-    expect(
-      (el.querySelector(".is-thumb") as HTMLElement).style.backgroundImage
-    ).toContain("example.com/thumb.jpg");
-    expect(el.querySelector(".is-hd")?.getAttribute("aria-hidden")).toBe(
-      "true"
+    expect(el.querySelector("img.is-thumb")?.getAttribute("src")).toBe(
+      "https://example.com/thumb.jpg"
     );
+    expect(el.querySelector("img.is-hd")?.classList).not.toContain("is-loaded");
   });
 
-  it("marks the HD layer loaded after image load", async () => {
-    stubImage();
-    /* eslint-disable promise/prefer-await-to-callbacks -- requestAnimationFrame is callback-based. */
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
-      (callback: FrameRequestCallback): number => {
-        callback(0);
-        return 0;
-      }
-    );
-    /* eslint-enable promise/prefer-await-to-callbacks */
+  it("retries the HD still before fading it in", () => {
     const el = renderSingle(
       <HeroBackground
-        photos={[makePhoto({ hdUrl: "https://example.com/hd-bg.jpg" })]}
+        photos={[
+          makePhoto({
+            hdUrl: "https://img3.doubanio.com/view/photo/l/public/p1.webp",
+          }),
+        ]}
         poster={null}
         subjectId="1292052"
       />
     );
-    await waitUntil(() => expect(imageInstances.length).toBeGreaterThan(0));
-
-    for (const image of imageInstances) {
-      image.dispatchEvent(new Event("load"));
-    }
-    await waitUntil(() =>
-      expect(el.querySelector(".is-hd")?.classList).toContain("is-loaded")
+    const hd = el.querySelector<HTMLImageElement>("img.is-hd");
+    assert(hd);
+    hd.dispatchEvent(new Event("error"));
+    expect(hd.src).toBe(
+      "https://img1.doubanio.com/view/photo/l/public/p1.webp"
     );
-
-    const hd = el.querySelector(".is-hd") as HTMLElement;
-    expect(hd.style.backgroundImage).toBe(
-      'url("https://example.com/hd-bg.jpg")'
-    );
+    Object.defineProperties(hd, {
+      naturalHeight: { value: 1080 },
+      naturalWidth: { value: 1920 },
+    });
+    act(() => {
+      hd.dispatchEvent(new Event("load"));
+    });
+    expect(hd.classList).toContain("is-loaded");
   });
 
-  it("falls back to poster or gradient when still is missing", () => {
+  it("uses the poster when no still is available", () => {
     const poster = renderSingle(
       <HeroBackground
         photos={[]}
@@ -179,15 +135,8 @@ describe(HeroBackground, () => {
         subjectId="1292052"
       />
     );
-    const gradient = renderSingle(
-      <HeroBackground photos={[]} poster={null} subjectId="1292052" />
-    );
-
-    expect(
-      (poster.querySelector(".is-poster") as HTMLElement).style.backgroundImage
-    ).toContain("example.com/poster.jpg");
-    expect((gradient as HTMLElement).style.background).toContain(
-      "radial-gradient"
+    expect(poster.querySelector("img.is-poster")?.getAttribute("src")).toBe(
+      "https://example.com/poster.jpg"
     );
   });
 });
@@ -209,6 +158,84 @@ describe(Hero, () => {
     expect(el.querySelector(".atv-rating-panel-score")?.textContent).toBe(
       "9.7"
     );
+  });
+
+  it("puts the season in the title instead of a separate meta part", () => {
+    const el = renderSingle(
+      <Hero
+        callbacks={makeCallbacks()}
+        data={makeHeroData({
+          info: {
+            country: "美国",
+            episodeRuntime: "",
+            episodes: "10",
+            genres: ["剧情", "犯罪"],
+            runtime: "",
+            seasons: "3",
+          },
+          isTV: true,
+          title: {
+            full: "风骚律师 第三季 Better Call Saul Season 3",
+            original: "Better Call Saul Season 3",
+            primary: "风骚律师",
+            seasonLabel: "第三季",
+          },
+          year: "2017",
+        })}
+      />
+    );
+
+    expect(el.querySelector(".atv-hero-title")?.textContent).toBe(
+      "风骚律师 第三季"
+    );
+    const meta = el.querySelector(".atv-hero-meta")?.textContent ?? "";
+    expect(meta).toContain("10集");
+    expect(meta).not.toContain("季");
+  });
+
+  it("shows only the primary movie runtime in Hero meta with full runtime title and includes TV episode runtime alongside episodes", () => {
+    const movie = renderSingle(
+      <Hero
+        callbacks={makeCallbacks()}
+        data={makeHeroData({
+          info: {
+            country: "美国",
+            episodeRuntime: "",
+            episodes: "",
+            genres: ["奇幻"],
+            runtime: "201分钟 / 254分钟(加长版)",
+            seasons: "",
+          },
+          year: "2003",
+        })}
+      />
+    );
+    const runtimeEl = movie.querySelector<HTMLElement>(".atv-meta-runtime");
+    expect(runtimeEl?.textContent).toBe("201分钟");
+    expect(runtimeEl?.getAttribute("title")).toBe(
+      "完整片长：201分钟 / 254分钟(加长版)"
+    );
+
+    const tv = renderSingle(
+      <Hero
+        callbacks={makeCallbacks()}
+        data={makeHeroData({
+          info: {
+            country: "美国",
+            episodeRuntime: "50分钟",
+            episodes: "10",
+            genres: ["科幻"],
+            runtime: "",
+            seasons: "2",
+          },
+          isTV: true,
+          year: "2025",
+        })}
+      />
+    );
+    const tvMeta = tv.querySelector(".atv-hero-meta")?.textContent ?? "";
+    expect(tvMeta).toContain("10集");
+    expect(tvMeta).toContain("50分钟");
   });
 
   it("renders actions and summary", () => {
@@ -259,7 +286,15 @@ describe(Hero, () => {
     expect(rank?.getAttribute("aria-label")).toBe(
       "查看榜单：高分经典美剧榜，No.12"
     );
-    expect(rank?.querySelector(".atv-rank-label-entry")).not.toBeNull();
+    expect({
+      parent: rank?.parentElement?.className,
+      previous: rank?.previousElementSibling?.className,
+      next: rank?.nextElementSibling,
+    }).toStrictEqual({
+      parent: "atv-hero-meta",
+      previous: "atv-meta-chips",
+      next: null,
+    });
   });
 
   it("routes logged-out actions to the interest callback with an action label", () => {
@@ -370,26 +405,38 @@ describe(Hero, () => {
 });
 
 describe(HeroSummary, () => {
-  it("removes the clamp when the visual summary expands", async () => {
-    const el = renderSingle(<HeroSummary text="截断的简介" />);
+  it("omits the popover trigger when the synopsis fits", () => {
+    const el = renderSingle(<HeroSummary text="简短的简介" />);
 
-    el.querySelector<HTMLButtonElement>(".atv-hero-more")?.click();
-    await Promise.resolve();
-    expect(el.querySelector(".atv-hero-teaser")?.classList).not.toContain(
-      "is-clamped"
+    expect(el.querySelector(".atv-hero-teaser")?.textContent).toBe(
+      "简短的简介"
     );
+    expect(el.querySelector(".atv-info-popover-trigger")).toBeNull();
   });
 
-  it("keeps the teaser content mounted across reversible expand and collapse", async () => {
-    const el = renderSingle(<HeroSummary text="截断的简介" />);
-    const content = el.querySelector(".atv-hero-teaser-content");
+  it("links the trigger to the full synopsis while keeping the preview clamped", () => {
+    const scrollHeight = vi.spyOn(Element.prototype, "scrollHeight", "get");
+    scrollHeight.mockReturnValue(120);
+    try {
+      const text = "这是一段较长的简介。".repeat(20);
+      const el = document.createElement("div");
+      act(() => render(<HeroSummary text={text} />, el));
+      const popover = el.querySelector('[popover="auto"]');
+      assert(popover);
 
-    el.querySelector<HTMLButtonElement>(".atv-hero-more")?.click();
-    await Promise.resolve();
-    expect(el.querySelector(".atv-hero-teaser-content")).toBe(content);
-
-    el.querySelector<HTMLButtonElement>(".atv-hero-more")?.click();
-    await Promise.resolve();
-    expect(el.querySelector(".atv-hero-teaser-content")).toBe(content);
+      expect(el.querySelector(".atv-hero-teaser")?.classList).toContain(
+        "is-clamped"
+      );
+      expect(
+        el
+          .querySelector(".atv-info-popover-trigger")
+          ?.getAttribute("popovertarget")
+      ).toBe(popover?.id);
+      expect(
+        popover?.querySelector(".atv-info-popover-body")?.textContent
+      ).toBe(text);
+    } finally {
+      scrollHeight.mockRestore();
+    }
   });
 });

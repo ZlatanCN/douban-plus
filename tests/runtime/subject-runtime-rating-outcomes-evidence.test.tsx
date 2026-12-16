@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { describe, expect, it, vi } from "vitest";
 
+import { fetchEntities } from "@/modules/subject/api/external-ratings/shared/wikidata-client";
 import { SubjectPageRuntime } from "@/modules/subject/runtime/page-runtime";
 
 import crewGirlFixture from "../fixtures/wikidata/crew-girl-mapping-missing.json?raw";
@@ -13,7 +14,11 @@ import {
   summarizeIdentityRequests,
   waitForOutcomeReport,
 } from "./subject-runtime-rating-outcomes-test-support";
-import { makeClaim, makeData } from "./subject-runtime-test-utils";
+import {
+  makeClaim,
+  makeData,
+  mockGmXmlHttpRequest,
+} from "./subject-runtime-test-utils";
 
 vi.hoisted(() => {
   globalThis.GM_xmlhttpRequest = vi.fn<
@@ -80,14 +85,7 @@ describe("SubjectPageRuntime rating outcomes", () => {
         onRatingUpdate={onRatingUpdate}
       />
     );
-    await vi.waitFor(() => {
-      if (
-        requests.filter((url) => url.includes("wikidata.org/w/api.php"))
-          .length < 2
-      ) {
-        throw new Error("Wikidata mapping requests have not completed");
-      }
-    });
+    await waitForOutcomeReport(outcomes, "mc", "mapping-missing");
     const missingReport = await waitForOutcomeReport(
       outcomes,
       "rt",
@@ -126,7 +124,40 @@ describe("SubjectPageRuntime rating outcomes", () => {
       "mapping-missing",
       "source-no-rating",
     ]);
+    expect(
+      requests
+        .filter((url) => url.includes("wikidata.org/w/api.php"))
+        .map((url) => {
+          const query = new URL(url).searchParams;
+          return query.get("srsearch") ?? query.get("ids");
+        })
+    ).toStrictEqual(["haswbstatement:P4529=1292052", "Q900"]);
     render(null, secondRoot);
+  });
+
+  it("shares only pending requests in the same rating resolution", async () => {
+    const first = new AbortController();
+    const second = new AbortController();
+    const reply = Promise.withResolvers<{ body: string }>();
+    mockNetwork(() => reply.promise);
+
+    const cancelled = fetchEntities(["Q900"], first.signal);
+    const alsoCancelled = fetchEntities(["Q900"], first.signal);
+    const independent = fetchEntities(["Q900"], second.signal);
+    expect(mockGmXmlHttpRequest).toHaveBeenCalledTimes(2);
+
+    first.abort();
+    await Promise.all([
+      expect(cancelled).rejects.toMatchObject({ name: "AbortError" }),
+      expect(alsoCancelled).rejects.toMatchObject({ name: "AbortError" }),
+    ]);
+    reply.resolve({ body: '{"entities":{"Q900":{"id":"Q900"}}}' });
+    await expect(independent).resolves.toStrictEqual({ Q900: { id: "Q900" } });
+
+    mockNetwork(() => ({ body: '{"entities":{}}' }));
+    await expect(fetchEntities(["Q900"], second.signal)).resolves.toStrictEqual(
+      {}
+    );
   });
 
   it("keeps Crew Girl unmapped when Wikidata has no source IDs", async () => {

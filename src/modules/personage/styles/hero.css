@@ -1,15 +1,15 @@
 /* ---------- Personage hero ---------- */
 .atv-personage-hero {
   position: relative;
-  min-height: 70vh;
-  padding: clamp(96px, 13vw, 152px) max(28px, 7vw) 80px;
+  padding: clamp(86px, 9vw, 128px) 0 clamp(42px, 5vw, 72px);
 }
 
 .atv-personage-hero::after {
   position: absolute;
-  right: max(28px, 7vw);
+  right: 0;
   bottom: 0;
-  left: max(28px, 7vw);
+  left: 0;
+  width: min(100%, var(--atv-page-frame-width));
   height: 1px;
   background: linear-gradient(
     to right,
@@ -19,24 +19,30 @@
     transparent
   );
   content: "";
+  margin-inline: auto;
   pointer-events: none;
 }
 
 .atv-personage-hero-inner {
   display: grid;
-  width: min(100%, 1120px);
+  width: 100%;
+  max-width: var(--atv-page-frame-width);
   align-items: start;
   margin: 0 auto;
-  gap: 36px clamp(32px, 5vw, 72px);
-  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  gap: 28px clamp(28px, 4vw, 60px);
+  grid-template-columns: clamp(170px, 18vw, 250px) minmax(0, 1fr);
+  padding-inline: var(--atv-page-frame-gutter);
 }
 
 .atv-personage-portrait {
+  display: block;
   width: 100%;
-  border-radius: 50%;
-  aspect-ratio: 1;
+  border-radius: var(--atv-radius-lg);
+  aspect-ratio: 2 / 3;
   background: var(--atv-bg-tertiary);
   object-fit: cover;
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
 }
 
 .atv-personage-portrait.is-empty {
@@ -45,6 +51,7 @@
     #4a4a4d,
     var(--atv-bg-tertiary) 62%
   );
+  grid-row: span 2;
 }
 
 .atv-personage-portrait-trigger {
@@ -52,78 +59,129 @@
   width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--atv-radius-lg);
   margin: 0;
   appearance: none;
   background: transparent;
   cursor: pointer;
+  grid-row: span 2;
+}
+
+.atv-personage-identity {
+  min-width: 0;
+}
+
+.atv-personage-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 16px;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  gap: 4px 14px;
 }
 
 .atv-personage-kicker {
-  margin: 2px 0 16px;
-  color: var(--atv-accent-bright);
-  font-size: var(--atv-type-micro);
-  font-weight: var(--atv-font-weight-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-personage-metadata > span + span {
+  border-inline-start: 1px solid var(--atv-border-subtle);
+  padding-inline-start: 12px;
 }
 
 .atv-personage-identity h1 {
   margin: 0;
   color: var(--atv-text-primary);
-  font-size: var(--atv-type-display-compact);
-  letter-spacing: -0.04em;
+  font-family: var(--atv-font-display);
+  font-size: var(--atv-type-subpage-title);
+  font-weight: var(--atv-font-weight-bold);
+  letter-spacing: -0.02em;
   line-height: var(--atv-line-height-display);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
 .atv-personage-original-name {
-  margin: 18px 0 0;
+  margin: 6px 0 0;
   color: var(--atv-text-secondary);
-  font-size: clamp(19px, 2.1vw, 28px);
-  font-weight: var(--atv-font-weight-medium);
-  letter-spacing: 0.02em;
-  line-height: 1.2;
+  font-size: var(--atv-type-hero-orig);
+  font-weight: var(--atv-font-weight-regular);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.atv-personage-hero-detail {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  padding-top: 22px;
+  border-top: 1px solid var(--atv-border-subtle);
+  gap: 24px clamp(20px, 3vw, 42px);
+  grid-column: 2;
+}
+
+.atv-personage-hero-detail:has(
+  .atv-personage-overview + .atv-personage-information
+) {
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 26%);
+}
+
+.atv-personage-overview h2 {
+  margin: 0 0 8px;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-title-md);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.3;
+}
+
+.atv-personage-information {
+  min-width: 0;
+}
+
+.atv-personage-overview + .atv-personage-information {
+  border-inline-start: 1px solid var(--atv-border-subtle);
+  padding-inline-start: clamp(16px, 2vw, 30px);
 }
 
 .atv-personage-facts {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 32px 0 0;
-  gap: 12px 32px;
+  display: grid;
+  margin: 0;
+  gap: 10px;
 }
 
 .atv-personage-facts div {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  min-width: 0;
+  gap: 2px;
 }
 
 .atv-personage-facts dt {
-  color: var(--atv-text-tertiary);
-  font-size: var(--atv-type-caption-sm);
-  letter-spacing: 0.03em;
-  opacity: 0.7;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
 }
 
 .atv-personage-facts dd {
   margin: 0;
-  color: var(--atv-text-secondary);
+  color: var(--atv-text-primary);
   font-size: var(--atv-type-body-sm);
-  font-weight: var(--atv-font-weight-semibold);
-  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.atv-personage-facts + .atv-info-popover-trigger {
+  margin-top: 8px;
 }
 
 .atv-personage-biography {
   position: relative;
-  max-width: 680px;
-  grid-column: 2;
+  max-width: 40em;
 }
 
 .atv-personage-biography-content {
-  color: var(--atv-text-secondary);
+  color: var(--atv-text-emphasis);
   font-size: var(--atv-type-body-lg);
-  letter-spacing: 0.01em;
   line-height: var(--atv-line-height-body-loose);
+  overflow-wrap: anywhere;
 }
 
 .atv-personage-biography-measurement {
@@ -133,11 +191,14 @@
   visibility: hidden;
 }
 
-.atv-personage-biography-content p {
+.atv-personage-biography-content p,
+.atv-personage-biography-paragraphs p {
   margin: 0;
+  text-wrap: pretty;
 }
 
-.atv-personage-biography-content p + p {
+.atv-personage-biography-content p + p,
+.atv-personage-biography-paragraphs p + p {
   margin-top: 1em;
 }
 
@@ -152,23 +213,15 @@
   -webkit-line-clamp: 3;
 }
 
-.atv-personage-biography button {
-  padding: 0;
-  border: 0;
-  margin-top: 12px;
-  appearance: none;
-  background: transparent;
-  color: var(--atv-accent-bright);
-  cursor: pointer;
-  font: inherit;
-  transition: opacity 160ms ease;
+.atv-personage-biography > .atv-info-popover-trigger {
+  margin-top: 4px;
 }
 
 /* ---------- Entrance ---------- */
 @keyframes atv-hero-fade-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
 
   to {
@@ -180,7 +233,7 @@
 @keyframes atv-hero-portrait-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.96);
   }
 
   to {
@@ -190,38 +243,25 @@
 }
 
 .atv-personage-hero.is-revealed .atv-personage-portrait {
-  animation: atv-hero-portrait-in 500ms var(--atv-ease-out) both;
-  animation-delay: 80ms;
+  animation: atv-hero-portrait-in 240ms var(--atv-ease-out) both;
 }
 
 .atv-personage-hero.is-revealed .atv-personage-identity h1 {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 180ms;
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 30ms;
 }
 
 .atv-personage-hero.is-revealed .atv-personage-kicker {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 260ms;
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 60ms;
 }
 
 .atv-personage-hero.is-revealed .atv-personage-original-name {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 260ms;
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 60ms;
 }
 
-.atv-personage-hero.is-revealed .atv-personage-facts div {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: calc(340ms + var(--fact-index, 0) * 60ms);
-}
-
-.atv-personage-hero.is-revealed .atv-personage-biography {
-  animation: atv-hero-fade-in 500ms var(--atv-ease-out) both;
-  animation-delay: 500ms;
-}
-
-/* ---------- Hover ---------- */
-@media (hover: hover) and (pointer: fine) {
-  .atv-personage-biography button:hover {
-    opacity: 0.8;
-  }
+.atv-personage-hero.is-revealed .atv-personage-hero-detail {
+  animation: atv-hero-fade-in 240ms var(--atv-ease-out) both;
+  animation-delay: 120ms;
 }

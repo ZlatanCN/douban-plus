@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractSubjectCelebritiesPage } from "@/modules/subject-celebrities/extract/page";
+import { extractSubjectCelebritiesPage } from "@/domains/subject-credits";
 import { mountSubjectCelebrities } from "@/modules/subject-celebrities/runtime/mount";
 
 import { createTestDoc } from "../../helpers/doc";

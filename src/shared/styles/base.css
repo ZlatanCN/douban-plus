@@ -5,7 +5,7 @@ body.atv-enhanced > #wrapper {
 body.atv-enhanced {
   padding: 0 !important;
   margin: 0 !important;
-  background: #000 !important;
+  background: var(--atv-bg-primary) !important;
 }
 
 body.atv-enhanced #db-global-nav,
@@ -21,7 +21,7 @@ body.atv-enhanced [class*="dale_"] {
 
 #atv-douban-root {
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   animation: atv-fadein var(--atv-duration-feedback) var(--atv-ease-out)
     forwards;
   background: var(--atv-bg-primary);
@@ -55,11 +55,32 @@ body.atv-enhanced [class*="dale_"] {
   text-decoration: none;
 }
 
-#atv-douban-root a:hover {
-  background: transparent;
+@media (hover: hover) and (pointer: fine) {
+  #atv-douban-root a:hover {
+    background: transparent;
+  }
 }
 
 #atv-douban-root img {
   display: block;
   max-width: 100%;
+}
+
+.atv-sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #atv-douban-root {
+    animation: none;
+    opacity: 1;
+  }
 }

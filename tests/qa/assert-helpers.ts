@@ -1,13 +1,32 @@
 import type { Page } from "playwright";
 
-import { TIMEOUT_CONTENT_READY } from "./constants";
-import { record, recordWarn } from "./logger";
+import { TIMEOUT_MODAL_MS } from "./constants";
 import type { AssertCtx, WarningCategory } from "./types";
 
 const ROOT_SEL = "#atv-douban-root";
 
+const OPEN_OVERLAY_SELECTORS = [
+  "#atv-comment-overlay",
+  "#atv-comments-drawer",
+  "#atv-reviews-drawer",
+  "#atv-interest-modal",
+  "#atv-login-modal",
+  "#atv-review-modal",
+  "#atv-poster-modal",
+  "#atv-video-modal",
+] as const;
+
+const record = (
+  ctx: AssertCtx,
+  name: string,
+  pass: boolean,
+  detail = ""
+): void => {
+  ctx.collector.record(name, pass, detail);
+};
+
 const fail = (ctx: AssertCtx, name: string, detail = ""): void => {
-  record(ctx.scenario.name, name, false, detail);
+  ctx.collector.record(name, false, detail);
 };
 
 const warn = (
@@ -16,17 +35,28 @@ const warn = (
   name: string,
   detail = ""
 ): void => {
-  recordWarn(ctx.scenario.name, category, name, detail);
+  ctx.collector.warn(category, name, detail);
 };
 
-const waitForGone = async (page: Page, selector: string): Promise<boolean> => {
+const waitForDialogOpen = (
+  page: Page,
+  id: string,
+  timeout = TIMEOUT_MODAL_MS
+) =>
+  page
+    .waitForSelector(`dialog#${id}[open]`, { state: "visible", timeout })
+    .catch(() => null);
+
+const waitForGone = async (
+  page: Page,
+  selector: string,
+  timeout = TIMEOUT_MODAL_MS
+): Promise<boolean> => {
   try {
     await page.waitForFunction(
       (sel) => !document.querySelector(sel),
       selector,
-      {
-        timeout: TIMEOUT_CONTENT_READY,
-      }
+      { timeout }
     );
     return true;
   } catch {
@@ -43,110 +73,30 @@ const closeIfPresent = async (page: Page, selector: string): Promise<void> => {
 };
 
 const clearOpenOverlays = async (page: Page): Promise<void> => {
+  const hasAny = await page.evaluate(
+    (selectors) =>
+      selectors.some((sel) => Boolean(document.querySelector(sel))),
+    [...OPEN_OVERLAY_SELECTORS]
+  );
+  if (!hasAny) {
+    return;
+  }
   await page.keyboard.press("Escape").catch(() => null);
-  await Promise.all([
-    waitForGone(page, "#atv-comment-overlay"),
-    waitForGone(page, "#atv-interest-modal"),
-    waitForGone(page, "#atv-login-modal"),
-    waitForGone(page, "#atv-review-modal"),
-    waitForGone(page, "#atv-poster-modal"),
-    waitForGone(page, "#atv-video-modal"),
-  ]);
+  await Promise.all(
+    OPEN_OVERLAY_SELECTORS.map((selector) => waitForGone(page, selector))
+  );
 };
 
 const clearExternalDoubanOverlays = async (page: Page): Promise<void> => {
-  await page.keyboard.press("Escape").catch(() => null);
   await page.evaluate(`(() => {
-    const isFixedOverlay = (el) => {
-      if (!(el instanceof HTMLElement)) {
-        return false;
-      }
-      const style = getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      const zIndex = Number.parseInt(style.zIndex || "0", 10);
-      return (
-        style.position === "fixed" &&
-        zIndex >= 1000 &&
-        rect.width > window.innerWidth * 0.4 &&
-        rect.height > window.innerHeight * 0.25
-      );
-    };
-
-    const findOverlayRoot = (el) => {
-      let current = el;
-      while (current && current !== document.body) {
-        if (isFixedOverlay(current)) {
-          return current;
-        }
-        current = current.parentElement;
-      }
-      return null;
-    };
-
-    const findCompactDialogRoot = (el) => {
-      let current = el;
-      let best = null;
-      while (current && current !== document.body) {
-        if (current instanceof HTMLElement) {
-          const rect = current.getBoundingClientRect();
-          const text = current.textContent || "";
-          if (
-            rect.width >= 240 &&
-            rect.width <= 720 &&
-            rect.height >= 160 &&
-            rect.height <= 720 &&
-            text.length <= 1200
-          ) {
-            best = current;
-          }
-        }
-        current = current.parentElement;
-      }
-      return best;
-    };
-
-    const authTextRe = new RegExp(
-      "短信登录/注册|密码登录|海外手机登录|社交帐号登录|登录豆瓣",
-      "u"
-    );
-    for (const el of document.body.querySelectorAll("*")) {
-      if (!authTextRe.test(el.textContent || "")) {
-        continue;
-      }
-      const root = findOverlayRoot(el) || findCompactDialogRoot(el);
-      root?.remove();
-    }
-
+    const root = document.querySelector("#atv-douban-root");
     for (const el of document.body.querySelectorAll(
       ".account_pop, .account-pop, .account-form, .login-modal, .dui-dialog, .ui-dialog"
     )) {
-      const root = findOverlayRoot(el) || findCompactDialogRoot(el);
-      root?.remove();
-    }
-
-    for (const el of document.body.querySelectorAll("*")) {
-      if (
-        el.id === "atv-douban-root" ||
-        el.contains(document.querySelector("#atv-douban-root"))
-      ) {
-        continue;
-      }
-      const style = getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      const zIndex = Number.parseInt(style.zIndex || "0", 10);
-      const blocksViewport =
-        (style.position === "fixed" || style.position === "absolute") &&
-        zIndex >= 10 &&
-        rect.width >= window.innerWidth * 0.9 &&
-        rect.height >= window.innerHeight * 0.9 &&
-        Number.parseFloat(style.opacity || "1") > 0.05 &&
-        style.display !== "none" &&
-        style.visibility !== "hidden";
-      if (blocksViewport) {
+      if (el !== root && !root?.contains(el)) {
         el.remove();
       }
     }
-
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
   })()`);
@@ -158,6 +108,8 @@ export {
   clearOpenOverlays,
   closeIfPresent,
   fail,
+  record,
+  waitForDialogOpen,
   waitForGone,
   warn,
 };

@@ -1,5 +1,6 @@
 import type { RtObjectKind } from "@/modules/subject/domain";
 import type { ResolutionContext } from "@/modules/subject/resolve/types";
+import { parseHtml } from "@/shared/utils/dom";
 
 import { readStructuredPage, structuredTypes } from "../shared/structured-page";
 import { fetchEntityNames } from "../shared/wikidata-client";
@@ -69,13 +70,21 @@ const readImdbIds = (value: unknown): string[] =>
     .map(readImdbId)
     .filter((id): id is string => id !== null);
 
-const readSemanticValue = (html: string, label: string): string | null => {
-  const document = new DOMParser().parseFromString(html, "text/html");
-  const term = [...document.querySelectorAll("dt")].find(
-    (candidate) => candidate.textContent?.trim() === label
-  );
-  const value = term?.nextElementSibling?.textContent?.trim();
-  return value || null;
+const readWorkImdbIds = (work: Record<string, unknown>): string[] => [
+  ...new Set([...readImdbIds(work.sameAs), ...readImdbIds(work.identifier)]),
+];
+
+const readSemanticMap = (html: string): Map<string, string> => {
+  const doc = parseHtml(html);
+  const terms = new Map<string, string>();
+  for (const candidate of doc.querySelectorAll("dt")) {
+    const label = candidate.textContent?.trim();
+    if (!label || terms.has(label)) {
+      continue;
+    }
+    terms.set(label, candidate.nextElementSibling?.textContent?.trim() ?? "");
+  }
+  return terms;
 };
 
 const readYear = (value: string | null | undefined): string | null =>
@@ -93,34 +102,39 @@ const readPageIdentity = (
   if (!work) {
     return null;
   }
-  const title = typeof work.name === "string" ? work.name : null;
-  const semanticDate = readSemanticValue(
-    html,
-    kind === "movie" ? "Release Date (Theaters)" : "Release Date"
-  );
+  const semantics = readSemanticMap(html);
+  const structuredTitle = typeof work.name === "string" ? work.name : null;
+  const movieTitle =
+    kind === "movie"
+      ? structuredTitle?.match(/^(?<title>.+?)\s+\((?<year>(?:19|20)\d{2})\)$/u)
+          ?.groups
+      : undefined;
+  const title = movieTitle?.title ?? structuredTitle;
+  const semanticDate =
+    semantics.get(
+      kind === "movie" ? "Release Date (Theaters)" : "Release Date"
+    ) ?? null;
   const schemaDate =
     kind === "series" && typeof work.startDate === "string"
       ? work.startDate
       : undefined;
-  const releaseYear = readYear(semanticDate) ?? readYear(schemaDate);
-  const creatorDetails = readSemanticValue(html, "Creator");
+  const releaseYear =
+    movieTitle?.year ?? readYear(semanticDate) ?? readYear(schemaDate);
+  const creatorDetails = semantics.get("Creator") ?? null;
   const directors = [
     ...readPeople(work.director),
-    ...readPeople(readSemanticValue(html, "Director")),
+    ...readPeople(semantics.get("Director") ?? null),
   ];
   const creators = [
     ...readPeople(work.creator),
     ...readPeople(work.author),
     ...(creatorDetails?.split(/\s*,\s*/u).filter(Boolean) ?? []),
   ];
-  const imdbIds = [
-    ...readImdbIds(work.sameAs),
-    ...readImdbIds(work.identifier),
-  ];
+  const imdbIds = readWorkImdbIds(work);
   return {
     creators,
     directors,
-    imdbIds: [...new Set(imdbIds)],
+    imdbIds,
     releaseYear,
     title,
   };
@@ -138,7 +152,7 @@ const hasMatchingName = (expected: string[], actual: string[]): boolean =>
   });
 
 type RtAliasIdentityInput = {
-  evidence: IdentityEvidence;
+  evidence: IdentityEvidence | null;
   expectedStableIds: string[];
   html: string;
   imdbId: string | null;
@@ -147,44 +161,84 @@ type RtAliasIdentityInput = {
 
 type AliasProof = "conflict" | "matched" | "unavailable";
 
+const matchesRtImdbIdentity = (
+  expectedStableIds: string[],
+  pageIds: string[]
+): boolean | null => {
+  const stableIds = [
+    ...new Set(expectedStableIds.map((id) => id.toLowerCase())),
+  ];
+  if (stableIds.length === 0 || pageIds.length === 0) {
+    return null;
+  }
+  return (
+    pageIds.length === 1 &&
+    stableIds.length === 1 &&
+    pageIds[0] === stableIds[0]
+  );
+};
+
 const stableIdentityMatch = (
-  input: RtAliasIdentityInput
+  input: RtAliasIdentityInput,
+  page: PageIdentity | null
 ): AliasProof | null => {
-  const page = readPageIdentity(input.html, input.kind);
   if (!page) {
     return "unavailable";
   }
-  const stableIds = [
-    ...new Set(
-      [...input.expectedStableIds, ...(input.imdbId ? [input.imdbId] : [])].map(
-        (id) => id.toLowerCase()
-      )
-    ),
-  ];
-  if (stableIds.length > 0 && page.imdbIds.length > 0) {
-    return page.imdbIds.length === 1 &&
-      stableIds.length === 1 &&
-      page.imdbIds[0] === stableIds[0]
-      ? "matched"
-      : "conflict";
+  const match = matchesRtImdbIdentity(
+    [...input.expectedStableIds, ...(input.imdbId ? [input.imdbId] : [])],
+    page.imdbIds
+  );
+  if (match === null) {
+    return null;
   }
-  return null;
+  return match ? "matched" : "conflict";
+};
+
+const hasRtImdbConflict = (input: RtAliasIdentityInput): boolean =>
+  stableIdentityMatch(input, readPageIdentity(input.html, input.kind)) ===
+  "conflict";
+
+const hasSeasonImdbConflict = (
+  page: ReturnType<typeof readStructuredPage>,
+  seasonIds: string[],
+  parentIds: string[]
+): boolean => {
+  const season = page.jsonLd.find((entry) =>
+    structuredTypes(entry).includes("TVSeason")
+  );
+  if (!season) {
+    return false;
+  }
+  const parent = season.partOfSeries;
+  return (
+    matchesRtImdbIdentity(seasonIds, readWorkImdbIds(season)) === false ||
+    (typeof parent === "object" &&
+      parent !== null &&
+      matchesRtImdbIdentity(
+        parentIds,
+        readWorkImdbIds(parent as Record<string, unknown>)
+      ) === false)
+  );
 };
 
 const provesRtAlias = (
-  input: RtAliasIdentityInput & { verifiedNames: string[] }
+  input: RtAliasIdentityInput & {
+    verifiedNames: string[];
+    verifiedTitles: string[];
+  },
+  page: PageIdentity | null
 ): AliasProof => {
-  const stableMatch = stableIdentityMatch(input);
+  const stableMatch = stableIdentityMatch(input, page);
   if (stableMatch !== null) {
     return stableMatch;
   }
-  const page = readPageIdentity(input.html, input.kind);
   if (!page) {
     return "unavailable";
   }
   const actualNames = input.kind === "movie" ? page.directors : page.creators;
   if (
-    !input.evidence.originalTitle ||
+    !input.evidence?.originalTitle ||
     !input.evidence.releaseYear ||
     !page.title ||
     !page.releaseYear ||
@@ -195,8 +249,10 @@ const provesRtAlias = (
   }
   if (
     page.releaseYear !== input.evidence.releaseYear ||
-    normalizeIdentityText(page.title) !==
-      normalizeIdentityText(input.evidence.originalTitle)
+    !hasMatchingName(
+      [input.evidence.originalTitle, ...input.verifiedTitles],
+      [page.title]
+    )
   ) {
     return "conflict";
   }
@@ -205,31 +261,34 @@ const provesRtAlias = (
     : "conflict";
 };
 
-const identityNamesFor = async (
-  personIds: string[],
-  signal: AbortSignal
-): Promise<string[]> => {
-  const ids = [...new Set(personIds)];
-  if (ids.length === 0) {
-    return [];
-  }
-  const namesById = await fetchEntityNames(ids, signal);
-  return [...new Set(ids.flatMap((id) => namesById[id] ?? []))];
-};
-
 const verifiesRtAlias = async (
-  input: RtAliasIdentityInput & { personIds: string[] },
+  input: RtAliasIdentityInput & {
+    personIds: string[];
+    workId?: string | undefined;
+  },
   signal: AbortSignal
 ): Promise<AliasProof> => {
-  const stableMatch = stableIdentityMatch(input);
+  const page = readPageIdentity(input.html, input.kind);
+  const stableMatch = stableIdentityMatch(input, page);
   if (stableMatch !== null) {
     return stableMatch;
   }
   if (input.personIds.length === 0) {
     return "unavailable";
   }
-  const verifiedNames = await identityNamesFor(input.personIds, signal);
-  return provesRtAlias({ ...input, verifiedNames });
+  const { personIds, workId } = input;
+  const namesById = await fetchEntityNames(
+    workId ? [...personIds, workId] : personIds,
+    signal
+  );
+  return provesRtAlias(
+    {
+      ...input,
+      verifiedNames: personIds.flatMap((id) => namesById[id] ?? []),
+      verifiedTitles: workId ? (namesById[workId] ?? []) : [],
+    },
+    page
+  );
 };
 
 const contextIdentityEvidence = (
@@ -241,4 +300,9 @@ const contextIdentityEvidence = (
     : null;
 };
 
-export { contextIdentityEvidence, verifiesRtAlias };
+export {
+  contextIdentityEvidence,
+  hasRtImdbConflict,
+  hasSeasonImdbConflict,
+  verifiesRtAlias,
+};

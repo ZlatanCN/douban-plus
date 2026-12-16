@@ -1,36 +1,105 @@
 import { useEffect, useState } from "preact/hooks";
 
-import { sanitizeHtml } from "@/shared/components/common/html-content";
+import { isDoubanImageUrl } from "@/shared/utils/douban-image-url";
+import { gmGet } from "@/shared/utils/request";
 
-import { reviewNumericId } from "./review-identity";
+import { resolveReviewTarget, reviewNumericId } from "./review-identity";
+import type { ReviewTarget } from "./review-identity";
+import type { ReviewVoteState } from "./review-vote-state";
+
+type LoadedReviewContent = {
+  authorAvatar?: string;
+  html: string;
+  status: "loaded";
+  votes?: { isOwner: boolean; state: ReviewVoteState };
+};
 
 type ReviewContentState =
   | { html: null; status: "error" | "loading" }
-  | { html: string; status: "loaded" };
+  | LoadedReviewContent;
 
 const nativeContent = (rid: string): string | null => {
   const numericId = reviewNumericId(rid);
   const content = document.querySelector<HTMLElement>(
     `[id="${rid}"] #review_${numericId}_full .review-content`
   );
-  return content?.textContent?.trim() ? sanitizeHtml(content.innerHTML) : null;
+  return content?.textContent?.trim() ? content.innerHTML : null;
 };
-const readReviewContent = async (rid: string): Promise<string | null> => {
-  const response = await fetch(
-    `https://movie.douban.com/review/${reviewNumericId(rid)}/`,
-    { credentials: "include" }
+
+const nativeVoteCount = (button: Element): number =>
+  Number(button.textContent.match(/[\d,]+\s*$/u)?.[0].replaceAll(",", "") ?? 0);
+
+const readNativeVotes = (
+  doc: Document,
+  rid: string
+): LoadedReviewContent["votes"] => {
+  const panel = doc.querySelector<HTMLElement>(
+    `.main-panel-useful[data-rid="${rid}"]`
   );
-  if (!response.ok) {
+  const useful = panel?.querySelector(".useful_count");
+  const useless = panel?.querySelector(".useless_count");
+  if (!panel || !useful || !useless) {
+    return undefined;
+  }
+  const usefulSelected = useful.classList.contains("disabled");
+  const uselessSelected = useless.classList.contains("disabled");
+  let voted: ReviewVoteState["voted"] = null;
+  if (usefulSelected !== uselessSelected) {
+    voted = usefulSelected ? "useful" : "useless";
+  }
+  return {
+    isOwner: panel.dataset.is_owner === "true",
+    state: {
+      usefulCount: nativeVoteCount(useful),
+      uselessCount: nativeVoteCount(useless),
+      voted,
+    },
+  };
+};
+
+const isCrossSubdomainTarget = (target: ReviewTarget): boolean =>
+  typeof location !== "undefined" &&
+  location.hostname.endsWith(".douban.com") &&
+  location.origin !== target.origin;
+
+const loadReviewHtml = async (target: ReviewTarget): Promise<string | null> => {
+  if (isCrossSubdomainTarget(target)) {
+    return gmGet(target.pageHref, target.pageHref);
+  }
+  const response = await fetch(target.pageHref, { credentials: "include" });
+  return response.ok ? response.text() : null;
+};
+
+const readReviewContent = async (
+  rid: string,
+  reviewUrl?: string
+): Promise<LoadedReviewContent | null> => {
+  const target = resolveReviewTarget(rid, reviewUrl);
+  const html = await loadReviewHtml(target);
+  if (!html) {
     return null;
   }
-  const doc = new DOMParser().parseFromString(
-    await response.text(),
-    "text/html"
-  );
+  const doc = new DOMParser().parseFromString(html, "text/html");
   const content = doc.querySelector<HTMLElement>(".review-content");
-  return content ? sanitizeHtml(content.innerHTML) : null;
+  if (!content) {
+    return null;
+  }
+  const avatar = content
+    .closest(".main")
+    ?.querySelector(":scope > .author-avatar img[src]")
+    ?.getAttribute("src");
+  const votes = readNativeVotes(doc, target.id);
+  return {
+    ...(isDoubanImageUrl(avatar) ? { authorAvatar: avatar } : {}),
+    html: content.innerHTML,
+    status: "loaded",
+    ...(votes ? { votes } : {}),
+  };
 };
-const useReviewContent = (rid: string): ReviewContentState => {
+const useReviewContent = (
+  rid: string,
+  reviewUrl?: string
+): ReviewContentState => {
   const [state, setState] = useState<ReviewContentState>(() => {
     const html = nativeContent(rid);
     return html
@@ -47,13 +116,9 @@ const useReviewContent = (rid: string): ReviewContentState => {
     setState({ html: null, status: "loading" });
     const load = async (): Promise<void> => {
       try {
-        const value = await readReviewContent(rid);
+        const value = await readReviewContent(rid, reviewUrl);
         if (!cancelled) {
-          setState(
-            value
-              ? { html: value, status: "loaded" }
-              : { html: null, status: "error" }
-          );
+          setState(value ?? { html: null, status: "error" });
         }
       } catch {
         if (!cancelled) {
@@ -65,7 +130,7 @@ const useReviewContent = (rid: string): ReviewContentState => {
     return () => {
       cancelled = true;
     };
-  }, [rid]);
+  }, [reviewUrl, rid]);
   return state;
 };
 export { useReviewContent };

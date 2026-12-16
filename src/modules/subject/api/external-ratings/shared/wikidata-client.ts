@@ -1,4 +1,7 @@
-import { gmGetResponse } from "@/shared/utils/request";
+import {
+  gmGetResponse,
+  GmResponseUnavailableError,
+} from "@/shared/utils/request";
 
 type SearchResult =
   | { entityIds: string[]; status: "matched" }
@@ -15,6 +18,49 @@ type EntityNames = {
 
 const API_URL = "https://www.wikidata.org/w/api.php";
 const REQUEST_TIMEOUT = 8000;
+// All providers for a single rating resolution share its cancellation signal.
+const pendingByResolution = new WeakMap<
+  AbortSignal,
+  Map<string, Promise<string>>
+>();
+
+const fetchWikidata = async (
+  url: string,
+  signal: AbortSignal
+): Promise<string> => {
+  const request = async () => {
+    const response = await gmGetResponse(url, undefined, {
+      signal,
+      timeoutMs: REQUEST_TIMEOUT,
+    });
+    return response.responseText;
+  };
+  try {
+    return await request();
+  } catch (error) {
+    if (signal.aborted || !(error instanceof GmResponseUnavailableError)) {
+      throw error;
+    }
+    return request();
+  }
+};
+
+const requestWikidata = (url: string, signal: AbortSignal): Promise<string> => {
+  let pending = pendingByResolution.get(signal);
+  if (!pending) {
+    pending = new Map();
+    pendingByResolution.set(signal, pending);
+  }
+  const existing = pending.get(url);
+  if (existing) {
+    return existing;
+  }
+  const request = fetchWikidata(url, signal).finally(() => {
+    pending.delete(url);
+  });
+  pending.set(url, request);
+  return request;
+};
 
 const entityReference = (value: unknown): string | null => {
   if (!value || typeof value !== "object") {
@@ -45,11 +91,8 @@ const searchEntityIds = async (
     srnamespace: "0",
     srsearch: `haswbstatement:${property}=${value}`,
   }).toString();
-  const response = await gmGetResponse(url.href, undefined, {
-    signal,
-    timeoutMs: REQUEST_TIMEOUT,
-  });
-  const data = JSON.parse(response.responseText) as {
+  const body = await requestWikidata(url.href, signal);
+  const data = JSON.parse(body) as {
     continue?: Record<string, string>;
     error?: unknown;
     query?: { search?: { title?: string }[] };
@@ -85,11 +128,8 @@ const fetchEntities = async <T>(
     origin: "*",
     props: "claims",
   }).toString();
-  const response = await gmGetResponse(url.href, undefined, {
-    signal,
-    timeoutMs: REQUEST_TIMEOUT,
-  });
-  const data = JSON.parse(response.responseText) as WikidataResponse & {
+  const body = await requestWikidata(url.href, signal);
+  const data = JSON.parse(body) as WikidataResponse & {
     entities?: Record<string, T>;
   };
   throwApiError(data);
@@ -112,11 +152,8 @@ const fetchEntityNames = async (
     origin: "*",
     props: "labels|aliases",
   }).toString();
-  const response = await gmGetResponse(url.href, undefined, {
-    signal,
-    timeoutMs: REQUEST_TIMEOUT,
-  });
-  const data = JSON.parse(response.responseText) as WikidataResponse & {
+  const body = await requestWikidata(url.href, signal);
+  const data = JSON.parse(body) as WikidataResponse & {
     entities?: Record<string, EntityNames>;
   };
   throwApiError(data);

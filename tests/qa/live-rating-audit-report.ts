@@ -1,101 +1,174 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type sampleManifest from "../fixtures/external-ratings/v1/manifest.json";
-import { classifyDiagnostic } from "./live-rating-audit-classification";
+import {
+  classifyDiagnostic,
+  hasRestrictedObservation,
+} from "./live-rating-audit-classification";
+import { auditSources } from "./live-rating-audit-types";
 import type {
   AuditRow,
+  AuditSample,
   DiagnosticRecord,
   NetworkObservation,
   Source,
 } from "./live-rating-audit-types";
 
-const sourceUrl = (
-  sample: (typeof sampleManifest.samples)[number],
-  source: Source
-): string => {
-  if (source === "imdb") {
-    return `https://www.imdb.com/title/${sample.work.imdbId}/`;
+const sampleRow = (sample: AuditSample, checkedAt: string, source: Source) => ({
+  checkedAt,
+  expectedGranularity: sample.granularity,
+  historicalExpected:
+    sample.sources[source].historicalExpected ?? "not captured",
+  sampleId: sample.id,
+  source,
+  sourceUrl: sample.sources[source].url,
+});
+
+const seasonTarget = /(?:\/season\/\d+\/|\/season-|\/s)(?<season>\d+)\/?$/u;
+
+const granularityOutcome = (
+  sample: AuditSample,
+  record: DiagnosticRecord,
+  status: AuditRow["status"]
+): Pick<AuditRow, "reason" | "status"> | null => {
+  const { ratingKind, ratingSeason, reason, target } = record;
+  if (
+    status !== "unverified" &&
+    reason === "rating" &&
+    ratingKind &&
+    (ratingKind !== sample.granularity ||
+      (sample.season !== null &&
+        ratingSeason !== undefined &&
+        ratingSeason !== sample.season))
+  ) {
+    return { reason: "rating-granularity-mismatch", status: "fail" };
   }
-  if (source === "mc") {
-    return sample.sources.metacritic.url;
+  if (
+    status === "pass" &&
+    reason === "source-no-rating" &&
+    sample.season !== null &&
+    Number(target?.match(seasonTarget)?.groups?.season) !== sample.season
+  ) {
+    return { reason: "no-rating-season-unverified", status: "unverified" };
   }
-  return sample.sources.rottenTomatoes.url;
+  return null;
 };
 
-const historicalExpected = (
-  sample: (typeof sampleManifest.samples)[number],
-  source: Source
+const diagnosticReason = (
+  record: DiagnosticRecord | undefined,
+  status: AuditRow["status"]
 ): string => {
-  if (source === "imdb") {
-    return "not pinned in this sample set";
+  if (!record) {
+    return "runtime-outcome-incomplete";
   }
-  const expected =
-    sample.expected[source === "mc" ? "metacritic" : "rottenTomatoes"];
-  return expected.outcome;
+  if (record.reason === "source-no-rating" && status === "unverified") {
+    return "no-rating-unverified";
+  }
+  if (record.reason === "source-no-rating" && status === "fail") {
+    return "unexpected-rendered-rating";
+  }
+  if (record.reason === "rating" && status === "fail") {
+    return "rating-not-rendered";
+  }
+  return record.reason;
 };
 
 const rowsFromDiagnostics = (
-  sample: (typeof sampleManifest.samples)[number],
+  sample: AuditSample,
   checkedAt: string,
   records: DiagnosticRecord[],
   observations: NetworkObservation[],
-  visibleRatings: Record<Source, boolean>
+  visibleRatings: ReadonlySet<Source>
 ): AuditRow[] =>
-  (["imdb", "mc", "rt"] as const).map((source) => {
+  auditSources.map((source) => {
     const record = records.find((candidate) => candidate.source === source);
-    return {
-      checkedAt,
+    const row = {
+      ...sampleRow(sample, checkedAt, source),
       errorCode: record?.errorCode ?? null,
-      expectedGranularity: sample.work.granularity,
-      historicalExpected: historicalExpected(sample, source),
-      reason: record?.reason ?? "diagnostic-unavailable",
-      sampleId: sample.id,
-      source,
-      sourceUrl: sourceUrl(sample, source),
-      stage: record?.stage ?? "unverified",
-      status: classifyDiagnostic(record, observations, visibleRatings[source]),
+      stage: record?.stage ?? "runtime",
       target: record?.target ?? null,
+    };
+    const { unverifiedReason } = sample.sources[source];
+    if (unverifiedReason) {
+      return { ...row, reason: unverifiedReason, status: "unverified" };
+    }
+    const status = classifyDiagnostic(
+      record,
+      observations,
+      visibleRatings.has(source)
+    );
+    if (
+      status === "unverified" &&
+      hasRestrictedObservation(source, observations)
+    ) {
+      return {
+        ...row,
+        reason: "network-unavailable-or-restricted",
+        status,
+      };
+    }
+    const granularity = record && granularityOutcome(sample, record, status);
+    return {
+      ...row,
+      ...(granularity ?? {
+        reason: diagnosticReason(record, status),
+        status,
+      }),
     };
   });
 
 const unverifiedRows = (
-  sample: (typeof sampleManifest.samples)[number],
+  sample: AuditSample,
   checkedAt: string,
   reason: string,
   stage: string
 ): AuditRow[] =>
-  (["imdb", "mc", "rt"] as const).map((source) => ({
-    checkedAt,
+  auditSources.map((source) => ({
+    ...sampleRow(sample, checkedAt, source),
     errorCode: null,
-    expectedGranularity: sample.work.granularity,
-    historicalExpected: historicalExpected(sample, source),
     reason,
-    sampleId: sample.id,
-    source,
-    sourceUrl: sourceUrl(sample, source),
     stage,
     status: "unverified",
     target: null,
   }));
 
+const escapeCell = (value: string): string =>
+  value.replaceAll("|", "\\|").replaceAll(/[\r\n]+/gu, " ");
+
 const renderAuditReport = (rows: AuditRow[]): string => {
+  const count = (status: AuditRow["status"]) =>
+    rows.filter((row) => row.status === status).length;
   const lines = [
     "# Live rating audit",
     "",
-    "This report checks current source reachability and parsing through SubjectPageRuntime. Fixed fixture outcomes remain historical evidence; live values are not compared with the captured score numbers.",
+    "This report checks current source reachability and parsing through SubjectPageRuntime. Reference URLs identify sample pages. The runtime discovers its own targets and uses its regular transports.",
     "",
-    "| Checked at (UTC) | Sample | Granularity | Source | Status | Current outcome | Stage | Error | Target | Historical expectation |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    `${count("pass")} passed, ${count("fail")} failed, ${count("unverified")} unverified. Captured fixture outcomes describe historical evidence.`,
+    "",
+    "| Checked at (UTC) | Sample | Granularity | Source | Status | Current outcome | Stage | Error | Runtime target | Reference URL | Historical expectation |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   for (const row of rows) {
+    const cells = [
+      row.checkedAt,
+      row.sampleId,
+      row.expectedGranularity,
+      row.source,
+      `**${row.status}**`,
+      row.reason,
+      row.stage,
+      row.errorCode,
+      row.target,
+      row.sourceUrl,
+      row.historicalExpected,
+    ];
     lines.push(
-      `| ${row.checkedAt} | ${row.sampleId} | ${row.expectedGranularity} | ${row.source} | **${row.status}** | ${row.reason} | ${row.stage} | ${row.errorCode ?? "—"} | ${row.target ?? "—"} | ${row.historicalExpected} |`
+      `| ${cells.map((value) => escapeCell(value ?? "—")).join(" | ")} |`
     );
   }
   lines.push(
     "",
-    "`request-error`, cancellation, blocked Douban extraction, and missing outcomes are unverified. They are never reported as passes or as source-no-rating.",
+    "The audit requires at least one verified passing sample per provider. Unverified rows report gaps in live coverage.",
     ""
   );
   return lines.join("\n");

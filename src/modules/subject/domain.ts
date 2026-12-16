@@ -1,19 +1,14 @@
 /* ── Generic Types ─────────────────────────────────────── */
 
+import type { ComponentChildren } from "preact";
+
 import type {
   AccountActionGuard as ReaderAccountActionGuard,
   Review as ReaderReview,
   ReviewVoteCallback as ReaderReviewVoteCallback,
 } from "@/domains/review-reader";
+import type { SubjectShareData } from "@/modules/subject/extract/share";
 import type { InterestState } from "@/shared/components/interest-form";
-
-export type {
-  InterestFormCallbacks as ModalCallbacks,
-  InterestFormSnapshot,
-  InterestFormState,
-  InterestMarkingActions,
-  InterestState,
-} from "@/shared/components/interest-form";
 
 type Review = ReaderReview;
 type ReviewVoteCallback = ReaderReviewVoteCallback;
@@ -82,6 +77,39 @@ type RtRating = {
   stale: boolean;
 };
 
+type LetterboxdObject = {
+  kind: "movie";
+  letterboxdId: string;
+  subjectId: string;
+};
+
+type SerializdObject = {
+  imdbId: string | null;
+  kind: "season" | "series";
+  season: number | null;
+  seriesId: string;
+  subjectId: string;
+};
+
+type SerializdRating = {
+  count: number | null;
+  displayCount: string | null;
+  fetchedAt: number;
+  object: SerializdObject;
+  score: number;
+  sourceUrl: string;
+  stale: boolean;
+};
+
+type LetterboxdRating = {
+  count: number | null;
+  fetchedAt: number;
+  object: LetterboxdObject;
+  score: number;
+  sourceUrl: string;
+  stale: boolean;
+};
+
 type RatingInfo = {
   score: number;
   count: number;
@@ -130,6 +158,7 @@ type Photo = {
 
 /** Return type of extractTrailers() */
 type Trailer = {
+  duration?: string;
   /** Thumbnail image URL from background-image CSS */
   thumbUrl: string;
   /** URL to the trailer page on Douban (e.g. /trailer/324711/) */
@@ -143,6 +172,7 @@ type Recommendation = {
   title: string;
   poster: string;
   link: string;
+  rating: string | null;
 };
 
 /** A native Douban group topic associated with the current subject. */
@@ -179,6 +209,7 @@ type DiscussionData = {
   topics: DiscussionTopic[];
   startDiscussionHref?: string;
   allDiscussions?: DiscussionCollectionLink;
+  forumEpisodes?: { label: string; value: string }[];
 };
 
 /** Return type of extractComments() */
@@ -244,6 +275,7 @@ type DoubanData = {
   awards: Award[];
   streaming: Streaming[];
   series: SeriesItem[];
+  share?: SubjectShareData;
   /** Interest state (wish/do/collect) extracted once at render time */
   interest: InterestState;
   isTV: boolean;
@@ -280,6 +312,18 @@ type HeroData = {
 type InterestOpenOptions = {
   action?: string;
   status?: Exclude<InterestState["status"], "none">;
+};
+
+type HeroSocialProps = {
+  doulistCollected: boolean;
+  doulistCount: number;
+  onOpenDoulist: () => void;
+  onOpenRecommend: () => void;
+  onToggleShare: () => void;
+  recommended: boolean;
+  setShareTrigger?: (element: HTMLButtonElement | null) => void;
+  shareOpen: boolean;
+  sharePopover?: ComponentChildren;
 };
 
 type HeroCallbacks = {
@@ -345,9 +389,14 @@ export type {
   DoubanData,
   HeroCallbacks,
   HeroData,
+  HeroSocialProps,
   ImdbRating,
   InfoBlock,
   InterestOpenOptions,
+  LetterboxdObject,
+  LetterboxdRating,
+  SerializdObject,
+  SerializdRating,
   McRating,
   McObject,
   McScore,
@@ -370,3 +419,10 @@ export type {
   Trailer,
 };
 export { INTEREST_LABELS };
+export type {
+  InterestFormCallbacks as ModalCallbacks,
+  InterestFormSnapshot,
+  InterestFormState,
+  InterestMarkingActions,
+  InterestState,
+} from "@/shared/components/interest-form";

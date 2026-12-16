@@ -57,22 +57,15 @@
   display: block;
   overflow: hidden;
   height: 100%;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 2px;
+  border-radius: var(--atv-radius-xs);
   background: var(--atv-bg-card);
   box-shadow: 0 12px 28px rgb(0 0 0 / 25%);
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
   transition:
-    border-color var(--atv-duration-feedback) ease,
     box-shadow var(--atv-duration-hover) var(--atv-ease-out),
+    outline-color var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-hover) var(--atv-ease-out);
-}
-
-.atv-photo-archive-tile::after {
-  position: absolute;
-  border: 1px solid var(--atv-border-subtle);
-  content: "";
-  inset: 0;
-  pointer-events: none;
 }
 
 .atv-photo-archive-tile:focus-visible {
@@ -93,8 +86,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .atv-photo-archive-tile:hover {
-    border-color: var(--atv-border-strong);
     box-shadow: 0 22px 44px rgb(0 0 0 / 42%);
+    outline-color: var(--atv-border-strong);
     transform: translateY(-3px);
   }
 

@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SubjectAllPhotosPage } from "@/modules/subject-all-photos/presentation/page";
@@ -21,9 +22,16 @@ describe(SubjectAllPhotosPage, () => {
 
     expect(root.querySelector("h1")?.textContent).toBe("权力的游戏 第一季");
     expect(root.textContent).toContain("2,610 张");
-    expect(
-      root.querySelector<HTMLAnchorElement>(".atv-photo-archive-upload")?.href
-    ).toBe(pageData.uploadHref);
+    const uploadButton = root.querySelector<HTMLButtonElement>(
+      ".atv-photo-archive-upload"
+    );
+    expect({
+      label: uploadButton?.textContent,
+      type: uploadButton?.type,
+    }).toStrictEqual({
+      label: expect.stringContaining("上传图片"),
+      type: "button",
+    });
     expect(
       root.querySelector<HTMLAnchorElement>(".atv-photo-archive-all")?.href
     ).toBe(pageData.groups[0]?.allHref);
@@ -175,9 +183,29 @@ describe(SubjectAllPhotosPage, () => {
 
     expect(defaultWasNotPrevented).toBeTruthy();
     expect(category.getAttribute("href")).toBe("#atv-photo-archive-section-1");
-    expect(group.getAttribute("tabindex")).toBeNull();
+    expect(group.tabIndex).toBe(-1);
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(focus).not.toHaveBeenCalled();
+  });
+
+  it("leaves the photo reader closed when a tile click was already cancelled", async () => {
+    document.body.append(root);
+    render(
+      <SubjectAllPhotosPage data={resolvedPageData} doc={document} />,
+      root
+    );
+
+    const tile = root.querySelector(".atv-photo-archive-tile");
+    if (!tile) {
+      throw new Error("Expected a photo tile");
+    }
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+    event.preventDefault();
+    await act(() => {
+      tile.dispatchEvent(event);
+    });
+
+    expect(root.querySelector("dialog[open]")).toBeNull();
   });
 
   it("renders archive images as responsive proportion-preserving sources", () => {

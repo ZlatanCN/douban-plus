@@ -89,6 +89,63 @@ describe("SubjectPageRuntime Metacritic User score", () => {
     render(null, root);
   });
 
+  it.each(["valid", "unavailable", "wrong-movie"])(
+    "uses complete movie API scores or falls back to the page (%s)",
+    async (response) => {
+      const requests = mockGodfatherNetwork(undefined, (url) => {
+        const critic = url.pathname.startsWith("/reviews/metacritic/critic/");
+        if (!critic && response === "unavailable") {
+          return { body: "", status: 403 };
+        }
+        const side = critic ? "critic" : "user";
+        const slug =
+          !critic && response === "wrong-movie"
+            ? "the-godfather"
+            : "the-godfather-part-ii";
+        return {
+          body: JSON.stringify({
+            data: {
+              item: {
+                max: critic ? 100 : 10,
+                reviewCount: critic ? 23 : 2400,
+                score: critic ? 91 : 9,
+                url: `/movie/${slug}/${side}-reviews/`,
+              },
+            },
+          }),
+        };
+      });
+      const root = renderIntoRoot(
+        <SubjectPageRuntime data={godfatherData()} doc={document} />
+      );
+      const fromApi = response === "valid";
+      await vi.waitFor(() => {
+        expect(
+          root.querySelector(".atv-mc-critics .atv-mc-score-value")?.textContent
+        ).toBe(fromApi ? "91" : "90");
+        expect(
+          root.querySelector(".atv-mc-audience .atv-mc-score-value")
+            ?.textContent
+        ).toBe(fromApi ? "9.0" : "9.1");
+      });
+      expect(
+        root.querySelector(".atv-mc-audience .atv-mc-rating-count")?.textContent
+      ).toBe(fromApi ? "2,400" : "1,269");
+      const apiRequests = requests.filter((url) =>
+        url.startsWith("https://backend.metacritic.com/")
+      );
+      expect(apiRequests.map((url) => new URL(url).pathname)).toStrictEqual([
+        "/reviews/metacritic/critic/movies/the-godfather-part-ii/stats/web",
+        "/reviews/metacritic/user/movies/the-godfather-part-ii/stats/web",
+      ]);
+      const pageIndex = requests.indexOf(
+        "https://www.metacritic.com/movie/the-godfather-part-ii/"
+      );
+      expect(pageIndex === -1).toBe(fromApi);
+      expect(pageIndex > requests.indexOf(apiRequests[1] ?? "")).toBe(!fromApi);
+    }
+  );
+
   it("rejects a visible TBD marker paired with a labeled numeric zero", async () => {
     const page = new DOMParser().parseFromString(godfather, "text/html");
     for (const card of page.querySelectorAll<HTMLElement>(

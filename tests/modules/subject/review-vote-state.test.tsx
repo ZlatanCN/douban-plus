@@ -102,16 +102,10 @@ const makeRuntime = (
       remove: () => Promise.resolve({ ok: false }),
     },
   },
+  episodes: [],
   externalRatings: null,
   firstBroadcastPlatform: null,
-  navigation: {
-    activeSectionId: "",
-    navRef: { current: null },
-    onJump: () => {},
-    scrolling: false,
-    sections: [],
-    visible: false,
-  },
+  navigationSections: [],
   photoResolution: { photos: [], status: "ready" },
   resolvedComments: [],
   series: [],
@@ -133,6 +127,8 @@ const openReviewModal = async (root: HTMLElement): Promise<HTMLElement> => {
   await Promise.resolve();
   const modal = root.querySelector<HTMLElement>("#atv-review-modal");
   expect(modal).not.toBeNull();
+  modal?.querySelector<HTMLButtonElement>(".atv-reader-toggle")?.click();
+  await Promise.resolve();
   return modal as HTMLElement;
 };
 
@@ -175,7 +171,7 @@ describe("review vote state across cards and modals", () => {
     const modal = await openReviewModal(root);
 
     const modalUp = modal.querySelector<HTMLButtonElement>(
-      ".atv-review-modal-votes .atv-vote-btn.up"
+      ".atv-review-comment-votes .atv-vote-btn.up"
     );
     expect(modalUp?.classList.contains("is-voted")).toBeTruthy();
     expect(modalUp?.textContent).toContain("12");
@@ -192,7 +188,7 @@ describe("review vote state across cards and modals", () => {
 
     modal
       .querySelector<HTMLButtonElement>(
-        ".atv-review-modal-votes .atv-vote-btn.down"
+        ".atv-review-comment-votes .atv-vote-btn.down"
       )
       ?.click();
     await Promise.resolve();
@@ -207,19 +203,24 @@ describe("review vote state across cards and modals", () => {
     expect(cardDown?.textContent).toContain("7");
   });
 
-  it("restores previous vote state after a page refresh", () => {
+  it("restores the vote direction but uses fresh review counts", () => {
     storeReviewVote("1", {
       type: "useful",
       usefulCount: 12,
       uselessCount: 1,
     });
 
-    const root = renderPage();
+    const root = renderPage(
+      makeData({ reviews: [makeReview({ usefulCount: 25, uselessCount: 3 })] })
+    );
     const up = root.querySelector<HTMLButtonElement>(
       ".atv-review-card .atv-vote-btn.up"
     );
 
     expect(up?.classList.contains("is-voted")).toBeTruthy();
-    expect(up?.textContent).toContain("12");
+    expect(up?.textContent).toContain("25");
+    expect(root.querySelector(".atv-review-card .down")?.textContent).toContain(
+      "3"
+    );
   });
 });

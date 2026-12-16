@@ -1,0 +1,621 @@
+/* ---------- People statuses log rail & obsidian social appendix trays ---------- */
+
+.atv-people-log-timeline {
+  --atv-people-log-indent: 24px;
+  --atv-people-status-padding-start: 16px;
+  --atv-people-status-padding-inline: 18px;
+  --atv-people-status-border: 1px;
+  --atv-people-status-line: calc(var(--atv-type-body-sm) * 1.45);
+  --atv-timeline-axis-inset: 5px;
+  --atv-timeline-axis-end: 8px;
+  --atv-timeline-node-center: calc(var(--atv-people-status-line) / 2);
+  --atv-timeline-axis-start: calc(
+    var(--atv-people-status-border) + var(--atv-people-status-padding-start) +
+      var(--atv-timeline-node-center)
+  );
+  --atv-timeline-node-inset: calc(
+    var(--atv-timeline-axis-inset) - var(--atv-people-log-indent) -
+      var(--atv-people-status-border) - var(--atv-people-status-padding-inline)
+  );
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  gap: 14px;
+  list-style: none;
+  padding-inline-start: var(--atv-people-log-indent);
+}
+
+.atv-people-status-card {
+  position: relative;
+  padding: var(--atv-people-status-padding-start)
+    var(--atv-people-status-padding-inline) 14px;
+  border: var(--atv-people-status-border) solid rgb(255 255 255 / 8%);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #16161a 0%, #111114 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
+  transition:
+    border-color 180ms var(--atv-ease-out),
+    background 180ms var(--atv-ease-out);
+}
+
+.atv-people-status-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.atv-people-status-headline {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: var(--atv-people-status-line);
+  align-items: flex-start;
+  gap: 8px;
+  line-height: var(--atv-people-status-line);
+}
+
+.atv-people-status-verb {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 7px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 4%);
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+  font-weight: var(--atv-font-weight-semibold);
+  letter-spacing: 0.03em;
+  line-height: calc(var(--atv-people-status-line) - 2px);
+  overflow-wrap: anywhere;
+}
+
+.atv-people-status-target,
+.atv-people-status-target-text {
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-medium);
+  line-height: inherit;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.atv-people-status-quote {
+  padding: 10px 12px;
+  border-radius: 4px;
+  border-left: 2px solid var(--atv-accent-border-strong);
+  margin: 10px 0 0;
+  background: rgb(0 0 0 / 26%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 45%);
+  color: var(--atv-text-emphasis);
+  font-size: var(--atv-type-body-sm);
+  line-height: var(--atv-line-height-body);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.atv-people-status-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  gap: 10px;
+}
+
+.atv-people-status-time-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.atv-people-social-time,
+.atv-people-social-time-link {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.atv-people-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.atv-people-status-actions .atv-social-action {
+  --atv-social-action-size: 32px;
+
+  min-width: var(--atv-social-action-size);
+  justify-content: center;
+  padding-inline: 7px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.atv-people-status-actions .atv-social-action:where(:not(.is-liked, .is-open)) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.atv-people-status-actions .atv-social-action:focus-visible {
+  outline-offset: 1px;
+}
+
+.atv-people-status-actions
+  .atv-social-action:focus-visible:where(:not(.is-liked, .is-open)) {
+  background: var(--atv-bg-hover);
+}
+
+.atv-people-delete-action.atv-social-action {
+  min-width: var(--atv-social-action-size);
+  justify-content: center;
+  color: var(--atv-text-tertiary);
+  padding-inline: 9px;
+}
+
+@media (width <= 768px), (pointer: coarse) {
+  .atv-people-status-actions .atv-social-action {
+    --atv-social-action-size: 38px;
+  }
+}
+
+.atv-people-status-actions .atv-people-delete-action.atv-social-action {
+  padding-inline: 7px;
+}
+
+.atv-people-status-actions .atv-social-action > svg,
+.atv-people-delete-action > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.atv-people-inline-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@keyframes atv-people-drawer-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.atv-people-reply-drawer {
+  display: grid;
+  padding: clamp(12px, 2vw, 16px);
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-md);
+  margin-top: 12px;
+  animation: atv-people-drawer-open 180ms var(--atv-ease-out) both;
+  background: var(--atv-bg-card);
+  gap: 16px;
+}
+
+.atv-people-reply-empty,
+.atv-people-reply-loading {
+  display: grid;
+  min-height: clamp(52px, 8vw, 68px);
+  padding-block: 8px;
+  place-items: center;
+}
+
+.atv-people-reply-empty {
+  margin: 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.atv-people-reply-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--atv-danger);
+  font-size: var(--atv-type-caption);
+  gap: 10px;
+}
+
+.atv-people-reply-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  gap: 10px;
+  list-style: none;
+}
+
+.atv-people-reply-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.atv-people-reply-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.atv-people-reply-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.atv-people-reply-text {
+  margin: 3px 0 0;
+  color: var(--atv-text-emphasis);
+  font-size: var(--atv-type-caption);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.atv-people-social-author {
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-caption);
+  font-weight: var(--atv-font-weight-semibold);
+  text-decoration: none;
+}
+
+.atv-people-social-muted {
+  margin: 0;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption);
+}
+
+.atv-people-inline-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.atv-people-reply-drawer .atv-people-inline-composer {
+  align-items: center;
+}
+
+.atv-people-composer-input {
+  width: 100%;
+  min-height: 40px;
+  flex: 1 1 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: 6px;
+  background: rgb(0 0 0 / 28%);
+  color: var(--atv-text-primary);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.atv-people-composer-submit {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--atv-accent);
+  color: var(--atv-text-on-accent);
+  cursor: pointer;
+  transition:
+    background-color var(--atv-duration-feedback) ease,
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-people-composer-submit:enabled:active {
+  transform: scale(0.97);
+}
+
+.atv-people-composer-submit:disabled {
+  border-color: var(--atv-border-subtle);
+  background: transparent;
+  color: var(--atv-text-tertiary);
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* The shared section's content visibility clips descendants to its bounds. */
+.atv-section:has(> .atv-people-log-timeline .atv-people-reshare-popover) {
+  content-visibility: visible;
+}
+
+.atv-people-reshare-popover {
+  right: auto;
+  width: min(296px, 100%);
+  min-width: 0;
+  padding: 12px;
+  inset-inline-end: 0;
+}
+
+.atv-people-reshare-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.atv-people-reader-avatar {
+  display: inline-flex;
+  overflow: hidden;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 50%;
+  background: #1a1a1f;
+  color: var(--atv-text-secondary);
+}
+
+.atv-people-reader-avatar.is-sm {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+
+.atv-people-reader-avatar.is-md {
+  width: 42px;
+  height: 42px;
+  font-size: 14px;
+}
+
+.atv-people-reader-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atv-people-reader-avatar-fallback {
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1;
+}
+
+/* ---------- Obsidian desk tray appendix ---------- */
+.atv-people-appendix-grid {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+
+.atv-people-appendix-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.atv-people-appendix-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.atv-people-desk-tray {
+  padding: 18px 20px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #16161a 0%, #111114 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+.atv-people-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--atv-border-subtle);
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.atv-people-board-closed-hint {
+  margin: 0;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption);
+}
+
+.atv-people-tray-title {
+  margin: 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+.atv-people-tray-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.atv-people-board-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 14px 0 0;
+  gap: 12px;
+  list-style: none;
+}
+
+.atv-people-board-item {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--atv-border-subtle);
+  gap: 10px;
+}
+
+.atv-people-board-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.atv-people-board-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.atv-people-board-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.atv-people-board-author-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.atv-people-board-text {
+  margin: 4px 0 0;
+  color: var(--atv-text-emphasis);
+  font-size: var(--atv-type-body-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.atv-people-friends-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+}
+
+.atv-people-friend-tile {
+  display: flex;
+  width: 60px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.atv-people-friend-name {
+  overflow: hidden;
+  width: 100%;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption-sm);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-people-archive-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.atv-people-archive-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+
+.atv-people-archive-group-title {
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-people-archive-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atv-people-archive-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: var(--atv-radius-pill);
+  background: rgb(255 255 255 / 3%);
+  color: var(--atv-text-emphasis);
+  font-size: var(--atv-type-caption-sm);
+  gap: 6px;
+  text-decoration: none;
+}
+
+.atv-people-archive-thumb {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.atv-people-archive-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-people-archive-meta {
+  flex: 0 0 auto;
+  color: var(--atv-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.atv-people-composer-input:focus-visible,
+.atv-people-composer-submit:focus-visible,
+.atv-people-status-target:focus-visible,
+.atv-people-social-time-link:focus-visible,
+.atv-people-social-author:focus-visible,
+.atv-people-friend-tile:focus-visible,
+.atv-people-archive-chip:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-people-status-card:hover {
+    border-color: rgb(255 255 255 / 15%);
+  }
+
+  .atv-people-status-target:hover,
+  .atv-people-social-time-link:hover,
+  .atv-people-social-author:hover,
+  .atv-people-friend-tile:hover .atv-people-friend-name {
+    color: var(--atv-accent-bright);
+  }
+
+  .atv-people-composer-submit:enabled:hover {
+    background: var(--atv-accent-bright);
+  }
+
+  .atv-people-delete-action.atv-social-action:enabled:hover {
+    border-color: rgb(255 69 58 / 38%);
+    color: var(--atv-danger);
+  }
+
+  .atv-people-archive-chip:hover {
+    border-color: var(--atv-border-medium);
+    background: var(--atv-bg-elevated);
+    color: var(--atv-text-primary);
+  }
+}

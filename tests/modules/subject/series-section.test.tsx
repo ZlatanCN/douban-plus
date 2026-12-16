@@ -32,20 +32,15 @@ describe(SeriesSection, () => {
     );
   });
 
-  it("uses the shared section more-link copy", () => {
+  it("renders all series cards without a more link", () => {
     const root = renderIntoRoot(
       <SeriesSection
-        items={[makeItem()]}
-        moreLink={{
-          href: "https://movie.douban.com/subject/series/",
-          text: "查看全部 →",
-        }}
+        items={[makeItem(), makeItem({ link: "/subject/2/", title: "第二季" })]}
       />
     );
 
-    expect(root.querySelector(".atv-section-more")?.textContent).toBe(
-      "查看全部 →"
-    );
+    expect(root.querySelector(".atv-section-more")).toBeNull();
+    expect(root.querySelectorAll(".atv-series-card")).toHaveLength(2);
   });
 
   it("renders card with poster, title and external link attrs", () => {
@@ -61,10 +56,22 @@ describe(SeriesSection, () => {
   it("renders card with title and rating text", () => {
     const root = renderIntoRoot(<SeriesSection items={[makeItem()]} />);
     const card = root.querySelector<HTMLAnchorElement>(".atv-series-card");
-    expect(card?.querySelector(".atv-series-title")?.textContent).toBe(
+    expect(card?.querySelector(".atv-poster-title")?.textContent).toBe(
       "第一季"
     );
-    expect(card?.querySelector(".atv-series-badge")?.textContent).toBe("9.5");
+    expect(card?.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
+      "9.5"
+    );
+  });
+
+  it("formats integer scores with one decimal place", () => {
+    const root = renderIntoRoot(
+      <SeriesSection items={[makeItem({ rating: "9" })]} />
+    );
+
+    expect(root.querySelector(".atv-poster-rating-badge")?.textContent).toBe(
+      "9.0"
+    );
   });
 
   it("marks the runtime-resolved current series without reading location", () => {
@@ -96,6 +103,6 @@ describe(SeriesSection, () => {
       <SeriesSection items={[makeItem({ poster: "", rating: "" })]} />
     );
     expect(root.querySelector(".atv-poster-placeholder")).not.toBeNull();
-    expect(root.querySelector(".atv-series-badge")).toBeNull();
+    expect(root.querySelector(".atv-poster-rating-badge")).toBeNull();
   });
 });

@@ -93,7 +93,9 @@ const makeDoubanData = (overrides?: Partial<DoubanData>): DoubanData => ({
   poster: null,
   rankLabel: null,
   rating: { count: 2_345_678, score: 9.7 },
-  recommendations: [{ link: "", poster: "", title: "The Godfather" }],
+  recommendations: [
+    { link: "", poster: "", rating: null, title: "The Godfather" },
+  ],
   reviews: [],
   series: [],
   streaming: [{ href: "https://netflix.com", name: "Netflix" }],
@@ -145,14 +147,8 @@ const makeRuntime = (
     },
     externalRatings: null,
     firstBroadcastPlatform: null,
-    navigation: {
-      activeSectionId: "",
-      navRef: { current: null },
-      onJump: () => {},
-      scrolling: false,
-      sections: computeNavSections(data),
-      visible: false,
-    },
+    episodes: [],
+    navigationSections: computeNavSections(data),
     resolvedComments: data.comments,
     series: [],
     summary: data.summary,
@@ -197,19 +193,19 @@ describe("Subject page runtime value", () => {
     expect(
       root
         .querySelector<HTMLElement>(
-          "[data-cid='page-avatar'] .atv-comment-avatar"
+          "[data-cid='page-avatar'] .atv-comment-avatar img"
         )
-        ?.getAttribute("style")
-    ).toContain(avatarUrl);
+        ?.getAttribute("src")
+    ).toBe(avatarUrl);
 
     root.querySelector<HTMLButtonElement>(".atv-comment-expand")?.click();
     await Promise.resolve();
 
     expect(
       root
-        .querySelector<HTMLElement>(".atv-comment-overlay-avatar")
-        ?.getAttribute("style")
-    ).toContain(avatarUrl);
+        .querySelector<HTMLElement>(".atv-comment-overlay-avatar img")
+        ?.getAttribute("src")
+    ).toBe(avatarUrl);
   });
 });
 
@@ -218,7 +214,7 @@ const renderStickyNav = (data: DoubanData = makeDoubanData()): HTMLElement => {
   stickyNav.className = "atv-stickynav";
   render(
     <StickyNav
-      onJump={() => {}}
+      doc={document}
       sections={computeNavSections(data)}
       title={data.title.primary || data.title.full}
     />,
@@ -269,11 +265,11 @@ describe(computeNavSections, () => {
     expect(result.find((s) => s.id === "atv-cast")).toBeUndefined();
   });
 
-  it("excludes photos section when photos and trailers both empty (t4)", () => {
+  it("includes the media drawer entry when photos and trailers are both empty (t4)", () => {
     const result = computeNavSections(
       makeDoubanData({ photos: [], trailers: [] })
     );
-    expect(result.find((s) => s.id === "atv-photos")).toBeUndefined();
+    expect(result.find((s) => s.id === "atv-photos")).toStrictEqual(S.photos);
   });
 
   it("includes photos section when trailers exist even if photos empty (t5)", () => {
@@ -305,7 +301,7 @@ describe(computeNavSections, () => {
       trailers: [],
     });
     const result = computeNavSections(data);
-    expect(result).toStrictEqual([S.info]);
+    expect(result).toStrictEqual([S.photos, S.info]);
   });
 
   it("returns sections in consistent rendering order (t9)", () => {
@@ -463,11 +459,13 @@ describe(SubjectPage, () => {
     expect(root.querySelector("#atv-cast")).toBeNull();
   });
 
-  it("omits photos section when both photos and trailers are empty (t28)", () => {
+  it("keeps the media drawer reachable when photos and trailers are empty (t28)", () => {
     const root = renderSubjectPage(
       makeDoubanData({ photos: [], trailers: [] })
     );
-    expect(root.querySelector("#atv-photos")).toBeNull();
+    expect(
+      root.querySelector("#atv-photos .atv-photos-open-all")
+    ).not.toBeNull();
   });
 
   it("includes photos section when trailers exist even if photos empty (t29)", () => {

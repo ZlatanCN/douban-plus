@@ -27,6 +27,12 @@ const makeExternalRatings = (overrides?: {
     },
     status: "resolved",
   },
+  serializd: { diagnostic: null, rating: null, status: "resolved" },
+  letterboxd: {
+    diagnostic: null,
+    rating: null,
+    status: "resolved",
+  },
   mc: {
     diagnostic: null,
     rating: overrides?.metacritic ?? makeMcRating(),
@@ -48,6 +54,7 @@ const renderRatings = (
       douban={{ count, score: 8.5 }}
       externalRatings={externalRatings}
       imdbId="tt0111161"
+      isTV={false}
     />
   );
 
@@ -60,6 +67,13 @@ describe("rating panel counts", () => {
   it("renders only formatted counts across Douban, IMDb, Meta and RT", () => {
     const panel = renderRatings(12_345, makeExternalRatings());
 
+    expect(
+      [
+        ...panel.querySelectorAll(
+          ".atv-rating-panel-douban .atv-rating-score-scale, .atv-rating-panel-imdb .atv-rating-score-scale"
+        ),
+      ].map((node) => node.textContent)
+    ).toStrictEqual(["/10", "/10"]);
     expect(countTexts(panel)).toStrictEqual([
       "12,345",
       "1,200,000",
@@ -88,5 +102,39 @@ describe("rating panel counts", () => {
 
     expect(countTexts(panel)).toStrictEqual(["", "", "", "", "", ""]);
     expect(panel.querySelectorAll(".atv-rating-panel-score")).toHaveLength(6);
+  });
+
+  it("renders a Wikidata-backed IMDb score without a source/date label", () => {
+    const externalRatings = makeExternalRatings();
+    externalRatings.imdb = {
+      diagnostic: null,
+      rating: {
+        fallback: {
+          asOf: "2026-10-06",
+          entityId: "Q85879378",
+          imdbId: "tt01565038",
+          wikidataUrl: "https://www.wikidata.org/wiki/Q85879378",
+        },
+        rating: makeImdbRating({ count: 988, score: 6 }),
+        sourceUrl: "https://www.imdb.com/title/tt01565038/",
+        title: null,
+      },
+      status: "resolved",
+    };
+    const panel = renderSingle(
+      <RatingPanel
+        douban={null}
+        externalRatings={externalRatings}
+        imdbId={null}
+        isTV={false}
+      />
+    );
+
+    expect(panel.querySelector(".atv-rating-panel-imdb")).not.toBeNull();
+    expect(panel.querySelector(".atv-rating-panel-count")?.textContent).toBe(
+      "988"
+    );
+    expect(panel.textContent).not.toContain("Wikidata");
+    expect(panel.textContent).not.toContain("2026-10-06");
   });
 });

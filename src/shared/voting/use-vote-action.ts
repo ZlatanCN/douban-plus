@@ -1,6 +1,8 @@
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 
-import type { VotePersistOptions } from "./vote-state";
+import type { VoteOutcome, VotePersistOptions } from "./vote-state";
+
+type VoteConfirmation = { unconfirmed?: true };
 
 type VoteTransitionApi<State, Dir extends string, Result> = {
   optimistic: (state: State, dir: Dir) => State;
@@ -17,9 +19,9 @@ type VoteTransitionWiring<State, Dir extends string, Result> = {
 /** Optimistic → await → resolve/rollback, applied against an external owner.
  *  Shared by useVoteAction (hook state) and non-hook callers. */
 const runVoteTransition = async <
-  State,
+  State extends VoteConfirmation,
   Dir extends string,
-  Result extends { ok: boolean },
+  Result extends VoteOutcome,
 >(
   api: VoteTransitionApi<State, Dir, Result>,
   wiring: VoteTransitionWiring<State, Dir, Result>,
@@ -34,7 +36,9 @@ const runVoteTransition = async <
       persist: true,
     });
   } else {
-    wiring.setState(previous);
+    wiring.setState(
+      result.unconfirmed ? { ...previous, unconfirmed: true } : previous
+    );
   }
   return result;
 };
@@ -54,30 +58,41 @@ type VoteActionWiring<State, Dir extends string, Result> = VoteTransitionWiring<
  * hook never touches the key/initial/toItem/persist half it doesn't own.
  */
 const useVoteAction = <
-  State,
+  State extends VoteConfirmation,
   Dir extends string,
-  Result extends { ok: boolean },
+  Result extends VoteOutcome,
 >(
   api: VoteTransitionApi<State, Dir, Result>,
   wiring: VoteActionWiring<State, Dir, Result>
 ) => {
   const { canVote, getState, onVote, setState } = wiring;
   const [loading, setLoading] = useState(false);
+  const loadingRef = useRef(false);
 
   const vote = useCallback(
     async (dir: Dir): Promise<void> => {
-      if (loading || api.votedOf(getState()) === dir) {
+      const state = getState();
+      if (
+        loadingRef.current ||
+        state.unconfirmed ||
+        api.votedOf(state) === dir
+      ) {
         return;
       }
       if (canVote && !canVote()) {
         return;
       }
 
+      loadingRef.current = true;
       setLoading(true);
-      await runVoteTransition(api, { getState, onVote, setState }, dir);
-      setLoading(false);
+      await runVoteTransition(api, { getState, onVote, setState }, dir).finally(
+        () => {
+          loadingRef.current = false;
+          setLoading(false);
+        }
+      );
     },
-    [api, canVote, getState, loading, onVote, setState]
+    [api, canVote, getState, onVote, setState]
   );
 
   return { loading, vote };

@@ -62,6 +62,15 @@ const extractReviewVotes = (
   };
 };
 
+const extractReviewReply = (
+  item: HTMLElement
+): { href: string; label: string } | null => {
+  const replyEl = $<HTMLAnchorElement>(".action a.reply", item);
+  const label = safeText(replyEl);
+  const href = replyEl?.href || replyEl?.getAttribute("href") || "";
+  return label && href ? { href, label } : null;
+};
+
 const extractReviewItem = (item: HTMLElement): Review | null => {
   const titleLink = $<HTMLAnchorElement>(".main-bd h2 a", item);
   const title = safeText(titleLink);
@@ -89,6 +98,8 @@ const extractReviewItem = (item: HTMLElement): Review | null => {
   const time = safeText($(".main-hd .main-meta", item));
   const content = extractReviewContent(item);
   const { usefulCount, uselessCount } = extractReviewVotes(item);
+  const selected = item.querySelector(".action-btn.disabled:is(.up, .down)");
+  const reply = extractReviewReply(item);
   const spoiler = !!$(".spoiler-tip", item);
 
   return {
@@ -98,12 +109,16 @@ const extractReviewItem = (item: HTMLElement): Review | null => {
     link: nameLink?.href ?? "",
     name,
     ratingWord,
+    ...(reply ? { reply } : {}),
     spoiler,
     stars,
     time,
     title,
     usefulCount,
     uselessCount,
+    ...(selected
+      ? { voted: selected.classList.contains("up") ? "useful" : "useless" }
+      : {}),
   };
 };
 

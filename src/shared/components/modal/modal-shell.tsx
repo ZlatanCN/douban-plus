@@ -14,7 +14,6 @@ import {
 } from "@/shared/utils/springs";
 
 import {
-  ENTERING_SURFACE_TRANSFORM,
   EXITING_SURFACE_TRANSFORM,
   finishClosingAnimation,
   prefersReducedMotion,
@@ -26,6 +25,14 @@ import { useModalSession } from "./modal-session";
 import { useModalAccessibility } from "./use-modal-accessibility";
 
 type ModalPhase = "open" | "closing";
+type SurfaceMotion = "drawer" | "fade" | "scale";
+
+const surfaceTransform = (motion: SurfaceMotion, opening: boolean): string => {
+  if (motion === "fade") {
+    return "none";
+  }
+  return opening ? "scale(1) translateY(0)" : EXITING_SURFACE_TRANSFORM;
+};
 
 type ModalShellProps = {
   ariaDescribedBy?: string;
@@ -35,7 +42,14 @@ type ModalShellProps = {
   className: string;
   id: string;
   onClose: () => void;
+  preventClose?: boolean;
+  focusSurface?: boolean;
+  onEscape?: () => boolean;
+  onRequestClose?: () => boolean;
+  overlayContent?: ComponentChildren;
+  surfaceMotion?: SurfaceMotion;
   surfaceClassName: string;
+  surfaceInert?: boolean;
 };
 
 const ModalShell = ({
@@ -45,23 +59,35 @@ const ModalShell = ({
   children,
   className,
   id,
+  focusSurface,
   onClose,
+  preventClose,
+  onEscape,
+  onRequestClose,
+  overlayContent,
+  surfaceMotion = "scale",
   surfaceClassName,
+  surfaceInert,
 }: ModalShellProps) => {
   const overlayRef = useRef<HTMLDialogElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const realOnCloseRef = useRef(onClose);
+  const requestCloseRef = useRef(onRequestClose);
+  const preventCloseRef = useRef(preventClose);
   const [phase, setPhase] = useState<ModalPhase>("open");
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
   const didFinishCloseRef = useRef(false);
   const animationIdRef = useRef(0);
   const animationsRef = useRef<ModalAnimation[]>([]);
   const session = useModalSession();
+  const cssDrawer = surfaceMotion === "drawer";
   const previousSessionRef = useRef(session);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     realOnCloseRef.current = onClose;
-  }, [onClose]);
+    requestCloseRef.current = onRequestClose;
+    preventCloseRef.current = preventClose;
+  }, [onClose, onRequestClose, preventClose]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia?.(reducedMotionQuery);
@@ -105,9 +131,11 @@ const ModalShell = ({
       const surfaceAnimation = animateWithReducedMotion(surface, {
         properties: {
           opacity: opening ? 1 : 0,
-          transform: opening
-            ? "scale(1) translateY(0)"
-            : EXITING_SURFACE_TRANSFORM,
+          ...(surfaceMotion === "fade"
+            ? {}
+            : {
+                transform: surfaceTransform(surfaceMotion, opening),
+              }),
         },
         reducedMotionProperties: { opacity: opening ? 1 : 0 },
         springConfig: springConfigs.modalSurface,
@@ -123,7 +151,7 @@ const ModalShell = ({
         );
       }
     },
-    [finishClose]
+    [finishClose, surfaceMotion]
   );
 
   useLayoutEffect(() => {
@@ -133,25 +161,50 @@ const ModalShell = ({
     previousSessionRef.current = session;
     didFinishCloseRef.current = false;
     setPhase("open");
-    animateModal("open");
-  }, [animateModal, session]);
+    if (!cssDrawer) {
+      animateModal("open");
+    }
+  }, [animateModal, cssDrawer, session]);
+
+  useLayoutEffect(() => {
+    if (!cssDrawer || phase !== "closing") {
+      return;
+    }
+
+    const transitions = surfaceRef.current?.getAnimations?.() ?? [];
+    let current = true;
+    const finishAfterTransition = async () => {
+      await Promise.allSettled(transitions.map(({ finished }) => finished));
+      if (current) {
+        finishClose();
+      }
+    };
+    void finishAfterTransition();
+    return () => {
+      current = false;
+    };
+  }, [cssDrawer, finishClose, phase]);
 
   const handleClose = useCallback((): void => {
-    if (didFinishCloseRef.current) {
+    if (preventCloseRef.current || didFinishCloseRef.current) {
       return;
     }
     didFinishCloseRef.current = false;
     setPhase("closing");
-    animateModal("closed");
-  }, [animateModal]);
+    if (!cssDrawer) {
+      animateModal("closed");
+    }
+  }, [animateModal, cssDrawer]);
 
   useEffect(() => {
+    if (cssDrawer) {
+      return;
+    }
+    const animationId = animationIdRef.current;
     const frame = requestAnimationFrame(() => {
-      const overlay = overlayRef.current;
-      if (!overlay) {
-        return;
+      if (animationId === animationIdRef.current) {
+        animateModal("open");
       }
-      animateModal("open");
     });
 
     return () => {
@@ -160,9 +213,36 @@ const ModalShell = ({
         stopMotionAnimation(animation);
       }
     };
-  }, [animateModal]);
+  }, [animateModal, cssDrawer]);
 
-  useModalAccessibility({ onClose: handleClose, overlayRef, surfaceRef });
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!cssDrawer || !overlay) {
+      return;
+    }
+    if (focusSurface) {
+      surfaceRef.current?.setAttribute("autofocus", "");
+    }
+    if (overlay.isConnected && typeof overlay.showModal === "function") {
+      overlay.showModal();
+    } else {
+      overlay.setAttribute("open", "");
+    }
+  }, [cssDrawer, focusSurface]);
+
+  const requestClose = useCallback(() => {
+    if (!requestCloseRef.current?.()) {
+      handleClose();
+    }
+  }, [handleClose]);
+
+  useModalAccessibility({
+    ...(cssDrawer ? { initialFocus: "native" } : {}),
+    onClose: requestClose,
+    ...(onEscape ? { onEscape } : {}),
+    overlayRef,
+    surfaceRef,
+  });
 
   return (
     <ModalCloseContext.Provider value={handleClose}>
@@ -172,27 +252,36 @@ const ModalShell = ({
         aria-labelledby={ariaLabelledBy}
         aria-modal="true"
         class={className}
+        data-phase={cssDrawer ? phase : undefined}
         id={id}
-        open
+        open={cssDrawer ? undefined : true}
         ref={overlayRef}
         style={{
-          opacity: 0,
+          opacity: cssDrawer ? undefined : 0,
           pointerEvents: phase === "open" ? "auto" : "none",
         }}
       >
         <div
           class={surfaceClassName}
+          inert={surfaceInert}
           onClick={(event) => event.stopPropagation()}
           ref={surfaceRef}
           role="none"
-          style={{
-            opacity: 0,
-            transform: reducedMotion ? "none" : ENTERING_SURFACE_TRANSFORM,
-          }}
+          style={
+            cssDrawer
+              ? undefined
+              : {
+                  opacity: 0,
+                  transform: reducedMotion
+                    ? "none"
+                    : surfaceTransform(surfaceMotion, false),
+                }
+          }
           tabindex={-1}
         >
           {children}
         </div>
+        {overlayContent}
       </dialog>
     </ModalCloseContext.Provider>
   );

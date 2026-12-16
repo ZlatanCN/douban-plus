@@ -70,7 +70,7 @@ const selectedSeasonNumbers = (value: string | null | undefined): number[] => {
 };
 
 const isEpisodeLabel = (value: string): boolean =>
-  /(?:\b(?:episode|ep\.?|e)\s*\d+\b|第(?:\d+|[一二三四五六七八九十]+)集)/iu.test(
+  /(?:\bs\d+e\d+\b|\b(?:episode|ep\.?|e)\s*\d+\b|第(?:\d+|[一二三四五六七八九十]+)集)/iu.test(
     value
   );
 

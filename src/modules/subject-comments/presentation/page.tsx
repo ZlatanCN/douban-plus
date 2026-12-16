@@ -1,11 +1,9 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "preact/hooks";
+import { useCallback, useLayoutEffect, useState } from "preact/hooks";
 
+import type {
+  SubjectCommentsBrowseOption,
+  SubjectCommentsPageData,
+} from "@/domains/subject-comments";
 import { useInterestMarking } from "@/shared/components/interest-form";
 import type { InterestState } from "@/shared/components/interest-form";
 import { doubanInterestActions } from "@/shared/components/interest-form/douban-interest";
@@ -13,13 +11,11 @@ import { extractInterestState } from "@/shared/components/interest-form/extract-
 import { StickyNav } from "@/shared/components/layout";
 import { LoginModal } from "@/shared/components/login-modal";
 import { ModalSession } from "@/shared/components/modal";
+import { useAccount } from "@/shared/hooks/use-account";
 import { useModalRequest } from "@/shared/hooks/use-modal-request";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
+import type { CommentVoteResult } from "@/shared/voting/post-comment-vote";
 
-import type {
-  SubjectCommentsBrowseOption,
-  SubjectCommentsPageData,
-} from "../domain";
 import type { SubjectCommentsNavigationState } from "../runtime/navigation";
 import { Comment } from "./comment-card";
 import { CommentsFilters } from "./filters";
@@ -30,6 +26,7 @@ type SubjectCommentsPageProps = {
   data?: SubjectCommentsPageData;
   doc: Document;
   navigation?: SubjectCommentsNavigationState;
+  onVote: (commentId: string) => Promise<CommentVoteResult>;
 };
 
 type LoginRequest = {
@@ -41,16 +38,15 @@ const SubjectCommentsPage = ({
   data: initialData,
   doc,
   navigation: commentsNavigation,
+  onVote,
 }: SubjectCommentsPageProps) => {
   const data = commentsNavigation?.data ?? initialData;
   if (!data) {
     throw new Error("短评页缺少阅读数据");
   }
-  const navigation = useStickyNavigation(doc, []);
-  const controlsRef = useRef<HTMLElement | null>(null);
-  const [controlsOverflowing, setControlsOverflowing] = useState(false);
   const [interest, setInterest] = useState(() => extractInterestState(doc));
   const loginAction = useModalRequest<LoginRequest>();
+  const account = useAccount(doc, interest.loggedIn);
   const {
     active: activeLogin,
     handleClose: handleCloseLogin,
@@ -68,10 +64,14 @@ const SubjectCommentsPage = ({
     },
     [handleOpenLogin]
   );
+  const refreshComments = commentsNavigation?.refresh;
   const interestMarking = useInterestMarking({
     adapters: doubanInterestActions,
     loggedIn: interest.loggedIn,
     onInterestChange: setInterest,
+    onInterestWritten: () => {
+      void refreshComments?.();
+    },
     onLoginRequired: requestLogin,
     subjectId: data.subjectId,
     subjectTitle: data.title,
@@ -81,7 +81,6 @@ const SubjectCommentsPage = ({
   const isBrowseSelected = (option: SubjectCommentsBrowseOption): boolean =>
     pending ? pending.href === option.href : option.active;
   const navigationVersion = commentsNavigation?.version ?? 0;
-  const refreshComments = commentsNavigation?.refresh;
   const handleRetry = commentsNavigation?.retry;
   const handleDismissNavigationFailure = commentsNavigation?.dismissFailure;
   const handleLoginAuthenticated = useCallback(async (): Promise<void> => {
@@ -104,43 +103,22 @@ const SubjectCommentsPage = ({
     event: MouseEvent,
     option: SubjectCommentsBrowseOption
   ): void => {
-    if (
-      !commentsNavigation ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
+    if (!commentsNavigation) {
       return;
     }
-    event.preventDefault();
-    if (isBrowsingLocked || option.active) {
-      return;
-    }
-    if (option.requiresLogin && !interest.loggedIn) {
-      requestLogin(`查看${option.label}短评`, () => {
-        commentsNavigation.navigate(option.href, option.label);
-      });
-      return;
-    }
-    commentsNavigation.navigate(option.href, option.label);
+    handleNativeNavigationLink(event, isBrowsingLocked, () => {
+      if (option.active) {
+        return;
+      }
+      if (option.requiresLogin && !interest.loggedIn) {
+        requestLogin(`查看${option.label}短评`, () => {
+          commentsNavigation.navigate(option.href, option.label);
+        });
+        return;
+      }
+      commentsNavigation.navigate(option.href, option.label);
+    });
   };
-
-  useEffect(() => {
-    const controls = controlsRef.current;
-    const view = doc.defaultView ?? window;
-    if (!controls) {
-      return;
-    }
-    const updateOverflow = (): void => {
-      setControlsOverflowing(controls.scrollWidth > controls.clientWidth);
-    };
-    updateOverflow();
-    view.addEventListener("resize", updateOverflow, { passive: true });
-    return () => view.removeEventListener("resize", updateOverflow);
-  }, [doc, data.scoreFilters.length, data.sorts.length]);
 
   useLayoutEffect(() => {
     if (navigationVersion === 0) {
@@ -149,11 +127,19 @@ const SubjectCommentsPage = ({
     (doc.defaultView ?? window).scrollTo({ behavior: "auto", top: 0 });
   }, [doc, navigationVersion]);
 
+  const allCommentsHref = `https://movie.douban.com/subject/${data.subjectId}/comments`;
+
   return (
     <>
       <StickyNav
-        {...navigation}
+        controls={{
+          account,
+          loginOpen: Boolean(activeLogin),
+          onLogin: () => requestLogin("查看个人主页"),
+        }}
         className="atv-subject-comments-nav"
+        doc={doc}
+        sections={[]}
         title={data.title}
       />
       <main class="atv-subject-comments">
@@ -174,8 +160,6 @@ const SubjectCommentsPage = ({
         />
         <div class="atv-subject-comments-layout">
           <CommentsFilters
-            controlsOverflowing={controlsOverflowing}
-            controlsRef={controlsRef}
             isBrowseSelected={isBrowseSelected}
             isBrowsingLocked={isBrowsingLocked}
             navigateBrowse={navigateBrowse}
@@ -185,9 +169,9 @@ const SubjectCommentsPage = ({
           <section
             aria-busy={isBrowsingLocked}
             aria-label="短评列表"
-            class={`atv-subject-comments-stream${isBrowsingLocked ? " is-loading" : ""}`}
+            class={`atv-subject-comments-stream atv-progress-rail${isBrowsingLocked ? " is-loading" : ""}`}
           >
-            <p aria-live="polite" class="atv-subject-comments-live">
+            <p aria-live="polite" class="atv-sr-only">
               {pending ? `正在加载${pending.label}短评` : ""}
             </p>
             {commentsNavigation?.failure ? (
@@ -206,14 +190,34 @@ const SubjectCommentsPage = ({
               </output>
             ) : null}
             <div class="atv-subject-comments-results" key={navigationVersion}>
-              {data.comments.map((comment) => (
-                <Comment
-                  comment={comment}
-                  doc={doc}
-                  key={comment.id}
-                  onLoginRequired={() => requestLogin("给短评投票")}
-                />
-              ))}
+              {data.comments.length > 0 ? (
+                data.comments.map((comment) => (
+                  <Comment
+                    comment={comment}
+                    doc={doc}
+                    key={comment.id}
+                    onLoginRequired={() => requestLogin("给短评投票")}
+                    onVote={onVote}
+                  />
+                ))
+              ) : (
+                <div class="atv-subject-comments-empty">
+                  <p>这个筛选下暂时没有短评。</p>
+                  <a
+                    aria-disabled={isBrowsingLocked ? "true" : undefined}
+                    href={allCommentsHref}
+                    onClick={(event) =>
+                      navigateBrowse(event, {
+                        active: false,
+                        href: allCommentsHref,
+                        label: "全部",
+                      })
+                    }
+                  >
+                    查看全部短评
+                  </a>
+                </div>
+              )}
               <CommentsPagination
                 isBrowsingLocked={isBrowsingLocked}
                 navigateBrowse={navigateBrowse}
@@ -226,7 +230,6 @@ const SubjectCommentsPage = ({
       {activeLogin ? (
         <ModalSession request={activeLogin}>
           <LoginModal
-            action={activeLogin.value.action}
             onAuthenticated={handleLoginAuthenticated}
             onClose={handleCloseLogin}
           />

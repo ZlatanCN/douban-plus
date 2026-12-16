@@ -84,6 +84,7 @@ describe(extractTitleFields, () => {
     expect(result).toStrictEqual({
       aggregateRating: 8.5,
       seriesInfo: null,
+      titleId: "tt0",
       titleText: "Test Title",
       titleTypeId: "movie",
       voteCount: 1000,
@@ -141,6 +142,7 @@ describe(parseResponse, () => {
     expect(result).toStrictEqual({
       aggregateRating: 9.3,
       seriesInfo: null,
+      titleId: "tt0",
       titleText: "Test Title",
       titleTypeId: null,
       voteCount: 1_200_000,
@@ -158,15 +160,45 @@ describe(parseResponse, () => {
     expect(parseResponse("not-json-at-all")).toStrictEqual({ error: true });
   });
 
-  it("returns a null-filled ParsedResponse when the title data is missing", () => {
+  it("returns an error when the title payload is missing", () => {
     const result = parseResponse(JSON.stringify({ data: {} }));
-    expect(result).toStrictEqual({
+    expect(result).toStrictEqual({ error: true });
+  });
+
+  it("distinguishes an explicit no-rating response from a missing GraphQL field", () => {
+    const result = parseResponse(
+      JSON.stringify({
+        data: {
+          title: {
+            id: "tt1234567",
+            ratingsSummary: null,
+            titleText: { text: "Unrated title" },
+          },
+        },
+      })
+    );
+
+    expect(result).toMatchObject({
       aggregateRating: undefined,
-      seriesInfo: null,
-      titleText: null,
-      titleTypeId: null,
+      titleText: "Unrated title",
       voteCount: undefined,
     });
+    expect(result).not.toMatchObject({ error: true });
+  });
+
+  it("returns an error when an upstream response omits ratingsSummary", () => {
+    expect(
+      parseResponse(
+        JSON.stringify({
+          data: {
+            title: {
+              id: "tt1234567",
+              titleText: { text: "Title with unexpected shape" },
+            },
+          },
+        })
+      )
+    ).toStrictEqual({ error: true });
   });
 });
 
@@ -183,6 +215,25 @@ describe(parseSeasonRating, () => {
       rating: { count: 300, score: 8.3 },
     });
   });
+
+  it.each([
+    { episodes: [{ aggregateRating: 0, voteCount: 10 }], count: 10, score: 0 },
+    {
+      episodes: [
+        { aggregateRating: 0, voteCount: 10 },
+        { aggregateRating: 8, voteCount: 10 },
+      ],
+      count: 20,
+      score: 4,
+    },
+  ])(
+    "includes zero-score records with votes in a season score of $score",
+    ({ episodes, count, score }) => {
+      expect(parseSeasonRating(makeSeasonJson(episodes))).toStrictEqual({
+        rating: { count, score },
+      });
+    }
+  );
 
   it("returns a single episode rating unchanged", () => {
     const json = makeSeasonJson([{ aggregateRating: 9.5, voteCount: 50 }]);

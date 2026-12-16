@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { describe, expect, it } from "vitest";
 
 import { getSubjectSectionCopy } from "@/modules/subject/navigation/section-copy";

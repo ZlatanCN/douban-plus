@@ -9,11 +9,13 @@ import type { DoubanData } from "@/modules/subject/domain";
 
 import { getSubjectSectionCopy } from "./section-copy";
 
+type SubjectSectionData = DoubanData & { hasEpisodes?: boolean };
+
 type SubjectSectionEntry = {
   /** DOM id attribute of the section element. */
   id: string;
   /** Whether this section has data and should be shown. */
-  visible: (data: DoubanData) => boolean;
+  visible: (data: SubjectSectionData) => boolean;
   /** Nav label string derived from page data. */
   navLabel: (data: DoubanData) => string;
 };
@@ -23,6 +25,11 @@ const SUBJECT_SECTIONS: readonly SubjectSectionEntry[] = [
     id: "atv-stream",
     navLabel: () => getSubjectSectionCopy("streaming"),
     visible: (d) => d.streaming.length > 0,
+  },
+  {
+    id: "atv-episodes",
+    navLabel: () => getSubjectSectionCopy("episodes"),
+    visible: (d) => d.hasEpisodes === true,
   },
   {
     id: "atv-series",
@@ -37,7 +44,8 @@ const SUBJECT_SECTIONS: readonly SubjectSectionEntry[] = [
   {
     id: "atv-photos",
     navLabel: () => getSubjectSectionCopy("media"),
-    visible: (d) => d.photos.length > 0 || d.trailers.length > 0,
+    visible: (d) =>
+      Boolean(d.subjectId) || d.photos.length > 0 || d.trailers.length > 0,
   },
   {
     id: "atv-comments",
@@ -68,3 +76,4 @@ const SUBJECT_SECTIONS: readonly SubjectSectionEntry[] = [
 ] as const;
 
 export { SUBJECT_SECTIONS };
+export type { SubjectSectionData };

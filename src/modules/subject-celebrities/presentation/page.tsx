@@ -1,10 +1,10 @@
 import { useMemo } from "preact/hooks";
 
-import type { SubjectCelebritiesPageData } from "@/modules/subject-celebrities/domain";
+import { chineseLabel } from "@/domains/subject-credits";
+import type { SubjectCelebritiesPageData } from "@/domains/subject-credits";
 import { StickyNav } from "@/shared/components/layout";
-import { useStickyNavigation } from "@/shared/hooks/use-sticky-navigation";
 
-import { compactGroupLabel, creditGroupId, CreditGroup } from "./credit-group";
+import { creditGroupId, CreditGroup } from "./credit-group";
 
 type SubjectCelebritiesPageProps = {
   data: SubjectCelebritiesPageData;
@@ -16,11 +16,10 @@ const SubjectCelebritiesPage = ({ data, doc }: SubjectCelebritiesPageProps) => {
     () =>
       data.groups.map((group, index) => ({
         id: creditGroupId(index),
-        label: compactGroupLabel(group.title),
+        label: chineseLabel(group.title),
       })),
     [data.groups]
   );
-  const navigation = useStickyNavigation(doc, sections);
   const totalCredits = data.groups.reduce(
     (total, group) => total + group.credits.length,
     0
@@ -29,8 +28,9 @@ const SubjectCelebritiesPage = ({ data, doc }: SubjectCelebritiesPageProps) => {
   return (
     <>
       <StickyNav
-        {...navigation}
         className="atv-celebrities-nav"
+        doc={doc}
+        sections={sections}
         title={data.title}
       />
       <main class="atv-celebrities">

@@ -8,7 +8,6 @@ const RE_YEAR = /(?<year>\d{4})/u;
 const RE_NON_DIGIT = /\D/gu;
 const RE_HSPACE = /[ \t]+/gu;
 const RE_NL_MULTI = /\n{3,}/gu;
-const RE_IMDB_ID = /(?<id>tt\d+)/u;
 const RE_BG_URL = /url\(["']?(?<url>[^"')]+)["']?\)/u;
 const RE_SUBJECT_ID = /subject\/(?<id>\d+)/u;
 const RE_ALLSTAR = /allstar(?<rating>\d{2})/u;
@@ -27,7 +26,6 @@ export {
   RE_COLON_WS,
   RE_HSPACE,
   RE_HTTP,
-  RE_IMDB_ID,
   RE_IMDB_LINK,
   RE_NL_MULTI,
   RE_NON_DIGIT,

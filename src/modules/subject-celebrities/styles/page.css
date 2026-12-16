@@ -1,73 +1,15 @@
 /* ---------- Subject celebrities / Credit Atlas ---------- */
 .atv-celebrities {
   overflow: clip;
-  padding: 0 max(28px, 5vw) 96px;
-}
-
-.atv-celebrities-hero,
-.atv-credit-groups {
-  width: min(100%, 1280px);
-  margin: 0 auto;
-}
-
-.atv-celebrities-hero {
-  padding: clamp(48px, 5vw, 72px) 0 clamp(28px, 3vw, 42px);
-}
-
-.atv-celebrities-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.atv-celebrities-kicker,
-.atv-credit-works > span {
-  margin: 0;
-  color: var(--atv-accent-bright);
-  font-size: var(--atv-type-micro);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.atv-celebrities-hero h1 {
-  max-width: 980px;
-  margin: 8px 0 0;
-  color: var(--atv-text-primary);
-  font-size: var(--atv-type-display);
-  font-weight: var(--atv-font-weight-bold);
-  letter-spacing: -0.055em;
-  line-height: var(--atv-line-height-display);
-  text-wrap: balance;
-}
-
-.atv-celebrities-kicker {
-  margin-top: clamp(16px, 1.4vw, 20px);
 }
 
 .atv-celebrities-count {
-  margin: clamp(16px, 1.8vw, 24px) 0 0;
+  margin: clamp(14px, 1.6vw, 20px) 0 0;
   color: var(--atv-text-secondary);
   font-size: var(--atv-type-body);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-semibold);
   letter-spacing: 0.01em;
-}
-
-.atv-credit-back {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 11px;
-  border: 1px solid var(--atv-border-subtle);
-  border-radius: 999px;
-  color: var(--atv-text-secondary);
-  font-size: var(--atv-type-caption);
-  font-weight: var(--atv-font-weight-semibold);
-  gap: 7px;
-  transition:
-    border-color var(--atv-duration-feedback) ease,
-    color var(--atv-duration-feedback) ease,
-    transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
 .atv-credit-back:active,
@@ -146,6 +88,7 @@
   margin: 8px 0 0;
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-micro);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--atv-font-weight-semibold);
   letter-spacing: 0.08em;
   line-height: 1.3;
@@ -289,15 +232,16 @@
   font-size: var(--atv-type-caption-sm);
   line-height: 1.4;
   transition:
-    border-color var(--atv-duration-feedback) ease,
-    color var(--atv-duration-feedback) ease,
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out),
     transform var(--atv-duration-press) var(--atv-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .atv-credit-back:hover {
-    border-color: var(--atv-accent-border-strong);
-    color: var(--atv-accent-bright);
+    border-color: var(--atv-border-strong);
+    background: var(--atv-bg-elevated);
+    color: var(--atv-text-primary);
   }
 
   .atv-credit-person:not(.is-static):hover {
@@ -323,14 +267,12 @@
 }
 
 @media (width <= 768px) {
-  .atv-celebrities {
-    padding-right: 20px;
-    padding-left: 20px;
+  .atv-celebrities-hero {
+    padding: 32px 0 24px;
   }
 
-  .atv-celebrities-hero {
-    padding-top: 72px;
-    padding-bottom: 32px;
+  .atv-celebrities-hero h1 {
+    font-size: var(--atv-type-display-narrow);
   }
 
   .atv-credit-groups::before,
@@ -349,8 +291,6 @@
   }
 
   .atv-celebrities-nav {
-    padding-right: 20px;
-    padding-left: 20px;
     gap: 16px;
   }
 
@@ -359,7 +299,6 @@
   }
 
   .atv-celebrities-nav .atv-stickynav-jumps {
-    flex: 1 1 auto;
     gap: 16px;
   }
 }

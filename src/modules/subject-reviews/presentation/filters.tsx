@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 
-import type { SubjectReviewsBrowseOption } from "../domain";
+import type { SubjectReviewsBrowseOption } from "@/domains/subject-reviews";
+import { BrowseFilters } from "@/shared/components/subpage/browse-filters";
 
 type ReviewsFiltersProps = {
   sorts: SubjectReviewsBrowseOption[];
@@ -19,45 +20,17 @@ const ReviewsFilters = ({
   locked,
   reviewKind,
 }: ReviewsFiltersProps): JSX.Element => (
-  <aside
-    aria-label={`${reviewKind}浏览控制台`}
-    class="atv-subject-reviews-controls"
-  >
-    <section>
-      <h2>排序</h2>
-      <div>
-        {sorts.map((option) => (
-          <a
-            aria-current={selected(option) ? "page" : undefined}
-            aria-disabled={locked ? "true" : undefined}
-            class={`atv-subject-reviews-option${selected(option) ? " is-active" : ""}`}
-            href={option.href}
-            key={option.value}
-            onClick={(event) => navigate(event, option)}
-          >
-            {option.label}
-          </a>
-        ))}
-      </div>
-    </section>
-    <section>
-      <h2>评分</h2>
-      <div>
-        {ratings.map((option) => (
-          <a
-            aria-current={selected(option) ? "page" : undefined}
-            aria-disabled={locked ? "true" : undefined}
-            class={`atv-subject-reviews-option${selected(option) ? " is-active" : ""}`}
-            href={option.href}
-            key={option.value}
-            onClick={(event) => navigate(event, option)}
-          >
-            {option.label}
-          </a>
-        ))}
-      </div>
-    </section>
-  </aside>
+  <BrowseFilters
+    ariaLabel={`${reviewKind}浏览控制台`}
+    className="atv-subject-reviews-controls"
+    isSelected={selected}
+    locked={locked}
+    onNavigate={navigate}
+    scoreOptionClassName="atv-subject-reviews-option"
+    scores={ratings}
+    sortOptionClassName="atv-subject-reviews-option"
+    sorts={sorts}
+  />
 );
 
 export { ReviewsFilters };

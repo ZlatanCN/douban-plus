@@ -1,37 +1,42 @@
 import selectorParser from "postcss-selector-parser";
 
-const parseSelectorBranch = (selector) => {
+const parseSelectorNode = (node) => {
   const classes = new Set();
   const ids = new Set();
   const attributes = new Set();
+  const tags = new Set();
 
-  selectorParser((root) => {
-    root.walkClasses((node) => classes.add(node.value));
-    root.walkIds((node) => ids.add(node.value));
-    root.walkAttributes((node) => {
-      if (node.attribute) {
-        attributes.add(node.attribute);
-      }
-    });
-  }).processSync(selector);
+  node.walkClasses((item) => classes.add(item.value));
+  node.walkIds((item) => ids.add(item.value));
+  node.walkTags((item) => tags.add(item.value.toLowerCase()));
+  node.walkAttributes((item) => {
+    if (item.attribute) {
+      attributes.add(item.attribute);
+    }
+  });
 
+  const classList = [...classes];
+  const idList = [...ids];
   return {
     attributes: [...attributes],
-    classes: [...classes],
-    ids: [...ids],
-    owned: [...classes, ...ids].some(
-      (name) => name.startsWith("atv-") || name.startsWith("atv")
-    ),
-    selector: selector.trim(),
+    classes: classList,
+    ids: idList,
+    owned:
+      classList.some((name) => name.startsWith("atv")) ||
+      idList.some((name) => name.startsWith("atv")),
+    selector: node.toString().trim(),
+    tags: [...tags],
   };
 };
 
 const splitSelectorBranches = (selector) => {
   const branches = [];
   selectorParser((root) => {
-    root.each((node) => branches.push(node.toString()));
+    root.each((node) => {
+      branches.push(parseSelectorNode(node));
+    });
   }).processSync(selector);
-  return branches.map(parseSelectorBranch);
+  return branches;
 };
 
 export { splitSelectorBranches };

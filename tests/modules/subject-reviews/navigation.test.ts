@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchSubjectReviewsPage } from "@/modules/subject-reviews/runtime/navigation";
+import { fetchSubjectReviewsPage } from "@/domains/subject-reviews";
 
 const remoteRatingPage = `
   <title>权力的游戏 第一季的5星剧评 (395)</title>

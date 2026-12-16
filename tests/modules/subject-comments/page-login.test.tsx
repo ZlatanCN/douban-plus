@@ -1,11 +1,13 @@
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { extractSubjectCommentsPage } from "@/modules/subject-comments/extract/page";
+import { extractSubjectCommentsPage } from "@/domains/subject-comments";
 import { SubjectCommentsPage } from "@/modules/subject-comments/presentation/page";
 
 import { createTestDoc, mockCookie } from "../../helpers/doc";
 import { loggedOutNativePage, nativePage } from "./page-test-data";
+
+const noVote = () => Promise.resolve({ ok: false });
 
 vi.hoisted(() => {
   globalThis.GM_xmlhttpRequest = vi.fn<
@@ -35,7 +37,7 @@ describe(SubjectCommentsPage, () => {
       throw new Error("test fixture extraction failed");
     }
 
-    render(<SubjectCommentsPage data={data} doc={doc} />, root);
+    render(<SubjectCommentsPage data={data} doc={doc} onVote={noVote} />, root);
 
     const vote = root.querySelector<HTMLButtonElement>(
       ".atv-subject-comments-vote"
@@ -69,14 +71,14 @@ describe(SubjectCommentsPage, () => {
       throw new Error("test fixture extraction failed");
     }
 
-    render(<SubjectCommentsPage data={data} doc={doc} />, root);
+    render(<SubjectCommentsPage data={data} doc={doc} onVote={noVote} />, root);
     root
       .querySelector<HTMLButtonElement>(".atv-subject-comments-vote")
       ?.click();
 
     await vi.waitFor(() =>
-      expect(root.querySelector("#atv-login-modal-desc")?.textContent).toBe(
-        "登录后才能给短评投票。"
+      expect(root.querySelector("#atv-login-modal-title")?.textContent).toBe(
+        "登录豆瓣"
       )
     );
 
@@ -103,6 +105,7 @@ describe(SubjectCommentsPage, () => {
     render(
       <SubjectCommentsPage
         doc={doc}
+        onVote={noVote}
         navigation={{
           data,
           dismissFailure: vi.fn<() => void>(),
@@ -124,8 +127,8 @@ describe(SubjectCommentsPage, () => {
       ?.click();
 
     await vi.waitFor(() =>
-      expect(root.querySelector("#atv-login-modal-desc")?.textContent).toBe(
-        "登录后才能查看最新短评。"
+      expect(root.querySelector("#atv-login-modal-title")?.textContent).toBe(
+        "登录豆瓣"
       )
     );
     expect(navigate).not.toHaveBeenCalled();
@@ -153,6 +156,7 @@ describe(SubjectCommentsPage, () => {
     render(
       <SubjectCommentsPage
         doc={doc}
+        onVote={noVote}
         navigation={{
           data,
           dismissFailure: vi.fn<() => void>(),

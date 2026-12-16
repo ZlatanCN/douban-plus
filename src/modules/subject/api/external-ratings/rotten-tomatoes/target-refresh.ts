@@ -37,7 +37,7 @@ const handleTargetFailure = (
       stage: failure === "parse-error" ? "parse" : "mapping",
       target: priorObject.rtId,
     } satisfies NonNullable<RtResolution["diagnostic"]>;
-    const prior = readSnapshot(priorObject);
+    const prior = readSnapshot(context, priorObject);
     onResult?.(
       prior
         ? { diagnostic, rating: prior, status: "stale" }
@@ -46,7 +46,7 @@ const handleTargetFailure = (
     return;
   }
   if (failure === "identity-unavailable") {
-    const prior = readSnapshot(priorObject);
+    const prior = readSnapshot(context, priorObject);
     onResult?.(
       prior
         ? {
@@ -99,7 +99,7 @@ const refreshChangedTarget = async (
   onResult?.(ratingFailure("identity-conflict"));
 
   const object = getSnapshotObject(context, target.rtId);
-  const prior = readSnapshot(object);
+  const prior = readSnapshot(context, object);
   let result: RtResolution;
   try {
     result = await loadRating(
@@ -151,7 +151,9 @@ const refreshCachedTarget = async (
     JSON.stringify(freshTarget.identityPersonIds) ===
       JSON.stringify(priorTarget.identityPersonIds) &&
     JSON.stringify(freshTarget.identityImdbIds) ===
-      JSON.stringify(priorTarget.identityImdbIds)
+      JSON.stringify(priorTarget.identityImdbIds) &&
+    JSON.stringify(freshTarget.seasonImdbIds ?? []) ===
+      JSON.stringify(priorTarget.seasonImdbIds ?? [])
   ) {
     if (isCurrent(context, revision)) {
       cacheRtTarget(context, freshTarget);

@@ -60,11 +60,23 @@ describe(ReviewCard, () => {
 
   it("keeps the subject-page card in its compact structure", () => {
     const root = renderIntoRoot(
-      <ReviewCard onOpen={vi.fn<(review: Review) => void>()} review={review} />
+      <ReviewCard
+        onOpen={vi.fn<(review: Review) => void>()}
+        review={{
+          ...review,
+          reply: {
+            href: "https://movie.douban.com/review/4931491/#comments",
+            label: "148回应",
+          },
+        }}
+      />
     );
 
     expect(root.querySelector(".atv-review-card.is-compact")).not.toBeNull();
     expect(root.querySelector(".atv-review-directory-identity")).toBeNull();
     expect(root.querySelector(".atv-review-top")).not.toBeNull();
+    const reply = root.querySelector(".atv-review-foot .atv-review-reply");
+    expect(reply?.tagName).toBe("SPAN");
+    expect(reply?.textContent).toBe("148回应");
   });
 });

@@ -11,11 +11,17 @@ const focusableSelector = [
 const focusableElements = (root: HTMLElement): HTMLElement[] =>
   [...root.querySelectorAll<HTMLElement>(focusableSelector)].filter(
     (node) =>
-      !node.hasAttribute("disabled") &&
+      node.tabIndex >= 0 &&
+      !node.matches(":disabled, input[type=hidden]") &&
+      !node.closest("[inert], [hidden]") &&
       node.getAttribute("aria-hidden") !== "true"
   );
 
-const trapFocus = (event: KeyboardEvent, root: HTMLElement): void => {
+const trapFocus = (
+  event: KeyboardEvent,
+  root: HTMLElement,
+  fallback: HTMLElement
+): void => {
   if (event.key !== "Tab") {
     return;
   }
@@ -23,7 +29,7 @@ const trapFocus = (event: KeyboardEvent, root: HTMLElement): void => {
   const focusable = focusableElements(root);
   if (!focusable.length) {
     event.preventDefault();
-    root.focus();
+    fallback.focus();
     return;
   }
 
@@ -32,7 +38,13 @@ const trapFocus = (event: KeyboardEvent, root: HTMLElement): void => {
     return;
   }
   const last = focusable.at(-1);
-  const active = document.activeElement;
+  const active = root.ownerDocument.activeElement;
+
+  if (!root.contains(active)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first)?.focus();
+    return;
+  }
 
   if (event.shiftKey && active === first) {
     event.preventDefault();

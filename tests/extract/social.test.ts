@@ -17,7 +17,7 @@ describe(extractRecommendations, () => {
 <div class="recommendations-bd">
   <dl>
     <dt><a href="/subject/1291546/"><img src="https://img1.doubanio.com/view/photo/s_ratio_poster/public/p6982253.jpg"/></a></dt>
-    <dd><a href="/subject/1291546/">霸王别姬</a></dd>
+    <dd><a href="/subject/1291546/">霸王别姬</a><span class="subject-rate">7.4</span></dd>
   </dl>
   <dl>
     <dt><a href="/subject/1292722/"><img src="https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2192307.jpg"/></a></dt>
@@ -27,9 +27,13 @@ describe(extractRecommendations, () => {
 </body></html>`);
     const result = extractRecommendations(doc);
     expect(result).toHaveLength(2);
-    expect(result[0].title).toBe("霸王别姬");
+    expect(
+      result.map(({ title, rating }) => ({ rating, title }))
+    ).toStrictEqual([
+      { rating: "7.4", title: "霸王别姬" },
+      { rating: null, title: "阿甘正传" },
+    ]);
     expect(result[0].link).toContain("/subject/1291546/");
-    expect(result[1].title).toBe("阿甘正传");
   });
 
   it("filters out items with empty title", () => {

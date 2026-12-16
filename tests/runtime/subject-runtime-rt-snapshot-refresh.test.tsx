@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { RatingUpdate } from "@/modules/subject/resolve/orchestrate";
 import { SubjectPageRuntime } from "@/modules/subject/runtime/page-runtime";
 
 import { renderIntoRoot } from "../helpers/render";
@@ -40,8 +41,9 @@ describe("subject runtime rt snapshot refresh", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%")
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%");
     expect(requests.every((url) => url.includes("wikidata.org"))).toBeTruthy();
     const snapshots = JSON.parse(
@@ -52,6 +54,55 @@ describe("subject runtime rt snapshot refresh", () => {
         ?.fetchedAt
     ).toBe(now - 30 * 24 * 60 * 60 * 1000);
   });
+
+  it.each([
+    ["season", "tv/mobland/s01", "tt31510819"],
+    ["IMDb identity", "tv/mobland/s02", "tt9999999"],
+  ])(
+    "rejects a snapshot for another %s when mapping fails",
+    async (_, rtId, contextImdbId) => {
+      const subjectId = "37403692";
+      const prior = makeRtSnapshot({
+        object: { kind: "season", rtId, subjectId },
+        sourceUrl: `https://www.rottentomatoes.com/${rtId}`,
+      });
+      localStorage.setItem(
+        "dp:rotten-snapshots:v2",
+        JSON.stringify({
+          [JSON.stringify([subjectId, "season", rtId])]: {
+            ...prior,
+            contextImdbId,
+          },
+        })
+      );
+      mockNetwork(() => ({ body: "upstream unavailable", status: 503 }));
+      const base = makeData();
+      const updates: RatingUpdate[] = [];
+      const root = renderIntoRoot(
+        <SubjectPageRuntime
+          data={makeData({
+            info: {
+              ...base.info,
+              imdb: "tt31510819",
+              selectedSeason: "Season 2",
+            },
+            isTV: true,
+            subjectId,
+            title: { ...base.title, seasonLabel: "Season 2" },
+          })}
+          doc={document}
+          onRatingUpdate={(update) => updates.push(update)}
+        />
+      );
+
+      await vi.waitFor(() =>
+        expect(
+          updates.findLast((update) => update.source === "rt")?.result
+        ).toMatchObject({ rating: null, status: "resolved" })
+      );
+      expect(root.querySelector(".atv-rt-score-value")).toBeNull();
+    }
+  );
 
   it("keeps the default audience score when RT omits overlay metadata", async () => {
     const stale = makeRtSnapshot({}, Date.now() - 10 * 24 * 60 * 60 * 1000);
@@ -149,8 +200,9 @@ describe("subject runtime rt snapshot refresh", () => {
     );
 
     await vi.waitFor(() =>
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分")
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%")
     );
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
     expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe("89%");
     expect(
       requests.some((url) =>

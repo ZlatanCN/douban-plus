@@ -127,7 +127,7 @@ const fetchRtRating = async (
       return targetFailureResult(context, target, onResult);
     }
     object = getSnapshotObject(context, target.rtId);
-    prior = readSnapshot(object);
+    prior = readSnapshot(context, object);
     if (
       cacheEntry?.status === "resolved" &&
       Date.now() - cacheEntry.verifiedAt >= TARGET_REVALIDATION_INTERVAL

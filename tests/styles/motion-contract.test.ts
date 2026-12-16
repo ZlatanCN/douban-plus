@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -10,7 +12,9 @@ const subjectStyle = (name: string) =>
   readStyle(`src/modules/subject/styles/${name}`);
 
 const motionCss = subjectStyle("motion.css");
+const posterHoverCss = readStyle("src/shared/styles/poster-hover.css");
 const heroActionsCss = subjectStyle("hero-actions.css");
+const popoverCss = readStyle("src/shared/styles/popover.css");
 const heroCss = subjectStyle("hero.css");
 const detailsCss = subjectStyle("details.css");
 const discussionsCss = subjectStyle("discussions.css");
@@ -43,10 +47,10 @@ describe("motion style contract", () => {
     expect(mediaPlaybackCss).not.toContain(".atv-trailer-tile:hover {");
   });
 
-  it("uses one interaction contract for every trigger that opens an image preview", () => {
+  it("keeps image-preview triggers separate from poster frames", () => {
     expect(motionCss).toContain(".atv-image-preview-trigger:focus-visible");
     expect(motionCss).toContain(
-      ".atv-image-preview-trigger:hover {\n    box-shadow: 0 24px 64px rgb(0 0 0 / 56%);\n    transform: translateY(-3px);"
+      ".atv-image-preview-trigger:not(.atv-poster-frame):hover {\n    box-shadow: 0 24px 64px rgb(0 0 0 / 56%);\n    transform: translateY(-3px);"
     );
     expect(motionCss).toContain(
       ".atv-image-preview-trigger:active {\n  transform: scale(0.97);"
@@ -55,12 +59,24 @@ describe("motion style contract", () => {
     expect(personageCss).not.toContain(".atv-personage-portrait-trigger:hover");
   });
 
-  it("uses shared fast movement values for review read-more and the hero chevron", () => {
+  it("uses a shared fine-pointer hover treatment for poster frames", () => {
+    expect(posterHoverCss).toContain(".atv-poster-frame:hover img {");
+    expect(posterHoverCss).toContain("transform: scale(1.025);");
+    expect(posterHoverCss).toContain(
+      "@media (hover: hover) and (pointer: fine)"
+    );
+    expect(posterHoverCss).toContain("@media (prefers-reduced-motion: reduce)");
+  });
+
+  it("uses shared motion tokens for review read-more and the synopsis popover", () => {
     expect(reviewsCss).toContain(
       "opacity var(--atv-duration-hover) var(--atv-ease-out)"
     );
-    expect(heroActionsCss).toContain(
-      "transition: transform var(--atv-duration-hover) var(--atv-ease-in-out)"
+    expect(popoverCss).toContain(
+      "animation: atv-info-popover-in var(--atv-duration-feedback)"
+    );
+    expect(popoverCss).toContain(
+      "@media (prefers-reduced-motion: no-preference)"
     );
   });
 
@@ -74,12 +90,12 @@ describe("motion style contract", () => {
     );
   });
 
-  it("keeps rank-label interaction feedback in the gold collection palette", () => {
+  it("shows the shared focus ring and underlines the rank title", () => {
     expect(heroCss).toContain(
-      ".atv-rank-label:hover .atv-rank-label-entry,\n.atv-rank-label:focus-visible .atv-rank-label-entry {\n  border-left-color: #ffd166;"
+      ".atv-rank-label:focus-visible {\n  outline: 2px solid var(--atv-accent-outline);"
     );
-    expect(heroCss).not.toContain(
-      ".atv-rank-label:hover .atv-rank-label-entry,\n.atv-rank-label:focus-visible .atv-rank-label-entry {\n  border-left-color: var(--atv-accent-bright);"
+    expect(heroCss).toContain(
+      ".atv-rank-label:is(:hover, :focus-visible) .atv-rank-label-title {\n  color: var(--atv-text-primary);\n  text-decoration: underline;"
     );
   });
 
@@ -91,33 +107,17 @@ describe("motion style contract", () => {
     expect(modalsCss).toContain("transform: scale(0.97)");
   });
 
-  it("starts child-list entrances only after their section has been revealed", () => {
-    expect(detailsCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-info-grid > *"
-    );
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-personage-collaborator"
-    );
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-personage-gallery-rail li"
-    );
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-timeline-card"
-    );
-  });
-
-  it("caps grouped section entrances to a short shared sequence", () => {
-    expect(personageCss).toContain(
-      ".atv-section-reveal.is-revealed .atv-timeline-year-num"
-    );
-    expect(detailsCss).toContain(
-      "animation: atv-info-row-enter 180ms var(--atv-ease-out) both;"
-    );
+  it("avoids nested secondary stagger animations inside revealed sections", () => {
+    expect(detailsCss).not.toContain("atv-info-row-enter");
+    expect(personageCss).not.toContain("atv-collaborator-in");
+    expect(personageCss).not.toContain("atv-gallery-tile-in");
+    expect(personageCss).not.toContain("atv-timeline-card-in");
+    expect(personageCss).not.toContain("atv-timeline-year-in");
   });
 
   it("limits translational hover feedback to fine-pointer devices", () => {
     expect(layoutCss).toContain(
-      "@media (hover: hover) and (pointer: fine) {\n  .atv-section-more:hover"
+      "@media (hover: hover) and (pointer: fine) {\n  #atv-douban-root .atv-section-more:hover"
     );
 
     expect(discussionsCss).toContain(
@@ -127,7 +127,7 @@ describe("motion style contract", () => {
 
   it("crossfades the full-resolution image once it is ready", () => {
     expect(modalsCss).toContain(
-      ".atv-modal-img {\n  max-width: 90vw;\n  max-height: 90vh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: 0 40px 80px rgb(0 0 0 / 75%);\n  object-fit: contain;\n  transition: opacity var(--atv-duration-feedback) ease;"
+      ".atv-modal-img {\n  max-width: 90vw;\n  max-height: 90dvh;\n  border-radius: var(--atv-radius-lg);\n  box-shadow: var(--atv-shadow-lightbox);\n  object-fit: contain;\n  transition: opacity var(--atv-duration-feedback) var(--atv-ease-out);"
     );
   });
 
@@ -137,6 +137,7 @@ describe("motion style contract", () => {
 
   it("centralizes feedback and content timing", () => {
     expect(tokensCss).toContain("--atv-duration-feedback: 200ms");
+    expect(tokensCss).toContain("--atv-duration-reveal: 220ms");
     expect(tokensCss).toContain("--atv-duration-content: 300ms");
   });
 
@@ -161,11 +162,9 @@ describe("motion style contract", () => {
 
   it("keeps photo entrance motion off the hoverable trigger", () => {
     expect(mediaCss).toContain(
-      ".atv-photo-tile-content {\n  display: block;\n  width: 100%;\n  height: 100%;\n  animation: atv-photo-in"
+      ".atv-photo-tile-content {\n  display: block;\n  width: 100%;\n  height: 100%;\n}"
     );
-    expect(mediaCss).not.toContain(
-      ".atv-photo-tile {\n  display: flex;\n  overflow: hidden;\n  height: 225px;\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  border-radius: var(--atv-radius-md);\n  animation:"
-    );
+    expect(mediaCss).not.toContain("atv-photo-in");
     expect(personageCss).not.toContain("border: 1px solid transparent;");
   });
 
@@ -178,6 +177,5 @@ describe("motion style contract", () => {
       ".atv-trailer-tile {\n    height: 157.5px;\n    flex-basis: 280px;"
     );
     expect(responsiveCss).not.toContain(".atv-photo-tile.is-portrait");
-    expect(mediaCss).toContain("@keyframes atv-photo-in");
   });
 });

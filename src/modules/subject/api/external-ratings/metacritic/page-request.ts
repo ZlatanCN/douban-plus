@@ -1,6 +1,6 @@
+import { requestRatingResponse } from "@/modules/subject/api/external-ratings/shared/request-rating-response";
 import { fetchEntityNames } from "@/modules/subject/api/external-ratings/shared/wikidata-client";
 import type { ResolutionContext } from "@/modules/subject/resolve/types";
-import { gmGetResponse } from "@/shared/utils/request";
 
 import { readStructuredPage } from "../shared/structured-page";
 import { readMcPage } from "./page";
@@ -41,10 +41,14 @@ const requestMcPage = async (
   if (!pagePath(targetUrl)) {
     throw new Error("Metacritic target URL is invalid");
   }
-  const response = await gmGetResponse(targetUrl, `${METACRITIC_ORIGIN}/`, {
-    signal,
-    timeoutMs: REQUEST_TIMEOUT,
-  });
+  const response = await requestRatingResponse(
+    targetUrl,
+    `${METACRITIC_ORIGIN}/`,
+    {
+      signal,
+      timeoutMs: REQUEST_TIMEOUT,
+    }
+  );
   if (
     response.status < 200 ||
     response.status >= 400 ||
@@ -91,14 +95,20 @@ const readVerifiedSeasonPage = async (
   response: McPageResponse,
   target: MetacriticTarget,
   identityNameResolution: IdentityNameResolution,
-  signal: AbortSignal
+  signal: AbortSignal,
+  requireIndependentIdentity: boolean
 ): Promise<ReturnType<typeof readMcPage>> => {
+  const independentIdentityOptions = requireIndependentIdentity
+    ? { imdbId: context.imdbId, requireExactSeason: true }
+    : {};
   const directPage = readMcPage(response.responseText, target, {
     expectedSeriesUrl: target.seriesMetacriticId,
     finalUrl: response.finalUrl,
     identityNames: identityNameResolution.names,
     identityNamesComplete: identityNameResolution.complete,
     identityEvidence: context.identityEvidence,
+    ...independentIdentityOptions,
+    ...(requireIndependentIdentity ? { requiredIdentity: "stable" } : {}),
   });
   if (directPage.matchesTarget || target.kind !== "season") {
     return directPage;
@@ -110,7 +120,7 @@ const readVerifiedSeasonPage = async (
     allowVerifiedSeasonAlias: true,
     expectedSeriesUrl: null,
     finalUrl: response.finalUrl,
-    identityEvidence: context.identityEvidence,
+    ...independentIdentityOptions,
   });
   if (!candidatePage.matchesTarget || !candidatePage.seriesUrl) {
     return candidatePage;
@@ -120,7 +130,7 @@ const readVerifiedSeasonPage = async (
   if (!candidateSeriesPath || !mappedSeriesPath) {
     return { matchesTarget: false, rating: null, reason: "invalid-page" };
   }
-  if (candidateSeriesPath === mappedSeriesPath) {
+  if (!requireIndependentIdentity && candidateSeriesPath === mappedSeriesPath) {
     return readMcPage(response.responseText, target, {
       allowVerifiedSeasonAlias: true,
       expectedSeriesUrl: candidatePage.seriesUrl,
@@ -149,16 +159,21 @@ const readVerifiedSeasonPage = async (
   } catch {
     return { matchesTarget: false, rating: null, reason: "request-error" };
   }
-  const seriesNames = await identityNamesForAlias(
-    seriesResponse.responseText,
-    seriesTarget,
-    signal
-  );
+  const seriesNames = requireIndependentIdentity
+    ? { complete: true, names: [] }
+    : await identityNamesForAlias(
+        seriesResponse.responseText,
+        seriesTarget,
+        signal
+      );
   const seriesPage = readMcPage(seriesResponse.responseText, seriesTarget, {
     finalUrl: seriesResponse.finalUrl,
     identityNames: seriesNames.names,
     identityNamesComplete: seriesNames.complete,
     identityEvidence: context.identityEvidence,
+    ...(requireIndependentIdentity
+      ? { imdbId: context.imdbId, requiredIdentity: "work" }
+      : {}),
   });
   if (!seriesPage.matchesTarget || !seriesPage.canonicalUrl) {
     return seriesPage.matchesTarget
@@ -179,6 +194,7 @@ const readVerifiedSeasonPage = async (
     identityNames: identityNameResolution.names,
     identityNamesComplete: identityNameResolution.complete,
     identityEvidence: context.identityEvidence,
+    ...independentIdentityOptions,
   });
 };
 

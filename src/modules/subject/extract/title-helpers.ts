@@ -11,18 +11,7 @@ const extractEnglishSeriesName = (h1: string): string => {
   if (!m) {
     return "";
   }
-  return m[0].replace(/\s*(?<seasonLabel>Season|S|Vol)\s*\d+/iu, "").trim();
-};
-
-const extractSeasonFromH1 = (h1: string): number | undefined => {
-  const cn = "一二三四五六七八九十";
-  const m = h1.match(/(?:Season|第)\s*(?<digit>\d+|[一二三四五六七八九十])/iu);
-  if (!m?.groups?.digit) {
-    return undefined;
-  }
-  const d = m.groups.digit;
-
-  return /^\d+$/u.test(d) ? Math.trunc(Number(d)) : cn.indexOf(d) + 1;
+  return m[0].replace(/(?:^|\s+)(?:Season|S|Vol)\s*\d+\b/iu, "").trim();
 };
 
 /** Read the Douban page H1 text from the document.
@@ -39,9 +28,4 @@ const extractH1 = (doc: Document): string =>
 const extractYearFromH1 = (h1: string): string | undefined =>
   h1.match(RE_H1_YEAR)?.groups?.year;
 
-export {
-  extractEnglishSeriesName,
-  extractH1,
-  extractSeasonFromH1,
-  extractYearFromH1,
-};
+export { extractEnglishSeriesName, extractH1, extractYearFromH1 };

@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -27,7 +29,9 @@ describe("review reader scroll styles", () => {
   });
 
   it("keeps mobile spacing and the reduced-motion accent visible", () => {
-    expect(responsiveCss).toMatch(/padding:\s*0 18px 22px;/u);
+    expect(responsiveCss).toMatch(
+      /padding:\s*0 18px max\(22px, env\(safe-area-inset-bottom\)\);/u
+    );
     expect(responsiveCss).toMatch(/margin:\s*0 -18px 21px;/u);
     expect(motionCss).toMatch(
       /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.atv-review-modal-scroll::before\s*\{[^}]*opacity:\s*1;/u

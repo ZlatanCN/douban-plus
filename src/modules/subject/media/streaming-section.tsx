@@ -2,6 +2,7 @@ import type { ComponentType, CSSProperties, JSX } from "preact";
 
 import type { Streaming } from "@/modules/subject/domain";
 import { IconPlay } from "@/shared/components/common/icons";
+import { SafeImage } from "@/shared/components/common/safe-image";
 import { Section } from "@/shared/components/layout/section";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
@@ -26,10 +27,7 @@ const StreamingLogo = ({
   imgSrc,
   surface = "dark",
 }: StreamingLogoProps) => {
-  if (imgSrc) {
-    return <img alt="" class="atv-stream-vendor-icon" src={imgSrc} />;
-  }
-  return (
+  const fallback = (
     <span
       aria-hidden="true"
       class={`atv-stream-logo${colorMode === "intrinsic" ? " is-intrinsic" : " is-catalog"} is-surface-${surface}`}
@@ -42,6 +40,14 @@ const StreamingLogo = ({
         </span>
       )}
     </span>
+  );
+  return (
+    <SafeImage
+      alt=""
+      className="atv-stream-vendor-icon"
+      fallback={fallback}
+      src={imgSrc}
+    />
   );
 };
 

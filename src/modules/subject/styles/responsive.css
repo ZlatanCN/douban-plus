@@ -2,7 +2,7 @@
 @media (width <= 1024px) {
   .atv-hero {
     min-height: 64vh;
-    padding: 104px 24px 48px;
+    padding: 104px 0 48px;
   }
 
   .atv-hero-inner {
@@ -16,7 +16,7 @@
   }
 
   .atv-section {
-    padding: 44px 24px;
+    padding: 44px var(--atv-page-frame-gutter);
   }
 
   /* Tablet two-column info grid — bounded to 769–1024px so the phone
@@ -33,7 +33,7 @@
 @media (width <= 768px) {
   .atv-hero {
     min-height: 56vh;
-    padding: 88px 20px 40px;
+    padding: 88px 0 40px;
   }
 
   .atv-poster-card {
@@ -41,7 +41,7 @@
   }
 
   .atv-section {
-    padding: 36px 20px;
+    padding: 36px var(--atv-page-frame-gutter);
   }
 
   .atv-recs {
@@ -72,13 +72,19 @@
     grid-template-columns: 1fr;
   }
 
+  .atv-comment-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   .atv-comment-overlay-inner {
-    max-width: 95vw;
-    border-radius: 16px;
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;
   }
 
   .atv-comment-overlay-top {
-    padding: 24px 20px 0;
+    padding: 20px 64px 0 20px;
   }
 
   .atv-comment-overlay-body {
@@ -87,14 +93,14 @@
   }
 
   .atv-comment-overlay-foot {
-    padding: 0 20px 24px;
+    padding: 10px 20px max(12px, env(safe-area-inset-bottom));
   }
 
   .atv-review-modal-scroll {
     max-width: 100vw;
-    max-height: 92vh;
-    padding: 0 18px 22px;
-    border-radius: 20px 20px 0 0;
+    max-height: 92dvh;
+    padding: 0 18px max(22px, env(safe-area-inset-bottom));
+    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;
   }
 
   .atv-review-modal-scroll::before {

@@ -1,38 +1,14 @@
-import type { ComponentChild } from "preact";
-
+import { displayTitle } from "@/modules/subject/display-title";
 import type { TitleInfo } from "@/modules/subject/domain";
 import { StickyNav } from "@/shared/components/layout";
-import type { StickyNavProps } from "@/shared/components/layout/sticky-nav";
+import type { StickyNavProps } from "@/shared/components/layout";
 
-type SubjectStickyNavProps = Omit<
-  StickyNavProps,
-  "accessory" | "className" | "title"
-> & {
-  subjectSwitcher?: ComponentChild;
+type SubjectStickyNavProps = Omit<StickyNavProps, "className" | "title"> & {
   title: Pick<TitleInfo, "full" | "primary" | "seasonLabel">;
 };
 
-const SubjectStickyNav = ({
-  subjectSwitcher,
-  title,
-  ...navigation
-}: SubjectStickyNavProps) => {
-  const displayTitle =
-    title.seasonLabel && title.primary
-      ? `${title.primary} ${title.seasonLabel}`
-      : title.primary || title.full;
-
-  return (
-    <StickyNav
-      {...navigation}
-      accessory={
-        subjectSwitcher ? (
-          <div class="atv-stickynav-subject-switcher">{subjectSwitcher}</div>
-        ) : null
-      }
-      title={displayTitle}
-    />
-  );
-};
+const SubjectStickyNav = ({ title, ...props }: SubjectStickyNavProps) => (
+  <StickyNav {...props} title={displayTitle(title)} />
+);
 
 export { SubjectStickyNav };

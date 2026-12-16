@@ -1,4 +1,5 @@
 import type { McScore } from "@/modules/subject/domain";
+import { parseHtml } from "@/shared/utils/dom";
 
 import type { StructuredPage } from "../shared/structured-page";
 import { METACRITIC_ORIGIN } from "./page-url";
@@ -22,10 +23,42 @@ const readCount = (value: unknown): number | null | false => {
   return Number.isSafeInteger(count) && count >= 0 ? count : false;
 };
 
-const readMetascore = (entry: Record<string, unknown>): RatingSide => {
+const hasMetascoreTbd = (html: string): boolean => {
+  const cards = [
+    ...parseHtml(html).querySelectorAll('[data-testid="global-score-wrapper"]'),
+  ].filter(
+    (card) =>
+      card
+        .querySelector('[data-testid="global-score-header"]')
+        ?.textContent?.trim()
+        .toLowerCase() === "metascore"
+  );
+  return (
+    cards.length > 0 &&
+    cards.every((card) => {
+      const value = card.querySelector(
+        '[data-testid="global-score-value-wrapper"]'
+      );
+      return (
+        value
+          ?.querySelector('[data-testid="global-score-tbd"]')
+          ?.textContent?.trim()
+          .toLowerCase() === "tbd" &&
+        !value.querySelector('[data-testid="global-score-value"]')
+      );
+    })
+  );
+};
+
+const readMetascore = (
+  entry: Record<string, unknown>,
+  html: string
+): RatingSide => {
   const aggregate = entry.aggregateRating;
   if (aggregate === null || aggregate === undefined) {
-    return { status: "no-rating" };
+    return hasMetascoreTbd(html)
+      ? { status: "no-rating" }
+      : { reason: "missing-metascore", status: "invalid" };
   }
   if (typeof aggregate !== "object") {
     return { reason: "invalid-metascore", status: "invalid" };
@@ -58,18 +91,19 @@ const readPageRating = (
   html: string,
   page: StructuredPage,
   target: MetacriticTarget,
-  entry: Record<string, unknown>
+  entry: Record<string, unknown>,
+  seriesUrl: string | null
 ): PageRating => {
   if (!page.canonicalUrl) {
     return { reason: "missing-canonical", status: "invalid-page" };
   }
   let audience: RatingSide;
   try {
-    audience = readUserScore(html, target, page.canonicalUrl);
+    audience = readUserScore(html, target, page.canonicalUrl, seriesUrl);
   } catch {
     audience = { reason: "user-score-parser", status: "invalid" };
   }
-  const critics = readMetascore(entry);
+  const critics = readMetascore(entry, html);
   const sourceUrl = new URL(page.canonicalUrl, METACRITIC_ORIGIN).href;
   const rating: McScore = {
     audience: audience.status === "matched" ? audience.rating : null,

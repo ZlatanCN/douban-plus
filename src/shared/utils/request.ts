@@ -2,12 +2,6 @@ import { GM_xmlhttpRequest } from "$";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
-const delay = (ms: number): Promise<void> =>
-  // oxlint-disable-next-line promise/avoid-new
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-
 const getXhr = () => {
   const g = GM_xmlhttpRequest;
   if (!g) {
@@ -16,6 +10,11 @@ const getXhr = () => {
   return g;
 };
 
+// The script manager did not return a response that confirms whether a write ran.
+class GmResponseUnavailableError extends Error {
+  override readonly name = "GmResponseUnavailableError";
+}
+
 type GmResponse = {
   responseText: string;
   status: number;
@@ -23,19 +22,35 @@ type GmResponse = {
 };
 
 type GmRequestOptions = {
+  acceptErrorStatus?: boolean;
+  anonymous?: boolean;
+  headers?: Record<string, string>;
   signal?: AbortSignal;
   timeoutMs?: number;
 };
 
-const gmRequest = (
+const gmTransport = <T>(
   method: "GET" | "POST",
   url: string,
-  referer?: string,
-  extraHeaders?: Record<string, string>,
-  data?: string,
-  options: GmRequestOptions = {}
-): Promise<GmResponse> => {
-  const { signal, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+  config: {
+    data?: FormData | string;
+    extraHeaders?: Record<string, string>;
+    options?: GmRequestOptions;
+    referer?: string;
+    responseType?: "blob";
+  },
+  extractResult: (response: {
+    finalUrl?: string;
+    response?: unknown;
+    responseText: string;
+    status: number;
+  }) => T
+): Promise<T> => {
+  const {
+    acceptErrorStatus = false,
+    signal,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+  } = config.options ?? {};
   if (signal?.aborted) {
     return Promise.reject(new DOMException("Request aborted", "AbortError"));
   }
@@ -43,24 +58,32 @@ const gmRequest = (
   // oxlint-disable-next-line promise/avoid-new
   return new Promise((resolve, reject) => {
     let settled = false;
+    let abortRequested = false;
     let request: { abort?: () => void } | undefined;
+
+    const cancelTransport = (): void => {
+      try {
+        request?.abort?.();
+      } catch {
+        // The local promise is already cancelled even if the manager throws.
+      }
+    };
     const abort = (): void => {
       if (settled) {
         return;
       }
-      settled = true;
-      signal?.removeEventListener("abort", abort);
-      request?.abort?.();
-      reject(new DOMException("Request aborted", "AbortError"));
+      abortRequested = true;
+      rejectOnce(new DOMException("Request aborted", "AbortError"));
+      cancelTransport();
     };
 
-    const resolveOnce = (response: GmResponse): void => {
+    const resolveOnce = (value: T): void => {
       if (settled) {
         return;
       }
       settled = true;
       signal?.removeEventListener("abort", abort);
-      resolve(response);
+      resolve(value);
     };
 
     const rejectOnce = (error: Error): void => {
@@ -74,34 +97,57 @@ const gmRequest = (
 
     signal?.addEventListener("abort", abort, { once: true });
     try {
+      const headers: Record<string, string> = { ...config.extraHeaders };
+      if (
+        !(config.data instanceof FormData || config.responseType === "blob") &&
+        !Object.keys(headers).some(
+          (name) => name.toLowerCase() === "content-type"
+        )
+      ) {
+        headers["Content-Type"] = "application/x-www-form-urlencoded";
+      }
+      if (config.referer) {
+        headers.Referer = config.referer;
+      }
       request = getXhr()({
-        ...(data === undefined ? {} : { data }),
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          ...(referer ? { Referer: referer } : {}),
-          ...extraHeaders,
-        },
+        ...(config.options?.anonymous ? { anonymous: true } : {}),
+        ...(config.data === undefined ? {} : { data: config.data }),
+        headers,
         method,
+        ...(config.responseType ? { responseType: config.responseType } : {}),
         onabort: () =>
           rejectOnce(new DOMException("Request aborted", "AbortError")),
-        onerror: () => rejectOnce(new Error("GM_xmlhttpRequest failed")),
+        onerror: () =>
+          rejectOnce(
+            new GmResponseUnavailableError("GM_xmlhttpRequest failed")
+          ),
         onload: (response) => {
-          if (response.status < 200 || response.status >= 400) {
+          if (
+            response.status === 0 ||
+            response.status === 408 ||
+            (!acceptErrorStatus && response.status >= 500)
+          ) {
+            rejectOnce(
+              new GmResponseUnavailableError(`HTTP ${response.status}`)
+            );
+            return;
+          }
+          if (
+            !acceptErrorStatus &&
+            (response.status < 200 || response.status >= 400)
+          ) {
             rejectOnce(new Error(`HTTP ${response.status}`));
             return;
           }
-          resolveOnce({
-            finalUrl: response.finalUrl || url,
-            responseText: response.responseText,
-            status: response.status,
-          });
+          resolveOnce(extractResult(response));
         },
-        ontimeout: () => rejectOnce(new Error("GM request timed out")),
+        ontimeout: () =>
+          rejectOnce(new GmResponseUnavailableError("GM request timed out")),
         timeout: timeoutMs,
         url,
       }) as { abort?: () => void };
-      if (signal?.aborted) {
-        abort();
+      if (abortRequested) {
+        cancelTransport();
       }
     } catch (error) {
       rejectOnce(
@@ -111,43 +157,68 @@ const gmRequest = (
   });
 };
 
-const RETRY_DELAYS = [300, 800, 2000];
-
-const postAttempt = async (
+const gmRequest = (
+  method: "GET" | "POST",
   url: string,
-  body: string,
-  referer: string | undefined,
-  extraHeaders: Record<string, string> | undefined,
-  attempt: number,
-  options?: GmRequestOptions
-): Promise<string> => {
-  try {
-    const response = await gmRequest(
-      "POST",
-      url,
-      referer,
-      extraHeaders,
-      body,
-      options
-    );
-    return response.responseText;
-  } catch (error) {
-    const retryDelay = RETRY_DELAYS[attempt];
-    if (retryDelay === undefined) {
-      throw error;
-    }
-    await delay(retryDelay);
-    return postAttempt(url, body, referer, extraHeaders, attempt + 1, options);
-  }
-};
+  referer?: string,
+  extraHeaders?: Record<string, string>,
+  data?: string | FormData,
+  options: GmRequestOptions = {}
+): Promise<GmResponse> =>
+  gmTransport(
+    method,
+    url,
+    {
+      ...(data === undefined ? {} : { data }),
+      ...(extraHeaders ? { extraHeaders } : {}),
+      options,
+      ...(referer ? { referer } : {}),
+    },
+    (response) => ({
+      finalUrl: response.finalUrl || url,
+      responseText: response.responseText,
+      status: response.status,
+    })
+  );
 
-const gmPost = (
+const gmGetBlob = (
+  url: string,
+  referer?: string,
+  options: GmRequestOptions = {}
+): Promise<Blob> =>
+  gmTransport(
+    "GET",
+    url,
+    {
+      options,
+      ...(referer ? { referer } : {}),
+      responseType: "blob",
+    },
+    (response) => {
+      if (response.response instanceof Blob) {
+        return response.response;
+      }
+      throw new GmResponseUnavailableError("Missing binary blob payload");
+    }
+  );
+
+const gmPost = async (
   url: string,
   body: string,
   referer?: string,
   extraHeaders?: Record<string, string>,
   options?: GmRequestOptions
-): Promise<string> => postAttempt(url, body, referer, extraHeaders, 0, options);
+): Promise<string> => {
+  const response = await gmRequest(
+    "POST",
+    url,
+    referer,
+    extraHeaders,
+    body,
+    options
+  );
+  return response.responseText;
+};
 
 const gmGet = async (url: string, referer?: string): Promise<string> => {
   const response = await gmRequest("GET", url, referer);
@@ -159,9 +230,26 @@ const gmGetResponse = (
   referer?: string,
   options?: GmRequestOptions
 ): Promise<GmResponse> =>
-  gmRequest("GET", url, referer, undefined, undefined, options);
+  gmRequest("GET", url, referer, options?.headers, undefined, options);
 
 const getCk = (): string =>
   (document.cookie.match(/\bck=(?<ck>[^;]+)/u) || [])[1] || "";
 
-export { getCk, gmGet, gmGetResponse, gmPost };
+const gmPostResponse = (
+  url: string,
+  body: string | FormData,
+  referer?: string,
+  headers?: Record<string, string>,
+  options?: GmRequestOptions
+): Promise<GmResponse> =>
+  gmRequest("POST", url, referer, headers, body, options);
+
+export {
+  getCk,
+  gmGet,
+  gmGetBlob,
+  gmGetResponse,
+  gmPost,
+  gmPostResponse,
+  GmResponseUnavailableError,
+};

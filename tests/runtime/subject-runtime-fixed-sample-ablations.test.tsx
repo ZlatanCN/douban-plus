@@ -11,6 +11,7 @@ import {
   sampleData,
   visibleRtScores,
 } from "./subject-runtime-fixed-samples-test-support";
+import { createRatingOutcomeCapture } from "./subject-runtime-rating-outcomes-test-support";
 import { setupSubjectRuntimeHooks } from "./subject-runtime-test-utils";
 
 vi.hoisted(() => {
@@ -46,10 +47,19 @@ describe("SubjectPageRuntime fixed sample ablations", () => {
 
       localStorage.clear();
       const ablatedRequests: string[] = [];
+      const { onRatingUpdate, outcomes } = createRatingOutcomeCapture();
       mockSampleNetwork(variant.id, ablatedRequests);
       const ablatedRoot = renderIntoRoot(
-        <SubjectPageRuntime data={sampleData()} doc={document} />
+        <SubjectPageRuntime
+          data={sampleData()}
+          doc={document}
+          onRatingUpdate={onRatingUpdate}
+        />
       );
+      await vi.waitFor(() => {
+        expect(outcomes.get("mc")?.result.status).toBe("resolved");
+        expect(outcomes.get("rt")?.result.status).toBe("resolved");
+      });
       await assertSourceOutcomes(
         ablatedRoot,
         ablatedRequests,

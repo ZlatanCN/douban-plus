@@ -42,14 +42,13 @@ const CommentModalContent = ({
   const handleClose = useModalClose();
   return (
     <>
-      <div class="atv-modal-accent-bar" />
       <ModalCloseButton
         ariaLabel="关闭短评"
         className="atv-comment-overlay-close"
         onClick={handleClose}
         size={16}
       />
-      <div class="atv-comment-overlay-top">
+      <header class="atv-comment-overlay-top">
         <CommentAvatar
           className="atv-comment-overlay-avatar"
           comment={comment}
@@ -75,13 +74,13 @@ const CommentModalContent = ({
             />
           ) : null}
         </div>
-      </div>
+      </header>
       <div class="atv-comment-overlay-body">{comment.content}</div>
-      <div class="atv-comment-overlay-foot">
-        <span class="atv-comment-overlay-time">{comment.time || ""}</span>
+      <footer class="atv-comment-overlay-foot">
+        <time class="atv-comment-overlay-time">{comment.time}</time>
         <CommentVoteButton
           {...(canVote ? { canVote } : {})}
-          className="atv-comment-overlay-votes"
+          className="atv-social-action atv-comment-overlay-votes"
           comment={comment}
           {...(onVoteStateChange
             ? {
@@ -94,7 +93,7 @@ const CommentModalContent = ({
           onVote={onVote}
           {...(voteState ? { state: voteState } : {})}
         />
-      </div>
+      </footer>
     </>
   );
 };
@@ -108,7 +107,8 @@ const CommentModal = ({
   voteState,
 }: CommentModalProps) => (
   <ModalShell
-    className="atv-comment-overlay"
+    ariaLabel={`${comment.name}的短评`}
+    className="atv-modal-overlay atv-comment-overlay"
     id="atv-comment-overlay"
     onClose={onClose}
     surfaceClassName="atv-comment-overlay-inner"

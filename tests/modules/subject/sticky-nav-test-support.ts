@@ -1,4 +1,16 @@
+import { render } from "preact";
+import type { ComponentChild } from "preact";
+import { onTestFinished } from "vitest";
+
 import type { StickyNavData } from "@/modules/subject/domain";
+
+import { renderIntoRoot } from "../../helpers/render";
+
+const renderNavigation = (node: ComponentChild): HTMLElement => {
+  const root = renderIntoRoot(node);
+  onTestFinished(() => render(null, root));
+  return root;
+};
 
 const rect = (left: number, width: number): DOMRectReadOnly =>
   ({
@@ -29,11 +41,10 @@ const makeData = (overrides?: Partial<StickyNavData>): StickyNavData => ({
 const makeProps = (overrides?: Partial<StickyNavData>) => {
   const data = makeData(overrides);
   return {
+    doc: document,
     sections: data.sections,
     title: data.title.primary || data.title.full,
   };
 };
 
-const noop = (): undefined => undefined;
-
-export { makeProps, noop, rect };
+export { makeProps, rect, renderNavigation };

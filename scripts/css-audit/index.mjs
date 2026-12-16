@@ -2,45 +2,52 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { parseCssSources } from "./css-source.mjs";
+import { matchesHostDom, parseHostHtmlSources } from "./host-dom.mjs";
 import { createAuditState } from "./model.mjs";
-import { listRuntimeSources, loadCssSources } from "./project.mjs";
+import {
+  listRuntimeSources,
+  loadCssSources,
+  loadHtmlSources,
+} from "./project.mjs";
 import { parseRuntimeSources } from "./runtime-source.mjs";
 
-const branchStatus = (branch, state) => {
-  if (!branch.owned) {
-    return "unverified";
-  }
-  const hasDynamicToken = branch.classes.some((name) =>
-    [...state.dynamicClassPrefixes].some((prefix) => name.startsWith(prefix))
-  );
-  if (hasDynamicToken) {
-    return "unverified";
-  }
-  const hasStaticToken =
-    branch.classes.some((name) => state.staticClasses.has(name)) ||
-    branch.ids.some((name) => state.staticIds.has(name));
-  return hasStaticToken ? "live" : "dead";
-};
+const createBranchEvaluator = (state) => {
+  const dynamicPrefixes = [...state.dynamicClassPrefixes];
+  const hostMatchCache = new Map();
+  const hasHostDocs = state.hostDocuments.length > 0;
 
-const ruleStatuses = (state) => {
-  const statuses = new Map();
-  for (const rule of state.cssRules) {
-    const statusesForRule = new Set(
-      rule.branches.map((branch) => branchStatus(branch, state))
+  const matchesHostCached = (selector) => {
+    const cached = hostMatchCache.get(selector);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const matched = matchesHostDom(selector, state);
+    hostMatchCache.set(selector, matched);
+    return matched;
+  };
+
+  return (branch) => {
+    const hasStaticToken =
+      branch.classes.some((name) => state.staticClasses.has(name)) ||
+      branch.ids.some((name) => state.staticIds.has(name)) ||
+      branch.tags.some((name) => state.staticTags.has(name));
+    if (!branch.owned) {
+      if (hasStaticToken || matchesHostCached(branch.selector)) {
+        return "live";
+      }
+      return hasHostDocs ? "dead" : "unverified";
+    }
+    if (hasStaticToken) {
+      return "live";
+    }
+    const hasDynamicToken = branch.classes.some((name) =>
+      dynamicPrefixes.some((prefix) => name.startsWith(prefix))
     );
-    let status = "dead";
-    if (statusesForRule.has("unverified")) {
-      status = "unverified";
-    }
-    if (statusesForRule.has("live")) {
-      status = "live";
-    }
-    statuses.set(rule.id, status);
-  }
-  return statuses;
+    return hasDynamicToken ? "unverified" : "dead";
+  };
 };
 
-const liveCustomProperties = (state, statuses) => {
+const liveCustomProperties = (state, statuses, customPropsByName) => {
   const live = new Set(state.customRoots);
   const pending = [...live];
   for (const declaration of state.declarations) {
@@ -55,10 +62,11 @@ const liveCustomProperties = (state, statuses) => {
   }
   while (pending.length > 0) {
     const name = pending.pop();
-    for (const declaration of state.customProperties) {
-      if (declaration.name !== name) {
-        continue;
-      }
+    const declarations = customPropsByName.get(name);
+    if (!declarations) {
+      continue;
+    }
+    for (const declaration of declarations) {
       for (const dependency of declaration.dependencies) {
         if (!live.has(dependency)) {
           live.add(dependency);
@@ -80,27 +88,26 @@ const locationFor = (finding, state) => {
   return declaration ?? state.customRootLocations.get(finding.name) ?? finding;
 };
 
-const analyzeSources = ({ cssSources, runtimeSources = [] }) => {
-  const state = createAuditState();
-  parseCssSources(cssSources, state);
-  parseRuntimeSources(runtimeSources, state);
+const evaluateRules = (state, findings) => {
+  const evaluateBranch = createBranchEvaluator(state);
+  const statuses = new Map();
 
-  const statuses = ruleStatuses(state);
-  const findings = [];
   for (const rule of state.cssRules) {
+    let hasLive = false;
+    let hasUnverified = false;
     for (const branch of rule.branches) {
-      const status = branchStatus(branch, state);
-      if (status === "dead") {
+      const status = evaluateBranch(branch);
+      if (status === "live") {
+        hasLive = true;
+      } else if (status === "dead") {
         findings.push({
           file: branch.file,
           kind: rule.branches.length > 1 ? "dead-selector-branch" : "dead-rule",
           line: branch.line,
           selector: branch.selector,
         });
-      } else if (
-        status === "unverified" &&
-        (branch.classes.length > 0 || branch.ids.length > 0)
-      ) {
+      } else {
+        hasUnverified = true;
         state.unverified.push({
           file: branch.file,
           kind: "host-dependent",
@@ -110,9 +117,46 @@ const analyzeSources = ({ cssSources, runtimeSources = [] }) => {
         });
       }
     }
+    let ruleStatus = "dead";
+    if (hasUnverified) {
+      ruleStatus = "unverified";
+    }
+    if (hasLive) {
+      ruleStatus = "live";
+    }
+    statuses.set(rule.id, ruleStatus);
+  }
+  return statuses;
+};
+
+const analyzeSources = ({
+  cssSources,
+  hostHtmlSources = [],
+  runtimeSources = [],
+}) => {
+  const state = createAuditState();
+  parseCssSources(cssSources, state);
+  parseRuntimeSources(runtimeSources, state);
+  parseHostHtmlSources(hostHtmlSources, state);
+
+  const findings = [];
+  const statuses = evaluateRules(state, findings);
+
+  const customPropsByName = new Map();
+  for (const declaration of state.customProperties) {
+    let list = customPropsByName.get(declaration.name);
+    if (!list) {
+      list = [];
+      customPropsByName.set(declaration.name, list);
+    }
+    list.push(declaration);
   }
 
-  const liveProperties = liveCustomProperties(state, statuses);
+  const liveProperties = liveCustomProperties(
+    state,
+    statuses,
+    customPropsByName
+  );
   for (const declaration of state.customProperties) {
     if (!liveProperties.has(declaration.name)) {
       findings.push({ ...declaration, kind: "dead-custom-property" });
@@ -122,9 +166,7 @@ const analyzeSources = ({ cssSources, runtimeSources = [] }) => {
   for (const name of liveProperties) {
     if (
       name.startsWith("--atv-") &&
-      !state.customProperties.some(
-        (declaration) => declaration.name === name
-      ) &&
+      !customPropsByName.has(name) &&
       !state.runtimeProvided.has(name)
     ) {
       findings.push({
@@ -146,7 +188,16 @@ const analyzeSources = ({ cssSources, runtimeSources = [] }) => {
     }
   }
 
-  return { errors: state.errors, findings, unverified: state.unverified };
+  const result = {
+    errors: state.errors,
+    findings,
+    runtimeExpressions: state.runtimeExpressions,
+    unverified: state.unverified,
+  };
+  for (const window of state.hostWindows) {
+    window.close();
+  }
+  return result;
 };
 
 const printLocation = (finding) => {
@@ -171,6 +222,7 @@ const main = () => {
   const root = path.resolve("src");
   const result = analyzeSources({
     cssSources: loadCssSources(path.join(root, "styles.css")),
+    hostHtmlSources: loadHtmlSources(path.resolve("tests/fixtures")),
     runtimeSources: listRuntimeSources(root),
   });
   if (process.argv.includes("--json")) {
@@ -195,7 +247,11 @@ const main = () => {
     }
   }
   process.exitCode =
-    result.errors.length > 0 || result.findings.length > 0 ? 1 : 0;
+    result.errors.length > 0 ||
+    result.findings.length > 0 ||
+    result.unverified.length > 0
+      ? 1
+      : 0;
 };
 
 export { analyzeSources };

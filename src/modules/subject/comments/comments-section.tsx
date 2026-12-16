@@ -1,5 +1,6 @@
 import type { AccountActionGuard, Comment } from "@/modules/subject/domain";
 import { Section } from "@/shared/components/layout/section";
+import { handleNativeNavigationLink } from "@/shared/runtime/native-navigation";
 import type { VotePersistOptions } from "@/shared/voting/vote-state";
 
 import { getSubjectSectionCopy } from "../navigation/section-copy";
@@ -12,6 +13,7 @@ type CommentsSectionProps = {
   comments: Comment[];
   getVoteState?: (comment: Comment) => CommentVoteState;
   onOpen: (comment: Comment) => void;
+  onOpenAll?: (href: string, trigger: HTMLAnchorElement) => void;
   onVoteStateChange?: (
     comment: Comment,
     state: CommentVoteState,
@@ -26,6 +28,7 @@ const CommentsSection = ({
   comments,
   getVoteState,
   onOpen,
+  onOpenAll,
   onVoteStateChange,
   onVote,
   subjectId,
@@ -34,16 +37,31 @@ const CommentsSection = ({
     return null;
   }
 
+  const href = `https://movie.douban.com/subject/${subjectId}/comments?status=P`;
   return (
     <Section
+      actions={
+        subjectId && onOpenAll ? (
+          <a
+            aria-haspopup="dialog"
+            class="atv-section-more"
+            href={href}
+            onClick={(event) => {
+              const trigger = event.currentTarget;
+              handleNativeNavigationLink(event, false, () =>
+                onOpenAll(href, trigger)
+              );
+            }}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            查看全部 →
+          </a>
+        ) : null
+      }
       id="atv-comments"
-      {...(subjectId
-        ? {
-            moreLink: {
-              href: `https://movie.douban.com/subject/${subjectId}/comments?status=P`,
-              text: "查看全部 →",
-            },
-          }
+      {...(subjectId && !onOpenAll
+        ? { moreLink: { href, text: "查看全部 →" } }
         : {})}
       title={getSubjectSectionCopy("comments")}
     >

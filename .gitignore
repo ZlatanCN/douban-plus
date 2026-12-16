@@ -16,3 +16,4 @@ plans/
 .workbuddy
 .pi
 artifacts/live-rating-audit.md
+.vitest/

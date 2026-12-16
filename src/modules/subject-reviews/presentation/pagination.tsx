@@ -1,3 +1,5 @@
+import { PaginationBar } from "@/shared/components/subpage/pagination-bar";
+
 import type { SubjectReviewsNavigationState } from "../runtime/navigation";
 
 type PaginationNavProps = {
@@ -12,7 +14,7 @@ type PaginationNavProps = {
     show: boolean;
   };
   locked: boolean;
-  onNavigate: (href: string, label: string) => void;
+  onNavigate: (event: MouseEvent, href: string, label: string) => void;
 };
 
 type PaginationLink =
@@ -151,106 +153,15 @@ const PaginationNav = ({
     return null;
   }
   return (
-    <nav
-      aria-label="影评分页"
-      class="atv-subject-reviews-pagination is-condensed"
-    >
-      {prevHref ? (
-        <a
-          aria-label="上一页"
-          class="atv-subject-reviews-pagination-prev"
-          href={prevHref}
-          onClick={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey ||
-              locked
-            ) {
-              return;
-            }
-            event.preventDefault();
-            onNavigate(prevHref, prevLabel);
-          }}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M9 3L5 7L9 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </a>
-      ) : (
-        <span class="atv-subject-reviews-pagination-prev atv-subject-reviews-pagination-disabled">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M9 3L5 7L9 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-      )}
-      {hasIndicator && (
-        <span class="atv-subject-reviews-pagination-indicator">
-          {currentPageStr}
-          <span class="atv-subject-reviews-pagination-sep">/</span>
-          {totalPageStr}
-        </span>
-      )}
-      {nextHref ? (
-        <a
-          aria-label="下一页"
-          class="atv-subject-reviews-pagination-next"
-          href={nextHref}
-          onClick={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey ||
-              locked
-            ) {
-              return;
-            }
-            event.preventDefault();
-            onNavigate(nextHref, nextLabel);
-          }}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M5 3L9 7L5 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </a>
-      ) : (
-        <span class="atv-subject-reviews-pagination-next atv-subject-reviews-pagination-disabled">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M5 3L9 7L5 11"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-      )}
-    </nav>
+    <PaginationBar
+      ariaLabel="影评分页"
+      indicator={hasIndicator ? `${currentPageStr} / ${totalPageStr}` : null}
+      locked={locked}
+      nextHref={nextHref}
+      onNext={(event) => nextHref && onNavigate(event, nextHref, nextLabel)}
+      onPrev={(event) => prevHref && onNavigate(event, prevHref, prevLabel)}
+      prevHref={prevHref}
+    />
   );
 };
 

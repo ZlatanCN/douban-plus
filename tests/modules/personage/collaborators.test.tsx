@@ -40,7 +40,11 @@ const collaborators: PersonageCollaboratorsData = {
 describe(PersonageCollaborators, () => {
   it("presents loaded collaborators as an ordered credit list", () => {
     const root = renderIntoRoot(
-      <PersonageCollaborators collaborators={collaborators} />
+      <PersonageCollaborators
+        collaborators={collaborators}
+        id="atv-personage-collaborators"
+        title="合作"
+      />
     );
     const renderedEntries = [
       ...root.querySelectorAll<HTMLElement>(".atv-personage-collaborator"),
@@ -66,9 +70,9 @@ describe(PersonageCollaborators, () => {
         [...entry.querySelectorAll("a")].map((link) => link.textContent),
       ])
     ).toStrictEqual([
-      ["1", "合作者甲", "20 次合作", ["合作者甲", "查看共同作品 ↗"]],
-      ["2", "合作者乙", "12 次合作", ["合作者乙", "查看共同作品 ↗"]],
-      ["3", "合作者丙", "9 次合作", ["合作者丙", "查看共同作品 ↗"]],
+      ["01", "合作者甲", "20 次合作", ["合作者甲", "查看共同作品 ↗"]],
+      ["02", "合作者乙", "12 次合作", ["合作者乙", "查看共同作品 ↗"]],
+      ["03", "合作者丙", "9 次合作", ["合作者丙", "查看共同作品 ↗"]],
     ]);
     expect(root.querySelector("svg")).toBeNull();
     expect(root.querySelector("button")).toBeNull();
@@ -76,7 +80,11 @@ describe(PersonageCollaborators, () => {
 
   it("keeps person and shared-work destinations explicit for every collaborator", () => {
     const root = renderIntoRoot(
-      <PersonageCollaborators collaborators={collaborators} />
+      <PersonageCollaborators
+        collaborators={collaborators}
+        id="atv-personage-collaborators"
+        title="合作"
+      />
     );
 
     expect(

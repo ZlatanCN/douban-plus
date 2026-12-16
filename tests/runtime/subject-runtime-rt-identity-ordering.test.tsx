@@ -109,9 +109,12 @@ describe("SubjectPageRuntime RT identity completion order", () => {
       <SubjectPageRuntime data={makeData()} doc={document} />
     );
     await vi.waitFor(() => {
-      expect(root.querySelector(".atv-rt-stale")?.textContent).toBe("旧评分");
+      expect(root.querySelector(".atv-rt-score-value")?.textContent).toBe(
+        "89%"
+      );
       expect(oldPageStarted).toBeTruthy();
     });
+    expect(root.querySelector(".atv-rt-stale")).toBeNull();
 
     oldPageResponse.resolve({ body: shawshank, finalUrl: oldUrl });
     await vi.waitFor(() => {

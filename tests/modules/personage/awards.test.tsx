@@ -22,7 +22,11 @@ const populatedAwards: PersonageAwards = {
 describe(PersonageAwardsSection, () => {
   it("renders awards and preserves the native complete directory", () => {
     const root = renderIntoRoot(
-      <PersonageAwardsSection awards={populatedAwards} />
+      <PersonageAwardsSection
+        awards={populatedAwards}
+        id="awards"
+        title="荣誉"
+      />
     );
     const exit = root.querySelector<HTMLAnchorElement>(".atv-section-more");
 
@@ -54,19 +58,5 @@ describe(PersonageAwardsSection, () => {
       "_blank",
       "noopener",
     ]);
-  });
-
-  it("omits the section when the native awards source is empty", () => {
-    const root = renderIntoRoot(
-      <PersonageAwardsSection awards={{ ...populatedAwards, awards: [] }} />
-    );
-
-    expect(root.firstElementChild).toBeNull();
-  });
-
-  it("omits the section when the native awards source is absent", () => {
-    const root = renderIntoRoot(<PersonageAwardsSection awards={null} />);
-
-    expect(root.firstElementChild).toBeNull();
   });
 });

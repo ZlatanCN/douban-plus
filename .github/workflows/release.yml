@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -80,11 +81,13 @@ jobs:
         run: |
           test -s dist/douban-plus.user.js
           test -s dist/douban-plus.meta.js
+          git diff --exit-code --stat -- dist/douban-plus.user.js dist/douban-plus.meta.js
 
       - name: Publish GitHub Release
         if: steps.version.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
           TAG_EXISTS: ${{ steps.version.outputs.tag_exists }}
         run: |
@@ -93,18 +96,30 @@ jobs:
               dist/douban-plus.user.js \
               dist/douban-plus.meta.js \
               --clobber
-          elif [ "$TAG_EXISTS" = "true" ]; then
-            gh release create "$RELEASE_TAG" \
-              dist/douban-plus.user.js \
-              dist/douban-plus.meta.js \
-              --verify-tag \
-              --generate-notes \
-              --title "$RELEASE_TAG"
-          else
-            gh release create "$RELEASE_TAG" \
-              dist/douban-plus.user.js \
-              dist/douban-plus.meta.js \
-              --target "$GITHUB_SHA" \
-              --generate-notes \
-              --title "$RELEASE_TAG"
+            exit 0
           fi
+
+          options=(--generate-notes --title "$RELEASE_TAG")
+          if [ "$TAG_EXISTS" = "true" ]; then
+            options+=(--verify-tag)
+          else
+            options+=(--target "$GITHUB_SHA")
+          fi
+
+          if [ -n "$GEMINI_API_KEY" ]; then
+            if notes_dir="$(mktemp -d)" && timeout 120s node scripts/release-notes.mjs "$notes_dir/body" "$notes_dir/base-tag"; then
+              if [ -s "$notes_dir/body" ]; then
+                options+=(--notes-file "$notes_dir/body" --notes-start-tag "$(<"$notes_dir/base-tag")")
+              fi
+            else
+              echo "::warning::Release summary unavailable. Using GitHub-generated notes."
+            fi
+            if [ -n "$notes_dir" ]; then
+              trap 'rm -rf "$notes_dir"' EXIT
+            fi
+          fi
+
+          gh release create "$RELEASE_TAG" \
+            dist/douban-plus.user.js \
+            dist/douban-plus.meta.js \
+            "${options[@]}"

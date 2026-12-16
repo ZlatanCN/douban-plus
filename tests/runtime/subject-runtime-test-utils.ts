@@ -126,13 +126,16 @@ const makeData = (overrides?: Partial<DoubanData>): DoubanData => ({
   ...overrides,
 });
 
+type RtSnapshotFixture = RtRating & { contextImdbId: string | null };
+
 const makeRtSnapshot = (
-  overrides?: Partial<RtRating>,
+  overrides?: Partial<RtSnapshotFixture>,
   fetchedAt: number = Date.now()
-): RtRating => ({
+): RtSnapshotFixture => ({
   audienceCount: { kind: "range", lowerBound: 250_000 },
   audienceGroup: "all",
   audienceScore: 98,
+  contextImdbId: null,
   criticsCount: { kind: "exact", value: 147 },
   criticsScore: 89,
   fetchedAt,

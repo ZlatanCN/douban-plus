@@ -48,16 +48,15 @@
   }
 }
 
-.atv-hero-teaser-content {
-  display: block;
-}
-
 /* Shared affordance for every control that opens the image-preview modal. */
 .atv-image-preview-trigger {
   box-shadow: 0 16px 40px rgb(0 0 0 / 46%);
   transition:
     transform var(--atv-duration-hover) var(--atv-ease-out),
     box-shadow var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-image-preview-trigger:not(.atv-poster-frame) {
   will-change: transform;
 }
 
@@ -67,7 +66,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .atv-image-preview-trigger:hover {
+  .atv-image-preview-trigger:not(.atv-poster-frame):hover {
     box-shadow: 0 24px 64px rgb(0 0 0 / 56%);
     transform: translateY(-3px);
   }
@@ -85,10 +84,6 @@
 
   .atv-carousel {
     scroll-behavior: auto;
-  }
-
-  .atv-spinner {
-    animation: none;
   }
 
   .atv-modal-accent-bar {
@@ -122,15 +117,8 @@
   .atv-discussion-row:active,
   .atv-series-card:hover,
   .atv-cast-card:hover,
-  .atv-rec-card:hover .atv-rec-poster,
   .atv-trailer-tile:hover,
-  .atv-hero-more.is-open svg {
-    transform: none;
-  }
-
-  .atv-photo-tile {
-    animation: none;
-    opacity: 1;
+  .atv-rec-card:active {
     transform: none;
   }
 }
@@ -159,12 +147,6 @@
   .atv-chip {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-
-  .atv-series-badge {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--atv-scrim-overlay);
   }
 
   .atv-trailer-label {
@@ -219,10 +201,6 @@
   .atv-btn-secondary {
     border-color: var(--atv-border-emphasis);
     background: var(--atv-bg-hover-strong);
-  }
-
-  .atv-series-badge {
-    background: rgb(0 0 0 / 85%);
   }
 
   .atv-trailer-label {

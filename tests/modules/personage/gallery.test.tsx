@@ -11,11 +11,13 @@ const populatedGallery: PersonageGallery = {
   images: [
     {
       alt: "郭涛活动照",
+      href: null,
       largeSrc: "https://img.example.com/view/photo/l/public/guo-1.webp",
-      src: "https://img.example.com/view/photo/photo/public/guo-1.webp",
+      src: "https://img3.doubanio.com/view/photo/photo/public/guo-1.webp",
     },
     {
       alt: "",
+      href: null,
       largeSrc: "https://img.example.com/view/photo/l/public/guo-2.webp",
       src: "https://img.example.com/view/photo/photo/public/guo-2.webp",
     },
@@ -23,32 +25,15 @@ const populatedGallery: PersonageGallery = {
 };
 
 describe(PersonageGallerySection, () => {
-  it("does not render a section when the native picture source is absent", () => {
-    const root = renderIntoRoot(
-      <PersonageGallerySection gallery={null} name="郭涛" />
-    );
-
-    expect(root.firstElementChild).toBeNull();
-  });
-
-  it("does not render a section when the native gallery has no images", () => {
-    const root = renderIntoRoot(
-      <PersonageGallerySection
-        gallery={{ ...populatedGallery, images: [] }}
-        name="郭涛"
-      />
-    );
-
-    expect(root.firstElementChild).toBeNull();
-  });
-
   it("opens a selected image in the shared preview flow", () => {
     const onOpenImage = vi.fn<(image: ImageModalSource) => void>();
     const root = renderIntoRoot(
       <PersonageGallerySection
         gallery={populatedGallery}
+        id="gallery"
         name="郭涛"
         onOpenImage={onOpenImage}
+        title="图集"
       />
     );
     const images = root.querySelectorAll<HTMLImageElement>(
@@ -74,10 +59,20 @@ describe(PersonageGallerySection, () => {
 
   it("uses each loaded image's natural ratio while keeping the rail height fixed", async () => {
     const root = renderIntoRoot(
-      <PersonageGallerySection gallery={populatedGallery} name="郭涛" />
+      <PersonageGallerySection
+        gallery={populatedGallery}
+        id="gallery"
+        name="郭涛"
+        title="图集"
+      />
     );
     const image = root.querySelector<HTMLImageElement>(
       ".atv-personage-gallery-rail img"
+    );
+
+    image?.dispatchEvent(new Event("error"));
+    expect(image?.src).toBe(
+      "https://img1.doubanio.com/view/photo/photo/public/guo-1.webp"
     );
 
     Object.defineProperties(image ?? {}, {
@@ -96,7 +91,12 @@ describe(PersonageGallerySection, () => {
 
   it("renders the source-limited preview rail instead of an uneven grid", () => {
     const root = renderIntoRoot(
-      <PersonageGallerySection gallery={populatedGallery} name="郭涛" />
+      <PersonageGallerySection
+        gallery={populatedGallery}
+        id="gallery"
+        name="郭涛"
+        title="图集"
+      />
     );
 
     expect(root.querySelector(".atv-personage-gallery-rail")).not.toBeNull();

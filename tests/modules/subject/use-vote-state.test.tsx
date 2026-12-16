@@ -67,6 +67,18 @@ const TestHarness = ({
       >
         persist first
       </button>
+      <button
+        data-testid="reconcile"
+        onClick={() =>
+          votes.reconcileItems([
+            { ...items[0], count: 25 },
+            { ...items[1], count: 30 },
+          ])
+        }
+        type="button"
+      >
+        reconcile
+      </button>
       <span data-testid="first-state">
         {firstState.count}:{String(firstState.voted)}
       </span>
@@ -137,6 +149,22 @@ describe(useVoteState, () => {
     expect(
       root.querySelector('[data-testid="second-state"]')?.textContent
     ).toBe("2:false");
+  });
+
+  it("updates fresh server counts while preserving a local vote", async () => {
+    const root = renderHarness();
+    root
+      .querySelector<HTMLButtonElement>('[data-testid="update-first"]')
+      ?.click();
+    root.querySelector<HTMLButtonElement>('[data-testid="reconcile"]')?.click();
+    await Promise.resolve();
+
+    expect(root.querySelector('[data-testid="first-state"]')?.textContent).toBe(
+      "10:true"
+    );
+    expect(
+      root.querySelector('[data-testid="second-state"]')?.textContent
+    ).toBe("30:false");
   });
 
   it("merges current vote state into the item", async () => {

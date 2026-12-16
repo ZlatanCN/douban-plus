@@ -1,204 +1,1245 @@
-/* ---------- Login Prompt Modal ---------- */
-dialog::backdrop {
-  background: transparent;
+/* ── Compact Native Login Modal ────────────────────────────────── */
+
+.atv-modal-overlay.atv-login-overlay {
+  padding: 20px;
 }
 
-.atv-login-modal {
-  position: fixed;
-  z-index: 10000;
+.atv-modal.atv-login-surface {
+  position: relative;
+  overflow: hidden;
+  width: min(408px, 100%);
+  max-height: min(92vh, 660px);
+  padding: 0;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-xl);
+  background: var(--atv-bg-card);
+  box-shadow: var(--atv-shadow-modal);
+  color: var(--atv-text-primary);
+  font-family: var(--atv-font-sans);
+}
+
+.atv-login-root {
+  position: relative;
   display: flex;
-  width: 100vw;
-  min-height: 100vh;
+  overflow: hidden;
+  max-height: inherit;
+  flex-direction: column;
+}
+
+.atv-login-sheet-handle {
+  display: none;
+  width: 36px;
+  height: 4px;
+  flex: none;
+  border-radius: 2px;
+  margin: 10px auto 0;
+  background: var(--atv-border-strong);
+}
+
+.atv-login-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--atv-border-medium) transparent;
+  scrollbar-width: thin;
+}
+
+/* ---------- Header ---------- */
+.atv-login-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 10px;
+}
+
+.atv-login-header-lead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.atv-login-emblem {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: 9px;
+  background: var(--atv-bg-secondary);
+  place-items: center;
+}
+
+.atv-login-heading-group {
+  min-width: 0;
+}
+
+.atv-login-title {
+  overflow: hidden;
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-family: var(--atv-font-display);
+  font-size: var(--atv-type-title-md);
+  font-weight: var(--atv-font-weight-semibold);
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atv-login-subtitle {
+  margin: 2px 0 0;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  line-height: 1.4;
+}
+
+.atv-login-icon-circle-btn,
+.atv-modal-close.atv-login-modal-close {
+  position: static;
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex: none;
   align-items: center;
   justify-content: center;
-  padding: max(24px, env(safe-area-inset-top))
-    max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
-    max(24px, env(safe-area-inset-left));
-  border: none;
+  padding: 0;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: 50%;
   margin: 0;
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
-  backdrop-filter: blur(16px) saturate(1.15);
-  background: var(--atv-scrim-overlay);
-  inset: 0;
-  overscroll-behavior: contain;
+  appearance: none;
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  inset: auto;
+  transition:
+    transform var(--atv-duration-press) var(--atv-ease-out),
+    color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    border-color var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
-.atv-login-modal-inner {
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-icon-circle-btn:hover,
+  .atv-modal-close.atv-login-modal-close:hover {
+    border-color: var(--atv-border-medium);
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
+  }
+}
+
+.atv-login-icon-circle-btn:active,
+.atv-modal-close.atv-login-modal-close:active {
+  transform: scale(0.96);
+}
+
+.atv-login-icon-circle-btn:focus-visible,
+.atv-modal-close.atv-login-modal-close:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- Segmented Switcher ---------- */
+.atv-login-segmented {
   position: relative;
-  overflow: auto;
-  width: min(100%, 424px);
-  max-height: min(736px, calc(100dvh - 48px));
-  box-sizing: border-box;
-  padding: 30px 22px 22px;
+  display: grid;
+  padding: 3px;
   border: 1px solid var(--atv-border-subtle);
-  border-radius: 20px;
+  border-radius: var(--atv-radius-pill);
+  margin-bottom: 18px;
   background: var(--atv-bg-secondary);
-  box-shadow:
-    inset 0 1px 0 var(--atv-border-subtle),
-    0 24px 80px rgb(0 0 0 / 55%);
+  gap: 3px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.atv-login-segmented.is-two {
+  margin-bottom: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.atv-login-seg-tab {
+  height: 34px;
+  border: 0;
+  border-radius: var(--atv-radius-pill);
+  background: transparent;
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  font-size: var(--atv-type-caption);
+  font-weight: var(--atv-font-weight-medium);
+  transition:
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-seg-tab:hover:not([aria-selected="true"]) {
+    color: var(--atv-text-primary);
+  }
+}
+
+.atv-login-seg-tab[aria-selected="true"] {
+  background: var(--atv-bg-tertiary);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
   color: var(--atv-text-primary);
-  scrollbar-width: none;
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-login-seg-tab:active {
+  transform: scale(0.96);
+}
+
+.atv-login-seg-tab:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- Dynamic Stage ---------- */
+.atv-login-stage {
+  display: flex;
+  min-height: 248px;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.atv-login-stage.is-top-aligned {
+  justify-content: flex-start;
+}
+
+/* ---------- QR Panel ---------- */
+.atv-login-qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  padding-block: 4px 2px;
   text-align: center;
 }
 
-.atv-login-modal-inner::-webkit-scrollbar {
-  display: none;
-}
-
-.atv-modal-close.atv-login-modal-close {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  border-color: var(--atv-border-subtle);
+.atv-login-qr-housing {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-xl);
   background: var(--atv-bg-elevated);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+.atv-login-qr-plate {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: 168px;
+  height: 168px;
+  padding: 11px;
+  border-radius: 10px;
+  background: #fafafa;
+  outline: 1px solid var(--atv-artwork-outline);
+  outline-offset: -1px;
+  place-items: center;
+}
+
+.atv-login-qr-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition:
+    filter var(--atv-duration-feedback) var(--atv-ease-out),
+    opacity var(--atv-duration-feedback) var(--atv-ease-out);
+}
+
+.atv-login-qr-housing.is-expired .atv-login-qr-svg {
+  filter: blur(5px);
+  opacity: 0.24;
+}
+
+.atv-login-qr-expired-veil {
+  position: absolute;
+  display: grid;
+  backdrop-filter: blur(2px);
+  background: rgb(18 18 20 / 64%);
+  inset: 0;
+  place-items: center;
+}
+
+.atv-login-qr-refresh-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--atv-accent-border-strong);
+  border-radius: 50%;
+  background: var(--atv-accent);
+  box-shadow: 0 10px 26px rgb(65 190 93 / 34%);
+  color: var(--atv-text-on-accent);
+  cursor: pointer;
+  place-items: center;
+  transition:
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-qr-refresh-icon:hover {
+    background: var(--atv-accent-bright);
+  }
+}
+
+.atv-login-qr-refresh-icon:active {
+  transform: scale(0.96);
+}
+
+.atv-login-qr-refresh-icon:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 3px;
+}
+
+.atv-login-qr-caption {
+  margin: 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-body-sm);
+  line-height: 1.45;
+}
+
+.atv-login-qr-caption strong {
+  color: var(--atv-text-primary);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-login-qr-sub {
+  margin: -8px 0 0;
   color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
 }
 
-.atv-modal-close.atv-login-modal-close:hover {
-  border-color: var(--atv-border-strong);
-  background: var(--atv-bg-hover-strong);
-  color: var(--atv-text-primary);
+/* ---------- Skeleton ---------- */
+.atv-login-skel-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-block: 8px;
 }
 
-.atv-login-modal-title {
-  margin: 0 42px 6px;
+.atv-login-skel-qr-box {
+  width: 188px;
+  height: 188px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-xl);
+}
+
+.atv-login-skel-line {
+  height: 13px;
+  border-radius: 6px;
+}
+
+.atv-login-skel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- Status Hero ---------- */
+.atv-login-status-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  text-align: center;
+}
+
+.atv-login-status-medallion {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--atv-accent-border-strong);
+  border-radius: 50%;
+  background: var(--atv-accent-active);
+  box-shadow: 0 0 0 8px rgb(65 190 93 / 6%);
+  color: var(--atv-accent-bright);
+  place-items: center;
+}
+
+.atv-login-status-medallion.is-danger {
+  border-color: rgb(255 69 58 / 38%);
+  background: rgb(255 69 58 / 10%);
+  box-shadow: 0 0 0 8px rgb(255 69 58 / 6%);
+  color: #ff857d;
+}
+
+.atv-login-status-medallion.is-weibo {
+  border-color: rgb(255 107 107 / 44%);
+  background: rgb(255 107 107 / 12%);
+  box-shadow: 0 0 0 8px rgb(255 107 107 / 6%);
+  color: #ff7a72;
+}
+
+.atv-login-status-medallion.is-qq {
+  border-color: rgb(74 168 255 / 44%);
+  background: rgb(74 168 255 / 12%);
+  box-shadow: 0 0 0 8px rgb(74 168 255 / 6%);
+  color: #6ab9ff;
+}
+
+.atv-login-status-title {
+  margin: 0;
   color: var(--atv-text-primary);
-  font-size: var(--atv-type-title-md);
+  font-size: 0.9688rem;
   font-weight: var(--atv-font-weight-semibold);
   line-height: 1.35;
-  text-wrap: balance;
 }
 
-.atv-login-modal-desc {
-  max-width: 300px;
-  margin: 0 auto 14px;
-  color: var(--atv-text-tertiary);
+.atv-login-status-desc {
+  max-width: 296px;
+  margin: -4px 0 0;
+  color: var(--atv-text-secondary);
   font-size: var(--atv-type-caption);
   line-height: 1.55;
   text-wrap: pretty;
 }
 
-.atv-login-modal-status {
-  min-height: 20px;
-  margin: 8px 0 0;
+.atv-login-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  gap: 8px;
+}
+
+.atv-login-diag-box {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-sm);
+  margin-top: 4px;
+  background: var(--atv-bg-hover);
   color: var(--atv-text-tertiary);
   font-size: var(--atv-type-caption-sm);
-  line-height: 1.5;
+  line-height: 1.55;
+  text-align: start;
 }
 
-.atv-login-modal-status[hidden] {
-  display: none;
+.atv-login-diag-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.atv-login-modal-native {
+.atv-login-diag-row strong {
+  color: var(--atv-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Forms & Inputs ---------- */
+.atv-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.atv-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.atv-login-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atv-login-field-label {
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  font-weight: var(--atv-font-weight-medium);
+}
+
+.atv-login-aux-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.atv-login-form-hint {
+  margin: -2px 0 0;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  line-height: 1.45;
+}
+
+.atv-login-text-btn {
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--atv-radius-xs);
+  background: transparent;
+  color: var(--atv-text-tertiary);
+  cursor: pointer;
+  font-size: var(--atv-type-caption-sm);
+  font-weight: var(--atv-font-weight-medium);
+  transition: color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+.atv-login-text-btn.is-accent {
+  color: var(--atv-accent-bright);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-text-btn:hover {
+    color: var(--atv-accent-bright);
+  }
+}
+
+.atv-login-text-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+.atv-login-input-shell {
   position: relative;
-  overflow: hidden;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px;
-  border-radius: 16px;
-  margin-top: 10px;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-elevated);
+  transition:
+    border-color var(--atv-duration-feedback) var(--atv-ease-out),
+    background var(--atv-duration-feedback) var(--atv-ease-out),
+    box-shadow var(--atv-duration-feedback) var(--atv-ease-out);
 }
 
-.atv-login-modal-native::before {
+.atv-login-input-shell:focus-within {
+  border-color: var(--atv-accent-border-strong);
+  background: rgb(255 255 255 / 7.5%);
+  box-shadow: 0 0 0 3px rgb(65 190 93 / 14%);
+}
+
+.atv-login-input-shell.is-invalid {
+  border-color: var(--atv-danger);
+  background: rgb(255 69 58 / 6%);
+}
+
+.atv-login-input-shell.is-invalid:focus-within {
+  box-shadow: 0 0 0 3px rgb(255 69 58 / 18%);
+}
+
+.atv-login-area-wrap {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.atv-login-area-trigger {
+  display: inline-flex;
+  height: 42px;
+  flex: none;
+  align-items: center;
+  padding: 0 10px 0 12px;
+  border: 0;
+  background: transparent;
+  border-inline-end: 1px solid var(--atv-border-subtle);
+  color: var(--atv-text-emphasis);
+  cursor: pointer;
+  font-size: var(--atv-type-body-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-medium);
+  gap: 4px;
+  transition: color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-area-trigger:hover {
+    color: var(--atv-text-primary);
+  }
+}
+
+.atv-login-area-trigger:focus-visible {
+  border-radius: var(--atv-radius-md) 0 0 var(--atv-radius-md);
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: -2px;
+}
+
+.atv-login-area-popover {
   position: absolute;
-  z-index: 2;
-  border-radius: 10px;
-  background: var(--atv-bg-hover);
-  content: "";
-  inset: 10px;
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity var(--atv-duration-feedback) ease;
+  z-index: 25;
+  top: calc(100% + 6px);
+  overflow: hidden;
+  width: min(264px, 100%);
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-md);
+  animation: atv-login-pop-in 160ms var(--atv-ease-out);
+  background: var(--atv-bg-secondary);
+  box-shadow: var(--atv-shadow-popover);
+  inset-inline-start: 0;
+  transform-origin: top left;
 }
 
-.atv-login-modal-native:empty {
-  min-height: 360px;
+@keyframes atv-login-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
-.atv-login-modal-native[aria-busy="true"] {
-  min-height: 360px;
+.atv-login-area-search-wrap {
+  padding: 8px;
+  border-block-end: 1px solid var(--atv-border-subtle);
 }
 
-.atv-login-modal-native.is-ready::before {
-  opacity: 0;
+.atv-login-area-search {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-bg-elevated);
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-caption);
+  outline: none;
 }
 
-.atv-login-modal-native > iframe,
-.atv-login-modal-iframe {
+.atv-login-area-search:focus {
+  border-color: var(--atv-accent-border-strong);
+}
+
+.atv-login-area-search::placeholder {
+  color: var(--atv-text-tertiary);
+}
+
+.atv-login-area-list {
+  max-height: 184px;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--atv-border-medium) transparent;
+  scrollbar-width: thin;
+}
+
+.atv-login-area-option {
+  display: flex;
+  width: 100%;
+  height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--atv-radius-sm);
+  background: transparent;
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  font-size: var(--atv-type-caption);
+  transition:
+    background 140ms var(--atv-ease-out),
+    color 140ms var(--atv-ease-out);
+}
+
+.atv-login-area-code {
+  color: var(--atv-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-area-option:hover {
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
+  }
+}
+
+.atv-login-area-option[aria-selected="true"] {
+  background: var(--atv-accent-active);
+  color: var(--atv-accent-bright);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-login-area-option[aria-selected="true"] .atv-login-area-code {
+  color: var(--atv-accent-bright);
+}
+
+.atv-login-area-empty {
+  padding: 16px 10px;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  text-align: center;
+}
+
+.atv-login-input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  caret-color: var(--atv-accent-bright);
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-body);
+  outline: none;
+}
+
+.atv-login-input.is-tabular {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.atv-login-input::placeholder {
+  color: var(--atv-text-tertiary);
+  letter-spacing: 0;
+}
+
+.atv-login-input-icon-btn {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--atv-text-tertiary);
+  cursor: pointer;
+  margin-inline-end: 4px;
+  transition:
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-input-icon-btn:hover {
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
+  }
+}
+
+.atv-login-input-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.atv-login-input-icon-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: -2px;
+}
+
+.atv-login-otp-btn {
   position: relative;
-  z-index: 1;
-  display: block !important;
-  overflow: hidden !important;
-  width: 340px !important;
-  max-width: 100% !important;
-  height: 448px !important;
-  max-height: calc(100vh - 168px) !important;
-  box-sizing: border-box !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  margin: 0 auto !important;
-  background: #fff !important;
-  box-shadow: none !important;
-
-  /* Cross-origin iframe dark-mode override (first-principles):
-     invert(0.89) maps white #fff → #1c1c1c, which matches
-     --atv-bg-secondary: #1c1c1e within 2 RGB points — no more
-     pure-black void. Text #333 → #bbb, borders #e0 → #343434.
-     hue-rotate(180deg) counter-rotates the color shift from
-     invert so green stays green-ish and blue stays blue-ish.
-     invert(0.89) is the precise value calculated to hit the
-     existing modal surface color while keeping text readable. */
-  filter: invert(0.89) hue-rotate(180deg) !important;
-  opacity: 0;
-  transition: opacity var(--atv-duration-feedback) ease;
+  display: inline-flex;
+  min-width: 90px;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid var(--atv-accent-border);
+  border-radius: var(--atv-radius-sm);
+  background: var(--atv-accent-hover);
+  color: var(--atv-accent-bright);
+  cursor: pointer;
+  font-size: var(--atv-type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--atv-font-weight-semibold);
+  margin-inline-end: 6px;
+  transition:
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+  white-space: nowrap;
 }
 
-.atv-login-modal-native.is-ready > iframe {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-otp-btn:hover:not(:disabled) {
+    border-color: var(--atv-accent-border-strong);
+    background: var(--atv-accent-active);
+  }
 }
 
-.atv-login-modal-close:focus-visible {
-  outline: 2px solid var(--atv-accent);
+.atv-login-otp-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.atv-login-otp-btn:disabled {
+  border-color: var(--atv-border-subtle);
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-tertiary);
+  cursor: default;
+}
+
+.atv-login-otp-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+.atv-login-field-error {
+  display: flex;
+  align-items: center;
+  color: #ff857d;
+  font-size: var(--atv-type-caption-sm);
+  gap: 6px;
+  line-height: 1.45;
+}
+
+/* ---------- Pill Buttons ---------- */
+.atv-login-primary-btn {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-accent);
+  box-shadow: 0 10px 26px rgb(65 190 93 / 24%);
+  color: var(--atv-text-on-accent);
+  cursor: pointer;
+  font-size: var(--atv-type-body);
+  font-weight: var(--atv-font-weight-semibold);
+  transition:
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    box-shadow var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+.atv-login-primary-btn.is-compact {
+  width: auto;
+  min-width: 104px;
+  height: 38px;
+  font-size: var(--atv-type-body-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-primary-btn:hover:not(:disabled) {
+    background: var(--atv-accent-bright);
+    box-shadow: 0 12px 30px rgb(76 217 122 / 30%);
+  }
+}
+
+.atv-login-primary-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.atv-login-primary-btn:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.atv-login-primary-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
   outline-offset: 3px;
 }
 
-@media (width <= 1024px) {
-  .atv-login-modal {
-    align-items: flex-end;
-    padding: 16px;
+.atv-login-ghost-btn {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--atv-border-medium);
+  border-radius: var(--atv-radius-pill);
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-emphasis);
+  cursor: pointer;
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-medium);
+  text-decoration: none;
+  transition:
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-ghost-btn:hover {
+    border-color: var(--atv-border-strong);
+    background: var(--atv-bg-hover-strong);
+  }
+}
+
+.atv-login-ghost-btn:active {
+  transform: scale(0.96);
+}
+
+.atv-login-ghost-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- Subviews ---------- */
+.atv-login-step-strip {
+  display: grid;
+  margin-bottom: 14px;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.atv-login-step-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.atv-login-step-bar {
+  overflow: hidden;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--atv-border-subtle);
+}
+
+.atv-login-step-bar-fill {
+  width: 0;
+  height: 100%;
+  background: var(--atv-accent);
+  transition: width 240ms var(--atv-ease-out);
+}
+
+.atv-login-step-item.is-done .atv-login-step-bar-fill,
+.atv-login-step-item.is-current .atv-login-step-bar-fill {
+  width: 100%;
+}
+
+.atv-login-step-name {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-micro);
+  font-weight: var(--atv-font-weight-medium);
+}
+
+.atv-login-step-item.is-current .atv-login-step-name {
+  color: var(--atv-text-primary);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-login-step-item.is-done .atv-login-step-name {
+  color: var(--atv-accent-bright);
+}
+
+.atv-login-strength-row {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+  gap: 8px;
+}
+
+.atv-login-strength-bars {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.atv-login-strength-seg {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--atv-border-subtle);
+  transition: background 180ms var(--atv-ease-out);
+}
+
+.atv-login-strength-seg.is-weak {
+  background: var(--atv-danger);
+}
+
+.atv-login-strength-seg.is-mid {
+  background: var(--atv-rating-gold);
+}
+
+.atv-login-strength-seg.is-strong {
+  background: var(--atv-accent);
+}
+
+.atv-login-strength-text {
+  min-width: 24px;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-micro);
+  text-align: end;
+}
+
+.atv-login-help-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  gap: 11px;
+  list-style: none;
+}
+
+.atv-login-help-item {
+  padding-bottom: 11px;
+  border-block-end: 1px solid var(--atv-border-subtle);
+}
+
+.atv-login-help-item:last-child {
+  padding-bottom: 0;
+  border-block-end: 0;
+}
+
+.atv-login-help-item-title {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.atv-login-help-item-desc {
+  margin: 3px 0 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.atv-login-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-block-start: 1px solid var(--atv-border-subtle);
+  gap: 8px;
+}
+
+.atv-login-legal-scroll {
+  display: grid;
+  max-height: 268px;
+  padding: 13px 14px;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-hover);
+  gap: 11px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--atv-border-medium) transparent;
+  scrollbar-width: thin;
+}
+
+.atv-login-legal-scroll h3 {
+  margin: 0;
+  color: var(--atv-text-primary);
+  font-size: var(--atv-type-body-sm);
+  font-weight: var(--atv-font-weight-semibold);
+}
+
+.atv-login-legal-scroll p {
+  margin: 0;
+  color: var(--atv-text-secondary);
+  font-size: var(--atv-type-caption);
+  line-height: 1.7;
+}
+
+.atv-login-captcha-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.atv-login-captcha-frame-wrap {
+  overflow: hidden;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: var(--atv-radius-md);
+  background: var(--atv-bg-card);
+}
+
+.atv-login-captcha-frame {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border: 0;
+  background: var(--atv-bg-card);
+}
+
+/* ---------- Footer ---------- */
+.atv-login-footer {
+  display: flex;
+  flex-direction: column;
+  padding-top: 14px;
+  margin-top: 18px;
+  border-block-start: 1px solid var(--atv-border-subtle);
+  gap: 10px;
+}
+
+.atv-login-oauth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.atv-login-oauth-label {
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-caption-sm);
+  white-space: nowrap;
+}
+
+.atv-login-oauth-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.atv-login-oauth-icon-btn {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--atv-border-subtle);
+  border-radius: 50%;
+  background: var(--atv-bg-hover);
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--atv-duration-hover) var(--atv-ease-out),
+    background var(--atv-duration-hover) var(--atv-ease-out),
+    border-color var(--atv-duration-hover) var(--atv-ease-out),
+    transform var(--atv-duration-press) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-oauth-icon-btn:hover {
+    border-color: var(--atv-border-medium);
+    background: var(--atv-bg-hover-strong);
+    color: var(--atv-text-primary);
   }
 
-  .atv-login-modal-inner {
+  .atv-login-oauth-icon-btn.is-wechat:hover {
+    border-color: rgb(65 190 93 / 44%);
+    color: var(--atv-accent-bright);
+  }
+
+  .atv-login-oauth-icon-btn.is-weibo:hover {
+    border-color: rgb(255 107 107 / 44%);
+    color: #ff7a72;
+  }
+
+  .atv-login-oauth-icon-btn.is-qq:hover {
+    border-color: rgb(74 168 255 / 44%);
+    color: #6ab9ff;
+  }
+}
+
+.atv-login-oauth-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.atv-login-oauth-icon-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+.atv-login-legal-note {
+  margin: 0;
+  color: var(--atv-text-tertiary);
+  font-size: var(--atv-type-micro);
+  line-height: 1.5;
+}
+
+.atv-login-legal-inline-btn {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--atv-text-secondary);
+  cursor: pointer;
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--atv-border-strong);
+  text-underline-offset: 2px;
+  transition: color var(--atv-duration-hover) var(--atv-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atv-login-legal-inline-btn:hover {
+    color: var(--atv-accent-bright);
+  }
+}
+
+.atv-login-legal-inline-btn:focus-visible {
+  outline: 2px solid var(--atv-accent-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- Mobile Bottom Sheet & Touch ---------- */
+@media (width <= 600px) {
+  .atv-modal-overlay.atv-login-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .atv-modal.atv-login-surface {
     width: 100%;
-    padding: 28px 20px 20px;
+    max-height: 92vh;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    border-radius: var(--atv-radius-xl) var(--atv-radius-xl) 0 0;
+    border-bottom: 0;
+    border-inline: 0;
+  }
+
+  .atv-login-sheet-handle {
+    display: block;
+  }
+
+  .atv-login-body {
+    padding: 12px 18px 10px;
+  }
+
+  .atv-login-input,
+  .atv-login-area-search {
+    font-size: var(--atv-type-body-lg);
+  }
+
+  .atv-login-qr-plate {
+    width: 158px;
+    height: 158px;
+  }
+
+  .atv-login-oauth-icon-btn,
+  .atv-login-icon-circle-btn,
+  .atv-modal-close.atv-login-modal-close {
+    width: 38px;
+    height: 38px;
+  }
+
+  .atv-login-legal-scroll {
+    max-height: 224px;
+  }
+}
+
+@media (pointer: coarse) {
+  .atv-login-input,
+  .atv-login-area-search {
+    font-size: var(--atv-type-body-lg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atv-login-modal,
-  .atv-login-modal-inner,
-  .atv-login-modal.is-open .atv-login-modal-inner {
-    transform: none;
-    transition: none;
+  .atv-login-area-popover {
+    animation: none;
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .atv-login-modal {
-    -webkit-backdrop-filter: none;
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .atv-modal-overlay.atv-login-overlay {
     backdrop-filter: none;
     background: var(--atv-scrim-overlay-solid);
   }
-}
 
-@media (prefers-contrast: more) {
-  .atv-login-modal {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--atv-scrim-overlay-solid);
+  .atv-modal.atv-login-surface {
+    border-color: var(--atv-border-emphasis);
   }
 }

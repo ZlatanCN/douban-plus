@@ -1,19 +1,33 @@
+import { isPlainPrimaryClick } from "@/shared/utils/click";
+
+const scrollToSection = (doc: Document, sectionId: string): void => {
+  const target = doc.querySelector<HTMLElement>(`#${sectionId}`);
+  if (!target) {
+    return;
+  }
+
+  const view = doc.defaultView ?? window;
+  const prefersReducedMotion = view.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  view.history.pushState(view.history.state, "", `#${sectionId}`);
+  target.scrollIntoView({
+    behavior: prefersReducedMotion ? "auto" : "smooth",
+    block: "start",
+  });
+  target.focus({ preventScroll: true });
+};
+
 const handleLayoutNavigationClick = (
   event: MouseEvent,
-  sectionId: string,
-  onJump: (sectionId: string) => void
+  doc: Document,
+  sectionId: string
 ): void => {
-  if (
-    event.button !== 0 ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey
-  ) {
+  if (event.defaultPrevented || !isPlainPrimaryClick(event)) {
     return;
   }
   event.preventDefault();
-  onJump(sectionId);
+  scrollToSection(doc, sectionId);
 };
 
-export { handleLayoutNavigationClick };
+export { handleLayoutNavigationClick, scrollToSection };

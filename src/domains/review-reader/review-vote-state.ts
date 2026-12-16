@@ -5,15 +5,19 @@ import type { Review, ReviewVoteCallback } from "./domain";
 import { reviewNumericId } from "./review-identity";
 
 type ReviewVoteDirection = "useful" | "useless";
+type ReviewVoteAuthenticationRequired = (
+  review: Review,
+  direction: ReviewVoteDirection,
+  resume: () => void
+) => void;
 type ReviewVoteState = {
+  unconfirmed?: true;
   usefulCount: number;
   uselessCount: number;
   voted: ReviewVoteDirection | null;
 };
 type StoredReviewVote = {
   type: ReviewVoteDirection | "up" | "down";
-  usefulCount?: number;
-  uselessCount?: number;
 };
 type ReviewVoteResult = Awaited<ReturnType<ReviewVoteCallback>>;
 
@@ -36,7 +40,7 @@ const voteDirection = (
 const baseInitial = (review: Review): ReviewVoteState => ({
   usefulCount: review.usefulCount ?? 0,
   uselessCount: review.uselessCount ?? 0,
-  voted: null,
+  voted: review.voted ?? null,
 });
 
 const reviewVoteApi = createVoteState<
@@ -58,29 +62,22 @@ const reviewVoteApi = createVoteState<
   }),
   persistence: {
     cache: reviewVoteCache,
-    hydrate: (stored) => ({
-      voted: voteDirection(stored),
-      ...(typeof stored.usefulCount === "number"
-        ? { usefulCount: stored.usefulCount }
-        : {}),
-      ...(typeof stored.uselessCount === "number"
-        ? { uselessCount: stored.uselessCount }
-        : {}),
-    }),
-    serialize: (state) => ({
-      type: state.voted ?? "useful",
-      usefulCount: state.usefulCount,
-      uselessCount: state.uselessCount,
-    }),
+    hydrate: (stored) => ({ voted: voteDirection(stored) }),
+    serialize: (state) => ({ type: state.voted ?? "useful" }),
   },
-  toItem: (review, state) => ({
+  toItem: ({ voted: _previousVoted, ...review }, state) => ({
     ...review,
     usefulCount: state.usefulCount,
     uselessCount: state.uselessCount,
+    ...(state.voted ? { voted: state.voted } : {}),
   }),
   votedOf: (state) => state.voted,
   withVoted: (state, direction) => ({ ...state, voted: direction }),
 });
 
 export { reviewVoteApi };
-export type { ReviewVoteDirection, ReviewVoteState };
+export type {
+  ReviewVoteAuthenticationRequired,
+  ReviewVoteDirection,
+  ReviewVoteState,
+};

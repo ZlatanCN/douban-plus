@@ -24,10 +24,12 @@ const loadPageForTarget = async (
   target: MetacriticTarget,
   signal: AbortSignal,
   generation: number,
-  onOutcome?: OnMcOutcome
+  onOutcome: OnMcOutcome | undefined,
+  requireIndependentIdentity: boolean
 ): Promise<{
   identityNames: IdentityNameResolution;
   page: McPageReadResult;
+  unresolvedRedirect: boolean;
 } | null> => {
   let response;
   try {
@@ -55,11 +57,9 @@ const loadPageForTarget = async (
     );
     return null;
   }
-  const identityNames = await identityNamesForAlias(
-    response.responseText,
-    target,
-    signal
-  );
+  const identityNames = requireIndependentIdentity
+    ? { complete: true, names: [] }
+    : await identityNamesForAlias(response.responseText, target, signal);
   if (signal.aborted || generationOf(context) !== generation) {
     const reason = signal.aborted ? "cancelled" : "identity-conflict";
     const stage = signal.aborted ? "request" : "identity";
@@ -76,7 +76,8 @@ const loadPageForTarget = async (
           response,
           target,
           identityNames,
-          signal
+          signal,
+          requireIndependentIdentity
         )
       : readMcPage(response.responseText, target, {
           ...(target.seriesMetacriticId
@@ -86,8 +87,15 @@ const loadPageForTarget = async (
           identityNames: identityNames.names,
           identityNamesComplete: identityNames.complete,
           identityEvidence: context.identityEvidence,
+          ...(requireIndependentIdentity
+            ? { imdbId: context.imdbId, requiredIdentity: "stable" }
+            : {}),
         });
-  return { identityNames, page };
+  return {
+    identityNames,
+    page,
+    unresolvedRedirect: [301, 308].includes(response.status),
+  };
 };
 
 const handlePageMismatch = (

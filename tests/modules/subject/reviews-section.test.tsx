@@ -101,6 +101,30 @@ describe(ReviewsSection, () => {
     expect(more?.href).toBe("https://movie.douban.com/subject/1292052/reviews");
   });
 
+  it("opens the drawer for a plain click and preserves modified navigation", () => {
+    const onOpenAll = vi.fn<() => void>();
+    const data = makeData();
+    const root = renderIntoRoot(
+      <ReviewsSection
+        {...data}
+        onOpen={vi.fn<() => void>()}
+        onOpenAll={onOpenAll}
+      />
+    );
+    const trigger = root.querySelector<HTMLAnchorElement>(
+      "a[aria-haspopup='dialog']"
+    );
+    trigger?.dispatchEvent(
+      new MouseEvent("click", { button: 0, cancelable: true, metaKey: true })
+    );
+    expect(onOpenAll).not.toHaveBeenCalled();
+    trigger?.click();
+    expect(onOpenAll).toHaveBeenCalledWith(
+      "https://movie.douban.com/subject/1292052/reviews",
+      trigger
+    );
+  });
+
   it("renders a separate open button for the review card", () => {
     const root = renderReviews(
       makeData({

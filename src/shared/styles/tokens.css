@@ -1,4 +1,8 @@
 :root {
+  /* ---------- Shared page frame ---------- */
+  --atv-page-frame-width: 1280px;
+  --atv-page-frame-gutter: clamp(16px, 5vw, 64px);
+
   /* ---------- Surfaces: page → card → modal → raised ---------- */
   --atv-bg-primary: #0c0a09;
   --atv-bg-card: #121214;
@@ -36,14 +40,23 @@
   --atv-content-caution: #c68f4e;
   --atv-caution-surface: rgb(198 143 78 / 10%);
 
-  /* ---------- Borders: subtle → medium → strong → emphasis ---------- */
+  /* ---------- Borders, artwork edge & radii ---------- */
   --atv-border-subtle: rgb(255 255 255 / 8%);
+  --atv-artwork-outline: rgb(255 255 255 / 10%);
   --atv-border-medium: rgb(255 255 255 / 16%);
   --atv-border-strong: rgb(255 255 255 / 22%);
   --atv-border-emphasis: rgb(255 255 255 / 34%);
+  --atv-radius-xs: 4px;
   --atv-radius-sm: 8px;
   --atv-radius-md: 12px;
   --atv-radius-lg: 16px;
+  --atv-radius-xl: 20px;
+  --atv-radius-pill: 999px;
+
+  /* ---------- Elevation shadows ---------- */
+  --atv-shadow-popover: 0 24px 56px rgb(0 0 0 / 48%);
+  --atv-shadow-modal: 0 24px 80px rgb(0 0 0 / 55%);
+  --atv-shadow-lightbox: 0 40px 80px rgb(0 0 0 / 75%);
 
   /* ---------- Typography: font stacks (system, no webfonts) ---------- */
   --atv-font-sans:
@@ -56,7 +69,6 @@
     ui-monospace, "SFMono-Regular", "Cascadia Code", "Consolas", monospace;
 
   /* ---------- Typography: role-based type scale ---------- */
-  --atv-type-display: clamp(44px, 7vw, 92px); /* page hero titles */
   --atv-type-display-compact: clamp(
     44px,
     5.5vw,
@@ -68,6 +80,12 @@
     10vw,
     50px
   ); /* compact hero (mobile) */
+
+  --atv-type-subpage-title: clamp(
+    32px,
+    4.4vw,
+    56px
+  ); /* subject subpage titles */
 
   --atv-type-hero-orig: clamp(18px, 1.6vw, 22px); /* original-title line */
   --atv-type-title-group: clamp(22px, 2.4vw, 32px); /* gallery group headings */
@@ -101,5 +119,6 @@
   --atv-duration-press: 160ms;
   --atv-duration-hover: 160ms;
   --atv-duration-feedback: 200ms;
+  --atv-duration-reveal: 220ms;
   --atv-duration-content: 300ms;
 }

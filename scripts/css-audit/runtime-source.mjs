@@ -14,6 +14,14 @@ const addUnverified = (source, node, reason, state) => {
   });
 };
 
+const addRuntimeExpression = (source, node, reason, state) => {
+  state.runtimeExpressions.push({
+    file: source.path,
+    line: node.loc?.start.line ?? 1,
+    reason,
+  });
+};
+
 const addCustomRoot = (name, source, node, state) => {
   state.customRoots.add(name);
   state.customRootLocations.set(name, {
@@ -245,6 +253,13 @@ const addSelectorEvidence = (value, state) => {
   }
 };
 
+const addJsxTagEvidence = (node, state) => {
+  const name = node.name?.type === "JSXIdentifier" ? node.name.name : null;
+  if (name && /^[a-z]/u.test(name)) {
+    state.staticTags.add(name.toLowerCase());
+  }
+};
+
 const bindingMap = (ast) => {
   const bindings = new Map();
   walkAst(ast, (node) => {
@@ -297,10 +312,10 @@ const visitJsxAttribute = (node, source, bindings, state) => {
     collectClassEvidence(expression, bindings, state);
     if (expression?.type === "TemplateLiteral") {
       addDynamicClassPrefixes(expression, state);
-      addUnverified(source, node, "dynamic class template", state);
+      addRuntimeExpression(source, node, "dynamic class template", state);
       return;
     }
-    addUnverified(source, node, "dynamic class expression", state);
+    addRuntimeExpression(source, node, "dynamic class expression", state);
   }
   if (name === "style") {
     const value =
@@ -366,7 +381,7 @@ const visitSelectorCall = (node, source, state, method, firstString) => {
     return false;
   }
   if (firstString === null) {
-    addUnverified(source, node, "dynamic DOM selector", state);
+    addRuntimeExpression(source, node, "dynamic DOM selector", state);
     return true;
   }
   addSelectorEvidence(firstString, state);
@@ -392,7 +407,7 @@ const visitClassListCall = (node, source, bindings, state, method) => {
   for (const argument of node.arguments) {
     const value = staticString(argument, bindings);
     if (value === null) {
-      addUnverified(source, node, "dynamic classList value", state);
+      addRuntimeExpression(source, node, "dynamic classList value", state);
       continue;
     }
     addClassTokens(value, state);
@@ -431,7 +446,7 @@ const visitAttributeCall = (node, source, bindings, state) => {
   const attribute = staticString(firstArgument, bindings);
   const value = staticString(valueArgument, bindings);
   if (attribute === null || value === null) {
-    addUnverified(source, node, "dynamic DOM attribute", state);
+    addRuntimeExpression(source, node, "dynamic DOM attribute", state);
     return;
   }
   if (attribute === "class") {
@@ -465,6 +480,9 @@ const parseRuntimeSource = (source, state) => {
 
   const bindings = bindingMap(ast);
   walkAst(ast, (node) => {
+    if (node.type === "JSXOpeningElement") {
+      addJsxTagEvidence(node, state);
+    }
     if (node.type === "JSXAttribute") {
       visitJsxAttribute(node, source, bindings, state);
     }

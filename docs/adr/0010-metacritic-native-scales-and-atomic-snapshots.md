@@ -11,3 +11,5 @@ status: accepted
 部分解析失败时展示已确认有效侧，保留内部失败原因，但不写入成功快照、不更新旧快照时间；明确 TBD 属于正常单侧结果，可以保存。观众子区域身份冲突只拒绝该侧并禁止本次快照写入，页面／映射本身确认冲突则撤销整份 Meta 评分。两侧共同遵循既有 7／30 天期限和晚到请求撤销约束。
 
 实现规格已发布为 [Issue #73](https://github.com/ZlatanCN/douban-plus/issues/73)，标记为 `ready-for-agent`，继续纳入 1.8.4 与 PR #72。
+
+2026-11-30 更新：双侧评分已在 `src/modules/subject/api/external-ratings/metacritic/` 实现并合入 master；上文「不代表实现完成」只是记录决策时的状态。

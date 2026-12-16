@@ -7,12 +7,16 @@ const createAuditState = () => ({
   declarations: [],
   dynamicClassPrefixes: new Set(),
   errors: [],
+  hostDocuments: [],
+  hostWindows: [],
   keyframeRoots: new Set(),
   keyframes: [],
   runtimeProvided: new Set(),
   staticClasses: new Set(),
   staticIds: new Set(),
+  staticTags: new Set(),
   unverified: [],
+  runtimeExpressions: [],
 });
 
 const locationOf = (source, node) => ({

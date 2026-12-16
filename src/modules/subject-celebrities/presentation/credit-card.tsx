@@ -1,62 +1,6 @@
-import type { SubjectCelebrityCredit } from "@/modules/subject-celebrities/domain";
+import { creditPresentation, nameHierarchy } from "@/domains/subject-credits";
+import type { SubjectCelebrityCredit } from "@/domains/subject-credits";
 import { SafeImage } from "@/shared/components/common/safe-image";
-
-type NameHierarchy = {
-  original: string | null;
-  primary: string;
-};
-
-type CreditPresentation = {
-  character: NameHierarchy | null;
-  detail: string | null;
-  title: string;
-};
-
-const chineseLabel = (label: string): string => {
-  const latinIndex = label.search(/\p{Script=Latin}/u);
-
-  if (latinIndex < 0) {
-    return label;
-  }
-
-  return label.slice(0, latinIndex).trim() || label;
-};
-
-const nameHierarchy = (name: string): NameHierarchy => {
-  const latinIndex = name.search(/\p{Script=Latin}/u);
-
-  if (latinIndex < 1) {
-    return { original: null, primary: name };
-  }
-
-  return {
-    original: name.slice(latinIndex).trim(),
-    primary: name.slice(0, latinIndex).trim(),
-  };
-};
-
-const creditPresentation = (
-  credit: string | null
-): CreditPresentation | null => {
-  if (!credit) {
-    return null;
-  }
-
-  const parentheticalDetail = credit.match(/\s*\((?<detail>[^)]+)\)\s*$/u);
-  const title = chineseLabel(
-    parentheticalDetail
-      ? credit.slice(0, parentheticalDetail.index).trim()
-      : credit
-  );
-  const detail = parentheticalDetail?.groups?.detail ?? null;
-  const characterName = detail?.match(/^饰\s+(?<name>.+)$/u)?.groups?.name;
-
-  return {
-    character: characterName ? nameHierarchy(characterName) : null,
-    detail,
-    title,
-  };
-};
 
 const CreditAvatar = ({
   avatar,
@@ -175,4 +119,4 @@ const CreditCard = ({ credit }: { credit: SubjectCelebrityCredit }) => (
   </article>
 );
 
-export { CreditCard, chineseLabel };
+export { CreditCard };

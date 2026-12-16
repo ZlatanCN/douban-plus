@@ -1,0 +1,60 @@
+import { SafeImage } from "@/shared/components/common/safe-image";
+import { Stars } from "@/shared/components/common/stars";
+
+import type { Review } from "./domain";
+import { reviewDisplayName } from "./review-identity";
+import { SpoilerNote } from "./spoiler-note";
+
+const ReviewModalHeader = ({ review }: { review: Review }) => {
+  const name = reviewDisplayName(review.name);
+  const profileUrl = review.link.trim();
+  return (
+    <div class="atv-review-modal-header">
+      <div
+        class="atv-review-modal-title atv-reader-title"
+        id="atv-review-modal-title"
+        tabindex={-1}
+      >
+        {review.title}
+      </div>
+      <div class="atv-review-modal-byline">
+        <div class="atv-review-modal-avatar">
+          <SafeImage
+            alt=""
+            fallback={name.slice(0, 1).toUpperCase()}
+            src={review.avatar}
+          />
+        </div>
+        <div class="atv-review-modal-byline-text">
+          <div class="atv-review-modal-byline-primary">
+            {profileUrl ? (
+              <a
+                class="atv-review-modal-byline-name"
+                href={profileUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {name}
+              </a>
+            ) : (
+              <span class="atv-review-modal-byline-name">{name}</span>
+            )}
+            {review.stars > 0 ? (
+              <Stars
+                className="atv-review-modal-stars"
+                outOfFive
+                score={review.stars}
+              />
+            ) : null}
+            {review.spoiler ? <SpoilerNote compact /> : null}
+          </div>
+          {review.time ? (
+            <span class="atv-review-modal-byline-time">{review.time}</span>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export { ReviewModalHeader };

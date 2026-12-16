@@ -1,5 +1,11 @@
 import { normalizeInterestTags } from "@/shared/components/interest-form/normalize-tags";
-import { getCk, gmGet, gmPost } from "@/shared/utils/request";
+import {
+  getCk,
+  gmGet,
+  gmGetResponse,
+  gmPost,
+  GmResponseUnavailableError,
+} from "@/shared/utils/request";
 
 import { extractInterestState } from "./extract-douban-interest";
 import type {
@@ -12,6 +18,17 @@ import type {
 
 const API_INTEREST = "https://movie.douban.com/j/subject";
 const API_REMOVE = "https://movie.douban.com/subject";
+
+const unconfirmedSave: InterestActionResult = {
+  error: "无法确认豆瓣是否已保存标记。请刷新页面核对。",
+  ok: false,
+  unconfirmed: true,
+};
+const unconfirmedRemoval: InterestActionResult = {
+  error: "无法确认豆瓣是否已取消标记。请刷新页面核对。",
+  ok: false,
+  unconfirmed: true,
+};
 
 type InterestResponse = {
   html?: unknown;
@@ -27,7 +44,7 @@ const isInterestStatus = (
   value === "wish" || value === "do" || value === "collect";
 
 const snapshotStatus = (value: unknown): InterestFormSnapshot["status"] => {
-  if (value === "" || value === null || value === undefined) {
+  if (value === "" || value === null) {
     return "none";
   }
   if (isInterestStatus(value)) {
@@ -63,12 +80,15 @@ const fetchInterestSnapshot = async (
   }
 
   try {
-    const response = JSON.parse(
-      await gmGet(
-        `${API_INTEREST}/${subjectId}/interest`,
-        `https://movie.douban.com/subject/${subjectId}/`
-      )
-    ) as InterestResponse;
+    const url = `${API_INTEREST}/${subjectId}/interest`;
+    const { finalUrl, responseText } = await gmGetResponse(
+      url,
+      `${API_REMOVE}/${subjectId}/`
+    );
+    if (finalUrl !== url) {
+      throw new Error("作品标记地址已变更");
+    }
+    const response = JSON.parse(responseText) as InterestResponse;
     return {
       ...formSettingsFromHtml(response.html),
       myTags: normalizeInterestTags(
@@ -105,6 +125,20 @@ const readInterestState = async (subjectId: string): Promise<InterestState> => {
   }
 };
 
+const parseInterestWriteResult = (text: string): InterestActionResult => {
+  const data = JSON.parse(text) as { msg?: unknown; r?: unknown } | null;
+  if (data?.r === 0) {
+    return { ok: true };
+  }
+  if (typeof data?.r !== "number") {
+    return unconfirmedSave;
+  }
+  return {
+    error: typeof data.msg === "string" && data.msg ? data.msg : "操作失败",
+    ok: false,
+  };
+};
+
 const postInterest = async (
   subjectId: string,
   interest: "wish" | "do" | "collect",
@@ -134,13 +168,15 @@ const postInterest = async (
       params.toString(),
       `https://movie.douban.com/subject/${subjectId}/`
     );
-    const data = JSON.parse(text);
-    if (data.r === 0) {
-      return { ok: true };
-    }
-    return { error: data.msg || "操作失败", ok: false };
+    return parseInterestWriteResult(text);
   } catch (error) {
     console.warn("[ATV-Douban] postInterest error:", error);
+    if (
+      error instanceof GmResponseUnavailableError ||
+      error instanceof SyntaxError
+    ) {
+      return unconfirmedSave;
+    }
     return { error: String(error), ok: false };
   }
 };
@@ -166,11 +202,19 @@ const removeInterest = async (
       params.toString(),
       `https://movie.douban.com/subject/${subjectId}/`
     );
-    // Remove endpoint returns HTML, not JSON — if no network error, it succeeded
-    return { ok: true };
   } catch (error) {
     console.warn("[ATV-Douban] removeInterest error:", error);
-    return { error: String(error), ok: false };
+    if (!(error instanceof GmResponseUnavailableError)) {
+      return { error: String(error), ok: false };
+    }
+  }
+
+  // The remove endpoint returns HTML. Read the current mark once to confirm removal.
+  try {
+    const snapshot = await fetchInterestSnapshot(subjectId);
+    return snapshot.status === "none" ? { ok: true } : unconfirmedRemoval;
+  } catch {
+    return unconfirmedRemoval;
   }
 };
 

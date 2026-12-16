@@ -1,21 +1,38 @@
+import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 
 import type { Trailer } from "@/modules/subject/domain";
 import type { TrailerAcquisitionState } from "@/modules/subject/runtime/use-trailer-acquisition";
-import { ModalCloseButton, ModalShell } from "@/shared/components/modal";
+import { ModalShell } from "@/shared/components/modal";
 import { useModalClose } from "@/shared/components/modal/modal-close-context";
+import { ModalCommentPanel } from "@/shared/components/modal/modal-comment-panel";
+
+import { VideoPlayer } from "./video-player";
 
 const MODAL_ID = "atv-video-modal";
 
 type VideoModalProps = {
   acquisition: TrailerAcquisitionState;
+  toolbar?: ComponentChildren;
+  commentsOpen?: boolean;
+  offerOriginalPage?: boolean;
   onClose: () => void;
+  onCollapseComments?: () => void;
+  playlist?: ComponentChildren;
+  responses?: ComponentChildren;
+  stageRef?: { current: HTMLDivElement | null };
   trailer: Trailer;
 };
 
 const VideoModalContent = ({
   acquisition,
-}: Pick<VideoModalProps, "acquisition">) => {
+  offerOriginalPage,
+  showClose = true,
+  trailer,
+}: Pick<VideoModalProps, "acquisition" | "trailer"> & {
+  offerOriginalPage: boolean;
+  showClose?: boolean;
+}) => {
   const close = useModalClose();
 
   useEffect(() => {
@@ -25,44 +42,76 @@ const VideoModalContent = ({
   }, [acquisition.status, close]);
 
   return (
-    <>
-      {acquisition.status === "loading" ? null : (
-        <ModalCloseButton ariaLabel="关闭视频" onClick={close} />
-      )}
-      <div class="atv-modal-video-content">
-        {acquisition.status === "loading" ? (
-          <div class="atv-modal-loading">
-            <div class="atv-spinner" />
-            <span>加载中...</span>
-          </div>
-        ) : null}
-        {acquisition.status === "loaded" ? (
-          // eslint-disable-next-line jsx-a11y/media-has-caption -- Douban trailer embeds do not expose caption tracks.
-          <video
-            autoplay
-            class="atv-modal-video"
-            controls
-            playsinline
-            src={acquisition.embedUrl}
-          />
-        ) : null}
-        {acquisition.status === "failed" ? (
-          <div class="atv-modal-toast">视频加载失败</div>
-        ) : null}
-      </div>
-    </>
+    <VideoPlayer
+      showClose={showClose}
+      acquisitionFailed={
+        acquisition.status === "failed" || acquisition.status === "fallback"
+      }
+      key={trailer.trailerPageUrl}
+      poster={trailer.thumbUrl}
+      src={acquisition.status === "loaded" ? acquisition.embedUrl : undefined}
+      title={trailer.title || "预告片"}
+      {...(offerOriginalPage ? { trailerHref: trailer.trailerPageUrl } : {})}
+    />
   );
 };
 
-const VideoModal = ({ acquisition, onClose, trailer }: VideoModalProps) => (
+const VideoModal = ({
+  acquisition,
+  commentsOpen = false,
+  offerOriginalPage = true,
+  onClose,
+  onCollapseComments,
+  playlist,
+  responses,
+  stageRef,
+  toolbar,
+  trailer,
+}: VideoModalProps) => (
   <ModalShell
     ariaLabel={trailer.title || "视频预览"}
     className="atv-modal-overlay is-video"
     id={MODAL_ID}
     onClose={onClose}
-    surfaceClassName="atv-modal-surface"
+    onEscape={() => {
+      if (!commentsOpen || !onCollapseComments) {
+        return false;
+      }
+      onCollapseComments();
+      return true;
+    }}
+    surfaceClassName={
+      responses ? "atv-trailer-viewer-surface" : "atv-video-player-surface"
+    }
   >
-    <VideoModalContent acquisition={acquisition} />
+    {responses ? (
+      <div class="atv-trailer-viewer" data-comments-open={commentsOpen}>
+        {toolbar}
+        <div class="atv-trailer-stage" {...(stageRef ? { ref: stageRef } : {})}>
+          <VideoModalContent
+            acquisition={acquisition}
+            offerOriginalPage={offerOriginalPage}
+            showClose={false}
+            trailer={trailer}
+          />
+          {playlist}
+        </div>
+        <ModalCommentPanel
+          className="atv-trailer-response-panel"
+          id="atv-trailer-responses"
+          label="预告片回应"
+          open={commentsOpen}
+        >
+          {responses}
+        </ModalCommentPanel>
+      </div>
+    ) : (
+      <VideoModalContent
+        acquisition={acquisition}
+        offerOriginalPage={offerOriginalPage}
+        trailer={trailer}
+      />
+    )}
   </ModalShell>
 );
 
